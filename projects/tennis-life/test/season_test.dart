@@ -276,8 +276,11 @@ void main() {
     expect([for (final x in Scheme.values) if (s.knows(x)) x], Scheme.first(heroes.first.style));
     s.plan(Practice.running, null);
     final m = TennisMatch(heroes.first, Season(heroes.first).roster.rival(0).on(Surface.hard, const Say('', ''), 0), open: Scheme.first(Style.power));
-    expect(() => m.sit(const Tactic(scheme: Scheme.grind)), throwsStateError);
-    m.sit(const Tactic(scheme: Scheme.counter));
+    expect(() => m.sit(const Tactic(scheme: Scheme.net)), throwsStateError);
+    m.sit(const Tactic(scheme: Scheme.grind));
+    for (final x in Style.values) {
+      expect({for (final y in Scheme.first(x)) ...y.beats}.length, 3);
+    }
 
     final pro = Season(heroes.first, random: Random(1));
     expect(Scheme.values.every(pro.knows), isTrue);
@@ -347,6 +350,25 @@ void main() {
     });
     expect(stopped, greaterThan(10));
     expect(s.live, isNull);
+  });
+
+  test('勝てる手が無くて負けると、次に覚えたい手が残り、覚えると消える', () {
+    var lost = 0;
+    for (var i = 0; i < 60; i++) {
+      final s = Season.child(const Me(), childOf(Spark.values[i % 3], Hand.values[i ~/ 3 % 3], Surface.values[i % 3]), random: Random(i));
+      TennisMatch? m;
+      playYear(s, careful, (x) => best(m = x));
+      if (s.wanted case (final foe, final mine)?) {
+        lost++;
+        expect(mine.beats, contains(foe));
+        expect(foe.beaters.any(s.knows), isFalse);
+        expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).wanted, (foe, mine));
+      }
+      expect(m!.missing == null || m!.winner == Side.foe, isTrue);
+    }
+    // ignore: avoid_print
+    print('12歳の終わりに、覚えたい手がある人 $lost / 60');
+    expect(lost, greaterThan(5));
   });
 
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {

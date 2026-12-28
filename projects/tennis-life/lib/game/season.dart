@@ -61,6 +61,9 @@ enum Practice {
   /// 伸びる能力。2つあるときは前のほうがよく伸びる。
   final List<Ability> abilities;
 
+  /// その組み立てを覚える練習。
+  static Practice teaching(Scheme s) => values.lastWhere((p) => p.scheme == s);
+
   /// 重ねると、試合で使えるようになる組み立て。
   Scheme? get scheme => switch (this) {
         serve || forehand => Scheme.attack,
@@ -353,6 +356,7 @@ class Season {
     known = {for (final e in (j['known'] as Map).entries) int.parse(e.key as String): {for (final h in _ints(e.value)) Habit.values[h]}};
     notes = {for (final e in (j['notes'] as Map? ?? const {}).entries) int.parse(e.key as String): (Scheme.values[(e.value as List)[0] as int], e.value[1] as int, e.value[2] as int)};
     if (j['live'] case [final int seed, final List moves]) live = (seed, [for (final v in moves) _ints(v)]);
+    if (j['wanted'] case [final int foe, final int mine]) wanted = (Scheme.values[foe], Scheme.values[mine]);
     if (j['noaSaw'] case final int i) noaSaw = Scheme.values[i];
     met = {for (final e in (j['met'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as int)};
     firsts = {for (final n in j['firsts'] as List) First.values.byName(n as String)};
@@ -535,6 +539,7 @@ class Season {
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
+        if (wanted case (final foe, final mine)) 'wanted': [foe.index, mine.index],
         if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
         'met': {for (final e in met.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'firsts': [for (final f in firsts) f.name],
@@ -915,7 +920,11 @@ class Season {
   /// 前の対戦でノアに覚えられた組み立て。1つの手に頼ると、次はそれに備えてくる。
   Scheme? noaSaw;
 
+  /// 前の負けから、次に覚えたい手（苦しめられた手, 覚えたい手）。覚えると消える。
+  (Scheme, Scheme)? wanted;
+
   void _write(TennisMatch m) {
+    if (m.missing case final w?) wanted = w;
     if (m.lesson case final n?) notes[m.opponent.id] = n;
     if (m.opponent.id == Roster.rivalId) noaSaw = m.main;
   }
@@ -2909,6 +2918,7 @@ class Season {
     final knew = knows(s), shone = polished(s);
     craft[s] = min(polishAt, craft[s]! + by);
     if (knows(s) == knew && polished(s) == shone) return;
+    if (wanted case (final foe, _) when _open.any(foe.beaters.contains)) wanted = null;
     l
       ?..scheme = s
       ..mastered = knew;

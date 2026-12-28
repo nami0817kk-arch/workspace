@@ -621,7 +621,7 @@ class _Bench extends StatelessWidget {
             Text('${s.label}', style: bold(16, _softColor)),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(tr('練習：${Practice.values.lastWhere((p) => p.scheme == s).label}', 'Learn it: ${Practice.values.lastWhere((p) => p.scheme == s).label}'),
+              child: Text(tr('練習：${Practice.teaching(s).label}', 'Learn it: ${Practice.teaching(s).label}'),
                   textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
             ),
           ]),
@@ -736,6 +736,8 @@ Widget _summary(BuildContext context, TennisMatch m) {
         tr('弱かったのは${m.opponent.weak.label}${m.rumor == m.opponent.weak ? '' : '（うわさは外れ）'}', 'The weak side was the ${'${m.opponent.weak.label}'.toLowerCase()}${m.rumor == m.opponent.weak ? '' : ' (the rumor was wrong)'}'),
         if (m.opponent.id == Roster.rivalId)
           if (m.main case final s?) tr('ノアは、あなたの「${s.label}」を覚えた。次は備えてくる', 'Noa has learned your ${s.label} and will be ready for it next time'),
+        if (m.missing case (final foe, final mine))
+          tr('「${foe.label}」に勝てる手が無かった。「${mine.label}」は、練習「${Practice.teaching(mine).label}」で覚えられる', 'You had no answer to ${foe.label}. Learn ${mine.label} by practicing ${Practice.teaching(mine).label}'),
         tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),
       ])
         Text(t, style: const TextStyle(fontSize: 15, height: 1.5)),

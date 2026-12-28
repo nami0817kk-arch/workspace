@@ -1065,7 +1065,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             : tr('まず1つ選ぶ', 'Pick one first'),
                 gold: p == null,
                 onTap: () => setState(() {
-                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : Practice.forehand);
+                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : s.wanted != null ? Practice.teaching(s.wanted!.$2) : Practice.forehand);
                   _place = _Place.practice;
                 }),
               ),
@@ -1267,6 +1267,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
         // 見せるのは次の1つだけ
         if (growing.where((a) => s.targetOf(a) != null).firstOrNull case final a?)
           Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, sunColor).copyWith(height: 1.45)),
+        if (s.wanted case (final foe, final mine) when s.schemeOf(p) == mine)
+          Text(tr('前の負けは、「${foe.label}」に勝てる手が無かったから。「${mine.label}」なら勝てる', 'You had no answer to ${foe.label} last time. ${mine.label} beats it'), style: bold(15, Colors.white).copyWith(height: 1.45)),
         if (s.schemeOf(p) case final c?)
           Text(
               s.polished(c)
