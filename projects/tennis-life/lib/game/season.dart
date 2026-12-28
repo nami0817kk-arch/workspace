@@ -1697,9 +1697,11 @@ class Season {
   /// 自分で戦った試合の結果を入れる。
   void play(TennisMatch m) {
     if (m.winner == null || run == null || run!.over) throw StateError('終わっていない試合');
-    for (final (i, s) in m.leaned.indexed) {
+    for (final s in m.leaned) {
       _leanTo(s.style, 1);
-      insight[s.uses[i % 2].index]++;
+      for (final a in s.uses) {
+        insight[a.index]++;
+      }
     }
     byHand++;
     _record(m, auto: false);
