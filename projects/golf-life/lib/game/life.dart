@@ -181,7 +181,7 @@ class Gear {
 
 const gears = [
   Gear('d0', 0, {}),
-  Gear('d1', 0, {'d': 1.1, 'tight': .72}),
+  Gear('d1', 0, {'d': 1.1, 'tight': .8}),
   Gear('d2', 0, {'d': .96, 'tight': 1.4}),
   Gear('d3', 0, {'d': 1.03, 'wind': .2}),
   Gear('i0', 1, {}),
@@ -390,7 +390,10 @@ class Life {
 
   /// 1打目で飛ぶ目安（ヤード）。
   int get drive => driveAt(grown[0]);
-  int driveAt(int n) => (214 * _power(n) * ((gearOf(use[0]).mods['d'] as double?) ?? 1) + (n >= skillAt ? 10 : 0)).round();
+  int driveAt(int n) => (214 * farOf(_power(n) * ((_mods(0)['d'] as double?) ?? 1) + (n >= skillAt ? 10 / 214 : 0))).round();
+
+  /// 飛ぶ倍率の頭打ち（phys.js の farOf と同じ式）。
+  static double farOf(double k) => k < 1.2 ? k : 1.4 - .2 * exp((1.2 - k) / .2);
 
   /// 輪の合う間が、伸ばす前の何倍か。
   static double tightAt(int n) => 1 + growth[1] * n / unit;

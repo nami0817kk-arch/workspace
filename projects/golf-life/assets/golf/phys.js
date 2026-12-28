@@ -359,7 +359,9 @@ const skill = (A, k) => (A.lv?.[k] ?? 0) >= 3; // C に届くと、いつも効�
 // 必殺技の使いどき（相手と measure.js が使う）
 const ripe = (k, first, b, pin) => k ? surf(b.x, b.f) !== 'green' && hypot(pin[0] - b.x, pin[1] - b.f) < 160 : first && PAR > 3;
 const groupOf = i => i < 3 ? 0 : i === PUTT ? 2 : 1;
-const farK = (A, i, lie, sink) => (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0) + (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * A.pow * (A.gear[groupOf(i)].d ?? 1) * lieFar(A, i, lie, sink);
+// 力・クラブ・特性・技が重なったぶんは、1.2倍を超えるとゆるやかに伸び、1.4倍で頭打ち（ドライバーのキャリー約300ヤード、球の速さ約190mph＝男子ツアーでいちばん飛ばす人。life.dart の farOf と同じ式）
+const farOf = k => k < 1.2 ? k : 1.4 - .2 * Math.exp((1.2 - k) / .2);
+const farK = (A, i, lie, sink) => (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * farOf(A.pow * (A.gear[groupOf(i)].d ?? 1) + (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0)) * lieFar(A, i, lie, sink);
 // 芝や砂で残る飛ぶ力（1がそのまま）と、いちばん弱いとき・強いとき
 // touch は、芝や砂に負けない割合（0〜1）。深い芝も砂も、そのぶん短い芝に近づく
 const touchOf = (A, i) => max(A.gear[groupOf(i)].tough ?? 0, min(.95, (A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));

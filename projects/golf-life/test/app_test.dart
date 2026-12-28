@@ -382,6 +382,18 @@ void main() {
     expect(Life.fromJson(born.toJson()).grown, born.grown);
   });
 
+  test('飛距離は、力・クラブ・特性が全部重なっても300ヤードまで。伸びれば必ず遠くなる', () {
+    final l = Life(family: 'a', given: 'b', female: false, trait: traits.first)
+      ..year = 11
+      ..xp = Life.wakeAt
+      ..use[0] = 'd1';
+    final far = [for (var n = 0; n <= Life.top; n++) l.driveAt(n)];
+    expect(far.last, inInclusiveRange(285, 300));
+    for (var n = Life.unit; n <= Life.top; n += Life.unit) {
+      expect(far[n], greaterThan(far[n - Life.unit]));
+    }
+  });
+
   test('特性は試合に効き、優勝が続くと相手が強くなる', () {
     Map<String, Object?> play(String id, {List<int> places = const []}) {
       final l = Life(family: 'a', given: 'b', female: false, trait: traits.firstWhere((t) => t.id == id))..year = 7;
