@@ -37,8 +37,8 @@ void main() {
     final all = {for (final t in [...hearts, ...heartDecembers, for (final v in visits.values) v.talk]) t.id};
     // ignore: avoid_print
     print('場面 平均${counts.reduce((a, b) => a + b) / counts.length}（${counts.reduce(min)}〜${counts.reduce(max)}） 選んだ $loved 子 $kids / 260\n${{for (final id in all) id: seen[id] ?? 0}}');
-    // 「2人で生きる」は、子どもを迎えないと決めた人だけ（下で見る）
-    expect(all.difference(seen.keys.toSet()).where((id) => !id.endsWith('_two')), isEmpty, reason: '一度も出ない場面');
+    // 「2人で生きる」と「子どもがいる家」は、迎えるかの返事しだい（下で見る）
+    expect(all.difference(seen.keys.toSet()).where((id) => !id.endsWith('_two') && !id.endsWith('_kid')), isEmpty, reason: '一度も出ない場面');
     expect(all.length, hearts.length + heartDecembers.length + visits.length);
     expect(loved, greaterThan(80));
   }, timeout: const Timeout(Duration(minutes: 10)));

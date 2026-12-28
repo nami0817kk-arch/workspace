@@ -58,7 +58,7 @@
 - `lib/cast.dart` … 近くで映る人の絵（`Figure`。息・まばたき・表情）と、主人公の立つ場面（`heroAt`）、全面の絵の寄り（`Push`）。後ろの景色は 3D で、`bare` を付けると人を消してぼかす。絵があるのは主人公（15歳から）・ミラ・ユナ・ノアだけで、`painted` が偽の人は 3D のまま。**人を足すときは絵をユーザーに見てもらってから**。切り抜きと表情は `python tool/cast/cast.py 出力フォルダ 確認画像`（顔の場所の数字も出る）。主人公の絵8種（`ui.dart` の `dyed`）は、`art` と `Figure.hero` が服とラケットの重ね絵 `kit_*` に `kitLook` の色を掛けて重ねる。重ね絵は `python tool/cast/kit.py 出力フォルダ 確認画像.png` で作る。主人公の姿は `heroPoses`（立つ・好調・4大大会の前・優勝のあと）×年ごろ（`heroAge`。24歳から2、33歳から3）で、選ぶのは `heroAt`。沈んだ姿（slump）だけは年ごろで分けていない。元の絵は `tool/cast/pose/`（Cloudflare の FLUX で緑の背景に描いたもの）、切り抜き・まばたき・重ね絵は `python tool/cast/pose.py 出力フォルダ` で一度に作る（まぶたの場所の数字も出る）。枚数が多いので起動のときには読まず、いまの性別と年ごろの分だけを読む（`heroNow`）
 - `assets/art/` … Gemini の絵（文字やロゴが混じっていないことを見てから入れる）。足したら `ui.dart` の `artNames` にも書く
 - `assets/fonts/` … Noto Sans JP（OFL）を使う字だけに削ったもの。**文を足したら `PYTHONUTF8=1 python tool/make_fonts.py`**（忘れると `test/font_test.dart` が落ちる）
-- 保存は進むたびに `SharedPreferences` の `season` へ。試合の途中は保存しない（その試合の前に戻る）
+- 保存は進むたびに `SharedPreferences` の `season` へ。試合の途中は、乱数の種と決めたこと（`Season.live`）を保存し、同じ試合を計算し直して最後に決めた所から続ける（`TennisMatch.replay`。計算を変えた版では合わないことがあり、そのときは試合の始めから）
 
 ## 決まり（変えるときはユーザーに聞く）
 

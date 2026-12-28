@@ -84,7 +84,7 @@ class _MatchScreenState extends State<MatchScreen> {
       'top': top,
       'ritual': ?widget.ritual,
     });
-    if (mounted) _bench();
+    if (mounted) _m.bench ? _bench() : _run();
   }
 
   @override

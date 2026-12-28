@@ -328,6 +328,27 @@ void main() {
     }
   });
 
+  test('試合の途中で閉じても、最後に決めた所から同じ試合が続く', () {
+    final s = Season(heroes.first, random: Random(3));
+    var stopped = 0;
+    playYear(s, careful, (m) {
+      // 決めるたびに、保存から作り直した試合と見比べる
+      if (m.moves.isNotEmpty) {
+        final again = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).newMatch();
+        expect(again.moves, m.moves);
+        for (var p = again.drawPoint(); p != null; p = again.drawPoint()) {
+          again.settle(p);
+        }
+        expect((again.scoreText, again.pointText, again.foePlan, again.bench), (m.scoreText, m.pointText, m.foePlan, m.bench));
+        expect(again.fatigue, closeTo(m.fatigue, 1e-9));
+        stopped++;
+      }
+      return best(m);
+    });
+    expect(stopped, greaterThan(10));
+    expect(s.live, isNull);
+  });
+
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
     for (var i = 0; i < calendar.length; i++) {
       for (final e in Effort.values) {

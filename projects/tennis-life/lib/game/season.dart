@@ -352,6 +352,7 @@ class Season {
     results = [for (final r in j['results'] as List) ((r as List)[0] as int, r[1] as int)];
     known = {for (final e in (j['known'] as Map).entries) int.parse(e.key as String): {for (final h in _ints(e.value)) Habit.values[h]}};
     notes = {for (final e in (j['notes'] as Map? ?? const {}).entries) int.parse(e.key as String): (Scheme.values[(e.value as List)[0] as int], e.value[1] as int, e.value[2] as int)};
+    if (j['live'] case [final int seed, final List moves]) live = (seed, [for (final v in moves) _ints(v)]);
     if (j['noaSaw'] case final int i) noaSaw = Scheme.values[i];
     met = {for (final e in (j['met'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as int)};
     firsts = {for (final n in j['firsts'] as List) First.values.byName(n as String)};
@@ -534,6 +535,7 @@ class Season {
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
+        if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
         'met': {for (final e in met.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'firsts': [for (final f in firsts) f.name],
         'cards': [for (final c in cards) [_pair(c.title), _pair(c.text), _pair(c.headline)]],
@@ -1693,10 +1695,23 @@ class Season {
       final hidden = foe.habits.where((h) => !seen.contains(h)).firstOrNull;
       if (hidden != null) seen.add(hidden);
     }
-    return _match(foe, known: seen);
+    // 途中でアプリが閉じても、最後に決めた所から続けられるようにする
+    final seed = live?.$1 ?? _rng.nextInt(1 << 30);
+    TennisMatch fresh() => _match(foe, known: seen, random: Random(seed));
+    var m = fresh();
+    try {
+      m.replay(live?.$2 ?? const []);
+    } on StateError {
+      m = fresh();
+    }
+    live = (seed, m.moves);
+    return m;
   }
 
-  TennisMatch _match(Opponent foe, {Set<Habit> known = const {}}) {
+  /// いま戦っている試合の、乱数の種と決めたこと。
+  (int, List<List<int>>)? live;
+
+  TennisMatch _match(Opponent foe, {Set<Habit> known = const {}, Random? random}) {
     final r = run, guard = care == Care.guard ? pain : null;
     final mine = guard == null && !growing
         ? hero
@@ -1708,7 +1723,7 @@ class Season {
     return TennisMatch(
       mine,
       foe,
-      random: _rng,
+      random: random ?? _rng,
       fatigue: _matchFatigue,
       trait: r?.event.trait,
       form: form,
@@ -1763,6 +1778,7 @@ class Season {
 
   void _record(TennisMatch m, {required bool auto}) {
     final r = run!, won = m.winner == Side.me, foe = m.opponent, title = r.event.title;
+    live = null;
     final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null);
     r.played.add(match);
     known[foe.id] = {...knownHabits, ...m.known};

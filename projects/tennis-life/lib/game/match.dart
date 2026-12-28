@@ -134,6 +134,34 @@ class TennisMatch {
   /// 相手が覚えて備えてきた、こちらの組み立て。
   final Scheme? studied;
 
+  /// 決めたことの記録（[種類, それまでの点の数, 中身…]）。同じ種の乱数で [replay] すると、同じ試合になる。
+  List<List<int>> moves = [];
+
+  /// 決めるたびに呼ぶ。ここで保存する。
+  void Function()? onMove;
+
+  void _note(List<int> v) {
+    moves.add(v);
+    onMove?.call();
+  }
+
+  /// 途中まで進めた試合を、最後に決めた所まで戻す。合わない記録なら StateError。
+  void replay(List<List<int>> log) {
+    for (final v in log) {
+      while (_points < v[1]) {
+        final p = drawPoint();
+        if (p == null) throw StateError('記録と合わない');
+        settle(p);
+      }
+      if (v[0] == 0) {
+        sit(Tactic(scheme: Scheme.values[v[2]], aim: Target.values[v[3]], serve: v[4], ret: v[5]));
+      } else {
+        if (moment == null) drawPoint();
+        settle(drawKey(go: v[2] == 1));
+      }
+    }
+  }
+
   final Player hero;
   final Opponent opponent;
   final Random _rng;
@@ -347,6 +375,7 @@ class TennisMatch {
     my = t;
     bench = false;
     if (moment case final k?) moment = Moment(k.title, _shotNow());
+    _note([0, _points, t.scheme.index, t.aim.index, t.serve, t.ret]);
   }
 
   /// 次の1点を決める。スコアは [settle] まで動かない。ベンチか大事な1点で止まっていれば null。
@@ -370,6 +399,7 @@ class TennisMatch {
   Point drawKey({required bool go}) {
     final m = moment;
     if (m == null || go && m.shot == null) throw StateError('大事な1点ではない');
+    _note([1, _points, go ? 1 : 0]);
     final won = _rng.nextDouble() < _chance(go: go), serving = server == Side.me;
     final cause = go ? (Why.go, 0.0, null) : _cause(won);
     return Point(server, advantage, won, cause.$1, _textOf(cause, won),
@@ -491,7 +521,7 @@ class TennisMatch {
     bench = false;
     // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
     final own = skills.fold(0, (a, k) => a + k.step) * .0002 +
-        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .003, Style.allRound => .003 };
+        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .0045, Style.allRound => .003 };
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
@@ -506,7 +536,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0185;
+  static const _par = .0197;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
