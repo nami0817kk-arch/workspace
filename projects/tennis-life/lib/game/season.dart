@@ -1966,7 +1966,10 @@ class Season {
   List<Say> reasonsFor(Event e) {
     final wall = this.wall, tier = e.tier, overall = hero.overall - _lift;
     bool suits(Style s) => s.on(e.surface) + (e.trait?.on(s) ?? 0) > 0;
-    final shot = [for (final k in skills) if (suits(k.shot.style)) k.label, for (final x in signatures) if (suits(x.style)) x.label].lastOrNull;
+    final shots = [for (final k in skills) if (suits(k.shot.style)) k.label, for (final x in signatures) if (suits(x.style)) x.label];
+    // 同じ文が続かないように、回ごとに替える
+    final turn = now + (e.far ? 1 : 0), shot = shots.isEmpty ? null : shots[turn % shots.length];
+    Say say(List<Say> from) => from[turn ~/ 2 % from.length];
     return [
       if (e.tier == Tier.teamLocal) const Say('3人で、夏の全国をかける', 'Three of you, playing for nationals'),
       if (e.tier == Tier.teamNation) const Say('この3人で出られる、1年に1度の全国', 'Nationals with these two, once a year'),
@@ -1982,13 +1985,28 @@ class Season {
       if (wildFor(e)) const Say('主催者の推薦で、本戦から出られる', 'Invited straight into the main draw'),
       if (offHelps(e)) off == Off.town ? const Say('冬に、足が覚えたコート', 'Your feet learned this surface last winter') : const Say('町の人が、応援に来る', 'People from your town are coming to cheer'),
       if (_motherComes(e)) const Say('母が見に来てくれる', 'Mom is coming to watch'),
-      if (shot != null) Say('「${shot.ja}」が生きるコート', 'A court made for "${shot.en}"'),
+      if (shot != null)
+        say([
+          Say('「${shot.ja}」が生きるコート', 'A court made for "${shot.en}"'),
+          Say('このコートで「${shot.ja}」を試したい', 'A place to try "${shot.en}"'),
+          Say('「${shot.ja}」が、いつもより効く', '"${shot.en}" bites harder here'),
+        ]),
       if (tier.main.first > overall + 3) const Say('1回戦から、格上ばかり', 'Stronger rivals from round one'),
       if (tier.main.last <= overall + 3) const Say('今の力なら、優勝をねらえる', 'You are good enough to win it'),
       if (!junior && e.cost == stops.map((x) => x.cost).reduce(min) && money < 2500) const Say('遠征費がいちばん安い', 'The cheapest trip'),
       if (canEnter(e) && wall != null && wall.gap <= tier.points.last)
         Say('優勝すれば、${wall.label.ja}が見えてくる', 'A title would put ${wall.label.en} in sight'),
-      Say(e.far ? '遠い町で、腕試し' : '近くの町で、腕試し', e.far ? 'A test far from home' : 'A test close to home'),
+      say(e.far
+          ? const [
+              Say('遠い町で、腕試し', 'A test far from home'),
+              Say('まだ見たことのない相手がいる', 'Players you have never seen'),
+              Say('知らない町で、名前を覚えてもらう', 'A new town to learn your name'),
+            ]
+          : const [
+              Say('近くの町で、腕試し', 'A test close to home'),
+              Say('移動が短い。体が楽', 'A short trip, easy on the body'),
+              Say('慣れた空気の中で戦える', 'Air you already know'),
+            ]),
     ].take(2).toList();
   }
 
