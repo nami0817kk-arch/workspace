@@ -21,7 +21,7 @@
   const GEAR = { light: { name: '軽い車輪', ab: ['climb'], cut: .72, text: '登りの区間で速く、脚が減りにくい' }, aero: { name: '風切り車輪', ab: ['flat', 'sprint'], cut: .78, text: '平地とスプリントの区間で速く、脚が減りにくい' }, grip: { name: '太いタイヤ', ab: ['tech', 'stam'], cut: .74, rain: .9, text: '下りと粘りの区間で効く。雨の日は、どこでも少し効く' } };
   /* 日程の、止まった日に起きること。gain=伸び own=チーム練習だけの伸び rest=体力 mood=気持ち（全員） near=仲の深まり */
   const DAY = { camp: { name: '合同練習', good: 1, gain: 1.2, near: 2 }, coach: { name: '先輩が来る', good: 1, own: 1.8 }, bath: { name: '温泉', good: 1, rest: 14 }, gift: { name: '差し入れ', good: 1, mood: 7 }, scout: { name: '下見', good: 1 }, drill: { name: '特訓', good: 1 }, rain: { name: '雨', in: 1.2, out: .75 }, exam: { name: 'テスト前', gain: .75 }, '': { name: 'ふつう' } };
-  const INSIDE = ['tech', 'read'], TEAMK = .4, DUOK = 1.15, REST = .33; // INSIDE=雨の日に向く練習 TEAMK=伸びのうちチーム練習のぶん（残りが個人練習） DUOK=2人組の伸び REST=半月で抜ける疲れの割合
+  const INSIDE = ['tech', 'read'], TEAMK = .4, DUOK = 1.15, REST = .33, HOLD = [1, 1, 1.3, .8]; // INSIDE=雨の日に向く練習 TEAMK=伸びのうちチーム練習のぶん（残りが個人練習） DUOK=2人組の伸び REST=半月で抜ける疲れの割合 HOLD=同じ個人練習の1・2・3か月目からの伸び
   const clamp = (x, a = 0, b = 100) => Math.min(b, Math.max(a, x)), sig = x => 1 / (1 + Math.exp(-x)), pickOf = (rng, a) => a[Math.floor(rng() * a.length)];
   const by = (s, id) => s.team.find(m => m.id === id), pair = (a, b) => [a, b].sort().join('-');
   const ab = (m, k) => (m.base[MIX[k][0]] + m.base[MIX[k][1]]) / 2;
@@ -50,9 +50,11 @@
   const grow1 = (m, b, n) => { m.base[b] = clamp(m.base[b] + n, 0, 99); };
 
   /* ---------- 練習 ---------- */
+  /* その個人練習が、続けて何か月目か（3で打ち止め）。決めたあと（s.set）は m.row がその月の数 */
+  const held = (s, m, k) => k === 'rest' ? 0 : m.last === k && m.row ? Math.min(3, m.row + (s.set ? 0 : 1)) : 1;
   /* 半月ぶんの伸び。team=チーム練習のぶん（全員で同じことをする。仲間の数と2人組は個人練習だけに効く） */
   function gainOf(s, m, k, power, mates, duo, team) {
-    const P = T.PEOPLE[m.id], M = MENU[k], gain = {}, q = 1.38 * (team ? TEAMK : (1 - TEAMK) * (duo ? DUOK : 1) * (1 + .06 * Math.min(3, mates))) * dayRate(s, k, team) * POWER[power].gain * (.85 + m.mood * .003) * (SPEC[s.spec].menu.includes(k) ? 1.2 : 1) * (m.fatigue > 65 ? .65 : 1) * (P.late && s.t >= P.late ? 1.5 : 1) * (m.eager ? 1.35 : 1);
+    const P = T.PEOPLE[m.id], M = MENU[k], gain = {}, q = 1.38 * (team ? TEAMK : (1 - TEAMK) * HOLD[held(s, m, k)] * (duo ? DUOK : 1) * (1 + .06 * Math.min(3, mates))) * dayRate(s, k, team) * POWER[power].gain * (.85 + m.mood * .003) * (SPEC[s.spec].menu.includes(k) ? 1.2 : 1) * (m.fatigue > 65 ? .65 : 1) * (P.late && s.t >= P.late ? 1.5 : 1) * (m.eager ? 1.35 : 1);
     for (const b in M.w) gain[b] = q * M.w[b] * (P.gift.includes(b) ? 1.4 : 1) * clamp((104 - m.base[b]) / 62, .15, 1.15); return gain;
   }
   /* n 日たったあとの疲れ。疲れるほど抜けも速いので、強さごとに決まった所で落ち着く */
@@ -140,7 +142,7 @@
     s.power = power; s.set = 1; s.lead = null; const star = (p, id, type, x) => { if (!s.lead || p > s.lead.p) s.lead = { p, id, type, ...x }; };
     for (const m of s.team) {
       const k = m.menu = MENU[plan[m.id]] ? plan[m.id] : 'rest'; if (m.hurt) continue;
-      m.row = m.last === k ? (m.row || 1) + 1 : 1; m.last = k; if (k === 'rest') continue; m.prev = k; if (T.PEOPLE[m.id].likes.includes(k)) lift(m, 'mood', 2); else if (m.row > 2) lift(m, 'mood', -3);
+      if (k === 'rest') { if (m.row > 1) m.row = 0; continue; } m.row = m.last === k ? (m.row || 0) + 1 : 1; m.last = k; m.prev = k; if (T.PEOPLE[m.id].likes.includes(k)) lift(m, 'mood', 2); else if (m.row > 2) lift(m, 'mood', -3);
     }
     for (const c of s.cards.slice()) {
       const m = by(s, c.id), ok = answers(s, c, plan);
@@ -184,9 +186,11 @@
     const b0 = pr && bond(s, ...pr);
     for (const k in out.same) if (k !== 'rest') out.same[k].forEach((a, i) => out.same[k].slice(i + 1).forEach(b => near(s, a, b, (pr?.includes(a) && pr.includes(b) ? 10 : 2) * f + (DAY[s.day.d].near || 0))));
     if (pr && b0 < DUO && bond(s, ...pr) >= DUO) star(7.5, pr[0], 'duo', { with: pr[1] });
+    for (const m of s.team) { const k = work(m); if (k !== 'rest' && step(ab(m, k)) > step(was[m.id][k])) { lift(m, 'mood', 6); star(7.2, m.id, 'up', { k }); } } // ねらった力の文字が上がった
     for (const m of s.team) { const k = best(m); if (step(ab(m, k)) > step(was[m.id][k])) star(7, m.id, 'up', { k }); if (m.known && stars(m) > st0[m.id]) star(8, m.id, 'rank'); }
     if (due(s)) for (const m of s.team) { m.eager = 0; if (m.hurt && !--m.hurt) { out.up.push({ id: m.id, back: 1 }); star(3, m.id, 'back'); } }
     if (out.star) { const x = out.star, m = by(s, x.id); x.k ??= best(m); x.from = was[x.id][x.k]; x.to = ab(m, x.k); }
+    out.aim = Object.fromEntries(s.team.map(m => { const k = work(m); return [m.id, k === 'rest' ? [k] : [k, was[m.id][k], ab(m, k)]]; })); // ねらった力の、前と後
     return out;
   }
   /* 半月の終わりに来たか（大会や出来事は、ここで起きる） */
@@ -405,5 +409,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { stopOf, shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, STRIKE, struck, strike, duo, lookEnd, shoot, finish, next, low };
+  return { held, stopOf, shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, STRIKE, struck, strike, duo, lookEnd, shoot, finish, next, low };
 });
