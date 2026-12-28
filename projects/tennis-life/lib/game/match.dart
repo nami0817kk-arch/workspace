@@ -286,7 +286,7 @@ class TennisMatch {
   /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
     final able = (hero[s.uses[0]] * 2 + hero[s.uses[1]]) / 3 - hero.overall;
-    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03) + (polished.contains(s) ? .015 : 0);
+    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03) + (polished.contains(s) ? .005 : 0);
   }
 
   /// 次の1点を取る割合。
