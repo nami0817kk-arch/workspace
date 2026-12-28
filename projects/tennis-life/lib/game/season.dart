@@ -1282,7 +1282,7 @@ class Season {
 
   /// 子どもの体は、伸びているときと重いときに追い込んでも、身につかない。
   bool get tooYoung => junior && (growing || load.index >= Load.heavy.index);
-  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -3 : e == Effort.hard && drilled ? 0 : e.gain;
+  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -4 : e == Effort.hard && drilled ? 0 : e.gain;
 
   bool talentKnown(Ability a) => insight[a.index] >= insightNeeded;
 

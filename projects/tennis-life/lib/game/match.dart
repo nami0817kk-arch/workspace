@@ -394,8 +394,17 @@ class TennisMatch {
     return best;
   }
 
-  Say _textOf((Why, double, Object?) c, bool won) => reasonOf(c.$1, won,
-      serving: server == Side.me, my: my, foe: foePlan, habit: c.$1 == Why.habit ? c.$3! as Habit : null, skill: c.$1 == Why.skill ? c.$3! as Skill : null, turn: _points);
+  /// 直前までの4点と同じ言い方は、なるべく避ける。
+  final List<String> _said = [];
+  Say _textOf((Why, double, Object?) c, bool won) {
+    Say at(int turn) => reasonOf(c.$1, won,
+        serving: server == Side.me, my: my, foe: foePlan, habit: c.$1 == Why.habit ? c.$3! as Habit : null, skill: c.$1 == Why.skill ? c.$3! as Skill : null, turn: turn);
+    final from = _rng.nextInt(12), all = [for (var i = 0; i < 4; i++) at(from + i)];
+    final text = all.reduce((a, b) => _said.lastIndexOf(b.ja) < _said.lastIndexOf(a.ja) ? b : a);
+    _said.add(text.ja);
+    if (_said.length > 4) _said.removeAt(0);
+    return text;
+  }
 
   /// 見せ終えた1点を得点に入れ、相手の動きの変化などを返す。
   List<Say> settle(Point p) {
@@ -497,7 +506,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .021;
+  static const _par = .0185;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
@@ -556,11 +565,14 @@ class TennisMatch {
                     Say('サーブが決まり、危なげなく取った。', 'The serve clicks. An easy hold.'),
                     Say('先に攻めて、サービスゲームを守った。', 'You strike first and hold serve.'),
                     Say('相手のリターンが浅い。落ち着いて取った。', 'Their returns land short. You hold calmly.'),
+                    Say('ほとんど走らずに、取りきった。', 'You hold, and barely had to run.'),
+                    Say('大事な所で、1本目が入った。', 'The first serve lands when it matters. You hold.'),
                   ]
             : const [
                 Say('ブレーク。相手の足が止まった。', 'You break. Their legs stopped.'),
                 Say('ブレーク成功。客席がわいた。', 'You break serve and the crowd roars.'),
                 Say('深いリターンで押し込み、ブレーク。', 'Deep returns pin them back. You break.'),
+                Say('ブレーク。相手がラケットを見つめている。', 'You break. They stare at their racket.'),
               ]
         : held
             ? long
@@ -569,10 +581,13 @@ class TennisMatch {
                     Say('相手のサーブが速い。手が出なかった。', 'Their serve is too quick this time.'),
                     Say('相手がすんなり取った。', 'They hold with ease.'),
                     Say('打ち合いで先にミスが出た。', 'You blink first in the rallies.'),
+                    Say('追いかけたが、届かなかった。', 'You chase the game but never catch it.'),
+                    Say('ここは相手がうまかった。', 'Too good this time.'),
                   ]
             : const [
                 Say('ブレークされた。二本目のサーブを狙われた。', 'Broken. They jumped on your second serve.'),
                 Say('ミスが続き、サービスゲームを落とした。', 'Errors pile up and you drop serve.'),
+                Say('ブレークされた。切り替えるしかない。', 'Broken. Nothing to do but reset.'),
               ];
     return pool[_rng.nextInt(pool.length)];
   }

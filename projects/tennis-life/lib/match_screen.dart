@@ -190,6 +190,16 @@ class _MatchScreenState extends State<MatchScreen> {
     _m.winner == null ? _bench() : _check();
   }
 
+  /// 待たれている側の逆へ、ひと押しで替える。
+  void _flip() {
+    _turn++;
+    _timer?.cancel();
+    setState(_settle);
+    if (_m.winner != null || _m.bench || _m.moment != null) return _check();
+    _draft = _m.my.copy(aim: _m.my.aim.other);
+    _sit();
+  }
+
   void _check() {
     if (_m.winner != null) {
       if (!_reported) {
@@ -426,7 +436,10 @@ class _MatchScreenState extends State<MatchScreen> {
         Text(_tacticText(_m.my), style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
         const SizedBox(height: 4),
         Row(children: [
-          Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
+          if (_m.cover == _m.my.aim)
+            Expanded(child: SideButton(tr('${_m.my.aim.other.label}へ替える', 'Go to the ${'${_m.my.aim.other.label}'.toLowerCase()}'), _flip, color: _winColor))
+          else
+            Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
           Expanded(child: SideButton(tr('決めどころへ', 'Next decision'), _skip, color: sunColor)),
         ]),
       ];
