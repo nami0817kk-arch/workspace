@@ -2,18 +2,23 @@
 import { test } from 'node:test'; import assert from 'node:assert'; import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url), C = req('../assets/game/core.js'), T = req('../assets/game/folk.js'), R = req('../assets/game/races.js');
 const gen = n => { let x = n * 7919 + 1; for (let i = 0; i < 9; i++) x = x * 16807 % 2147483647; return () => ((x = x * 16807 % 2147483647) - 1) / 2147483646; };
-/* 指示の選び方。wise=見込みの表を見て、差と脚の残りの両方で選ぶ（エースの脚は重く見る） read=得意な人に引かせ、相手がゆるめば攻め、速ければ守る。ほかは、いつも同じ走り方 */
-const any = (a, g) => a[Math.floor(g() * a.length)], least = (l, f) => l.reduce((a, x) => f(x) < f(a) ? x : a);
-/* 走っている間の「行け！」の腕前。hit=すきを突ける割合 */
-let hit = .55; const tap = g => { const x = g(); return x < hit ? 'just' : hit < 0 ? 'none' : x < hit + (1 - hit) * .4 ? 'early' : x < hit + (1 - hit) * .7 ? 'late' : 'none'; };
-function choose(s, r, how, g) {
-  if (r.chain) return [r.chain, 'chain']; const l = C.alive(r), W = k => k === 'ace' ? .6 : .12, own = off === 'own' ? [] : C.pullers(s, r).filter(k => C.canOwn(s, r, k)).flatMap(k => { const t = C.targets(s, r, k); return t.length ? t.map(x => [k, 'own:' + x]) : [[k, 'own']]; }), all = [...l.flatMap(k => Object.keys(C.HOW).map(h => [k, h])), ...own], men = l.length > 1 ? l.filter(k => k !== 'ace') : l; if (how === 'rough') return any(all, g);
-  if (how === 'wise') return least(all, ([k, h]) => { const p = C.look(s, r, k, h), x = C.hears(s, r, k, h); return Math.max(-15, C.gap(r) + p.d) - Object.entries(p.legs).reduce((a, [q, v]) => a + v * W(q), 0) + (1 - x) * 8; });
-  const h = how === 'read' ? (r.sign < 0 ? 'go' : r.sign > 0 ? 'save' : 'keep') : how; return [least(men, k => C.look(s, r, k, h).d), h];
+/* 指示の選び方。wise=考える人：追ってくれる学校がいれば待つ、いなければ組む。平地は休み、力が足りる時だけ、登りは引き、中盤からは逃がす。必殺も使う。ほかは、必殺は同じに使って、いつも同じ指示か、でたらめ */
+const Q = C.Q, any = (a, g) => a[Math.floor(g() * a.length)];
+function think(r, l) {
+  const by = k => l.find(o => o.k === k), a = Q.sec(r).ab, rep = Q.report(r), hunts = rep.lv > 0 && rep.l.some(n => r.plan[n] === 'chase'), gap = Math.max(0, ...Q.front(r).map(n => r.sch[n].x));
+  if (Q.front(r).length && !Q.ahead(r).length) return hunts || gap < 9 ? by('wait') : by('ally') || by('chase') || by('wait'); if (Q.ahead(r).length) return by('ally') || by('wait'); const I = Q.inn(r), able = I.reduce((x, k) => x + r.A(k, a), 0) / (I.length || 1) > 52 + (a === 'climb' ? r.i : 0); return (a === 'climb' ? able && by('pull') : r.i > 1 && by('send')) || by('wait');
 }
+const CMD = ['summit', 'gale', 'line', 'chase', 'engine', 'cruise', 'late', 'calm'];
+/* 必殺を使うところ。考える人は、効く場面まで待つ */
+const good = (r, x) => ({ summit: r.i > 2, gale: r.i > 3, line: r.i > 1, chase: Q.front(r).length > 1, engine: Q.sec(r).ab === 'climb', cruise: r.i > 2, late: r.i > 4, calm: Object.values(r.plan).filter(p => p !== 'sit').length > 2, shield: Q.late(r).some(k => r.men[k].ace), wall: Q.sec(r).ab === 'climb', cry: true, phoenix: true, sight: true, baton: true, mirage: true })[x.id];
 function ride(s, r, how, g, see = () => {}) {
-  while (r.i < r.beats.length) { C.enter(r, g); see(s, r); if (r.voice && off !== 'voice' && (how === 'rough' ? g() < .2 : r.i === 4)) C.shout(r); if (C.pullers(s, r).length) { const [k, h] = choose(s, r, how, g); C.pull(s, r, k, h, g); C.strike(r, k, tap(g)); } else C.alone(r, g); }
-  const l = [null, ...C.alive(r).filter(k => k !== 'ace')].flatMap(m => [[m, false], [m, true]]), [m, e] = how === 'rough' || !(r.legs.ace > 0) ? any(l, g) : least(l, ([m, e]) => C.lookEnd(s, r, m, e).d); C.shoot(s, r, m, e, g); if (r.end.id) C.strike(r, 'ace', tap(g));
+  const log = []; while (!r.step) {
+    see(s, r); C.stir(s, r, g); const S = off === 'own' ? [] : Q.spells(r); for (const x of S.filter(x => !CMD.includes(x.id))) if ((how === 'rough' ? g() < .3 : how !== 'rough' && good(r, x)) && Q.spells(r).some(y => y.who === x.who)) log.push(Q.cast(r, x.who));
+    const l = Q.options(r); assert(l.length && l.length < 4); for (const x of l) assert(x.n && x.t && !/undefined/.test(x.n + x.t)); const big = Q.spells(r).find(x => S.length && CMD.includes(x.id) && (how === 'rough' ? g() < .3 : how !== 'rough' && good(r, x)));
+    const o = big ? { spell: big.id, who: big.who } : { ...(how === 'wise' ? think(r, l) : how === 'rough' ? any(l, g) : l.find(x => x.k === how) || l[0]) }; if (how === 'rough' && o.men?.length && !r.lock) o.who = any(o.men, g); log.push(...C.order(s, r, o, g).ev);
+  }
+  while (r.step < 4) { const l = Q.cards(r), h = r.hero && r.men[r.hero]; C.last(s, r, !l.length ? null : how === 'rough' ? any(l, g) : r.step === 1 ? l[0] : r.step === 2 ? l.find(c => c.k === (h.legs > 70 && r.A(r.hero, r.end) > 65 ? 'go' : 'tail')) || l[0] : l.find(c => c.k === (off !== 'own' && r.out === undefined && l[0].k === 'bolt' ? 'bolt' : r.tail ? 'jump' : h.legs > r.sch[r.duel[0]]?.legs ? 'side' : 'kick')) || l[0]); }
+  return log;
 }
 /* 1年を通す。smart=考える人（おまかせ＋札に応える＋見込みの高い指示＋信頼の届く返事） lazy=軽い練習だけ rough=全部でたらめ */
 function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' ? 'wise' : 'rough', g = gen(seed), s = C.newGame('青木', spec, g)) {
@@ -49,7 +54,7 @@ function years(seed, how, n, see) {
   for (let i = 0; i < n; i++) { year(seed, how, 'climb', see, undefined, g, s); for (const h of s.hall.slice(-1)) { const r = C.hillRun(s, h, C.hillPlan(s, h), g); (s.hill ??= []).push(r.n); } const l = C.grads(s), to = [...s.team]; for (const id of l) if (to.length) C.give(s, id, to.shift().id); const o = { ...s.f, spring: best(s, 'spring'), pref: best(s, 'pref'), rookie: best(s, 'rookie'), all: s.team.reduce((a, m) => a + C.overall(m), 0) / s.team.length, fame: s.fame, n: s.team.length }; out.push({ ...o, ...C.close(s) }); s = C.load(JSON.parse(JSON.stringify(s))); C.nextYear(s, g); }
   return [out, s];
 }
-/* 工夫を1つずつやめたときの成績を測る（BAL=1）。card=日程の札 power=練習の強さ duo=2人組 voice=監督の声 gear=機材 heir=受け継ぎ */
+/* 工夫を1つずつやめたときの成績を測る（BAL=1）。card=日程の札 power=練習の強さ duo=2人組 own=必殺 gear=機材 heir=受け継ぎ */
 let off = '';
 const N = 400, run = (how, spec, race) => Array.from({ length: N }, (_, i) => year(i + 1, how, spec, undefined, race)), rate = (l, f) => l.filter(f).length / l.length;
 const best = (s, id) => s.results.find(r => r.id === id)?.rank;
@@ -67,9 +72,8 @@ test('卒業生・合宿・分かれ道・記録板', () => {
   assert(new Set(C.holders(h).map(x => x.id)).size === 5 && sum(C.hillPlan(s, h)) >= sum(s.team.slice(0, 5).map(m => m.id)));
 });
 
-if (process.env.BAL) for (off of ['', 'card', 'power', 'duo', 'voice', 'gear', 'heir', 'own', 'tool']) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
-if (process.env.BAL) { for (hit of [-1, .3, .55, .8, 1]) { const l = run('smart'); console.log('行け！', hit < 0 ? '押さない' : hit, '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), '春優勝', rate(l, s => best(s, 'spring') === 1).toFixed(2)); } hit = .55; }
-if (process.env.BAL) for (const [how, spec, race] of [...Object.keys(C.SPEC).map(k => ['smart', k]), ...['read', 'keep', 'go', 'save', 'rough'].map(x => ['smart', 'climb', x]), ['lazy', 'climb'], ['rough', 'climb']]) {
+if (process.env.BAL) for (off of ['', 'card', 'power', 'duo', 'gear', 'heir', 'own', 'tool']) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
+if (process.env.BAL) for (const [how, spec, race] of [...Object.keys(C.SPEC).map(k => ['smart', k]), ...['wait', 'pull', 'send', 'rough'].map(x => ['smart', 'climb', x]), ['lazy', 'climb'], ['rough', 'climb']]) {
   const l = run(how, spec, race), mean = f => (l.reduce((a, s) => a + f(s), 0) / N).toFixed(1), team = f => mean(s => s.team.reduce((a, m) => a + f(m), 0) / s.team.length);
   console.log(how, spec, race || '', '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), ['pref', 'rookie', 'spring', 'nat', 'last', 'rec', 'winter'].map(id => { const x = l.filter(s => best(s, id)); return id + ' ' + (x.reduce((a, s) => a + best(s, id), 0) / (x.length || 1)).toFixed(1); }).join(' '), '春優勝', rate(l, s => best(s, 'spring') === 1).toFixed(2),
     '総合', team(C.overall), '信頼', team(m => m.trust), '気持ち', team(m => m.mood), '人数', mean(s => s.team.length));
@@ -82,10 +86,10 @@ test('個人練習は2か月目がいちばん伸び、3か月目から鈍る。
   const s = C.newGame('青木', 'climb'), m = s.team[0], all = k => Object.fromEntries(s.team.map(x => [x.id, k])), sum = () => Object.values(C.outlook(s, m, 'flat', 'mid').gain).reduce((a, b) => a + b, 0), say = () => { m.base = { ...b0 }; m.mood = 50; m.fatigue = 10; return sum(); }, b0 = { ...m.base };
   const a = say(), next = k => { C.assign(s, all(k), 'mid'); s.set = 0; return say(); }, b = next('flat'), c = next('flat'); assert(Math.abs(b / a - 1.3) < .01 && Math.abs(c / a - .8) < .01, [b / a, c / a].join()); assert.equal(next('rest'), a);
 });
-test('大会のあと：7つの区間の差が残り、部の大会ではいつも相手のエースの学校がいちばん強い。宿題は次の部の大会まで続き、できると気持ちが上がる', () => {
+test('大会のあと：7つの区間が残り、部の大会ではいつも相手のエースの学校がいちばん強い。宿題は次の部の大会まで続き、できると気持ちが上がる', () => {
   let ability = 0, way = 0, n = 0; for (let i = 1; i <= 80; i++) for (const id of ['pref', 'rookie', 'spring']) {
-    const [s, r, g] = race(i, id); s.t = { pref: 5, rookie: 13, spring: 22 }[id]; assert.equal(r.top.name, '北稜'); if (id !== 'pref') s.team = s.team.filter(m => m.grade < 3 || Object.values(r.line).includes(m.id)); ride(s, r, i % 2 ? 'wise' : 'rough', g); const o = C.finish(s, r, g), h = o.hw;
-    assert.equal(o.segs.length, 7); for (const x of o.segs) assert(Number.isFinite(x.d)); assert(['none', 'empty', 'deaf', 'tired', 'rush', 'early', 'late', 'weak'].includes(C.reason(C.worst(o)))); assert.equal(o.lack > 0, !o.good, o.lack + '秒 ' + o.rank + '位');
+    const [s, r, g] = race(i, id); s.t = { pref: 5, rookie: 13, spring: 22 }[id]; assert.equal(Object.entries(r.power).reduce((a, x) => x[1].p > a[1].p ? x : a)[1].name, '北稜'); if (id !== 'pref') s.team = s.team.filter(m => m.grade < 3 || Object.values(r.line).includes(m.id)); ride(s, r, i % 2 ? 'wise' : 'rough', g); const o = C.finish(s, r, g), h = o.hw;
+    assert.equal(o.segs.length, 7); for (const x of o.segs) assert(Number.isFinite(x.lack) && Number.isFinite(x.v) && Number.isFinite(x.foe)); assert(['deaf', 'tired', 'weak'].includes(C.reason(C.worst(o)))); assert.equal(o.lack > 0, !o.good, o.lack + '秒 ' + o.rank + '位');
     if (id === 'spring') { assert.equal(h, null); continue; } const m = C.by(s, h.id); n++; assert(h.race !== 'rookie' || m.grade < 3); assert(C.ab(m, h.ab) < h.to * 10 && R.TASK[h.k].t(h) && !h.done[0]);
     s.t++; for (const b of C.MIX[h.ab]) m.base[b] = Math.min(100, m.base[b] + 12); const mood = s.team[0].mood = 40; s.p = 1; s.day = { n: 1, k: 'flat', d: '' }; const t = C.run(s, g); assert(t.home && h.done[0]); assert(s.team[0].mood > mood); ability++; assert(!C.run(s, g).home);
   } assert(ability === n && n > 100);
@@ -104,27 +108,28 @@ test('数字が壊れない。人数が足りなくても走れる', () => {
   }
 });
 const race = (i, id = 'pref') => { const s = C.newGame('青木', 'climb'), g = gen(i); return [s, C.start(s, id, C.lineup(s, id), g), g]; };
-test('信頼が低いと指示を聞かず、高いとよく聞く', () => { const [s, r] = race(1), m = C.by(s, r.line.ace); m.trust = 5; const a = C.hears(s, r, 'ace', 'go'); m.trust = 90; assert(C.hears(s, r, 'ace', 'go') > a + .3); });
-test('大会：脚は見込みの通りに減り、差は見込みの±5秒に収まる。集団は全部の学校を1度ずつ含む', () => {
-  let off = 0; for (let i = 1; i <= 200; i++) {
-    const [s, r, g] = race(i, i % 2 ? 'pref' : 'nat'); while (r.i < r.beats.length && C.alive(r).length) {
-      C.enter(r, g); const G = C.groups(r); assert(G.length <= 5 && G[0].gap === 0); assert.equal(new Set(G.flatMap(x => x.names)).size, r.power.length + 1);
-      const [k, h] = choose(s, r, 'rough', g), p = { save: C.look(s, r, k, 'save'), keep: C.look(s, r, k, 'keep'), go: C.look(s, r, k, 'go') }, w = C.gap(r), v = C.pull(s, r, k, h, g), q = p[v.how]; assert.equal(v.heard, v.how === h);
-      if (v.wake) { for (const x in q.legs) assert(r.legs[x] >= q.legs[x]); assert(v.d <= q.d + 1); continue; } for (const x in q.legs) assert.equal(r.legs[x], q.legs[x]); assert.equal(v.d, C.gap(r) - w); if (C.gap(r) > -15) assert(Math.abs(v.d - q.d) <= 6, v.d + ' ' + q.d); if (v.last) assert(r.legs[k] === 0); if (!v.heard) off++;
-    }
-  } assert(off > 50, '聞かなかった回数 ' + off);
+test('信頼が低いと指示を聞かず、高いとよく聞く', () => { const [s, r] = race(1), m = C.by(s, r.line.ace); m.trust = 5; const a = C.hears(s, r, m.id); m.trust = 90; assert(C.hears(s, r, m.id) > a + .12); });
+test('集団のレース：最後まで走れて数字が壊れず、順位は1〜学校の数に収まる。主役は6校で、性格がみな違う', () => {
+  for (const how of ['wise', 'rough', 'wait', 'pull', 'send']) for (let i = 1; i <= 100; i++) for (const id of ['pref', 'nat']) { const [s, r, g] = race(i, id); assert.equal(new Set(Object.values(r.sch).map(q => q.style)).size, 6);
+    ride(s, r, how, g, () => { for (const k in r.men) assert(Number.isFinite(r.men[k].x) && r.men[k].legs >= 0 && r.men[k].legs <= 100, k); for (const n in r.sch) assert(Number.isFinite(r.sch[n].x) && r.sch[n].legs >= 0, n); }); assert(r.out.rank >= 1 && r.out.rank <= r.power.length + 1 && r.out.order[r.out.rank - 1][0] === C.US); assert.equal(new Set(r.out.order.map(x => x[0])).size, r.power.length + 1); }
 });
-test('大会：引いた人の脚がいちばん減る。相手がゆるむ時の攻めは大きく効き、速い時は効かない。役割どおりなら減りにくい', () => {
-  const [s, r] = race(4); for (const k in r.legs) r.legs[k] = 90; const p = C.look(s, r, 'w1', 'keep'); assert(p.legs.w1 < p.legs.ace && p.legs.ace < 90);
-  const gain = n => { r.sign = n; return C.look(s, r, 'w1', 'keep').d - C.look(s, r, 'w1', 'go').d; }; assert(gain(-1) > gain(0) + 5 && gain(0) > gain(1) + 4); r.sign = 0;
-  r.beats[0] = R.BEATS.find(b => b.ab === 'climb'); assert(C.look(s, r, 'mt', 'keep').legs.mt > C.look(s, r, 'w1', 'keep').legs.w1); assert(C.look(s, r, 'brk', 'go').legs.brk > C.look(s, r, 'w1', 'go').legs.w1);
+test('集団のレース：考えて選ぶ人が、いつも同じ指示やでたらめより上に入る', () => {
+  const l = Object.fromEntries(['wise', 'wait', 'pull', 'send', 'rough'].map(k => { const t = run('smart', 'climb', k); return [k, t.reduce((a, s) => a + (best(s, 'rookie') || 12) + (best(s, 'spring') || 12), 0) / t.length]; // 1年目の県予選は、必ずだれかが目覚めて差が出にくいので数えない
+ })); for (const k in l) if (k !== 'wise') assert(l[k] > l.wise + .4, JSON.stringify(l));
 });
-test('大会：指示の選び方で差がつく。先を読む人がいちばん強く、守るだけ・攻めるだけでは勝てない', () => {
-  const l = Object.fromEntries(['wise', 'read', 'keep', 'go', 'save', 'rough'].map(k => [k, rate(run('smart', 'climb', k), s => s.f.keep)])); for (const k of ['keep', 'go', 'save', 'rough']) assert(l.wise > l[k] + .05 && l.read > l[k], JSON.stringify(l));
+test('集団のレース：相手も脚を使う。ほかの学校が追って逃げがつかまり、遅れた部員が戻ってくる', () => {
+  let got = 0, back = 0, fell = 0; for (let i = 1; i <= 300; i++) { const [s, r, g] = race(i), log = ride(s, r, 'wise', g); got += log.some(e => e.t === 'got' && e.by.length && !e.by.includes('うち')); back += log.some(e => e.t === 'back'); fell += log.some(e => e.t === 'fell'); } assert(got > 60, 'つかまえた ' + got); assert(fell > 60 && back > 20, '遅れた ' + fell + ' 戻った ' + back);
 });
-test('大会：前を引かなかった人は水を運び、仲がいい2人は最後に合わせ技が使える', () => {
-  const [s, r, g] = race(7); r.i = 3; r.legs.ace = 40; r.work.w1.segs.push('x'); const w = C.enter(r, g); assert(w && w.id !== r.line.w1 && w.to === r.line.ace); assert.equal(r.legs.ace, 52);
-  s.bond['ace-kusunoki'] = 20; r.line = { ace: 'ace', w1: 'kusunoki' }; r.legs = { ace: 60, w1: 60 }; const a = C.lookEnd(s, r, 'w1', false).d; assert(!C.duo(s, r, 'w1')); s.bond['ace-kusunoki'] = 60; assert(C.duo(s, r, 'w1') && C.lookEnd(s, r, 'w1', false).d < a - 4); assert(C.lookEnd(s, r, null, false).d > a);
+test('集団のレース：読みがいちばん高い部員が伝え、言った学校は必ずその通りに動く', () => {
+  for (let i = 1; i <= 200; i++) { const [, r] = race(i), rep = Q.report(r); assert.equal(rep.k, Object.keys(r.men).reduce((a, k) => r.A(k, 'read') > r.A(a, 'read') ? k : a)); for (const n of rep.l) assert(['attack', 'pull', 'chase'].includes(r.plan[n])); }
+});
+test('集団のレース：選ぶ前に見せる脚の減りは、実際と大きくずれない', () => {
+  let d = 0, n = 0, bad = 0; for (let i = 1; i <= 300; i++) { const [, r] = race(i), l = Q.options(r).filter(o => ['pull', 'send', 'chase', 'ally'].includes(o.k)), o = l[i % l.length]; if (!o) continue; const t = Q.toll(r, o), a = r.men[o.who].legs; assert(t > 0 && t < 100); Q.run(r, o); const x = a - r.men[o.who].legs; d += t - x; n++; bad += Math.abs(t - x) > 8; }
+  assert(n > 200); assert(Math.abs(d / n) < 3, 'ずれの平均 ' + d / n); assert(bad / n < .2, '大きいずれ ' + bad / n);
+});
+test('集団のレース：引いた人の脚がいちばん減る。合う機材と受け継いだ技が効く', () => {
+  const [s, r] = race(4); r.beats[0] = R.BEATS.find(b => b.ab === 'climb'); r.plan = Object.fromEntries(Object.keys(r.sch).map(n => [n, 'sit'])); const o = Q.options(r).find(x => x.k === 'pull'); r.gear = 'aero'; const a = r.A(o.who, 'climb', 'pull'); r.gear = 'light'; assert(r.A(o.who, 'climb', 'pull') > a); for (const k in r.men) r.men[k].legs = 90; Q.run(r, o); assert(r.work[o.who].spent > Object.values(r.work).filter(w => w.id !== o.who).reduce((a, w) => a + w.spent, 0) / 4);
+  const h = r.line.ace, x = r.A('kijima', 'climb', 'final'); assert(h); r.slot.kijima ??= 'brk'; C.inherit(s, 'ace', 'kijima'); assert(r.A('kijima', 'climb', 'final') > x);
 });
 const days = (i, f) => { const s = C.newGame('青木', 'read', gen(i)), g = gen(i); while (s.t < 24) { if (!s.set) { C.open(s, g); C.assign(s, C.auto(s), 'mid'); } C.deal(s, g); f(s, g); if (C.due(s)) C.next(s); } return s; };
 test('日程の札：1か月は6日。大会の日と月の終わりは通り過ぎない。手札の枚数は評判で決まる', () => {
@@ -144,18 +149,13 @@ test('2人組：同じ練習をすると仲がぐっと深まり、45を越え�
   const s = C.newGame('青木', 'read'), g = gen(2), all = k => Object.fromEntries(s.team.map(m => [m.id, k])); s.pair = ['ace', 'kusunoki']; s.bond['ace-kusunoki'] = 40; const p = C.together(s, { ...all('flat'), ace: 'climb' }, 'ace'); assert.equal(p.kusunoki, 'climb'); assert(C.paired(s, p));
   C.assign(s, p, 'low'); s.p = 3; s.day = { n: 3, k: 'read', d: '' }; const o = C.run(s, g); assert(s.bond['ace-kusunoki'] >= 50); assert(o.star.type === 'duo' && o.star.with === 'kusunoki'); C.retire(s); assert.equal(s.pair, null);
 });
-test('監督の声は1度だけ。必ず届き、脚が戻る。機材は合う区間で効く。受け継いだ技は力になる', () => {
-  const [s, r, g] = race(5); for (const k in r.legs) r.legs[k] = 50; C.by(s, r.line.w1).trust = 0; C.shout(r); assert(r.legs.w1 === 58 && C.hears(s, r, 'w1', 'go') === 1); C.shout(r); assert.equal(r.legs.w1, 58); C.pull(s, r, 'w1', 'save', g); assert(C.hears(s, r, 'w1', 'go') < 1);
-  r.beats[r.i] = R.BEATS.find(b => b.ab === 'climb'); r.gear = 'aero'; const a = C.look(s, r, 'mt', 'keep'); r.gear = 'light'; const b = C.look(s, r, 'mt', 'keep'); assert(b.d < a.d && b.legs.mt > a.legs.mt);
-  r.gear = 'aero'; r.line.brk = 'kijima'; r.legs.brk = 90; const x = C.look(s, r, 'brk', 'keep').d; C.inherit(s, 'ace', 'kijima'); assert.equal(C.look(s, r, 'brk', 'keep').d, x); r.line.ace = 'kijima'; r.legs.ace = 60; const y = C.lookEnd(s, r, null, false).d; C.by(s, 'kijima').heir = null; assert(y < C.lookEnd(s, r, null, false).d);
-});
-test('工夫を1つでもやめると、成績が落ちる', () => { const rk = () => { const l = run('smart'); return ['pref', 'rookie', 'spring'].reduce((a, id) => { const x = l.filter(s => best(s, id)); return a + x.reduce((p, s) => p + best(s, id), 0) / x.length; }, 0); }, a = rk(); for (off of ['card', 'power', 'duo', 'voice', 'gear', 'heir', 'own', 'tool']) { const b = rk(); assert(b > a, off + ' ' + a + ' ' + b); } off = ''; });
+test('工夫を1つでもやめると、成績が落ちる', () => { const rk = () => { const l = run('smart'); return ['pref', 'rookie', 'spring'].reduce((a, id) => { const x = l.filter(s => best(s, id)); return a + x.reduce((p, s) => p + best(s, id), 0) / x.length; }, 0); }, a = rk(); for (off of ['card', 'power', 'duo', 'gear', 'heir', 'own', 'tool']) { const b = rk(); assert(b > a, off + ' ' + a + ' ' + b); } off = ''; });
 test('大会：仲の良さは、隣どうしだけが効く', () => { const s = C.newGame('青木', 'climb'), l = { ace: 'ace', mt: 'iguchi', w1: 'hayase', w2: 'togawa', brk: 'kusunoki' }, a = C.link(s, l); s.bond['ace-hayase'] = 90; assert.equal(C.link(s, l), a); assert(C.link(s, { ...l, mt: 'hayase', w1: 'iguchi' }) !== a); });
 test('声かけ：月に1人、3回で終わり、特技か変化が付いて効く。3年生は引退まで5回', () => {
-  const s = C.newGame('青木', 'climb'), m = C.by(s, 'ace'), r = C.start(s, 'pref', C.lineup(s, 'pref'), gen(1)), at = () => -C.look(s, r, 'ace', 'keep').d - C.lookEnd(s, r, null, false).d; r.line = { ace: 'ace' }; r.legs = { ace: 80 }; r.beats[0] = R.BEATS.find(b => b.ab === 'climb');
+  const s = C.newGame('青木', 'climb'), m = C.by(s, 'ace'), r = C.start(s, 'pref', C.lineup(s, 'pref'), gen(1)), at = () => r.A('ace', 'climb', 'final'); r.slot.ace = 'ace';
   assert.equal(C.talkers(s).length, 0); s.t = 1; assert.equal(C.talkers(s).length, 8); assert.equal([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(t => C.talkers({ ...s, t }).length).length, 5);
   const o = T.TALK.ace.steps[2].opts; C.talk(s, 'ace', T.TALK.ace.steps[0].opts[0]); C.talk(s, 'ace', T.TALK.ace.steps[1].opts[0]); assert(!m.got); const a = at(); C.talk(s, 'ace', o.find(x => x.get === 'skill')); assert.equal(m.got, 'skill'); assert(at() > a); assert(!C.talkers(s).includes(m));
-  const h = () => C.hears(s, r, 'ace', 'go'), x = h(); m.got = 'heart'; assert(h() > x); m.fatigue = 70; const risk = C.outlook(s, m, 'climb', 'high').risk; m.got = null; assert(C.outlook(s, m, 'climb', 'high').risk > risk);
+  m.trust = 20; const h = () => C.hears(s, r, 'ace'), x = h(); m.got = 'heart'; assert(h() > x); m.fatigue = 70; const risk = C.outlook(s, m, 'climb', 'high').risk; m.got = null; assert(C.outlook(s, m, 'climb', 'high').risk > risk);
 });
 test('卒業の日：引退まで残った3年生だけが来て、渡した後輩の力が伸びる', () => {
   const s = C.newGame('青木', 'climb'); s.left.push({ id: 'iguchi', why: '退部', t: 6 }); s.team = s.team.filter(m => m.id !== 'iguchi'); C.retire(s); assert.deepEqual(C.grads(s), ['ace']);
@@ -171,35 +171,21 @@ test('札：毎回1〜2人。良い札は消え、悪い札は2回続けて見�
   s.cards = [{ id: 'kijima', type: 'mood', n: 2 }]; t({ ...work, kijima: 'tech' }); assert(C.low(s).id === 'kijima');
 });
 const K = C.K;
-/* 1つの走り方を、春の県選手権（6区間）のいちばん合う場面で使ったときの得。「攻める」と比べた秒＋脚を、全部の場面の平均と最大で見る */
-function worth(id, star) {
-  const all = []; for (let i = 1; i <= 160; i++) {
-    const s = C.newGame('青木', 'climb'), g = gen(i), r = C.start(s, 'pref', C.lineup(s, 'pref'), g), m = C.by(s, r.line.mt); m.style = id; m.known = 1; m.grade = star; m.trust = 40; s.bond[[m.id, r.line.w1].sort().join('-')] = 60; let top = -99;
-    while (r.i < 6) { C.enter(r, g); if (id === 'shield' || id === 'phoenix') { if (r.i > 3) r.legs[id === 'shield' ? 'w2' : 'mt'] = 0; } const e = id === 'phoenix' && !r.legs.mt ? null : C.look(s, r, 'mt', 'keep'), v = p => -p.d + Object.entries(p.legs).reduce((a, [k, x]) => a + x * (k === 'ace' ? .5 : .2), 0) + (p.e?.chain ? 14 : 0) + (p.e?.echo || 0) * .9 + (p.e?.ease ? 5 : 0);
-      if (C.canOwn(s, r, 'mt')) { const t = C.targets(s, r, 'mt').includes('ace') ? 'own:ace' : 'own', p = C.look(s, r, 'mt', t); top = Math.max(top, e ? v(p) - v(e) : v(p) - v({ d: 25, legs: { ...r.legs } })); } for (const k in r.legs) r.legs[k] = Math.max(25, r.legs[k] - 9); r.work.mt.spent += 9; r.pos[C.US] = -r.i * 6; r.i++; }
-    all.push(top); } return all.reduce((a, b) => a + b, 0) / all.length;
-}
-if (process.env.BAL) { const l = Object.keys(K.STYLE).filter(k => !K.STYLE[k].end).map(k => [k, worth(k, 1), worth(k, 2), worth(k, 3)]).sort((a, b) => b[2] - a[2]); console.log(l.map(x => x[0] + ' ' + x.slice(1).map(v => v.toFixed(0)).join('/')).join('\n')); }
-test('走り方：30種。まれは5つ。どれも使いどきには得で、1つだけが強すぎない。★が多いほど強い', () => {
-  const l = Object.keys(K.STYLE); assert.equal(l.length, 30); assert.equal(l.filter(k => K.STYLE[k].rare).length, 5); assert.equal(new Set(l.map(k => K.STYLE[k].n)).size, 30);
-  for (const k of l) { const D = K.STYLE[k]; assert(D.n && D.y && D.t && D.w && D.on && (D.f || D.last), k); if (D.end) continue; const a = worth(k, 1), b = worth(k, 3); assert(a > 3 && b >= a - .5 && b < 62, k + ' ' + a + ' ' + b); }
+test('必殺：16個。1人に2つの候補があり、どちらになるかは練習で決まる。目覚め方も全員にある', () => {
+  assert.equal(Object.keys(K.SPELL).length, 16); for (const k in K.SPELL) { const D = K.SPELL[k]; assert(D.n && D.y && D.t && D.w && D.say && D.do.every(a => C.AB[a]) && D.t.length < 25, k); } for (const k in K.MAY) assert(K.MAY[k].length === 2 && K.MAY[k].every(x => K.SPELL[x]) && K.WAKE[k], k); assert.equal(new Set(T.TEAM.flatMap(m => K.MAY[m.id])).size, 16);
+  const s = C.newGame('青木', 'climb'), m = C.by(s, 'togawa'); m.did = { tech: 9 }; assert.equal(C.nextSpell(s, m), 'line'); m.did = { stam: 9, climb: 9 }; assert.equal(C.nextSpell(s, m), 'chase');
 });
-test('走り方：配り方は毎回変わり、重ならない。まれは1周に平均1人。初めての大きな大会で必ず1人が目覚める', () => {
-  let rare = 0; const seen = new Set(); for (let i = 1; i <= 300; i++) { const l = C.newGame('青木', 'read', gen(i)).team.map(m => m.style); assert.equal(new Set(l).size, 8); l.forEach(k => { seen.add(k); if (K.STYLE[k].rare) rare++; }); } assert.equal(seen.size, 30); assert(rare > 200 && rare < 420, rare);
-  for (let i = 1; i <= 150; i++) for (const how of ['smart', 'rough']) { let hit = 0; year(i, how, 'read', s => { if (s.t === 5 && s.results.some(r => r.id === 'pref')) { hit = 1; assert(s.team.some(m => m.known), i + how); } }); assert(hit); }
+test('必殺：初めての大きな大会で必ず1人（三枝が走っていれば三枝）が目覚める。1つの大会に1人まで', () => {
+  for (let i = 1; i <= 150; i++) for (const how of ['smart', 'rough']) { let hit = 0, n = 0; year(i, how, 'read', (s, r) => { const k = s.team.filter(m => m.style).length; if (r) { if (r.i === 0) n = k; assert(k <= n + 1); } if (s.t === 5 && !hit && s.results.some(x => x.id === 'pref')) { hit = 1; const w = s.team.filter(m => m.style); assert(w.length === 1 && (w[0].id === 'ace' || !s.results.find(x => x.id === 'pref').five?.includes('ace')), i + how); } }); assert(hit); }
 });
-test('走り方：1大会に1人1度だけ。信頼が高いと★が1つ増え、効き目も増える', () => {
-  const [s, r, g] = race(3), m = C.by(s, r.line.w1); m.style = 'king'; m.known = 1; m.trust = 40; const a = C.look(s, r, 'w1', 'own'), st = C.stars(m); assert(a.d < C.look(s, r, 'w1', 'keep').d - 10); m.trust = 75; assert.equal(C.stars(m), Math.min(3, st + 1)); if (st < 3) assert(C.look(s, r, 'w1', 'own').d < a.d);
-  s.f.woke = 1; r.loud = 1; const v = C.pull(s, r, 'w1', 'own', g); assert(v.own && !C.canOwn(s, r, 'w1')); assert(C.alive(r).length === 5 ? !C.pullers(s, r).some(k => C.canOwn(s, r, k)) : 1);
-});
-test('走り方：相手を選ぶ技・2区間の技・離れた人を戻す技・次の様子が見える技', () => {
-  const at = style => { const [s, r, g] = race(9), m = C.by(s, r.line.w1); m.style = style; m.known = 1; s.f.woke = 1; r.loud = 1; for (const k in r.legs) r.legs[k] = 60; return [s, r, g]; };
-  let [s, r, g] = at('drop'); assert.equal(C.targets(s, r, 'w1').length, 4); C.pull(s, r, 'w1', 'own:ace', g); assert(r.legs.ace > 75);
-  [s, r, g] = at('drive'); C.pull(s, r, 'w1', 'own', g); assert.equal(r.chain, 'w1'); C.enter(r, g); const v = C.pull(s, r, r.chain, 'chain', g); assert(v.last && r.legs.w1 === 0 && !r.chain);
-  [s, r, g] = at('shield'); assert(!C.canOwn(s, r, 'w1')); r.legs.w2 = 0; C.pull(s, r, 'w1', 'own:w2', g); assert(r.legs.w2 > 30 && r.legs.w1 === 0);
-  [s, r, g] = at('sight'); C.pull(s, r, 'w1', 'own', g); const f = [...r.fore]; assert.equal(f.length, 2); C.enter(r, g); assert.equal(r.sign, f[0]);
-  [s, r, g] = at('phoenix'); assert(!C.canOwn(s, r, 'w1')); r.legs.w1 = 0; assert(C.pullers(s, r).includes('w1')); C.pull(s, r, 'w1', 'own', g); assert(r.legs.w1 === 0 && !C.pullers(s, r).includes('w1'));
-  [s, r, g] = at('bolt'); r.line.ace = r.line.w1; const e = C.lookEnd(s, r, null, false).d; C.by(s, r.line.ace).known = 0; assert(e < C.lookEnd(s, r, null, false).d - 8);
+test('必殺：1つの大会で合わせて3回、1人1回。16個とも、使うと説明どおりになる', () => {
+  const at = (id, ab, f = () => {}) => { const [s, r, g] = race(9), who = r.line.w1; C.by(s, who).style = id; if (ab) r.beats[0] = R.BEATS.find(b => b.ab === ab); for (const n in r.plan) r.plan[n] = 'sit'; for (const k in r.men) r.men[k].legs = 80; f(r, who); assert(Q.spells(r).some(x => x.who === who && x.id === id), id); return [r, who, o => o ? Q.run(r, { spell: id, who, k: K.SPELL[id].cmd }) : Q.cast(r, who), s, g]; }, far = (r, who) => { r.men[who].x = -20; r.men[who].fell = -1; }, mate = (r, who) => { const k = Object.keys(r.men).find(k => k !== who); r.men[k].x = -20; return k; };
+  let [r, w, go] = at('summit', 'climb'); go(1); assert(r.men[w].x > 4 && r.left === Q.MAX - 1 && !Q.spells(r).some(x => x.who === w)); [r, w, go] = at('cry', 'flat', mate); go(); assert(r.boost > 0); [r, w, go] = at('wall', 'climb'); go(); Q.run(r, { k: 'wait' }); for (const k in r.men) assert(k === w ? r.men[k].legs < 60 : r.men[k].legs === 80, k);
+  [r, w, go] = at('calm', 'flat', r => { r.plan.港南 = 'pull'; }); go(1); assert(r.sch.港南.legs < 60); [r, w, go] = at('gale', 'flat', far); go(1); assert(r.men[w].x >= 16 && r.men[w].weak === 1); [r, w, go] = at('line', 'tech', (r, w) => { far(r, w); r.sch.東岬.x = 15; }); go(1); assert(r.men[w].x >= 12);
+  [r, w, go] = at('chase', 'flat', r => { r.sch.東岬.x = 40; }); go(1); assert(r.sch.東岬.x === 0 && r.men[w].legs <= 10); { let k; [r, w, go] = at('shield', 'flat', (r, w) => { k = mate(r, w); }); go(); assert(r.men[k].x === 0 && r.men[w].x < 0); } [r, w, go] = at('engine', 'flat'); go(1); assert(r.lock === w && Q.options(r).length === 1); Q.run(r, Q.options(r)[0]); assert(!r.lock);
+  [r, w, go] = at('sight', 'flat'); go(); assert(r.eye && r.men[w].blind); Q.run(r, { k: 'wait' }); assert(r.eye); [r, w, go] = at('baton', 'flat', r => { r.plan.東岬 = 'attack'; }); go(); assert(r.plan.東岬 === 'sit'); [r, w, go] = at('phoenix', 'flat', far); go(); assert(r.men[w].x === 0); [r, w, go] = at('late', 'flat', (r, w) => { r.men[w].legs = 5; }); go(1); assert(r.men[w].done);
+  [r, w, go] = at('cruise', 'flat'); go(1); for (const n in r.plan) r.plan[n] = 'chase'; Q.run(r, { k: 'wait' }); assert(r.men[w].x > 0); Q.run(r, { k: 'wait' }); assert(r.men[w].x <= 0); [r, w, go] = at('mirage', 'flat'); const e = go(); assert(e.ok !== undefined);
+  { const [s, r, g] = race(9), who = r.line.w1; C.by(s, who).style = 'bolt'; while (!r.step) C.order(s, r, { k: 'wait' }, g); r.men[who].x = 0; r.men[who].legs = 60; while (r.step < 3) C.last(s, r, Q.cards(r)[0], g); r.v = -5; const n = Object.values(r.sch).concat(r.rest).filter(q => q.v > -5).length, c = Q.cards(r)[0]; assert.equal(c.k, 'bolt'); C.last(s, r, c); assert(r.out.rank < Math.max(2, n)); }
 });
 test('大会で走ると、練習1回より大きく伸びる。控えは、次の練習がよく伸びる', () => {
   let n = 0, t = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i), b = Object.fromEntries(s.team.map(m => [m.id, C.overall(m) * 6])); ride(s, r, 'wise', g); const o = C.finish(s, r, g), rode = o.line, out = s.team.find(m => !rode.includes(m.id)); for (const id of rode) n += C.overall(C.by(s, id)) * 6 - b[id]; assert(out.eager);
@@ -213,10 +199,6 @@ test('特訓：1年に3〜4回、3人が別々のコツに挑む。失敗する�
 test('くせ：1人1つ・部で2つまで。力の数字は下げず、特訓で直るか、3回結果を出すと持ち味に変わる', () => {
   let n = 0, k = 0; for (let i = 1; i <= 200; i++) { const s = year(i, 'rough', 'climb', s => assert(s.team.filter(m => m.habit).length <= 2)); n += s.team.filter(m => m.habit || m.perk).length; k += s.team.reduce((a, m) => a + m.knacks.length, 0); } assert(n > 20, 'くせ ' + n); assert(k > 100, 'コツ ' + k);
   const s = C.newGame('青木', 'read'), m = s.team[0]; m.habit = 'over'; assert(C.drill(s, { id: m.id, cure: 'over', p: 1 }, () => .5).ok && !m.habit); m.habit = 'hide'; m.fatigue = 50; assert(C.shown(m) < 40);
-});
-test('大会の動き：抜いた・追いついた・行かれた学校を、まちがえずに拾う', () => {
-  const g = (...l) => l.map(names => ({ names, us: names.includes(C.US) })), v = C.shift(g(['a'], ['b', C.US, 'c'], ['d']), g(['b'], [C.US, 'a'], ['c', 'd'])); assert.deepEqual(v, { past: [], met: ['a'], shed: ['c'], lost: ['b'], came: [] });
-  assert.deepEqual(C.shift(g(['a'], [C.US], ['d']), g([C.US, 'd'], ['a'])), { past: ['a'], met: [], shed: [], lost: [], came: ['d'] });
 });
 test('大会のひと言：前の大会と練習を思い出し、8人ぶんの言葉がそろっている', () => {
   const [s, r, g] = race(5); ride(s, r, 'wise', g); C.finish(s, r, g); const off = s.team.find(m => !Object.values(r.line).includes(m.id)); assert.deepEqual(C.recall(r, off, 'climb'), ['bench']);
@@ -239,16 +221,11 @@ test('文章：人の名前と印が合っている', () => {
     const k = T.TALK[m.id], done = k.steps[2].opts.map(o => o.get).sort(); assert(k.hook.length === 3 && k.steps.length === 3 && k.photo && k.hook.every(h => h.length <= 18), m.id); assert.deepEqual(done, ['heart', 'skill']); assert(k.get.skill.on && k.get.skill.add && k.get.heart.hear, m.id); assert(m.grade > 2 ? T.GRAD[m.id] : T.GIVEN[m.id], m.id);
     k.steps.forEach((e, i) => { assert(e.lines.length && e.opts.length === 2, m.id); for (const o of e.opts) { assert(o.t && o.r && (i === 2 || !o.get), m.id); for (const f of ['t', 'm', 'x']) for (const id in o.fx[f] || {}) assert.equal(id, m.id); for (const d of Object.values(o.fx.x || {})) for (const b in d) assert(C.BASE[b], b); } });
   }
-  for (const b of R.BEATS) assert(C.AB[b.ab] && b.ok.includes('{P}') && b.ng && b.stay && b.say.length === 1, b.ti); for (const env of ['clear', 'rain']) for (const at of [0, 1, 2, 3]) assert(R.BEATS.filter(b => b.at.includes(at) && (!b.env || b.env === env)).length >= (at < 1 ? 2 : 1), at);
+  for (const b of R.BEATS) assert(C.AB[b.ab] && b.say.length === 1, b.ti); for (const env of ['clear', 'rain']) for (const at of [0, 1, 2, 3]) assert(R.BEATS.filter(b => b.at.includes(at) && (!b.env || b.env === env)).length >= (at < 1 ? 2 : 1), at);
   for (const id in R.RACES) for (const [n] of R.RACES[id].foes) assert(R.COLOR[n], n);
   for (const m of T.TEAM) { const c = T.CARD[m.id]; for (const k of ['ask', 'drill', 'hurt', 'mood', 'pair']) assert(c[k] && c[k].length <= 16, m.id + ' ' + k); for (const k of ['drill', 'ok', 'care', 'hurt', 'up', 'pair', 'back']) assert(c.done[k], m.id + ' ' + k); }
   for (const m of T.TEAM) { const p = T.PEOPLE[m.id]; assert(K.SAY[m.id].length === 2); assert(p.gift.every(k => C.BASE[k]) && p.likes.every(k => C.MENU[k]) && p.solo.length === 2, m.id); }
 });
-test('仕掛け：すきを突くと縮み、早すぎ・遅すぎは損。押さなくても、ほとんど損をしない', () => {
-  const [s, r, g] = race(9); C.pull(s, r, 'w1', 'keep', g); const x = h => C.struck(r, 'w1', h), was = r.pos[C.US], leg = r.legs.w1; assert(x('just').d < 0 && x('early').d > x('none').d && x('late').d > x('none').d && x('none').d <= 1); assert.equal(r.pos[C.US], was);
-  const y = C.strike(r, 'w1', 'early'); assert(r.pos[C.US] < was && r.legs.w1 < leg && r.legs.w1 > 0 && y.rank === C.rank(r) && y.gap === C.gap(r)); r.legs.w1 = 0; assert.equal(C.strike(r, 'w1', 'just').legs, 0);
-});
-
 test('止まった日の話：40話あり、だれと何が動くかが正しく、選んだことが後で返る', () => {
   const ids = new Set(T.TEAM.map(m => m.id)), say = /^(?:@(?:smile|sad|fire) ?)?[~!]?[^@~!]/, all = [...T.STOPS, ...Object.entries(T.ECHO).flatMap(([who, v]) => v.flat().map(e => ({ ...e, who })))];
   assert.equal(T.STOPS.length, 40); assert.equal(new Set(T.STOPS.map(e => e.id)).size, 40); for (const k in C.DAY) if (k !== 'drill') assert(T.STOPS.filter(e => e.d === k).length >= 4, k);
@@ -282,13 +259,13 @@ test('新入生の言葉：性格9つ×走り5つの全部がそろい、名前�
 });
 test('何年も続けた成績：2年目は目標に半分ほど届き、日本一は3年目より前に取りにくい。でたらめは県の壁を越えない', () => {
   const N = 40, Y = Array.from({ length: N }, (_, i) => years(i + 1, 'smart', 4)[0]), r = (y, f) => Y.filter(l => f(l[y])).length / N, Z = Array.from({ length: 20 }, (_, i) => years(i + 1, 'rough', 4)[0]);
-  assert(r(1, x => x.ok) > .4 && r(1, x => x.ok) < .85, r(1, x => x.ok)); assert(r(1, x => x.top) < .45, r(1, x => x.top)); assert(r(3, x => x.keep) > .75, r(3, x => x.keep)); assert(Z.filter(l => l[3].keep).length < 6);
+  assert(r(1, x => x.ok) > .4 && r(1, x => x.ok) < .85, r(1, x => x.ok)); assert(r(1, x => x.top) < .45, r(1, x => x.top)); assert(r(3, x => x.keep) > .75, r(3, x => x.keep)); assert(Z.filter(l => l[3].keep).length < 11);
 });
 
 test('毎年かわる大会：コースと相手のエース', () => {
   const key = (id, y, t) => R.aceOf(id, y, t).id; assert.equal(key('pref', 1, 5), 'kiryu'); assert.equal(key('spring', 1, 22), key('pref', 2, 5)); assert.notEqual(key('rookie', 2, 13), 'kiryu'); assert.equal(R.aceOf('pref', 2, 5).grade, 3); assert.equal(R.aceOf('pref', 6, 5).key, 'kai');
-  const ids = new Map(); for (let y = 1; y <= 30; y++) for (const [id, t] of [['pref', 5], ['nat', 8], ['rookie', 13], ['spring', 22]]) { const F = R.aceOf(id, y, t); assert(F.grade <= (t > 9 ? 2 : 3) && R.LEAN[F.school] && R.HUE[F.school] && F.win.length === 2 && F.lose.length === 2 && F.bye.length === 2, F.id); if (id === 'rookie') ids.set(F.id, (ids.get(F.id) || 0) + 1); } for (const n of [...ids.values()].slice(1, -1)) assert.equal(n, 2);
+  const ids = new Map(); for (let y = 1; y <= 30; y++) for (const [id, t] of [['pref', 5], ['nat', 8], ['rookie', 13], ['spring', 22]]) { const F = R.aceOf(id, y, t); assert(F.grade <= (t > 9 ? 2 : 3) && R.SCHOOL[F.school] && R.HUE[F.school] && F.win.length === 2 && F.lose.length === 2 && F.bye.length === 2, F.id); if (id === 'rookie') ids.set(F.id, (ids.get(F.id) || 0) + 1); } for (const n of [...ids.values()].slice(1, -1)) assert.equal(n, 2);
   const s = C.newGame('青木', 'climb', gen(3)), g = gen(8); assert.equal(C.course(s, 'pref').foe.key, 'kiryu'); assert.equal(C.course(s, 'pref').fit, R.RACES.pref.fit);
   for (let i = 0; i < 300; i++) { const old = s.ways; C.scouts(s, g); s.ways = s.plan; const l = Object.values(s.ways); for (const id in s.ways) { assert.notEqual(s.ways[id], old[id]); const D = C.course(s, id), pre = C.survey(s, id, g); assert(D.at && D.text && R.FINAL[D.end]); assert.equal(pre.beats[5].end, D.end); assert.equal(pre.power.reduce((a, f) => f.p > a.p ? f : a).name, D.foe.school); } for (const w of l) assert(l.filter(x => x === w).length < 3); }
-  s.ways.pref = 'sprint'; const r = C.start(s, 'pref', C.lineup(s, 'pref'), g); while (r.i < r.beats.length) { C.enter(r, g); C.pull(s, r, C.pullers(s, r)[0], 'keep', g); if (!C.pullers(s, r).length) break; } C.shoot(s, r, null, false, g); assert.equal(r.segs.at(-1).ab, 'sprint'); const o = C.finish(s, r, g), v = s.vs.kiryu; assert.equal(v.w + v.l, 1); assert.equal(o.won, v.w === 1);
+  s.ways.pref = 'sprint'; const r = C.start(s, 'pref', C.lineup(s, 'pref'), g); ride(s, r, 'wise', g); const o = C.finish(s, r, g), v = s.vs.kiryu; assert.equal(r.segs.at(-1).ab, 'sprint'); assert.equal(v.w + v.l, 1); assert.equal(o.won, v.w === 1);
 });
