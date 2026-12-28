@@ -189,7 +189,8 @@ class Tag extends StatelessWidget {
 
 /// 力の帯。[from] があれば、伸びた分だけ色を変える。
 class Meter extends StatelessWidget {
-  const Meter(this.value, {super.key, this.from});
+  const Meter(this.value, {super.key, this.from, this.color = turf});
+  final Color color;
   final int value;
   final int? from;
 
@@ -203,7 +204,7 @@ class Meter extends StatelessWidget {
           height: 9,
           child: Stack(children: [
             const Positioned.fill(child: ColoredBox(color: Color(0xffe9e2cd))),
-            _bar(value, from == null ? turf : const Color(0xffe0a93a)),
+            _bar(value, from == null ? color : const Color(0xffe0a93a)),
             if (from != null) _bar(from!, turf),
           ]),
         ),
@@ -362,6 +363,7 @@ class FamilyLines extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(e.name, style: bold(15)),
+                  if (e.title case final t?) Text(t, style: bold(14, gold)),
                   Text(familyLine(e.wins, e.cups, e.won, e.lost), style: small),
                 ]),
               ),

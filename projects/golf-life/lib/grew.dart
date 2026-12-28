@@ -8,7 +8,10 @@ import 'theme.dart';
 
 /// 伸びる前と後の数字。飛距離なら、1打目のヤードも。
 class GrewLine extends StatelessWidget {
-  const GrewLine(this.life, this.power, {super.key});
+  const GrewLine(this.life, this.power, {super.key, this.brief = false});
+
+  /// 数字だけ。必殺技の札が並んで、場所が足りないとき。
+  final bool brief;
   final Life life;
   final Power power;
 
@@ -27,7 +30,7 @@ class GrewLine extends StatelessWidget {
         const Icon(Icons.arrow_right_alt, color: gold),
         ...at(n, gold),
       ]),
-      Text(
+      if (!brief) Text(
           switch (power) {
             Power.pow => driveGrew(life.driveAt(was), life.driveAt(n)),
             Power.tight => tightGrew(((Life.tightAt(was) - 1) * 100).round(), ((Life.tightAt(n) - 1) * 100).round()),

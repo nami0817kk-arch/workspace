@@ -3,7 +3,7 @@
 /// 立体の試合の中の文だけは assets/golf/game.js と index.html にある。
 library;
 
-import 'game/life.dart' show Life, Power;
+import 'game/life.dart' show Life, Power, route;
 
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
@@ -26,17 +26,17 @@ const genders = ['男子', '女子'];
 const familyLabel = '名字', givenLabel = '名前';
 const nameOther = 'ほかの名前';
 const traitLabel = '生まれつきの特性', traitOther = 'ちがう特性';
-/// 特性。名前と説明。番号ではなく、Trait.id で引く。
+/// 特性。名前、効き目、目覚めるための働き、目覚めたあとの名前と効き目。Trait.id で引く。
 const traitTexts = {
-  'spring': ('ばねのある体', '飛距離が、はじめから少し高く、伸びやすい'),
-  'clock': ('くるわない時計', '間合いが、はじめから少し高く、伸びやすい'),
-  'wrist': ('やわらかい手首', '回転が、はじめから少し高く、伸びやすい'),
-  'wind': ('風読み', '球が、風に流されにくい'),
-  'mud': ('草むら育ち', '深い芝と砂から、力が落ちにくい'),
-  'calm': ('しずかな手', 'パットの輪が、合いやすい'),
-  'stage': ('本番に強い', '必殺技が、1つたまって大会が始まる'),
-  'grudge': ('負けずぎらい', '優勝を逃した大会のあと、大きく伸びる'),
-  'late': ('遅咲き', '高校では伸びが小さいが、プロになってから大きく伸びる'),
+  'spring': ('ばねのある体', '飛距離が、はじめから少し高く、伸びやすい', '遠くへ飛ばして、2回道に残した', '鳥の背中', '伸びやすいまま、1打目がさらに遠くへ飛ぶ'),
+  'clock': ('くるわない時計', '間合いが、はじめから少し高く、伸びやすい', '会心が4回出た', '止まった時計', '伸びやすいまま、どの輪も合いやすい'),
+  'wrist': ('やわらかい手首', '回転が、はじめから少し高く、伸びやすい', '旗のそばに2回寄せた', '水のような手', '伸びやすいまま、深い芝と砂にも負けない'),
+  'wind': ('風読み', '球が、風に流されにくい', '池に入れず、1打目を遠くの道に残した', '風の友だち', '球が、風にほとんど流されない'),
+  'mud': ('草むら育ち', '深い芝と砂から、力が落ちにくい', '深い芝か砂から、旗のそばに出した', '野原の王さま', '深い芝と砂でも、力がほとんど落ちない'),
+  'calm': ('しずかな手', 'パットの輪が、合いやすい', '3回以上かかるパットが、1つも無い', '波のない湖', 'パットの輪が、とても合いやすい'),
+  'stage': ('本番に強い', '必殺技が、1つたまって大会が始まる', '最後のホールで、相手より少なかった', '大舞台の主', '必殺技が、2つたまって大会が始まる'),
+  'grudge': ('負けずぎらい', '優勝を逃した大会のあと、大きく伸びる', '優勝を逃した次の大会で、順位を上げた', '折れない心', '優勝を逃した大会のあと、とても大きく伸びる'),
+  'late': ('遅咲き', '高校では伸びが小さいが、プロになってから大きく伸びる', '高校を出たあとに、3位までに入った', '満開', 'これから先、もっと大きく伸びる'),
 };
 String traitLine(String name) => '特性　$name';
 /// 日々の過ごし方で決まる、選手の型。飛距離・間合い・回転・どれでもない。
@@ -127,6 +127,7 @@ const retryLabel = 'もう一度', backLabel = '戻る';
 /// 最初の年は、父との遊びの勝負。
 String wonHeadline(int year) => year == 0 ? '勝った' : year == 9 ? '1位で合格' : '優勝';
 const lostHeadline = '負けた';
+const youLabel = 'あなた';
 String scoreLine(int mine, int theirs, String foe) => 'あなた $mine打　$foe $theirs打';
 const continueLabel = '次へ';
 const giftTitle = 'クラブを1本もらえる', giftText = '勝った人だけの、ごほうび。どちらにする？';
@@ -367,7 +368,7 @@ String dailyCount(int n, int all) => '$n / $all';
 const easeMarks = ['◎', '○', '△'];
 const easeHeading = '伸びやすさ';
 String easeUp(String name) => 'これは、$nameに効く';
-const dailies = <(int, String, Scene)>[
+final dailies = <(int, String, Scene)>[
   (0, 'school', Scene('雨の日', '朝から雨で、練習場は休み。\n放課後が、まるごと空いた。', [
     Choice(Power.tight, '目を閉じて、同じ速さで素振りする', '100回振って、目を開けた。足の位置が、1つもずれていなかった。'),
     Choice(Power.pow, '学校の階段を、走って上り下りする', '次の日、足が上がらなかった。その次の日は、上がった。'),
@@ -520,7 +521,114 @@ const dailies = <(int, String, Scene)>[
     Choice(Power.tight, '半分の力で、同じ球を打ち続ける', '力がいらないことに、また1つ気がついた。'),
     Choice(Power.spin, '固い芝から、止める球を工夫する', '100球に1球だった。冬の終わりには、10球に6球になった。'),
   ])),
+
+  // ここから下は、前に会った人の続き（sequels）。{} に、前に選んだことが返ってくる
+  (1, 'dorm', Scene('届いた手紙', '手紙が来た。\n「練習場で教わった、$kidNameです。ゴルフ部に入りました」\n{}\n\n返事を書く前に、少し打ちたくなった。', [
+    Choice(Power.tight, '手紙を机に置いて、同じ速さで打つ', '100球目まで、手紙は見なかった。返事は、1行で足りた。'),
+    Choice(Power.pow, '「負けないように飛ばすよ」と書く', '書いたからには、飛ばさないといけない。暗くなるまで振った。'),
+    Choice(Power.spin, '寄せ方の絵を、かいて送る', '絵にすると、自分の寄せ方が、初めてちゃんと分かった。'),
+  ], _kid1)),
+  (2, 'campus', Scene('あの日の小学生', '練習日の組分けに、「$kidName」とあった。\nあの日の小学生が、プロになっていた。\n{}', [
+    Choice(Power.pow, 'いちばん長いホールで、飛ばし合う', '$kidNameの球が、10ヤード先に落ちた。悔しくて、うれしかった。'),
+    Choice(Power.spin, 'グリーンの横で、入れっこをする', '今度は、2回負けた。手加減は、していない。'),
+    Choice(Power.tight, 'だまって、同じ速さで回る', '18ホール、2人の足音がそろっていた。'),
+  ], _kid2)),
+  (1, 'studio', Scene('店からの小包', '高校のとき世話になった直しの店から、小包が届いた。{}\n「試合で、使ってみて」', [
+    Choice(Power.pow, '届いた日に、思い切り振ってみる', '手が、すぐになじんだ。いちばんいい音がした。'),
+    Choice(Power.tight, '1週間、毎日同じだけ使ってみる', '7日目に、持っていることを忘れた。'),
+    Choice(Power.spin, '芝の上で、少しずつためす', '芝に当たる所が、前より1センチだけ先になった。それだけで、止まった。'),
+  ], _shop1)),
+  (2, 'studio', Scene('店じまい', '直しの店の人が、今月で店をたたむという。\n「最後に、1球見せてよ。{}」', [
+    Choice(Power.spin, '床の線の上で、低くやさしく打つ', '線の、ちょうど上を通った。\n「もう、直す所がないね」'),
+    Choice(Power.pow, '店の奥の網へ、思い切り打つ', '網がゆれて、棚の箱が落ちた。2人で笑った。'),
+    Choice(Power.tight, 'いつもの準備から、いつもどおり打つ', '店の人は、打つ前にうなずいた。音は、聞かなくても分かるらしい。'),
+  ], _shop2)),
+  (2, 'dawn', Scene('先輩のかばん持ち', '若いころ練習にさそってくれた先輩が、引退した。\n「1日だけ、かばんを持ってやるよ」\n{}', [
+    Choice(Power.tight, '急がずに、先輩の歩く速さで回る', '最後まで、息が乱れなかった。昔、となりで見た速さだ。'),
+    Choice(Power.spin, '寄せる前に、1球ずつ相談する', '「おれなら、逆から寄せる」\n6通り目の寄せ方だった。'),
+    Choice(Power.pow, '「飛んだな」と言わせるまで振る', '14ホール目で、やっと言わせた。'),
+  ], _senior)),
+  (1, 'garden', Scene('昼休みの友だち', '高校の昼休みの友だちが、仕事を休んで見に来た。\n{}\n「試合のない日って、何してるの？」', [
+    Choice(Power.pow, 'いっしょに、バスケットをする', '次の日、2人とも足が上がらなかった。'),
+    Choice(Power.spin, '練習場で、寄せを教える', '「これ、輪のそばからそっと入れるのと同じだ」\n言われて、本当にそうだと思った。'),
+    Choice(Power.tight, 'いつもの1日を、そのまま見せる', '「同じことを、よく毎日できるね」\nほめられたのだと、あとで気がついた。'),
+  ], _friend1)),
+  (2, 'house', Scene('友だちの子', '昼休みの友だちが、子どもを連れて遊びに来た。\n「何か、やって見せてよ」', [
+    Choice(Power.spin, 'ろうかで、湯のみに球を入れる', '3球続けて入ると、その子は湯のみの中をのぞいた。'),
+    Choice(Power.tight, '目を閉じて、同じ速さで振って見せる', '「機械みたい」と、その子が言った。友だちが、おなかをかかえて笑った。'),
+    Choice(Power.pow, '庭で、大きく振って見せる', '風で、その子の帽子が飛んだ。もう1回、とせがまれた。'),
+  ])),
 ];
+
+/// 続きの出来事と、その前の出来事。前のほうを選んでいた人生にだけ出る。
+const sequels = {30: kidDaily, 31: kidDaily, 32: 8, 33: 8, 34: 14, 35: 2, 36: 2};
+const kidDaily = 6, kidName = '小沢';
+String _kid1(Life l) => _said(l.kept[kidDaily], const ['「『1、2』で、まだ打っています」', '「思い切り振りすぎて、窓を割りました」', '「入れっこは、もう負けません」']);
+String _kid2(Life l) => _said(l.kept[kidDaily], const ['「『1、2』、今も数えてます」', '「まず、思い切り振ってます。今も」', '「入れっこ、あのとき本気でしたよね」']);
+String _shop1(Life l) => _said(l.kept[8], const ['\n砂から出すための、古い1本だった。', '\n握る所に巻く、新しい革だった。', '\n重りの付いた、練習用の棒だった。']);
+String _shop2(Life l) => _said(l.kept[8], const ['砂から、出せるようになった？', 'もう、すべらない？', 'まだ、重いのが好き？']);
+String _senior(Life l) => _said(l.kept[14], const ['「寄せは、もう教えることがないけどな」', '「地面、ちゃんと押してるか」', '「今度は、おれがとなりで見る番だ」']);
+String _friend1(Life l) => _said(l.kept[2], const ['「あの遠くから決めた1本、まだ覚えてるよ」', '「輪のそばから入れるの、うまかったよね」', '「屋上で、息だけしてたよね」']);
+String dailyText(Life l) => say(l.daily.text.replaceAll('{}', l.daily.echo?.call(l) ?? ''), l);
+
+// 課題と、大会のふり返り
+const taskTexts = {
+  'water': '池に、1度も入れない',
+  'putt': '3回以上かかるパットを、しない',
+  'sand': '砂に、1度も入れない',
+  'drive': '1打目を遠くへ飛ばして、2回道に残す',
+  'near': '旗のそばに、2回寄せる',
+  'perfect': '会心を、4回出す',
+};
+const taskHeading = '課題', taskNextHeading = '次の課題';
+String taskMet(String power) => '課題を果たした。$powerが、もう少し伸びた';
+const playedHoles = ['1番', '2番', '3番', '延長'];
+/// ふり返りの1行目。差がいちばん大きかったホール。
+String turnText((int, int)? at) => at == null ? 'どのホールも、同じ打数だった' : at.$2 > 0 ? '差がついたのは${at.$1 + 1}番。${at.$2}打の差' : 'ものにしたのは${at.$1 + 1}番。${-at.$2}打の差';
+/// 2行目。起きたことのうち、いちばん痛かったもの。池・砂・3回以上かかったパット。
+String slipText(List<int> slips) => slips[0] > 0
+    ? '池に${slips[0]}回。1回ごとに、1打足された'
+    : slips[2] > 0
+        ? '${slips[2]}つのホールで、パットに3回以上かかった'
+        : slips[1] > 0
+            ? '砂に${slips[1]}回'
+            : '大きなミスは、1つも無かった';
+String missText(int hole, double yards) => '惜しかったのは${playedHoles[hole > 3 ? 3 : hole]}。穴まで、あと${yards.toStringAsFixed(1)}ヤード';
+
+// 特性の目覚め
+String traitName(Life l) => l.trait == null ? '' : l.awake ? traitTexts[l.trait!.id]!.$4 : traitTexts[l.trait!.id]!.$1;
+const wakeHeading = '特性が目覚めた';
+String wakeNear(String how, int left) => '特性に合った働きだった。あと$left回で目覚める（$how）';
+String wakeHow(String how) => '$how大会が2回あると、目覚める';
+
+/// 氷室が、こちらの型に備えていること。型（飛距離・間合い・回転）ごと。
+const counterTexts = ['氷室は、その飛距離に備えて、間合いをみがいてきた', '氷室は、その正確さに備えて、寄せをみがいてきた', '氷室は、その寄せに備えて、飛距離を伸ばしてきた'];
+
+/// 引退した人の呼び名。前半は戦績、後半はいちばん伸ばした力で決まる。
+const titleHeads = ['無敵の', '有終の', '大輪の', '早咲きの', '名高い', 'しぶとい', '銀色の', '無冠の'];
+const titlesHeading = 'これまでの呼び名';
+String titlesCount(int n) => '$n / ${titleHeads.length * styleTexts.length}';
+String titleOf(Life l) {
+  final won = [for (final (i, r) in l.results.indexed) if (Life.wonOf(r)) Life.yearOf(i, r)];
+  final pros = won.where((y) => y > 8).length;
+  final head = won.length > 5
+      ? 0
+      : won.contains(route.last)
+          ? 1
+          : pros > 1 && pros == won.length
+              ? 2
+              : won.length > 1 && pros == 0
+                  ? 3
+                  : won.length > 2
+                      ? 4
+                      : won.isNotEmpty
+                          ? 5
+                          : l.results.where((r) => Life.placeOf(r) == 2).length > 2
+                              ? 6
+                              : 7;
+  final all = [...l.grown]..sort();
+  return titleHeads[head] + styleTexts[all[2] - all[1] < 5 ? 3 : l.forte.index];
+}
 
 // 2代目から。相手は、氷室・天野・黒瀬の子。親（2代目から見た父か母）の言葉は、母でもおかしくない言い方にする。
 // 無い年は、1代目と同じものを使う
