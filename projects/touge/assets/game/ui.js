@@ -677,7 +677,7 @@
     C.deal(s, rng); const n = s.skip ? C.autoCard(s) : await input(choose); must(s.hand, n); C.play(s, n); const t = C.run(s, rng); pan = !s.skip; const id = C.due(s) && C.raceAt(s.t, s), hurt = t.star?.type === 'hurt'; let days = 0;
     if (s.sum) { s.sum.push(...t.up); for (const k in t.aim) { const a = t.aim[k], o = s.from[k]; if (o && o[0] === a[0]) a[1] = o[1]; s.from[k] = a; } if (t.star && !(s.star?.p > t.star.p)) s.star = t.star; if (id || hurt) { days = 1; t.up = s.sum; t.star = s.star; s.sum = null; } } // 続けて進めている間は、大会の前（かけがの時）にまとめて見せる
     if (!s.sum) await trained(t, days);
-    for (const f of t.found) await say(season(C.month(s.t)), f.id, [stamp(undefined, '記録帳を見ていて、気づいた。' + call(f.id) + 'は、「' + C.BASE[f.b] + '」の伸びが、ほかの人よりずっと速い。素質がある。')]);
+    if (t.found.length) await say(season(C.month(s.t)), t.found[0].id, [stamp(undefined, '記録帳を見ていて、気づいた。' + t.found.map(f => call(f.id) + 'は「' + C.BASE[f.b] + '」').join('、') + 'の伸びが、ほかの人よりずっと速い。素質がある。')]);
     if (t.habit) await habit(t.habit, 'hide'); if (hurt) s.skip = 0; if (s.day.d === 'drill') await drilling(); else if (!s.skip) { const e = C.stopOf(s, rng); if (e) await stop(e); } await care(); pan = false;
     if (!C.due(s)) return;
     if (id) { s.skip = 0; await runRace(id); } else { const e = C.eventOf(s, rng); if (e) await event(e); }
