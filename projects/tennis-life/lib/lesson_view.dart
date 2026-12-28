@@ -10,7 +10,7 @@ import 'ui.dart';
 
 /// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
 class LessonView extends StatefulWidget {
-  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, this.noa = false, required this.onDone});
+  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, this.noa = false, this.strip = true, required this.onDone});
   final Lesson lesson;
   final Map<String, Object> venue;
   final String drill, art;
@@ -18,6 +18,9 @@ class LessonView extends StatefulWidget {
 
   /// ノアもコートにいる。
   final bool noa;
+
+  /// 週が過ぎる帯を出すか。このあと大会まで進む場面があるときは出さない。
+  final bool strip;
   final VoidCallback onDone;
 
   @override
@@ -92,7 +95,7 @@ class _LessonViewState extends State<LessonView> {
               ]
             : [
                 // 場面のあいだに、大会までの週が1つずつ過ぎる
-                TweenAnimationBuilder(
+                if (widget.strip) TweenAnimationBuilder(
                   tween: IntTween(begin: 0, end: l.weeks.length - 1),
                   duration: const Duration(seconds: 4),
                   builder: (_, at, _) => WeekStrip(l.weeks, at: at),

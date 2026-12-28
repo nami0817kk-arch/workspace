@@ -14,6 +14,7 @@ import 'tale.dart';
 import 'talk.dart';
 import 'things.dart';
 import 'tour.dart';
+import 'fairs.dart';
 import 'town.dart';
 import 'weeks.dart';
 import 'year.dart';
@@ -31,6 +32,7 @@ export 'tale.dart';
 export 'talk.dart';
 export 'things.dart';
 export 'tour.dart';
+export 'fairs.dart';
 export 'town.dart';
 export 'weeks.dart';
 export 'year.dart';
@@ -405,6 +407,7 @@ class Season {
     nextCoach = _by(Coach.values, j['nextCoach']);
     missed = _ints(j['missed'] ?? missed);
     laid = {for (final e in (j['laid'] as Map? ?? const {}).entries) int.parse(e.key as String): [for (final w in _ints(e.value)) Week.values[w]]};
+    log = [for (final l in j['log'] as List? ?? const []) Stamp.fromJson(l as List)];
     extra = j['extra'] == null ? null : (_ints(j['extra'])[0], _ints(j['extra'])[1]);
     learned = {for (final n in j['learned'] as List? ?? const []) Rule.values.byName(n as String)};
     rules = [for (final n in j['rules'] as List? ?? const []) Rule.values.byName(n as String)];
@@ -421,7 +424,7 @@ class Season {
     slamWon = j['slamWon'] as int? ?? -1;
     if (j['deal'] case final List<dynamic> d) deal = Deal(d[0] as int, d[1] as int);
     if (j['run'] case final Map<String, dynamic> r) {
-      run = Run(months[slot].$2[r['event'] as int], r['seed'] as int,
+      run = Run((junior ? months[slot].$2 : [for (final f in fairs(slot)) f.event])[r['event'] as int], r['seed'] as int,
           qualifying: r['qualifying'] as bool,
           rivalRound: r['rivalRound'] as int?,
           coach: r['coach'] as bool,
@@ -576,6 +579,7 @@ class Season {
         'nextCoach': nextCoach?.name,
         'missed': missed,
         'laid': {for (final MapEntry(:key, :value) in laid.entries) '$key': [for (final w in value) w.index]},
+        'log': [for (final l in log) l.toJson()],
         'extra': extra == null ? null : [extra!.$1, extra!.$2],
         'learned': [for (final r in learned) r.name],
         'rules': [for (final r in rules) r.name],
@@ -583,7 +587,7 @@ class Season {
         'slamWon': slamWon,
         if (run case final r?)
           'run': {
-            'event': months[slot].$2.indexOf(r.event),
+            'event': junior ? months[slot].$2.indexOf(r.event) : fairs(slot).indexWhere((f) => f.event == r.event),
             'seed': r.seed,
             'qualifying': r.qualifying,
             'rivalRound': r.rivalRound,
@@ -719,13 +723,94 @@ class Season {
     ..[now] = weeks;
 
   /// [slot] の週の並び。過ぎた回は実際、これからは見込み。子どもの頃は、次の大会までずっと練習。
-  List<Week> weeksAt(int slot, {Practice? practice, Effort effort = Effort.normal, Week last = Week.event}) {
-    if (laid[year * calendar.length + slot] case final w?) return w;
+  List<Week> weeksAt(int slot, {Practice? practice, List<Fair>? picks, Week last = Week.work}) {
     final resting = practice == Practice.rest;
-    if (!junior) return weeksOf(slot, effort, resting: resting || offMonth(slot), last: last);
+    if (laid[year * calendar.length + slot] case final w? when junior || w.length == weeksIn[slot]) return w;
+    if (!junior) {
+      final p = picks ?? draft(slot);
+      return weeksOf(slot,
+          main: p.isEmpty ? null : (p.last.at, p.last.weeks), sides: [for (final f in p.take(max(0, p.length - 1))) (f.at, f.weeks)], resting: resting || offMonth(slot), last: last);
+    }
     final gap = months[slot].$1 - (slot == 0 ? 0 : months[slot - 1].$1);
-    return [for (var i = (gap * 4).clamp(3, 7); i > 1; i--) resting ? Week.rest : Week.train, last];
+    return [for (var i = (gap * 4).clamp(3, 7); i > 1; i--) resting ? Week.rest : Week.train, picks == null ? Week.event : last];
   }
+
+  // ---- 予定 ----
+
+  /// 終わった大会。今年と去年のぶんだけ持つ。
+  List<Stamp> log = [];
+
+  void _note(Event e, int week, int weeks, Say result, int points, bool won) {
+    log
+      ..removeWhere((l) => l.year < year - 1)
+      ..add(Stamp(year, week, weeks, e.title, e.tier, e.surface, result, points, won: won));
+  }
+
+  /// 去年の同じ大会の結果。
+  Stamp? lastTime(Event e) => log.where((l) => l.year == year - 1 && l.title.ja == e.title.ja).firstOrNull;
+
+  List<Fair> fairs(int slot) => fairsAt(slot, me.nation.home);
+  Fair fairOf(Event e) => fairs(slot).firstWhere((f) => f.event == e);
+
+  /// いまの順位で出る段の大会か。上へ行けば、下の段には出ない。
+  bool fits(Event e) => switch (e.tier) { Tier.futures => rank > 100, Tier.challenger => rank > 50, _ => true };
+
+  /// 合間に出られるか。予選から出る大会は、その回の最後の1つにしか選べない。
+  // 合間のチャレンジャーは段の低いものなので、本戦に入れる順位が少し緩い
+  bool sideOpen(Event e) => fits(e) && e.tier != Tier.finals && rank <= (e.tier == Tier.challenger ? 450 : e.tier.mainRank);
+
+  /// コーチがすすめる、いちばん大事な大会。
+  Event? advised(int slot) {
+    if (offMonth(slot) && !(slot == this.slot && finalEight)) return stopsAt(slot).where(inMain).lastOrNull;
+    final open = stopsAt(slot).where((e) => canEnter(e) && (slot != this.slot || canPay(e)));
+    return open.where(inMain).lastOrNull ?? open.firstOrNull;
+  }
+
+  /// コーチの予定の案。最後の1つが、自分で戦う大会。
+  List<Fair> draft(int slot, {Event? main, Effort effort = Effort.normal}) {
+    final e = main ?? advised(slot);
+    if (e == null) return [];
+    final goal = fairs(slot).firstWhere((f) => f.event == e), picks = <Fair>[];
+    if (offMonth(slot) && main == null) return [goal];
+    final fit = [for (final f in fairs(slot)) if (f.end <= goal.at && sideOpen(f.event)) f]
+      // 得意なコートを先に
+      ..sort((a, b) => 10 * (style.on(b.event.surface) - style.on(a.event.surface)) + b.at - a.at);
+    final low = rank > 450 ? Tier.futures : Tier.challenger, n = sidesAt(slot, effort);
+    final wish = rank > 100 ? List.filled(n, low) : [...e.tier == Tier.finals ? [Tier.t1000] : sideTrips[slot], Tier.t250].take(n);
+    for (final t in wish) {
+      for (final tier in {t, Tier.t250, Tier.t500, Tier.challenger, Tier.futures}) {
+        final f = fit.where((f) => f.event.tier == tier && !picks.any(f.clashes)).firstOrNull;
+        if (f == null) continue;
+        picks.add(f);
+        break;
+      }
+    }
+    return [...picks..sort((a, b) => a.at - b.at), goal];
+  }
+
+  /// コーチが [f] をすすめるわけ。[goal] は、その回に自分で戦う大会。
+  Say adviceFor(Fair f, Fair goal) {
+    final e = f.event, suits = style.on(e.surface) > 0, same = goal.event.surface == e.surface;
+    if (f == goal) {
+      if (e.tier.grand) return const Say('1年でいちばん大きな舞台。ここに合わせよう', 'The biggest stage of the year. Build up to it');
+      if (suits) return const Say('得意なコートだ。勝ちに行こう', 'This surface suits you. Go and win it');
+      if (mustPlay(e)) return const Say('強い人が、みんな集まる。逃げずに行こう', 'All the best will be there. Face them');
+      if (!inMain(e)) return const Say('予選からでも、挑む値打ちがある', 'Worth a shot, even through qualifying');
+      return const Say('今の順位で、点をいちばん伸ばせる', 'Your best chance to gain points right now');
+    }
+    if (same && goal.event.tier.grand) return const Say('大舞台と同じコート。足を慣らしておこう', 'Same surface as the big one. Find your feet');
+    if (suits) return const Say('得意なコートで、点を積める', 'Collect points on a surface that suits you');
+    if (same) return const Say('次の大会と同じコート。足を慣らせる', 'Same surface as your next event');
+    if (!e.far) return const Say('近い町だから、体に響かない', 'Close to home, easy on the body');
+    return const Say('試合の勘を、切らさないために', 'Keeps your match sharpness');
+  }
+
+  /// [f] を予定に入れる。重なる大会は外れ、予選から出る大会なら、そのあとの大会も外れる。
+  List<Fair> pick(List<Fair> picks, Fair f) => [
+        for (final p in picks)
+          if (!p.clashes(f) && (p.at < f.at ? sideOpen(p.event) : sideOpen(f.event))) p,
+        f,
+      ]..sort((a, b) => a.at - b.at);
 
   /// 前の回も鍛えていた。試合で試さないまま続けると、上乗せぶんが身につかない。
   bool get drilled => !junior && slot > 0 && switch (laid[now - 1]) { final w? => w.last == Week.event && w.contains(Week.train) && !w.contains(Week.side), null => false };
@@ -1070,21 +1155,22 @@ class Season {
   bool get newPhase => slot == 0 || Phase.of(month) != Phase.of(months[slot - 1].$1);
 
   /// 選べる大会は3つ。順位が上がると、上の段に入れ替わる。最後はいつも、その月の一番大きな大会。
-  List<Event> get stops {
+  List<Event> get stops => stopsAt(slot);
+  List<Event> stopsAt(int slot) {
     final all = months[slot].$2;
     // 町と、手の届く段と、その1つ上
-    if (year >= 0) return _proStops(all);
+    if (year >= 0) return _proStops(all, slot);
     if (way != null) return all;
     return rank > Tier.district.mainRank ? all.sublist(0, 3) : all.sublist(1);
   }
 
-  List<Event> _proStops(List<Event> all) {
+  List<Event> _proStops(List<Event> all, int slot) {
     return [
       for (final i in entryRank > Tier.t250.qualifyingRank
           ? [0, 1, slamAt(slot) ? 2 : 3]
           : entryRank > 100
               ? const [1, 3, 2]
-              : finalEight
+              : slot == this.slot && finalEight
                   ? const [4, 2, 5]
                   : const [3, 4, 2])
         all[i],
@@ -1320,7 +1406,8 @@ class Season {
   }
 
   /// 練習をして、大会へ向かう。[event] が null なら練習相手の仕事をして稼ぐ。
-  void plan(Practice practice, Event? event, {Effort effort = Effort.normal, bool withCoach = false, bool withTrainer = false, bool mine = false}) {
+  /// [sides] は合間に出る大会。無ければコーチの案どおり。
+  void plan(Practice practice, Event? event, {Effort effort = Effort.normal, List<Fair>? sides, bool withCoach = false, bool withTrainer = false, bool mine = false}) {
     if (run != null || finished || story != null || seeking) throw StateError('今は予定を決められない');
     if (needsCare) throw StateError('違和感をどうするか決めていない');
     final resting = out > 0 || care == Care.rest;
@@ -1330,6 +1417,9 @@ class Season {
     if (withCoach && (event == null || !coachCan(event))) throw StateError('コーチは同行できない');
     if (withTrainer && (event == null || !trainerCan(event))) throw StateError('トレーナーは同行できない');
     if (event != null && (!canPay(event, coach: withCoach, trainer: withTrainer) || !canEnter(event))) throw StateError('出られない大会');
+    final goal = junior || event == null ? null : fairOf(event);
+    final trips = goal == null || practice == Practice.rest ? const <Fair>[] : sides ?? draft(slot, main: event, effort: effort).where((f) => f != goal).toList();
+    if (trips.length > mostSides(slot) || trips.any((f) => f.end > goal!.at || !sideOpen(f.event) || trips.any((o) => o != f && f.clashes(o)))) throw StateError('組めない予定');
 
     talk = null;
     rivalJust = 0;
@@ -1342,7 +1432,7 @@ class Season {
     final wild = event != null && wildFor(event), qualifying = event != null && !inMain(event);
     final seeded = event != null && rank <= event.tier.seeds, rivalHere = event != null && (_unmet || event == noaAt), lastMeeting = rivalHere && _lastMeeting;
     if (event != null && tooTired || (junior ? effort == Effort.hard : practice != Practice.rest && effort == Effort.light) && load.index >= Load.heavy.index) wear += .12;
-    if (!junior && event != peakOf(slot) && event?.tier != Tier.finals && mustPlay(peakOf(slot))) {
+    if (!junior && event != peakOf(slot) && event?.tier != Tier.finals && !trips.any((f) => f.event == peakOf(slot)) && mustPlay(peakOf(slot))) {
       missed.add(now);
       if (!resting) news.add(Say('${peakOf(slot).title.ja}を休んだ。0点が、1年残る。', 'You skipped the ${peakOf(slot).title.en}. The zero stays for a year.'));
     }
@@ -1358,7 +1448,7 @@ class Season {
       news.add(Say(resting ? '客席から声をからした。全国の団体戦は、2人では届かなかった。' : '全国の団体戦は、2人では届かなかった。', resting ? 'You shouted yourself hoarse from the stands. Two were not enough at the team nationals.' : 'Two were not enough at the team nationals.'));
       teamIn = false;
     }
-    _lay(weeksAt(slot, practice: practice, effort: effort, last: event != null ? Week.event : resting || junior ? Week.rest : Week.work));
+    _lay(weeksAt(slot, practice: practice, picks: [...trips, ?goal], last: event != null ? Week.event : resting || junior ? Week.rest : Week.work));
     _train(practice, effort);
     lesson?.weeks = laid[now]!;
     _pay(living + coach.salary);
@@ -1372,7 +1462,7 @@ class Season {
       return;
     }
     _pay(costOf(event, coach: withCoach, trainer: withTrainer));
-    if (practice != Practice.rest && !junior) _playGap(event.surface, effort);
+    if (practice != Practice.rest && !junior) _playGap(trips, effort);
     if (protectedLeft > 0) {
       if (protectedRank < rank) _teach(Rule.protect);
       protectedLeft--;
@@ -1472,26 +1562,24 @@ class Season {
     if (stuck == Practice.flaw) stuck = null;
   }
 
+  /// 合間の大会は、近くを続けて回るので安い。
+  static int sideCost(Event e) => e.tier.big ? 1500 : 800;
+
   /// その時期に回る、ほかの大会。結果だけまとめる。
-  void _playGap(Surface surface, Effort effort) {
-    final sides = sidesAt(slot, effort);
+  void _playGap(List<Fair> trips, Effort effort) {
     // 試合から離れると、勘がにぶる。続けて出ていると、冴える
     _feel(const [.3, 0.0, -.4][effort.index]);
-    if (sides == 0) return;
-    // 合間のチャレンジャーは段の低いものなので、本戦に入れる順位が少し緩い
-    final low = rank > 450 ? Tier.futures : Tier.challenger;
-    final trip = rank > 100
-        ? [for (var i = 0; i < sides; i++) low]
-        : [for (final t in [...sideTrips[slot], for (var i = sideTrips[slot].length; i < sides; i++) Tier.t250]) rank <= t.mainRank ? t : rank <= Tier.t250.mainRank ? Tier.t250 : low];
+    if (trips.isEmpty) return;
     var w = 0, l = 0, t = 0, sum = 0;
-    for (final tier in trip) {
+    for (final f in trips) {
+      final tier = f.event.tier;
       final seen = <int>{};
       var round = tier == Tier.t1000 && rank <= tier.seeds ? 1 : 0;
       final bye = round;
       while (round < tier.main.length) {
         final pro = roster.near(tier.main[round], _rng, seen, year);
         seen.add(pro.id);
-        final m = _match(pro.on(surface, tier.label, _rng.nextInt(5) - 2.0))..playOut();
+        final m = _match(pro.on(f.event.surface, tier.label, _rng.nextInt(5) - 2.0))..playOut();
         if (m.winner == Side.foe) break;
         round++;
       }
@@ -1499,15 +1587,16 @@ class Season {
       round == tier.main.length ? t++ : l++;
       sum += tier.points[round];
       results.add((now, tier.points[round]));
-      _pay(tier.big ? 1500 : 800);
+      _note(f.event, startOf(slot) + f.at, f.weeks, Stamp.reached(round, tier.main.length - round), tier.points[round], round == tier.main.length);
+      _pay(sideCost(f.event));
       _earn(tier.prizes[round]);
       _tire(sideTiring(effort));
     }
     wins += w;
     losses += l;
     minorTitles += t;
-    events += trip.length;
-    gap = Gap(trip.first, trip.length, w, l, t, sum);
+    events += trips.length;
+    gap = Gap([for (final f in trips) f.event.tier].reduce((a, b) => a.index > b.index ? a : b), trips.length, w, l, t, sum);
   }
 
   // ---- 試合 ----
@@ -1896,8 +1985,19 @@ class Season {
     if (run == null || !run!.over) throw StateError('大会が終わっていない');
     champion = run!.champion;
     final played = run!.event;
+    _logRun(run!);
     run = null;
     _next(played);
+  }
+
+  void _logRun(Run r) {
+    final e = r.event, f = junior ? null : fairOf(e), left = r.rounds - r.round;
+    final result = r.missedMain
+        ? const Say('予選敗退', 'Out in qualifying')
+        : r._group
+            ? const Say('総当たり敗退', 'Out in the group')
+            : Stamp.reached(r.round - r._qualifiers, left);
+    _note(e, f == null ? kidWeek(month) : startOf(slot) + f.at, f?.weeks ?? 1, result, r.points, r.champion);
   }
 
   void _next([Event? played]) {
@@ -1967,7 +2067,7 @@ class Season {
     _dropLastYear();
     _pay(living + coach.salary);
     final e = out > 0 || pain != null ? null : stops.where((e) => inMain(e) && canPay(e)).lastOrNull;
-    _lay(weeksOf(slot, Effort.normal, resting: true, last: e != null ? Week.event : out > 0 || pain != null ? Week.rest : Week.work));
+    _lay(weeksOf(slot, main: e == null ? null : (fairOf(e).at, fairOf(e).weeks), resting: true, last: out > 0 || pain != null ? Week.rest : Week.work));
     if (out > 0 || pain != null) return _heal(out > 0);
     if (e == null) return _earn(jobPay);
     _pay(costOf(e));
@@ -1977,6 +2077,7 @@ class Season {
       _record(newMatch()..playOut(), auto: true);
     }
     champion = r.champion;
+    _logRun(r);
     run = null;
     final month = monthName(calendar[slot].$1), at = r.champion ? const Say('優勝', 'champion') : r.outAt;
     news.add(Say('${month.ja}の${e.title.ja}：${at.ja}${r.champion ? '' : 'で敗退'}', '${month.en}, ${e.title.en}: ${r.champion ? '' : 'out in the '}${at.en.toLowerCase()}'));

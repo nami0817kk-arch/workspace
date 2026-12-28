@@ -9,6 +9,7 @@ import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
+import 'package:tennis_life/pass_view.dart';
 import 'package:tennis_life/talk_view.dart';
 import 'package:tennis_life/year_view.dart';
 import 'package:tennis_life/ui.dart';
@@ -27,6 +28,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   Season? kept;
+  Event? added;
   await tester.pumpWidget(TennisLifeApp(save: (s) => kept = s));
 
   Future<void> tap(Finder f) async {
@@ -55,7 +57,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${groundOf(Surface.clay)}'));
   expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (true, true));
-  var matches = 0, asked = 0, offs = 0;
+  var matches = 0, asked = 0, offs = 0, passed = 0;
   for (var i = 0; i < 1500 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
@@ -72,6 +74,11 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(next);
     } else if (s.lesson != null) {
       await tap(t('練習を終える', 'Finish practice'));
+    } else if (find.byType(PassView).evaluate().isNotEmpty) {
+      passed++;
+      // 1度は、終わるまで待つ
+      passed == 1 ? await tester.pump(const Duration(seconds: 5)) : await tap(find.byType(PassView));
+      await tester.pump();
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
     } else if (s.rules.isNotEmpty) {
@@ -144,7 +151,18 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
         if (s.slot == 1) await tap(find.textContaining('${s.junior ? Effort.hard.label : Effort.hard.pace}\n'));
         await tap(find.byType(NextButton));
-        await tap(t('1年', 'Year'));
+        await tap(t('予定', 'Plan'));
+        if (!s.junior && s.slot == 0) {
+          // 最初の週に、下部の大会を1つ足す
+          final add = s.fairs(0).firstWhere((f) => f.at == 0 && f.event.tier == Tier.futures).event;
+          await tap(find.byKey(const ValueKey('week0')));
+          await tap(find.byKey(ValueKey('fair${add.title.ja}')));
+          expect(t('外す', 'Remove'), findsWidgets);
+          await tester.tapAt(const Offset(160, 5));
+          await tester.pumpAndSettle();
+          expect(find.text('${add.title}'), findsOneWidget);
+          added = add;
+        }
         await tap(find.byType(NextButton));
         await tap(t('大会へ', 'Events'));
       }
@@ -166,7 +184,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     }
   }
   expect(kept!.finished, isTrue);
-  expect((min(matches, asked) > 0, offs), (true, 1));
+  if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
+  expect((min(matches, asked) > 0, offs, passed > 1), (true, 1, true));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
@@ -239,6 +258,16 @@ void main() {
         await tester.pump();
       }
 
+      // ひとことは契約の期限から始まり、押すと次へ進んで、最後に目標、その次は始めに戻る
+      final deal = find.textContaining(tr('契約：', 'Sponsor: '), findRichText: true), goal = find.textContaining(tr('目標：', 'Goal: '), findRichText: true);
+      expect(deal, findsOneWidget);
+      final pages = int.parse((tester.widget<Text>(find.textContaining(RegExp(r'^1/\d$'))).data!).split('/').last);
+      for (var i = 1; i < pages; i++) {
+        await press(find.text('$i/$pages'));
+      }
+      expect(goal, findsOneWidget);
+      await press(find.text('$pages/$pages'));
+      expect(deal, findsOneWidget);
       await press(find.text(tr('練習', 'Practice')));
       await press(chip('${Practice.prepare.label}'));
       await press(find.byType(NextButton));

@@ -296,9 +296,12 @@ void main() {
       for (final e in Effort.values) {
         for (final last in [Week.event, Week.work]) {
           for (final resting in [false, true]) {
-            final w = weeksOf(i, e, resting: resting, last: last);
-            expect((w.length, w.last), (weeksIn[i], last));
+            final s = Season(heroes.first, random: Random(2))..slot = i;
+            final picks = last == Week.work ? <Fair>[] : resting ? [s.draft(i).last] : s.draft(i, effort: e);
+            final w = s.weeksAt(i, practice: resting ? Practice.rest : null, picks: picks);
+            expect(w.length, weeksIn[i]);
             expect(w.contains(Week.train), !resting);
+            expect(w.where((x) => x == last).length, picks.isEmpty ? 1 : picks.last.weeks);
             expect(w.where((x) => x == Week.side).length, resting || last != Week.event ? 0 : sidesAt(i, e));
           }
         }
@@ -307,20 +310,77 @@ void main() {
     expect(weeksIn.reduce((a, b) => a + b) + offWeeks, 52);
     for (final e in Effort.values) {
       final s = Season(heroes.first, random: Random(2));
-      final plan = s.weeksAt(0, effort: e), before = s.events;
+      final plan = s.weeksAt(0, picks: s.draft(0, main: s.stops.first, effort: e)), before = s.events;
       s.plan(Practice.serve, s.stops.first, effort: e);
       expect(s.events - before - 1, sidesAt(0, e));
       expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).laid[0], plan);
     }
   });
 
+  test('予定：1週に1大会で、案は必ず組め、差し替えと保存ができる', () {
+    Season back(Season s) => Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+    for (final home in Surface.values) {
+      for (var i = 0; i < calendar.length; i++) {
+        final all = fairsAt(i, home);
+        expect([for (final f in all.take(calendar[i].$2.length)) f.event.title.ja], [for (final e in calendar[i].$2) e.title.ja]);
+        expect({for (final f in all) f.event.title.ja}.length, all.length, reason: '同じ名前の大会がある');
+        for (final f in all) {
+          expect(f.end, lessThanOrEqualTo(weeksIn[i]));
+          if (f.event.tier == Tier.slam) expect(f.weeks, 2);
+        }
+      }
+    }
+    // 1000 は年に9つ
+    expect([for (var i = 0; i < calendar.length; i++) ...fairsAt(i, Surface.hard)].where((f) => f.event.tier == Tier.t1000).length, 9);
+    for (final points in [20, 200, 600, 1000, 1800, 4000, 9000]) {
+      for (var i = 0; i < calendar.length; i++) {
+        for (final e in Effort.values) {
+          final s = Season(heroes.first, random: Random(points + i))
+            ..slot = i
+            ..results = [(i - 5, points)]
+            ..money = 90000;
+          for (final main in s.stops.where(s.canEnter)) {
+            final picks = s.draft(i, main: main, effort: e);
+            expect(picks.last.event, main);
+            for (final (n, f) in picks.indexed) {
+              if (n > 0) expect(f.at, greaterThanOrEqualTo(picks[n - 1].end));
+            }
+          }
+          final main = s.advised(i);
+          s.plan(Practice.serve, main, effort: e);
+          if (main != null) expect(s.run!.event, main);
+          expect(back(s).run?.event, s.run?.event);
+        }
+      }
+    }
+    // 毎週の下の段から選び直す。予選から出る大会を入れると、あとの大会は外れる
+    final s = Season(heroes.first, random: Random(4))..slot = 1;
+    Fair at(int week, Tier t) => s.fairs(1).firstWhere((f) => f.at == week && f.event.tier == t);
+    final swap = at(0, Tier.futures), picks = s.pick(s.draft(1), swap);
+    expect(picks.first, swap);
+    final was = s.results;
+    s.results = [(-1, 30)];
+    expect(s.sideOpen(at(2, Tier.challenger).event), isFalse);
+    expect(s.pick(picks, at(2, Tier.challenger)).last, at(2, Tier.challenger));
+    s.results = was;
+    s.plan(Practice.serve, picks.last.event, sides: picks.take(picks.length - 1).toList());
+    expect(s.log.first.title.ja, swap.event.title.ja);
+    while (!s.run!.over) {
+      s.play(s.newMatch()..playOut());
+    }
+    s.leave();
+    expect((s.log.length, back(s).log.length), (picks.length, picks.length));
+    s.year++;
+    expect(s.lastTime(swap.event)!.points, s.log.first.points);
+  });
+
   test('鍛えるのを続けると上乗せが消え、合間に試合へ出ると戻る', () {
     final s = Season(heroes.first, random: Random(2))..slot = 1;
     int gain() => s.gainOf(Ability.serve, effort: Effort.hard);
     final fresh = gain();
-    s.laid[0] = weeksOf(0, Effort.hard);
+    s.laid[0] = weeksOf(0, main: (3, 1));
     expect(gain(), fresh - 1);
-    s.laid[0] = weeksOf(0, Effort.normal);
+    s.laid[0] = weeksOf(0, main: (3, 1), sides: [(2, 1)]);
     expect(gain(), fresh);
   });
 

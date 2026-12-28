@@ -7,6 +7,7 @@ import 'package:tennis_life/cast.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/main.dart';
+import 'package:tennis_life/pass_view.dart';
 import 'package:tennis_life/match_screen.dart';
 import 'package:tennis_life/ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -112,6 +113,8 @@ void main() {
     while (find.text('年表に刻む').evaluate().isNotEmpty) {
       await tap(find.text('年表に刻む'));
     }
+    // 大会の週まで進む場面を飛ばす
+    await tap(find.byType(PassView));
     expect(shown(), allOf(contains('"kind":"versus"'), contains('"land":"heat"')));
     await tap(find.text('試合をする'));
     expect(calls.where((c) => c.startsWith('stage.open')).single, contains('"style":"${s.opponent.player.style.name}"'));
