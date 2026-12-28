@@ -43,7 +43,6 @@ ai:
   YORUKAGO: {scene: "夜の大坂の塀ぞいを行く女の乗物と、提灯を持つ供の影（遠景）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   TAIMATSU: {scene: "夜の町を松明を掲げて駆ける騎馬の武者の一団（遠景）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   ROUKA: {scene: "夜の屋敷の長い廊下と障子の灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
-  UJIGAWA: {scene: "夕暮れの伏見。宇治川と舟、遠くの伏見城", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   HIROMA: {scene: "大坂城の広い座敷と上段の間、灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   MOE: {scene: "夜空を焦がして燃える城の遠景（もしもの伏見城）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   YAKATA: {scene: "伏見の川沿いの大名屋敷と舟", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
@@ -60,13 +59,11 @@ ai:
   TARUI: {scene: "垂井を思わせる宿場の通り。秋の初め、遠くに山", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   GUNZEI: {scene: "街道を進む戦国の軍勢の遠景", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   ISHA: {scene: "年配の医者が文机で書き物をする後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
-  GYOBUSE: {scene: "灯のそばで文机に向かう大谷吉継の後ろ姿。頭を白い布で包む", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   SAWA: {scene: "琵琶湖の東、山の上の佐和山城と城下の遠景", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   SAWA2: {scene: "朝もやの佐和山城、石垣と櫓、遠くに湖", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   GUNGI: {scene: "夜の座敷で、灯を囲んで相談する武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   AIZU: {scene: "会津の山並みと陣の幕と篝火（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   NAGAI: {scene: "夕暮れの街道と、遠くへ続く軍勢の旗の列", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
-  NORIDE: {scene: "大坂城の広間の上段に座る幼い秀頼と、控える武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   YORUMON: {scene: "夜の武家屋敷の表門と灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   SOU: {scene: "灯の下で、黒い衣の僧が日記を書く手元", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   OSAKA: {scene: "春の大坂城の天守と石垣", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
@@ -76,7 +73,6 @@ ai:
   FUMI: {scene: "畳に置かれた、手紙の入った黒い文箱", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   YOMU: {scene: "夜の座敷で手紙を読む武士", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   HIDE22: {scene: "大人になった豊臣秀頼の想像。金の松の襖の前", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
-  HIDEMADO: {scene: "夜の城の窓から城下を見る、大人になった豊臣秀頼の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   EDO: {scene: "江戸城へ続く大名屋敷の並ぶ道", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   IEY72: {scene: "晩年の徳川家康の想像。座敷", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   IEYNAI: {scene: "家康のいなくなった座敷。脇息と着物だけが残る。秋", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
@@ -85,7 +81,6 @@ ai:
   SEKI2: {scene: "秋の関ヶ原の野の遠景。陣幕が小さく並ぶ", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   YOJIN: {scene: "夜の陣、柵と篝火（人物は影だけ）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   EZU: {scene: "夜の広間に広げた絵図と、四すみの灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
-  HIROIE: {scene: "陣幕の中で腕を組む吉川広家の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   MAKI: {scene: "板の間の文机の上の、巻いた書状と硯、行灯", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   NIJO: {scene: "広い座敷の上座と、控える武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   KUMAI: {scene: "城の高い石垣の下に集まる具足の兵たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
@@ -99,6 +94,10 @@ ai:
   NIWASE: {scene: "紅葉の庭を見る、大人になった秀頼の後ろ姿の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   HEYA2: {scene: "夜の伏見の座敷。文机と灯だけが残り、だれもいない（三成の部屋の想像）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   MITSUKAO_b: {scene: "灯に照らされた石田三成の顔。目を開けて前を見ている", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIDE7HIKI: {scene: "大坂城の広い座敷に、一人で小さく座る七歳の豊臣秀頼（引き）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KAGOTO_b: {scene: "夜、女の乗物の戸のすき間に、三成の顔が見える（もしも）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  FUNE0: {scene: "朝の琵琶湖。舟のいない湖と、遠くの佐和山城", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SEKI20: {scene: "秋の関ヶ原の野。陣幕も兵もいない", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   MITSU: {scene: "夜の伏見の座敷、灯のそばの文机の前に座る石田三成。頭を剃っている", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   MITSUKAO: {scene: "灯に照らされた石田三成の横顔。目を伏せている", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   MITSUUSHIRO: {scene: "夜の伏見城の窓から、城下の松明を見下ろす石田三成の後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
@@ -130,223 +129,239 @@ ai:
   HIDE7: {scene: "大坂城の座敷に座る、七歳の豊臣秀頼", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
   KATANAIMA: {scene: "博物館の展示台に置かれた、一振りの日本刀", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
 shots:
-  - 0 ai:HEI wide
-  - 0.1 ai:SHICHI wide
-  - 1 ai:SHICHI face
+  - 0 ai:KAGONAKA wide
+  - 0.1 ai:HEI wide
+  - 1 ai:SHICHI wide
   - 2 ai:MITSUUSHIRO wide
-  - 3 ai:YUMI wide
-  - 4 ai:MITSU face
+  - 3 ai:MITSUTE wide
+  - 4 ai:MITSUKAO wide
   - 5 ai:MITSUASA wide
   - 5.1 ai:SEKI wide
-  - 6 ai:HEYA wide
-  - 7 ai:SEKI left
-  - 8 ai:HIDE7 wide
+  - 6 ai:MITSU wide
+  - 6 ai:HEYA2 wide
+  - 7 ai:NANGU wide
+  - 8 ai:HIDE7HIKI wide
   - 9 ai:OSAKA wide
   - 9.1 ai:HIROMA wide
-  - 10 ai:HIDE7 face
+  - 10 ai:HIDE7 wide
   - 11 ai:MITSU wide
   - 12 ai:ENZA wide
-  - 13 ai:UJIGAWA wide
+  - 13 ai:MACHI wide
   - 13.1 ai:FUMI wide
   - 14 ai:MITSUKAO wide
+  - 14 ai:MITSUKAO_b wide
   - 15 ai:KAGOMAE wide
   - 15.1 ai:MONTOJI wide
   - 15.2 ai:GYORETSU wide
-  - 16 ai:MITSUKAO wide
-  - 17 ai:HEYA wide
+  - 16 ai:HEYA2 wide
   - 18 ai:TOSHIIE wide
-  - 19 ai:NORIDE wide
-  - 20 ai:TOSHIIE face
+  - 19 ai:HIDE7 wide
+  - 20 ai:TOSHIIE wide
+  - 20.1 ai:TOSHIIE wide
   - 21 ai:KIYO wide
-  - 21.1 ai:SHICHI left
+  - 21.1 ai:SHICHI wide
   - 22 ai:SHICHISE wide
-  - 23 ai:KIYO face
-  - 24 ai:KIYOYORI wide
-  - 25 ai:KUMAI wide
+  - 22.1 ai:IIN wide
+  - 23 ai:KIYOYORI wide
+  - 24 ai:KUMAI wide
+  - 25 ai:YOMU wide
   - 26 ai:SOUDAN wide
   - 27 ai:FUDE wide
-  - 28 ai:MAKI wide
-  - 29 ai:MITSU face
-  - 30 ai:MITSUASA left
+  - 28 ai:GUNGI wide
+  - 29 ai:MITSU wide
+  - 30 ai:MITSUKAO wide
   - 31 ai:NIJO wide
-  - 32 ai:MITSUTE wide
+  - 32 ai:SOUDAN wide
   - 33 ai:GIN wide
-  - 34 ai:GIN face
-  - 35 ai:KAGOMAE left
+  - 34 ai:GIN wide
+  - 35 ai:KAGOMAE wide
   - 36 ai:YORUKAGO wide
   - 37 ai:KAGONAKA wide
   - 38 ai:KAGOTO wide
-  - 39 ai:TAIMATSU wide
-  - 40 ai:MAKI left
-  - 41 ai:FUDE left
+  - 38 ai:KAGOTO_b wide
+  - 39 ai:HEYA wide
+  - 39.1 ai:TAIMATSU wide
+  - 40 ai:MAKI wide
+  - 41 ai:EZU wide
   - 42 ai:KIYO wide
   - 43 ai:IEY58 wide
-  - 44 ai:IEY58 left
-  - 44.1 ai:KIYOYORI face
-  - 45 ai:IEYSE left
-  - 46 ai:EZU wide
-  - 47 ai:IEY58 face
+  - 44 ai:SHICHI wide
+  - 44 ai:HAHATABI wide
+  - 45 ai:ROUKA wide
+  - 46 ai:HIROMA wide
+  - 47 ai:IEY58 wide
+  - 47.1 ai:YORUMON wide
   - 48 ai:YAKATA wide
   - 49 ai:IEYSE wide
-  - 50 ai:MACHI wide
+  - 50 ai:FUSHIMI wide
   - 51 ai:HON wide
-  - 52 ai:KAGONAKA left
-  - 53 ai:HON left
+  - 52 ai:KAGONAKA wide
+  - 53 ai:YORUMON wide
   - 54 ai:HON wide
+  - 54 ai:YAKATA wide
   - 55 ai:SHOMOTSU wide
-  - 56 ai:SHOMOTSU wide
-  - 57 ai:CHO wide
-  - 58 ai:IEY58 left
-  - 59 ai:SHOMOTSU left
-  - 60 ai:YAKATA left
-  - 60.1 ai:GIN left
-  - 61 ai:MITSUUSHIRO left
+  - 56 ai:CHO wide
+  - 56 ai:FUDE wide
+  - 57 ai:SOU wide
+  - 58 ai:NIJO wide
+  - 59 ai:HON wide
+  - 60 ai:YAKATA wide
+  - 60.1 ai:GIN wide
+  - 61 ai:MITSUUSHIRO wide
   - 62 ai:ISHA wide
   - 63 ai:SOUNARA wide
   - 64 ai:FUSHIMI wide
-  - 65 ai:FUSHIMI left
-  - 66 ai:MITSU left
-  - 66.1 ai:MONTOJI wide
-  - 67 ai:MITSUUSHIRO right
+  - 66 ai:MITSUKAO wide
+  - 66.1 ai:ROUKA wide
+  - 67 ai:MITSUTE wide
   - 68 ai:HEI wide
-  - 69 ai:CHO left
+  - 69 ai:MAKI wide
   - 70 ai:IEY58 wide
   - 71 ai:IEYSE wide
   - 72 ai:SHICHISE wide
-  - 73 ai:SHICHISE left
+  - 73 ai:KUMAI wide
   - 74 ai:SOU wide
-  - 75 ai:SHOMOTSU right
-  - 76 ai:KUMAI left
+  - 75 ai:SHOMOTSU wide
+  - 76 ai:HEI wide
   - 77 ai:MITSUTE wide
   - 78 ai:TERU wide
-  - 79 ai:YUMI left
-  - 80 ai:HIROIE wide
-  - 81 ai:MONTOJI left
+  - 79 ai:YUMI wide
+  - 80 ai:TAIMATSU wide
+  - 81 ai:MONTOJI wide
+  - 82 ai:MONTOJI wide
   - 82 ai:MONYABU wide
-  - 83 ai:MONYABU left
-  - 84 ai:TAIMATSU left
+  - 83 ai:MONYABU wide
+  - 84 ai:TAIMATSU wide
   - 85 ai:YOJIN wide
   - 86 ai:MOE wide
-  - 86.1 ai:FUSHIMI right
-  - 87 ai:KIYOYORI left
-  - 88 ai:NIJO left
-  - 89 ai:EZU left
-  - 90 ai:MONTOJI right
+  - 86.1 ai:MOE wide
+  - 87 ai:KIYOYORI wide
+  - 87.1 ai:HIDE7HIKI wide
+  - 88 ai:NIJO wide
+  - 89 ai:EZU wide
+  - 90 ai:MONTOJI wide
   - 91 ai:GYOBU wide
-  - 91.1 ai:YORIAI wide
   - 92 ai:ENZA wide
   - 93 ai:SAWA wide
   - 94 ai:OYAKO wide
-  - 95 ai:OYAKO face
-  - 96 ai:YORIAI left
+  - 95 ai:OYAKO wide
+  - 96 ai:FUMI wide
   - 97 ai:MUSUKO wide
+  - 97.1 ai:OYAKO wide
   - 98 ai:MITSUASA wide
   - 99 ai:UMA wide
   - 100 ai:GYORETSU wide
   - 101 ai:SAWA2 wide
-  - 102 ai:YOJIN right
-  - 103 ai:UMA left
-  - 103.1 ai:SETA right
-  - 104 ai:MUSUKO left
-  - 104.1 ai:GYORETSU right
-  - 105 ai:SOU wide
-  - 106 ai:SAWA2 left
-  - 107 ai:SOUNARA left
+  - 102 ai:YOJIN wide
+  - 103 ai:UMA wide
+  - 103.1 ai:SETA wide
+  - 104 ai:MUSUKO wide
+  - 104.1 ai:GYORETSU wide
+  - 105 ai:SOUNARA wide
+  - 106 ai:SAWA2 wide
+  - 107 ai:SOUNARA wide
   - 108 ai:SOU wide
   - 109 ai:GINASA wide
-  - 110 ai:GINASA left
-  - 111 ai:GINASA face
+  - 110 ai:YORUKAGO wide
+  - 110 ai:GINASA wide
+  - 111 ai:GINASA wide
   - 111.1 ai:IEY72 wide
-  - 112 ai:GIN wide
-  - 113 ai:YORUMON wide
-  - 114 ai:GYORETSU left
-  - 115 ai:NAGAI wide
-  - 116 ai:SEKI2 wide
-  - 117 ai:KIYO left
-  - 117.1 ai:EZU right
+  - 112 ai:MITSUASA wide
+  - 113 ai:NAGAI wide
+  - 114 ai:SETA wide
+  - 115 ai:IEY72 wide
+  - 116 ai:SEKI wide
+  - 117 ai:KIYO wide
+  - 117.1 ai:EZU wide
   - 118 ai:SETA wide
-  - 119 ai:SETA face
+  - 119 ai:FUNE wide
   - 120 ai:KATANA wide
-  - 121 ai:MACHI left
+  - 121 ai:MACHI wide
   - 122 ai:FUNE wide
   - 123 ai:FUSHIMI wide
   - 124 ai:IIN wide
   - 125 ai:TERU wide
-  - 126 ai:FUMI wide
+  - 126 ai:GUNGI wide
   - 127 ai:OSAKAASA wide
   - 128 ai:AIZU wide
-  - 128.1 ai:GUNZEI left
   - 129 ai:SEKI wide
-  - 130 ai:FUMI left
-  - 131 ai:CHO right
+  - 130 ai:FUMI wide
+  - 131 ai:CHO wide
+  - 131.1 ai:CHO wide
   - 132 ai:TARUI wide
-  - 133 ai:YOJIN left
-  - 134 ai:YOMU face
-  - 135 ai:FUDE right
-  - 136 ai:YORIAI right
-  - 137 ai:TARUI left
-  - 138 ai:GYOBUSE wide
-  - 139 ai:HEYA left
-  - 140 ai:KAGOTO left
-  - 141 ai:GUNZEI right
-  - 142 ai:GYOBU left
-  - 143 ai:MAKI right
-  - 144 ai:TERU left
-  - 145 ai:ENZA left
-  - 146 ai:AIZU left
+  - 133 ai:YOJIN wide
+  - 134 ai:YOMU wide
+  - 135 ai:FUDE wide
+  - 136 ai:YORIAI wide
+  - 137 ai:TARUI wide
+  - 138 ai:GYOBU wide
+  - 139 ai:FUNE wide
+  - 139 ai:FUNE0 wide
+  - 140 ai:KAGOTO wide
+  - 141 ai:NAGAI wide
+  - 142 ai:GYOBU wide
+  - 143 ai:MAKI wide
+  - 144 ai:TERU wide
+  - 145 ai:ROUKA wide
+  - 146 ai:AIZU wide
   - 147 ai:KANAZAWA wide
   - 147.1 ai:HAHATABI wide
-  - 148 ai:AIZU right
-  - 149 ai:NANGU wide
-  - 150 ai:NAGAI left
-  - 151 ai:SHICHI left
-  - 152 ai:MITSUKAO wide
-  - 152.1 ai:JIN wide
-  - 153 ai:SEKI2 left
+  - 148 ai:AIZU wide
+  - 149 ai:SEKI2 wide
+  - 149 ai:SEKI20 wide
+  - 150 ai:GUNZEI wide
+  - 151 ai:KUMAI wide
+  - 152 ai:MITSUKAO_b wide
+  - 153 ai:SEKI2 wide
   - 154 ai:OSAKAASA wide
   - 155 ai:KUZURE wide
-  - 156 ai:KUZURE left
-  - 157 ai:KIYO right
-  - 158 ai:HIDE7 left
-  - 159 ai:NANGU left
+  - 155 ai:KUZURE wide
+  - 156 ai:KANAZAWA wide
+  - 157 ai:HIROSHIMA wide
+  - 158 ai:HIDE7HIKI wide
+  - 159 ai:SEKI2 wide
   - 160 ai:IEY72 wide
   - 161 ai:EDO wide
-  - 162 ai:OSAKA left
-  - 163 ai:HIROMA left
-  - 164 ai:IEY72 left
-  - 165 ai:JIN left
-  - 166 ai:EDO left
+  - 162 ai:OSAKA wide
+  - 163 ai:HIROMA wide
+  - 164 ai:JIN wide
+  - 165 ai:JIN wide
+  - 166 ai:EDO wide
   - 167 ai:IEYNAI wide
+  - 167.1 ai:IEYNAI wide
   - 168 ai:HIDE22 wide
-  - 169 ai:HIDEMADO wide
-  - 169.1 ai:EDO right
-  - 170 ai:OSAKA right
-  - 171 ai:HIDE22 left
-  - 172 ai:SEKI right
-  - 173 ai:MITSUASA left
-  - 174 ai:MITSUTE left
+  - 169 ai:OSAKAASA wide
+  - 169.1 ai:EDO wide
+  - 170 ai:OSAKA wide
+  - 171 ai:HIDE22 wide
+  - 172 ai:GUNZEI wide
+  - 173 ai:FUNE wide
+  - 174 ai:HEYA wide
   - 175 ai:NIWASE wide
-  - 176 ai:HEYA right
-  - 177 ai:FUDE wide
-  - 178 ai:CHO left
-  - 179 ai:ENZA right
-  - 180 ai:HON right
-  - 181 ai:SHICHISE left
-  - 182 ai:KIYOYORI left
-  - 183 ai:IEYSE right
-  - 184 ai:SAWA2 right
-  - 185 ai:GUNGI left
-  - 186 ai:SEKI2 right
-  - 187 ai:MITSUUSHIRO right
+  - 176 ai:HEYA wide
+  - 177 ai:YORIAI wide
+  - 178 ai:IIN wide
+  - 179 ai:GUNGI wide
+  - 180 ai:ISHA wide
+  - 181 ai:SOUDAN wide
+  - 182 ai:KIYOYORI wide
+  - 183 ai:IEYSE wide
+  - 184 ai:SAWA wide
+  - 184.1 ai:MITSUKAO_b wide
+  - 185 ai:SHICHISE wide
+  - 186 ai:KUZURE wide
+  - 187 ai:MITSUUSHIRO wide
   - 188 ai:HIROSHIMA wide
   - 189 ai:KUMA wide
-  - 190 ai:KATANA left
+  - 190 ai:KATANA wide
   - 191 ai:KATANAIMA wide
-  - 192 ai:KATANAIMA left
+  - 192 ai:KATANAIMA wide
   - 193 ai:KAGOTO wide
-  - 194 ai:NANGU right
-  - 194.1 ai:HIDE22 face
-  - 195 ai:MITSUKAO left
-  - 196 ai:SAWA left
+  - 194 ai:NANGU wide
+  - 194.1 ai:HIDE22 wide
+  - 195 ai:MITSU wide
+  - 195 ai:HEYA2 wide
+  - 196 ai:SAWA wide
   - 197 ai:MITSU wide
+  - 197 ai:FUNE wide
   - end ai:SAWA2 wide
