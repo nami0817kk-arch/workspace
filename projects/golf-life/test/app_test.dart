@@ -114,10 +114,11 @@ void main() {
       for (final y in route) {
         if (y > 0) {
           // 前の大会との間の場面。読んで1回押すだけ
-          if (y > 9) {
+          if (y > 9 && y != 14) {
+            // プロの最初の年には、まだ前の年の成績が無い
             final at = Save.read()!;
             expect((at.step, at.lately.last.age), (Step.season, at.age - 1));
-            expect(find.text(ageLabel(at.lately.first.age)), findsOneWidget);
+            expect(find.text(ageLabel(at.lately.first.age)), findsWidgets);
             await tap(tester, find.text(continueLabel));
           }
           expect(Save.read()!.step, Step.between);
@@ -125,7 +126,7 @@ void main() {
           expect(find.text(isTalk(text) ? beatsOf(text).first.$2 : text), findsOneWidget);
           await read(tester);
           await tap(tester, find.text(continueLabel));
-          for (var i = 0; i < 3; i++) {
+          for (var i = 0; i < (Save.read()!.pace == 2 ? 2 : 3); i++) {
             final at = Save.read()!;
             expect((at.step, at.asked, at.told), (Step.daily, i, null));
             for (final c in at.daily.choices) {
@@ -160,8 +161,8 @@ void main() {
         expect(find.text(wonHeadline(y)), won ? findsOneWidget : findsNothing);
         await tap(tester, find.text(continueLabel));
         if (Save.read()!.step == Step.result) {
-          // 第1章は、成績のあとに会話がある
-          expect(y, lessThan(9));
+          // 第1章と第2章は、成績のあとに会話がある
+          expect(years[y].age, lessThan(26));
           await read(tester);
           await tap(tester, find.text(continueLabel));
         }
@@ -175,10 +176,10 @@ void main() {
         await tap(tester, find.text(continueLabel));
       }
       expect(find.text(endTitle), findsOneWidget);
-      expect(find.text(endWins(wins.length, 9)), findsOneWidget);
+      expect(find.text(endWins(wins.length, route.length)), findsOneWidget);
       expect(Save.read()!.step, Step.end);
       // 取ったカップと記録は、棚に残る
-      expect(Save.records.cups.keys, wins);
+      expect(Save.records.cups.keys, unorderedEquals(wins));
       await Save.load();
       expect((Save.records.drive, Save.records.near, Save.records.courses[0]), (184, 1.5, 2));
       // 子に継ぐ。名字とクラブ1本と、いちばん得意な力を少しもらい、最初の相手は親
@@ -199,7 +200,7 @@ void main() {
       await tap(tester, find.text(backLabel));
       expect(find.textContaining(genLabel(2)), findsOneWidget);
       await tap(tester, find.text(recordsLabel));
-      expect(find.text(familyLine(wins.length, 9, 5, 0)), findsOneWidget);
+      expect(find.text(familyLine(wins.length, route.length, 6, 0)), findsOneWidget);
       expect(find.text(yardsLabel(184)), findsOneWidget);
       expect(find.text(cupNames[route.first]), findsOneWidget);
     });
@@ -254,8 +255,14 @@ void main() {
     expect(Save.life.value, isNull);
   });
 
-  test('人生で通る年は、みんな違うコース', () {
-    expect({for (final y in route) years[y].holes.first ~/ 3}, hasLength(route.length));
+  test('人生で通る年は、続けて同じコースにならない', () {
+    // 1代目は14大会で9つのコース。続けて同じ所には出ない。2代目からは、全部ちがう
+    expect({for (final y in route) years[y].holes.first ~/ 3}, hasLength(placeNames.length));
+    for (var i = 1; i < route.length; i++) {
+      expect(years[route[i]].holes, isNot(years[route[i - 1]].holes));
+    }
+    final heir = Life(family: 'a', given: 'b', female: false)..gen = 2;
+    expect({for (final y in heir.path) years[y].holes.first ~/ 3}, hasLength(heir.path.length));
     final ages = [for (final y in route) years[y].age];
     expect(ages, [...ages]..sort());
     expect(ages.first, 16);
@@ -276,7 +283,7 @@ void main() {
       l.finish(won ? 1 : 2, won ? 0 : 1);
       final before = l.grown[0], ease = [for (final p in Power.values) l.easeOf(p)];
       l.leaveResult();
-      expect(l.step, y == route.last ? Step.end : won ? Step.gift : Step.grow);
+      expect(l.step, y == route.last ? Step.end : won && l.have.length < gears.length ? Step.gift : Step.grow);
       final copy = Life.fromJson(l.toJson());
       expect(copy.toJson(), l.toJson());
       if (l.step == Step.gift) l.take(l.gifts.first);
@@ -284,15 +291,15 @@ void main() {
         expect(l.ult, l.grown[0] >= Life.ultAt ? Power.pow : null);
         final n = [...l.grown];
         // 高校のあいだは大きく、プロは少しずつ。良かった力は、もう少し伸びる
-        final g = gains[y < 8 ? 0 : 1];
-        expect(l.ups, [min(g[ease[0]] + (y < 8 ? 2 : 1), Life.top - before), g[ease[1]], g[ease[2]]]);
+        final g = gains[l.pace], one = g[ease[0]];
+        expect(l.ups, [min(one + (y < 8 ? 2 : l.pace == 2 && one > 0 ? 0 : 1), Life.top - before), g[ease[1]], g[ease[2]]]);
         final again = Life.fromJson(l.toJson());
         expect(again.grown, n); // 開き直しても、2度は伸びない
         l.leaveGrow();
         if (l.step == Step.season) l.leaveSeason();
         expect(Life.fromJson(l.toJson()).step, Step.between);
         l.leaveBetween();
-        for (var i = 0; i < 3; i++) {
+        while (l.step == Step.daily) {
           l.answer(l.daily.choices.indexWhere((c) => c.power == Power.pow));
           expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
           l.leaveDaily();
@@ -300,14 +307,14 @@ void main() {
         expect(l.step, Step.scene);
       }
     }
-    expect(l.seen.toSet(), hasLength(24)); // 1つの人生で、同じ出来事は出ない
+    expect(l.seen.toSet(), hasLength(32)); // 1つの人生で、同じ出来事は出ない
     expect(l.step, Step.end);
     expect((l.saidAt(7), l.beat(7), l.beat(8), l.beat(3)), (0, false, true, null));
     // 1つに打ちこんでも、S に届くのはプロになってから。ほかの2つは満タンにならない
     expect(Life.gradeOf(l.score(Power.pow)), 6);
     expect(l.score(Power.tight), inInclusiveRange(48, 68));
-    expect(l.have.length, 3 + 7); // 最後の優勝では、もうもらわない
-    expect(l.duel(rivalFoe), (5, 0));
+    expect(l.have.length, gears.length); // 最後の優勝では、もうもらわない
+    expect(l.duel(rivalFoe), (6, 0));
     expect(((l.match()['me'] as Map)['ult'] as Map)['up'], isTrue);
     expect(((l.match()['foe'] as Map)['ult'] as Map)['k'], 1);
   });
