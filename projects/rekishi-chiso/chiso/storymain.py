@@ -1097,8 +1097,6 @@ class Video:
             zz = max(z, 1 + min(0.25, abs(b[1] - a[1]) + abs(b[2] - a[2])))
             zz = min(zz, PAN_MAX + 0.1)
             return (zz, a[1], a[2]), (zz, b[1], b[2])
-        if self.lk.look.get("pan_rate") and not tg:       # 12-28 ユーザー「絵をスライドするのは違う」：流す量を 速さ×秒 だけに抑え、切り出しの中心から外さない
-            travel = min(travel, float(self.lk.look["pan_rate"]) * d / z)
         flip = (i // 1) % 2 == 1
         if mode == "v":
             sx, sy = 0.0, (1 if flip else -1)            # 上→下（窓が下へ）か 下→上
@@ -1112,8 +1110,7 @@ class Video:
                 sx = 1 if tx >= fx else -1
             end = (tx, ty)
         else:                                             # 余白の端から端へ（流す向きの軸は絵の真ん中に置く）
-            mx, my = (fx, fy) if self.lk.look.get("pan_rate") else (0.5, 0.5)
-            end = (mx + sx * travel / 2 if sx else fx, my + sy * travel / 2 if sy else fy)
+            end = (0.5 + sx * travel / 2 if sx else fx, 0.5 + sy * travel / 2 if sy else fy)
         start = (end[0] - sx * travel, end[1] - sy * travel)
         return (z, start[0], start[1]), (z, end[0], end[1])
     def base(self, i: int, t: float):

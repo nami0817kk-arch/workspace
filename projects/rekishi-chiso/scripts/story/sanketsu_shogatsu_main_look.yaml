@@ -6,7 +6,6 @@
 #     shogatsu_hiroi_letter.jpg＝『豊太閤真蹟集』のお拾への手紙／shogatsu_shinchoko_1581.jpg＝『信長公記』の南蛮笠の頁／shogatsu_tamonin_1581.jpg＝『多聞院日記』の「増は減の基」の頁
 #     shogatsu_utaizome_chikanobu_1897.jpg＝楊洲周延《千代田之御表 御謡初》（明治30年）の右の1枚。江戸城の謡い初めで肩衣を脱ぐ場面（99〜103行にそのまま合う。縦長なので part か frame で。右上の題の札は隠すか切る）
 script: scripts/sanketsu-shogatsu-story.yaml
-pan_rate: 0.004   # 12-28 ユーザー「絵をスライドするのや震わすのは違う」：流しをほぼ止まって見える速さに（1秒に幅の0.4%）
 out: sanketsu_shogatsu_story_main
 art_dir: out/story/sanketsu_shogatsu/main
 main_art_dir: out/story/sanketsu_shogatsu/main
@@ -131,14 +130,22 @@ ai:
   HIROMA: {scene: 灯のともる城の大広間（人物なし。流用 hideyoshi10-if R06）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
   FUNADE: {scene: 冬の浜から出ていく船の群れ（流用 hideyoshi10-if G05）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
   KEND: {scene: 終わりの場面と終了画面。明け方の空と雪の富士（人物なし。流用 takeda-sonogo R18）, pan: h, crops: {wide: [1.06, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
-  TORA: {scene: 天正9年正月15日、黒い南蛮笠に虎の皮で葦毛の馬を走らせる信長と、後ろの爆竹の火（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
   TORA2: {scene: 天正9年正月15日、馬の上から町人を見やる信長。黒い南蛮笠、描いた眉、赤い装いに唐錦、虎の皮（想像図、48歳）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.2, 0.4, 0.5], right: [1.25, 0.68, 0.4], face: [1.35, 0.74, 0.3]}}
+  IEYASU2: {scene: 大晦日の夜、伏見城で大名たちに扇で行き先を示す家康（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  YUKIMICHI: {scene: 大晦日の夜、雪の道を松明を手に急ぐ大名の一行（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  TSUKUSHI: {scene: 大坂城の座敷で、茶道具の前の剃髪の商人を指す秀吉（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  OUGI: {scene: 謡い初めの夜、肩衣を脱いで扇を投げる家来たち（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  MISE: {scene: 安土の町を行く騎馬の一行と、道の両側に群れる町人（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  NOH: {scene: 名護屋で、扇を手に能の稽古をする秀吉と師匠・お伽衆（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  FUDA: {scene: 座敷に投げられた木の札へ手を伸ばす大名たち（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  SHIROI: {scene: 元日の駿府城、白い水干の家康と、金をのせた台を差し出す使者（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  FUMI: {scene: 床の上に起きて、脇息にもたれ手紙を書く秀吉（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
 shots:
   # 序章（冒頭2分）
-  - 0 ai:IEYASU wide   # →新 IEYASU2（伏見城で命じる家康）
+  - 0 ai:IEYASU2 wide   # 新しい絵
   - 0.1 ai:HALL wide
-  - 0.2 ai:IEYASU face   # →新 IEYASU2
-  - 1 ai:YORU wide   # →新 YUKIMICHI
+  - 0.2 ai:IEYASU2 left   # 新しい絵
+  - 1 ai:YUKIMICHI wide   # 新しい絵
   - 1.2 ai:MON wide
   - 2 ai:OSAKA wide
   - 2.1 ai:HIROMA wide
@@ -150,8 +157,8 @@ shots:
   - 6 ai:MACHI wide
   - 6.1 ai:TORA2 right   # 新しい絵
   - 7 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg a
-  - 7.1 ai:ZASHIKI wide   # →新 TSUKUSHI
-  - 8 part:paintings/shogatsu_utaizomeA_1897.jpg wide   # →新 OUGI
+  - 7.1 ai:TSUKUSHI wide   # 新しい絵
+  - 8 ai:OUGI wide   # 新しい絵
   - 9 ai:HALL left
   - 9.1 ai:BKS wide
   - 10 ai:RETSU wide
@@ -203,14 +210,14 @@ shots:
   - 39 part:paintings/shogatsu_tsuru_1897.jpg wide
   - 39.2 ai:MACHI left
   - 40 ai:EZU wide
-  - 41 ai:TORA left   # 新しい絵
+  - 41 ai:TORA2 left   # 新しい絵
   - 42 ai:TORA2 wide   # 新しい絵
   - 43 ai:TORA2 face   # 新しい絵
-  - 43.3 ai:MACHI wide   # →新 MISE
-  - 44 ai:MACHI right   # →新 MISE
+  - 43.3 ai:MISE wide   # 新しい絵
+  - 44 ai:MISE left   # 新しい絵
   - 45 ai:SOU right
   - 46 ai:TENSHU wide
-  - 46.1 ai:MACHI wide   # →新 MISE
+  - 46.1 ai:MISE right   # 新しい絵
   - 47 part:paintings/shogatsu_umazoroe_1897.jpg wide
   - 47.2 part:paintings/nobunaga_rakuchu_uesugi_right.jpg wide
   - 48 ai:UMAYA wide
@@ -239,15 +246,15 @@ shots:
   - 60 ai:ROUKA right
   - 60.2 ai:CHA wide
   - 61 ai:CHA face
-  - 61.1 frame:paintings/hideyoshi_portrait_seisho_1599.jpg a   # →新 TSUKUSHI
-  - 62 ai:ZASHIKI wide   # →新 TSUKUSHI（史料の札の下）
+  - 61.1 ai:TSUKUSHI left   # 新しい絵
+  - 62 ai:TSUKUSHI right   # 新しい絵
   - 63 ai:HALL right
   - 64 ai:ZASHIKI left
   - 64.2 ai:HALL wide
   - 65 frame:paintings/ieyasu_ishida_mitsunari_portrait.jpg b
   - 65.1 ai:CHA left
   - 65.3 ai:RETSU right
-  - 66 part:paintings/shogatsu_onagare_1897.jpg wide   # →新 FUDA
+  - 66 ai:FUDA wide   # 新しい絵
   - 67 ai:RIKYU wide
   - 68 ai:RIKYU left
   - 69 ai:CHIZU wide
@@ -260,14 +267,14 @@ shots:
   - 73.2 part:paintings/shogatsu_tsuru_1897.jpg left
   - 74 part:paintings/hideyoshi_nagoya_castle_screen.jpg left
   - 74.1 ai:SHOIN left
-  - 75 part:paintings/shogatsu_noh_kogyo.jpg wide   # →新 NOH
+  - 75 ai:NOH wide   # 新しい絵
   - 75.2 ai:HON left
-  - 76 frame:paintings/hideyoshi_portrait_seisho_1599.jpg a   # →新 NOH
-  - 77 part:paintings/shogatsu_noh_kogyo.jpg left   # →新 NOH
+  - 76 ai:NOH left   # 新しい絵
+  - 77 ai:NOH right   # 新しい絵
   - 78 part:paintings/shogatsu_taikoki_noh.jpg wide
   - 79 frame:paintings/nene_portrait_ectype_bust.jpg a
   - 79.2 ai:TEGAMI left
-  - 80 part:paintings/shogatsu_noh_kogyo.jpg right   # →新 NOH
+  - 80 ai:NOH wide   # 新しい絵
   - 80.2 ai:TEGAMI right
   - 81 ai:OMOCHA wide
   - 81.2 frame:paintings/hideyoshi_hideyori_1914copy.jpg a
@@ -275,7 +282,7 @@ shots:
   - 82.1 ai:FUSHIMI wide
   - 83 ai:OMOCHA2 left
   - 84 ai:TEGAMI wide
-  - 85 ai:TOKO wide   # →新 FUMI（床の上で筆をとる秀吉）
+  - 85 ai:FUMI wide   # 新しい絵
   - 86 ai:FUSHIMI left
   - 86.1 ai:HIDEYORI wide
   - 86.2 ai:TOKO right
@@ -286,7 +293,7 @@ shots:
   - 88.1 ai:HASHI wide
   - 89 ai:KAWA wide
   - 90 ai:SOU left
-  - 90.3 ai:TORA left   # 新しい絵
+  - 90.3 ai:TORA2 right   # 新しい絵
   - 91 ai:MICHI left
   - 91.1 ai:HASHI left
   - 91.2 ai:SAKE wide
@@ -301,8 +308,8 @@ shots:
   - 96.1 ai:GYOR right
   - 97 ai:SAKE right
   - 97.1 ai:TE right
-  - 98 ai:SAKE wide   # →新 OUGI（史料の札の下）
-  - 99 ai:TE left   # →新 OUGI
+  - 98 ai:OUGI left   # 新しい絵
+  - 99 ai:OUGI right   # 新しい絵
   - 99.2 part:paintings/shogatsu_utaizome3_1897.jpg wide
   - 100 part:paintings/shogatsu_utaizomeB_1897.jpg wide
   - 100.1 part:paintings/shogatsu_utaizomeA_1897.jpg wide
@@ -312,10 +319,10 @@ shots:
   - 103 part:paintings/shogatsu_utaizomeA_1897.jpg left
   - 103.1 part:paintings/shogatsu_utaizomeB_1897.jpg left
   - 104 ai:HIROMA left
-  - 105 ai:TORA right   # 新しい絵
-  - 105.1 ai:SAKE wide   # →新 OUGI
+  - 105 ai:TORA2 right   # 新しい絵
+  - 105.1 ai:OUGI wide   # 新しい絵
   - 106 ai:FUSHIMI right
-  - 107 ai:IEYASU wide   # →新 IEYASU2
+  - 107 ai:IEYASU2 right   # 新しい絵
   # 第6章：元日は、まず秀頼公へ
   - 108 ai:TOKO wide
   - 108.2 ai:HIROMA wide
@@ -323,11 +330,11 @@ shots:
   - 109.1 ai:GYOR wide
   - 109.2 frame:paintings/hideyoshi_hideyori_1914copy.jpg a
   - 109.3 ai:FUSHIMI wide
-  - 110 ai:FUSHIMI left   # →新 IEYASU2（史料の札の下）
+  - 110 ai:IEYASU2 wide   # 新しい絵
   - 111 ai:OSAKA wide
-  - 111.1 ai:YORU right   # →新 YUKIMICHI
+  - 111.1 ai:YUKIMICHI left   # 新しい絵
   - 111.2 ai:HIDEYORI left
-  - 112 ai:YANE right   # →新 YUKIMICHI
+  - 112 ai:YUKIMICHI right   # 新しい絵
   - 112.1 ai:KUGE wide
   - 113 ai:MON right
   - 114 ai:HIROMA left
@@ -337,12 +344,12 @@ shots:
   - 116 ai:HON wide
   - 117 part:paintings/shogatsu_senge_1897.jpg wide
   - 118 ai:SUNPU wide
-  - 119 ai:HALL wide   # →新 SHIROI（白い水干の家康）
+  - 119 ai:SHIROI wide   # 新しい絵
   - 119.2 ai:HIROMA right
   - 120 ai:SUNPU left
   - 120.1 part:paintings/shogatsu_utaizomeA_1897.jpg right
   - 121 ai:HIROMA wide
-  - 122 ai:YORU wide   # →新 YUKIMICHI
+  - 122 ai:YUKIMICHI wide   # 新しい絵
   - 123 part:paintings/shogatsu_tojo_geba_1897.jpg wide
   - 123.1 part:paintings/shogatsu_tojo_genkan_1897.jpg wide
   - 124 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
@@ -350,17 +357,17 @@ shots:
   - 126 ai:RETSU wide
   - 126.1 part:paintings/ieyasu_edo_zu_byobu_castle_detail.jpg wide
   # まとめ
-  - 127 ai:MACHI wide   # →新 MISE
-  - 127.1 ai:ZASHIKI wide   # →新 TSUKUSHI
-  - 127.2 part:paintings/shogatsu_noh_kogyo.jpg wide   # →新 NOH
-  - 127.3 ai:IEYASU wide   # →新 IEYASU2
+  - 127 ai:MISE wide   # 新しい絵
+  - 127.1 ai:TSUKUSHI wide   # 新しい絵
+  - 127.2 ai:NOH left   # 新しい絵
+  - 127.3 ai:IEYASU2 left   # 新しい絵
   - 128 part:paintings/ieyasu_edo_zu_byobu_castle_detail.jpg left
   - 128.1 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
   - 129 part:paintings/shogatsu_tojo_genkanB_1897.jpg wide
   - 129.2 ai:BKS wide
   - 130 ai:TAKA wide
   - 130.2 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
-  - 131 ai:YORU wide   # →新 YUKIMICHI
+  - 131 ai:YUKIMICHI left   # 新しい絵
   - 131.2 part:paintings/shogatsu_tojo_gebaB_1897.jpg wide
   - 132 ai:KEND wide
   - end ai:KEND wide
