@@ -81,12 +81,18 @@ class Talk {
 
 /// 本拠地で誰かが言う、ひとこと。
 class Word {
-  const Word(this.who, this.when, this.say, {this.coach, this.way});
+  const Word(this.who, this.when, this.say, {this.coach, this.way, this.hot = false, this.far = false});
   final Who who;
   final bool Function(Season) when;
   final Say say;
   final Coach? coach;
   final Way? way;
+
+  /// いま起きたこと。ほかのひとことより先に出す。
+  final bool hot;
+
+  /// すれ違っている間だけの、距離のあるひとこと。
+  final bool far;
 }
 
 const _wide = 'wide', _mid = 'mid', _close = 'close';
@@ -904,60 +910,124 @@ bool _near(Season s, Who w) => s.bondOf(w) >= 4;
 /// 4大大会のある月の、張りつめたひとこと。出られるときと、出られないとき。
 final eves = <Word>[
   Word(Who.coach, (s) => s.inSlam, const Say('4大大会よ。……私も、昨日は眠れなかった。', 'It is a grand slam. ...I did not sleep either.'), coach: Coach.mira),
-  Word(Who.coach, (s) => true, const Say('4大大会は、よく見ておきなさい。次はあなたの番よ。', 'Watch the slam closely. Your turn is next.'), coach: Coach.mira),
+  Word(Who.coach, (s) => !s.inSlam, const Say('4大大会は、よく見ておきなさい。次はあなたの番よ。', 'Watch the slam closely. Your turn is next.'), coach: Coach.mira),
   Word(Who.coach, (s) => s.inSlam, const Say('4大大会だ。今日は、おれも大声を出さない。', 'It is a grand slam. Even I will keep my voice down.'), coach: Coach.dante),
-  Word(Who.coach, (s) => true, const Say('世の中は4大大会だ。悔しいか？　なら走れ！', 'The slam is on without us. Does it sting? Then run!'), coach: Coach.dante),
+  Word(Who.coach, (s) => !s.inSlam, const Say('世の中は4大大会だ。悔しいか？　なら走れ！', 'The slam is on without us. Does it sting? Then run!'), coach: Coach.dante),
   Word(Who.coach, (s) => s.inSlam, const Say('4大大会だけは、計算しないことにしてるの。', 'I never run the numbers on a grand slam.'), coach: Coach.yuna),
-  Word(Who.coach, (s) => true, const Say('4大大会に出る道のり、もう計算してあるよ。', 'I have already worked out our road to a slam.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => !s.inSlam, const Say('4大大会に出る道のり、もう計算してあるよ。', 'I have already worked out our road to a slam.'), coach: Coach.yuna),
   Word(Who.coach, (s) => s.inSlam, const Say('4大大会だ。わたしの分まで、緊張しなくていい。', 'It is a grand slam. You do not have to be nervous for both of us.'), coach: Coach.elder),
-  Word(Who.coach, (s) => true, const Say('あの芝の匂いを、まだ覚えている。おまえも、もうすぐだ。', 'I can still smell that grass. You will be there soon.'), coach: Coach.elder),
+  Word(Who.coach, (s) => !s.inSlam, const Say('あの芝の匂いを、まだ覚えている。おまえも、もうすぐだ。', 'I can still smell that grass. You will be there soon.'), coach: Coach.elder),
   Word(Who.trainer, (s) => s.inSlam, const Say('今夜は早く寝なさい。4大大会は、体が先に緊張する。', 'Sleep early. At a slam, the body gets nervous first.')),
-  Word(Who.trainer, (s) => true, const Say('4大大会の選手も、みんなどこかが痛いんだよ。', 'Even at the slams, everyone is hurting somewhere.')),
+  Word(Who.trainer, (s) => !s.inSlam, const Say('4大大会の選手も、みんなどこかが痛いんだよ。', 'Even at the slams, everyone is hurting somewhere.')),
   Word(Who.mother, (s) => s.inSlam, const Say('（朝から3回、着信があった）', '(Three missed calls since morning.)')),
-  Word(Who.mother, (s) => true, const Say('4大大会、テレビでやるね。帰ってきたら見ようか。', 'The slam is on TV. Shall we watch when you come home?')),
+  Word(Who.mother, (s) => !s.inSlam, const Say('4大大会、テレビでやるね。帰ってきたら見ようか。', 'The slam is on TV. Shall we watch when you come home?')),
   Word(Who.noa, (s) => s.inSlam, const Say('……この月だけは、話しかけるな。', '...Do not talk to me this month.')),
-  Word(Who.noa, (s) => true, const Say('……4大大会は、見るものじゃない。出るものだ。', '...A grand slam is not for watching. It is for playing.')),
+  Word(Who.noa, (s) => !s.inSlam, const Say('……4大大会は、見るものじゃない。出るものだ。', '...A grand slam is not for watching. It is for playing.')),
+  Word(Who.coach, (s) => s.inSlam, const Say('荷物は半分でいいわ。集中だけ、多めに持って。', 'Pack half as much. Bring twice the focus.'), coach: Coach.mira),
+  Word(Who.coach, (s) => s.inSlam, const Say('ここでは、いつもどおりが一番むずかしいのよ。', 'Here, doing the usual is the hardest thing.'), coach: Coach.mira),
+  Word(Who.coach, (s) => !s.inSlam, const Say('あの舞台の映像を、10年分見たわ。次に使うために。', 'I watched ten years of that stage. For when we need it.'), coach: Coach.mira),
+  Word(Who.coach, (s) => s.inSlam, const Say('腹に手を当てろ。鳴ってるだろ？　それでいい！', 'Hand on your stomach. Feel it growl? That is fine!'), coach: Coach.dante),
+  Word(Who.coach, (s) => s.inSlam, const Say('でかい会場ほど、声は聞こえん。だから今、言っておく。行ってこい！', 'You will not hear me in there. So I say it now. Go!'), coach: Coach.dante),
+  Word(Who.coach, (s) => !s.inSlam, const Say('テレビは消せ！　おまえの4大大会は、ここから始まる！', 'Turn off the TV! Your grand slam starts right here!'), coach: Coach.dante),
+  Word(Who.coach, (s) => s.inSlam, const Say('みんな緊張してる。数えたら、あなたが一番ましだった。', 'Everyone is nervous. I checked. You are the least bad.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => s.inSlam, const Say('お守り、作った。中身は統計。', 'I made you a charm. There are statistics inside.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => !s.inSlam, const Say('出てる人たちの弱点、今のうちに集めとくね。', 'I will collect their weak spots while they play.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => s.inSlam, const Say('わたしは、入口の階段で靴ひもを踏んだ。足元だけ、見ていきなさい。', 'I stepped on my own laces on those stairs. Watch your feet.'), coach: Coach.elder),
+  Word(Who.coach, (s) => s.inSlam, const Say('あの場所は、逃げない。だから、急がなくていい。', 'That court is not going anywhere. No need to hurry.'), coach: Coach.elder),
+  Word(Who.coach, (s) => !s.inSlam, const Say('出られない年に、いちばん練習した。悪くない年だったよ。', 'The years I missed it, I trained the most. Not bad years.'), coach: Coach.elder),
+  Word(Who.trainer, (s) => s.inSlam, const Say('包帯は巻き直しておいた。今日は、きつめだ。', 'I redid your tape. A little tighter today.')),
+  Word(Who.trainer, (s) => s.inSlam, const Say('手が冷たいね。だいじょうぶ、みんな冷たい。', 'Cold hands. Do not worry, everyone has them.')),
+  Word(Who.trainer, (s) => !s.inSlam, const Say('体を休めるなら、世の中が騒がしい今のうちだよ。', 'Rest now, while the world is looking elsewhere.')),
+  Word(Who.mother, (s) => s.inSlam, const Say('近所の人がね、もう椅子を並べてるの。', 'The neighbors are already setting out chairs.')),
+  Word(Who.mother, (s) => s.inSlam, const Say('勝っても負けても、カレーを作って待ってるから。', 'Win or lose, there will be curry waiting.')),
+  Word(Who.mother, (s) => !s.inSlam, const Say('テレビの人たちも、だれかの子どもなのよね。', 'Those players on TV are somebody\'s children, too.')),
+  Word(Who.noa, (s) => s.inSlam, const Say('……反対側の山にいる。落ちるなよ。', '...I am in the other half. Do not lose before we meet.')),
+  Word(Who.noa, (s) => s.inSlam, const Say('……靴ひも、3回結び直した。笑うな。', '...I tied my laces three times. Do not laugh.')),
+  Word(Who.noa, (s) => !s.inSlam, const Say('……来年は、隣のロッカーにいろ。', '...Next year, be at the next locker.')),
 ];
 
-/// 本拠地でのひとこと。先にあるものほど優先。
+/// 本拠地でのひとこと。すれ違っている人は [Word.far] だけ、いま起きたこと（[Word.hot]）が先、ほかは順に替わる。
 final words = <Word>[
-  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……今日の予定は、紙に書いておいたわ。', '...I left the plan on paper.'), coach: Coach.mira),
-  Word(Who.coach, (s) => s.champion, const Say('いい優勝だった。もう次を調べてあるわ。', 'A good title. I have already studied the next one.'), coach: Coach.mira),
-  Word(Who.coach, (s) => s.firstLosses > 0, const Say('今のは、読めたはずよ。次は備えましょう。', 'You could have read that. Let us prepare.'), coach: Coach.mira),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……今日の予定は、紙に書いておいたわ。', '...I left the plan on paper.'), coach: Coach.mira, far: true),
+  Word(Who.coach, (s) => s.champion, const Say('いい優勝だった。もう次を調べてあるわ。', 'A good title. I have already studied the next one.'), coach: Coach.mira, hot: true),
+  Word(Who.coach, (s) => s.firstLosses > 0, const Say('今のは、読めたはずよ。次は備えましょう。', 'You could have read that. Let us prepare.'), coach: Coach.mira, hot: true),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('ノート、昨日の分も読んだわ。悪くない。', 'I read last night\'s notes. Not bad.'), coach: Coach.mira),
   Word(Who.coach, (s) => s.base > 0, const Say('いい場所ね。言い訳が1つ減ったわ。', 'A good place. One less excuse.'), coach: Coach.mira),
   Word(Who.coach, (s) => true, const Say('追い込む前に、相手を調べなさい。', 'Study your rival before you wear yourself out.'), coach: Coach.mira),
-  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……来たか。始めるぞ。', '...You came. Let us start.'), coach: Coach.dante),
-  Word(Who.coach, (s) => s.champion, const Say('優勝だ！　泣いてない、汗だ！', 'Champion! I am not crying, it is sweat!'), coach: Coach.dante),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……来たか。始めるぞ。', '...You came. Let us start.'), coach: Coach.dante, far: true),
+  Word(Who.coach, (s) => s.champion, const Say('優勝だ！　泣いてない、汗だ！', 'Champion! I am not crying, it is sweat!'), coach: Coach.dante, hot: true),
   Word(Who.coach, (s) => s.flaw != null, const Say('課題があるのは、伸びる証拠だ。逃げるな！', 'A flaw means room to grow. Do not run from it!'), coach: Coach.dante),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('おまえの足音で、調子がわかるようになった！', 'I can tell your form from your footsteps now!'), coach: Coach.dante),
   Word(Who.coach, (s) => s.base > 0, const Say('線がまっすぐだ！　おれの目までよくなった気がする！', 'The lines are straight! I feel like my eyes got better!'), coach: Coach.dante),
   Word(Who.coach, (s) => true, const Say('足が動けば、心も動く！　走るぞ！', 'Move the legs and the heart follows! Let us run!'), coach: Coach.dante),
-  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……データ、送っておいたから。', '...I sent you the data.'), coach: Coach.yuna),
-  Word(Who.coach, (s) => s.champion, const Say('優勝の確率、低かったんだよ。最高！', 'The odds were terrible. That was wonderful!'), coach: Coach.yuna),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……データ、送っておいたから。', '...I sent you the data.'), coach: Coach.yuna, far: true),
+  Word(Who.coach, (s) => s.champion, const Say('優勝の確率、低かったんだよ。最高！', 'The odds were terrible. That was wonderful!'), coach: Coach.yuna, hot: true),
   Word(Who.coach, (s) => s.flaw != null, const Say('苦手より、得意をのばそう。そのほうが早い。', 'Forget the weak spot. Build the strong one.'), coach: Coach.yuna),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('昨日の変な1本、夢に出てきたよ。', 'I dreamed about that strange ball of yours.'), coach: Coach.yuna),
   Word(Who.coach, (s) => s.base > 0, const Say('ここのコート、弾み方が素直。前のも好きだったけど。', 'An honest bounce here. I liked the old one too, though.'), coach: Coach.yuna),
   Word(Who.coach, (s) => true, const Say('それ、もっと変にしていいよ。', 'You can make that even stranger.'), coach: Coach.yuna),
-  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……今日は、離れて見ている。', '...I will watch from over there today.'), coach: Coach.elder),
-  Word(Who.coach, (s) => s.champion, const Say('いい優勝だった。わたしのときより、客が立つのが早かった。', 'A fine title. The crowd stood up sooner than they did for me.'), coach: Coach.elder),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……今日は、離れて見ている。', '...I will watch from over there today.'), coach: Coach.elder, far: true),
+  Word(Who.coach, (s) => s.champion, const Say('いい優勝だった。わたしのときより、客が立つのが早かった。', 'A fine title. The crowd stood up sooner than they did for me.'), coach: Coach.elder, hot: true),
   Word(Who.coach, (s) => s.flaw != null, const Say('課題は、逃げると追ってくる。わたしで試したから、確かだ。', 'Run from a flaw and it follows you. I tested that myself.'), coach: Coach.elder),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('隣にいると、自分がまだ打っている気がするよ。', 'Standing here, I feel as if I am still playing.'), coach: Coach.elder),
   Word(Who.coach, (s) => true, const Say('打つ前に、息を吐け。あとは好きにやりなさい。', 'Breathe out before you hit. The rest is up to you.'), coach: Coach.elder),
-  Word(Who.trainer, (s) => _cold(s, Who.trainer), const Say('……湿布は、棚の上だよ。', '...The patches are on the shelf.')),
-  Word(Who.trainer, (s) => s.load.index >= Load.heavy.index, const Say('足が重いね。休む勇気も、力のうちだ。', 'Heavy legs. It takes strength to rest.')),
+  Word(Who.trainer, (s) => _cold(s, Who.trainer), const Say('……湿布は、棚の上だよ。', '...The patches are on the shelf.'), far: true),
+  Word(Who.trainer, (s) => s.load.index >= Load.heavy.index, const Say('足が重いね。休む勇気も、力のうちだ。', 'Heavy legs. It takes strength to rest.'), hot: true),
   Word(Who.trainer, (s) => _near(s, Who.trainer), const Say('今日の歩き方、いいよ。よく眠れたね。', 'You are walking well. You slept.')),
   Word(Who.trainer, (s) => s.bought.contains(Story.kids), const Say('直したコート、毎日にぎやかだよ。球が窓まで飛んでくる。', 'The repaired court is busy every day. Balls reach my window.')),
   Word(Who.trainer, (s) => true, const Say('練習の前に、少し伸ばしていきなさい。', 'Stretch a little before you start.')),
-  Word(Who.mother, (s) => _cold(s, Who.mother), const Say('（着信が1件。伝言はなかった）', '(One missed call. No message.)')),
-  Word(Who.mother, (s) => s.champion, const Say('おめでとう！　近所にも言っちゃった！', 'Congratulations! I told all the neighbors!')),
-  Word(Who.mother, (s) => s.money < 1500, const Say('お金のこと、ひとりで悩まないでね。', 'Do not worry about money all alone.')),
+  Word(Who.mother, (s) => _cold(s, Who.mother), const Say('（着信が1件。伝言はなかった）', '(One missed call. No message.)'), far: true),
+  Word(Who.mother, (s) => s.champion, const Say('おめでとう！　近所にも言っちゃった！', 'Congratulations! I told all the neighbors!'), hot: true),
+  Word(Who.mother, (s) => s.money < 1500, const Say('お金のこと、ひとりで悩まないでね。', 'Do not worry about money all alone.'), hot: true),
   Word(Who.mother, (s) => s.bought.contains(Story.gift), const Say('テレビ、きれいよ。早くあなたを映してみたい。', 'The TV is beautiful. I cannot wait to see you on it.')),
   Word(Who.mother, (s) => true, const Say('ごはん食べてる？　野菜もね。', 'Are you eating? Vegetables too.')),
-  Word(Who.noa, (s) => _cold(s, Who.noa), const Say('（すれ違ったが、目は合わなかった）', '(You passed each other without a glance.)')),
+  Word(Who.noa, (s) => _cold(s, Who.noa), const Say('（すれ違ったが、目は合わなかった）', '(You passed each other without a glance.)'), far: true),
   Word(Who.noa, (s) => s.open.contains(Who.noa), const Say('……試合形式なら、付き合う。', '...I will join you for practice sets.')),
   Word(Who.noa, (s) => s.rank < s.rivalRank, const Say('……前にいるのは、今だけだ。', '...You are ahead. For now.')),
-  Word(Who.noa, (s) => true, const Say('……先に行く。', '...I am going on ahead.')),
+  Word(Who.noa, (s) => s.rank >= s.rivalRank, const Say('……先に行く。', '...I am going on ahead.')),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……練習表は、扉に貼ったわ。', '...The schedule is on the door.'), coach: Coach.mira, far: true),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……そう。あなたが決めたのなら。', '...I see. If that is what you decided.'), coach: Coach.mira, far: true),
+  Word(Who.coach, (s) => true, const Say('昨日の自分より、昨日の相手を思い出して。', 'Forget yesterday\'s you. Remember yesterday\'s rival.'), coach: Coach.mira),
+  Word(Who.coach, (s) => true, const Say('水は飲んだ？　……ならいいわ。始めましょう。', 'Have you had water? ...Good. Let us start.'), coach: Coach.mira),
+  Word(Who.coach, (s) => true, const Say('勝った理由も、書いておくのよ。負けた理由だけじゃなく。', 'Write down why you won, too. Not only why you lost.'), coach: Coach.mira),
+  Word(Who.coach, (s) => s.age >= 28, const Say('若い子が増えたわね。でも、あなたのノートの厚さには勝てない。', 'So many young ones now. None has a notebook as thick as yours.'), coach: Coach.mira),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……球は出してある。', '...The balls are out.'), coach: Coach.dante, far: true),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……声を出す気分じゃ、ないんだ。', '...I do not feel like shouting today.'), coach: Coach.dante, far: true),
+  Word(Who.coach, (s) => true, const Say('朝飯は食ったか！　2杯か！　3杯行け！', 'Had breakfast? Two bowls? Make it three!'), coach: Coach.dante),
+  Word(Who.coach, (s) => true, const Say('空を見ろ！　……よし、下を向いてなかったな！', 'Look at the sky! ...Good, you were not looking down!'), coach: Coach.dante),
+  Word(Who.coach, (s) => true, const Say('昨日より1歩だ！　2歩なら、もっといい！', 'One step past yesterday! Two is even better!'), coach: Coach.dante),
+  Word(Who.coach, (s) => s.age >= 28, const Say('おれの声より、おまえの背中のほうが大きくなったな！', 'Your back has gotten bigger than my voice!'), coach: Coach.dante),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……今日は、記録だけ取るね。', '...I will just take notes today.'), coach: Coach.yuna, far: true),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……うん。分かった。', '...Yeah. Okay.'), coach: Coach.yuna, far: true),
+  Word(Who.coach, (s) => true, const Say('今日のねらい、紙に書いたけど、なくしちゃった。', 'I wrote down today\'s aim, but I lost the paper.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => true, const Say('昨日の3本目、なんであれ選んだの？　責めてないよ、気になるの。', 'Third ball yesterday, why that one? Not blaming. Just curious.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => true, const Say('調子のグラフ、猫の背中みたいな形になってきた。', 'Your form chart is starting to look like a cat\'s back.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => s.age >= 28, const Say('昔のデータと並べると、別の人みたい。今のほうが好き。', 'Next to your old data, you look like someone else. I like this one.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……必要になったら、呼びなさい。', '...Call me when you need me.'), coach: Coach.elder, far: true),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……わたしも、言いすぎたことがある。', '...I have said too much before, too.'), coach: Coach.elder, far: true),
+  Word(Who.coach, (s) => true, const Say('急ぐ日ほど、ゆっくり歩いてごらん。', 'On the days you are in a hurry, walk slowly.'), coach: Coach.elder),
+  Word(Who.coach, (s) => true, const Say('わたしの古いラケットは、まだ押し入れだ。出番は、もう無いな。', 'My old racket is still in the closet. No one needs it now.'), coach: Coach.elder),
+  Word(Who.coach, (s) => true, const Say('いい音がしていた。外を歩いていても、わかったよ。', 'A good sound. I could tell from out on the street.'), coach: Coach.elder),
+  Word(Who.trainer, (s) => _cold(s, Who.trainer), const Say('……痛くなったら、早めに言うこと。それだけだよ。', '...If it hurts, say so early. That is all.'), far: true),
+  Word(Who.trainer, (s) => _cold(s, Who.trainer), const Say('（部屋の明かりだけが、ついていた）', '(Only the light in the room was on.)'), far: true),
+  Word(Who.trainer, (s) => true, const Say('靴を見せて。……うん、ちゃんと同じ減り方だ。', 'Show me your shoes. ...Good, they wear evenly.')),
+  Word(Who.trainer, (s) => true, const Say('冷やすのは15分。30分やると、ただの罰だよ。', 'Ice for fifteen minutes. Thirty is just punishment.')),
+  Word(Who.trainer, (s) => true, const Say('肩を回してごらん。……鳴らないね。いい日だ。', 'Roll that shoulder. ...No clicks. A good day.')),
+  Word(Who.trainer, (s) => s.age >= 28, const Say('準備運動は、年の数だけ長くなる。面倒がらないこと。', 'Warm-ups grow with your age. Do not skip them.')),
+  Word(Who.trainer, (s) => s.age >= 32, const Say('起きて最初の1歩が、いちばん正直だ。どうだった？', 'The first step out of bed is the honest one. How was it?')),
+  Word(Who.mother, (s) => _cold(s, Who.mother), const Say('（留守番電話。長い間のあと、切れていた）', '(A voicemail. A long pause, then a click.)'), far: true),
+  Word(Who.mother, (s) => _cold(s, Who.mother), const Say('（荷物が届いた。手紙は、入っていなかった）', '(A parcel came. There was no letter in it.)'), far: true),
+  Word(Who.mother, (s) => true, const Say('あなたの部屋、そのままよ。ほこりだけは、払ってるけど。', 'Your room is just as it was. I only dust it.')),
+  Word(Who.mother, (s) => true, const Say('今日ね、スーパーで「お母さんですか」って聞かれちゃった。', 'Someone at the store asked if I was your mother today.')),
+  Word(Who.mother, (s) => true, const Say('用事はないの。声だけ、聞こうと思って。', 'No reason. I just wanted to hear your voice.')),
+  Word(Who.mother, (s) => true, const Say('寒いところでは、首を温めるのよ。子どもの頃から弱いんだから。', 'Keep your neck warm in the cold. It was always your weak spot.')),
+  Word(Who.mother, (s) => s.age >= 28, const Say('昔のゼッケン、出てきたの。こんなに小さかったのね。', 'I found your old number bib. You were so small.')),
+  Word(Who.noa, (s) => _cold(s, Who.noa), const Say('（練習場の向こう側で、背中だけが見えた）', '(Across the practice courts you saw only their back.)'), far: true),
+  Word(Who.noa, (s) => _cold(s, Who.noa), const Say('（名前を呼びかけて、やめた）', '(You almost called out, then did not.)'), far: true),
+  Word(Who.noa, (s) => true, const Say('……さっきの球、もう1回打ってみろ。', '...That last ball. Hit it again.')),
+  Word(Who.noa, (s) => true, const Say('……おまえの音は、遠くからでもわかる。', '...I can tell your sound from far away.')),
+  Word(Who.noa, (s) => s.rank < s.rivalRank, const Say('……順位表、破って捨てた。', '...I tore up the ranking list.')),
+  Word(Who.noa, (s) => s.age >= 28, const Say('……若いのに負けた。黙ってろ。……いや、何か言え。', '...Lost to a kid. Do not say a word. ...No, say something.')),
 ];
 
 /// 今日のひとこと。人は順番に替わる。
@@ -973,8 +1043,13 @@ Word wordToday(Season s) {
     return kidWords.firstWhere((w) => w.who == who && w.when(s));
   }
   final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, ?s.love, Who.mother, if (s.noaPlays) Who.noa];
-  final who = people[s.slot % people.length];
-  return [if (s.eve && !_cold(s, who)) ...eves, ...words, ...heartWords].firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
+  // 年ごとに1つずらす。ずらさないと、毎年の同じ月に同じ人が話す
+  final who = people[(s.slot + s.year) % people.length], cold = _cold(s, who);
+  List<Word> of(List<Word> from) => [for (final w in from) if (w.who == who && w.far == cold && (w.coach == null || w.coach == s.coach) && w.when(s)) w];
+  // 大切な人には、4大大会だけの文が無い
+  final eve = s.eve ? of(eves) : const <Word>[], all = eve.isNotEmpty ? eve : of([...words, ...heartWords]);
+  if (all.where((w) => w.hot).firstOrNull case final w?) return w;
+  return all[s.now ~/ people.length % all.length];
 }
 
 // ---- 12〜14歳 ----
