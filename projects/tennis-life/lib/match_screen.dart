@@ -511,13 +511,16 @@ class _Bench extends StatelessWidget {
             for (final (i, l) in (first ? _heard() : _seen()).indexed) _dot(l, strong: i == 0),
             _head(tr('組み立て', 'Game plan')),
             for (final s in m.open) _scheme(s),
-            for (final s in Scheme.values) if (!m.open.contains(s)) _locked(s),
+            if (Scheme.values.where((s) => !m.open.contains(s)).toList() case final shut when shut.isNotEmpty) _locked(shut),
             _head(tr('ねらう所', 'Aim')),
             _row([for (final t in Target.values) _cell('${t.label}', draft.aim == t, t, () => onPick(draft.copy(aim: t)))]),
-            _head(tr('自分のサーブ', 'Your serve')),
-            _row([for (final (i, n) in serveNames.indexed) _cell('$n', draft.serve == i, ('serve', i), () => onPick(draft.copy(serve: i)))]),
-            _head(tr('リターン', 'Your return')),
-            _row([for (final (i, n) in returnNames.indexed) _cell('$n', draft.ret == i, ('ret', i), () => onPick(draft.copy(ret: i)))]),
+            // 最初の試合では、サーブとリターンは先生に任せる
+            if (!m.novice) ...[
+              _head(tr('自分のサーブ', 'Your serve')),
+              _row([for (final (i, n) in serveNames.indexed) _cell('$n', draft.serve == i, ('serve', i), () => onPick(draft.copy(serve: i)))]),
+              _head(tr('リターン', 'Your return')),
+              _row([for (final (i, n) in returnNames.indexed) _cell('$n', draft.ret == i, ('ret', i), () => onPick(draft.copy(ret: i)))]),
+            ],
           ]),
         ),
         Padding(
@@ -535,6 +538,11 @@ class _Bench extends StatelessWidget {
           tr('ふだんは「${s.label}」で来る', 'Usually plays: ${s.label}')
         else
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
+        if (m.novice)
+          if (m.advice case final s?)
+            tr('それなら「${s.label}」が効く。効かなくなったら、相手が手を替えた合図。その時は替えよう', '${s.label} beats that. If it stops working, they have changed plans, so change yours')
+          else
+            tr('効かなくなったら、相手が手を替えた合図。その時は替えよう', 'If your plan stops working, they have changed theirs, so change yours'),
         if (m.known.contains(Habit.shallowBack))
           '${cureOf(Habit.shallowBack)}'
         else if (m.note != null)
@@ -608,25 +616,26 @@ class _Bench extends StatelessWidget {
         ),
       );
 
-  /// まだ覚えていない組み立て。どの練習で覚えるかを見せる。
-  Widget _locked(Scheme s) => Padding(
-        key: ValueKey(s),
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(border: Border.all(color: const Color(0xff2b5478))),
-          child: Row(children: [
-            const Icon(Icons.lock_outline, size: 18, color: _softColor),
-            const SizedBox(width: 8),
-            Text('${s.label}', style: bold(16, _softColor)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(tr('練習：${Practice.teaching(s).label}', 'Learn it: ${Practice.teaching(s).label}'),
-                  textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
-            ),
-          ]),
-        ),
-      );
+  /// まだ覚えていない組み立てと、それを覚える練習。小さい画面でも「ねらう所」が見えるよう、1行に並べる。
+  Widget _locked(List<Scheme> shut) => _row([
+        for (final s in shut)
+          Container(
+            key: ValueKey(s),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(border: Border.all(color: const Color(0xff2b5478))),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text.rich(
+                TextSpan(children: [
+                  const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(Icons.lock_outline, size: 14, color: _softColor)),
+                  TextSpan(text: ' ${s.label}'),
+                ]),
+                textAlign: TextAlign.center,
+                style: bold(14, _softColor).copyWith(height: 1.3),
+              ),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(tr('練習：${Practice.teaching(s).label}', '${Practice.teaching(s).label}'), style: const TextStyle(fontSize: 12, height: 1.3, color: _softColor))),
+            ]),
+          ),
+      ]);
 
   Widget _scheme(Scheme s) {
     final fit = m.fitOf(s), mark = m.polished.contains(s) || fit > .012 ? tr('得意', 'Strong') : fit < -.012 ? tr('苦手', 'Weak') : null;

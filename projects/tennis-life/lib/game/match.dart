@@ -80,6 +80,7 @@ class TennisMatch {
     this.polished = const {},
     this.note,
     this.studied,
+    this.novice = false,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -195,6 +196,9 @@ class TennisMatch {
 
   /// 相手が始めに出しそうな手の全部に勝てて、いちばん自分に合う手。まだ覚えていなければ null。
   Scheme? get advice => open.where((s) => (studied?.beaters ?? [opponent.usual]).every(s.beats.contains)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
+
+  /// 自分で戦う、人生で最初の試合。先生が手をすすめ、決めることを減らす。
+  final bool novice;
 
   /// 前の1点で使った決め技。
   Shot? _spent;
