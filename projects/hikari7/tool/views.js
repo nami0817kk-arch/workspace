@@ -127,6 +127,8 @@ const cases = [['m', 'normal', null], ['f', 'hard', 'poor'], ['m', 'easy', 'smal
 for (const [g, d, c] of cases) season(g, d, c);
 // 結末の筋（C・D の解散・休止）のエンドロールと結果の画面も描く
 run(`['S','B','C','D','C','D'].forEach(function(gr){S.future=makeFuture(S,Object.assign({},finalEval(S),{grade:gr}));S.ending=true;__shot();S.ending=false;__shot();});`);
+// 推しの練習生（1.1.0）：作る画面・買う画面・応募してきた書類審査
+run(`['m','f'].forEach(function(g){ui.g=g;S=null;ui.oshi={from:'new',d:loadOshi(g),buy:false};__shot();S=newGame(g,'normal',null);ui.oshi.from='sel';__shot();seatOshi(S,ui.oshi.d);__shot();ui.oshi=null;__shot();});`);
 run(`S=null;ui.tsub='new';__shot();ui.tsub='rec';__shot();ui.tsub=null;ui.settings=true;__shot();ui.settings=false;ui.gloss=true;__shot();ui.gloss=false;ui.hallAll=true;ui.meikanAll=true;__shot();`);
 run(`S=newGame('m','normal',null,todayKey());__shot();S=null;`);
 // アプリの中の画面（2026-11-15）：タイトルの「広告を消す」・動画の特典に添える一言・全画面広告のあとの案内

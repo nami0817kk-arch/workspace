@@ -70,6 +70,9 @@ SCENES = [
 ]
 # 課金アイテムの審査用：値段の付いた「広告を消す」ボタンが写った1枚（iPhone の寸法。値段は日本の価格の目安）
 IAP_SHOT = ('3_課金審査用', 'remove_ads', "S=null;ui.tsub=null;APP.price='¥370';APP.canBuy=true;")
+# 推しの練習生チケットの審査用：値段の付いた買う画面
+TICKET_SHOT = ('3_課金審査用', 'oshi_ticket', "S=null;ui.tsub='new';ui.g='f';APP.tickets=0;APP.prices={oshi1:'¥300',oshi3:'¥800'};ui.oshi={from:'new',d:loadOshi('f'),buy:true};")
+IAP_SHOTS = {s[1]: s[0] for s in (IAP_SHOT, TICKET_SHOT)}
 BOOT = ("window.__HIKARI_APP={adFree:false,store:{hikari7_tips:'{}'},owned:{},storeOk:true,canBuy:true,price:null,prices:{}};"
         "window.HikariApp={postMessage:function(){}};")
 
@@ -155,7 +158,7 @@ async def shoot():
             for dev, w, h, dpr, fs in DEVICES:
                 (OUT / dev).mkdir(parents=True, exist_ok=True)
                 await tab.call('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=dpr, mobile=True)
-                scenes = SCENES + ([IAP_SHOT[1:]] if dev.startswith('1_') else [])
+                scenes = SCENES + ([IAP_SHOT[1:], TICKET_SHOT[1:]] if dev.startswith('1_') else [])
                 for sc in scenes:
                     name, setup, after = (list(sc) + [''])[:3]
                     await tab.call('Page.navigate', url=f'http://127.0.0.1:{PORT}/index.html')
@@ -169,12 +172,12 @@ async def shoot():
                         await tab.js(after + ";true")
                     await asyncio.sleep(2.2)  # 入りの動き・アイキャッチ・顔の絵が落ち着くまで
                     bad = await tab.js("var t=document.body.innerText;['テスト版','読み込んでいます','問題が起きました','undefined','NaN','¥','円で買う'].filter(function(x){return t.indexOf(x)>=0;})")
-                    if name == IAP_SHOT[1]:
-                        bad = [x for x in bad if x != '¥']
+                    if name in IAP_SHOTS:
+                        bad = [x for x in bad if x not in ('¥', '円で買う')]
                     if bad:
                         raise SystemExit(f'{dev}/{name}: 写ってはいけない文字 {bad}')
                     shot = await tab.call('Page.captureScreenshot', format='png')
-                    p = (OUT / IAP_SHOT[0] if name == IAP_SHOT[1] else OUT / dev) / f'{name}.png'
+                    p = (OUT / IAP_SHOTS[name] if name in IAP_SHOTS else OUT / dev) / f'{name}.png'
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_bytes(base64.b64decode(shot['data']))
                     im = Image.open(p).convert('RGB')

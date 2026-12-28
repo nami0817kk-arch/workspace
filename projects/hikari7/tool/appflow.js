@@ -555,4 +555,92 @@ const START = `S=newGame('m','normal',null);var c=S.tr.slice();S.sel=c.slice(0,S
   ok(r.run("faceURL(S.g," + t0 + ",'joy')") === r.run("faceURL(S.g," + t0 + ")"), '表情の絵が1枚も無くても落ちない');
 }
 
+// 推しの練習生チケット（1.1.0）。作る・買う・使う・途中で落ちる・使い切る
+{
+  const KEY = 'hikari7_oshi_tok';
+  const V = (n, store) => ({ adFree: false, tickets: n, store: store || {}, owned: {}, storeOk: true, prices: { oshi1: '¥300', oshi3: '¥800' } });
+  const uses = (x) => x.posts.filter((p) => p.type === 'ticketUse').length;
+  const seated = (x) => x.run("!!(S&&oshiOf(S))");
+  const NEW = "ui.tsub='new';ui.g='f';";
+
+  // 0枚：作るのは無料、応募のときに買う画面
+  let x = boot(V(0));
+  x.run(NEW); x.press('oshi', 'new');
+  ok(/推しの練習生/.test(x.run('vTitleNew()')) && uses(x) === 0 && !x.run('!!ui.oshi.buy'), '作る画面は無料で開き、買う画面を勝手に出さない');
+  x.press('oset', 'smp:2'); ['v', 'd', 'r', 'e', 's'].forEach((k) => x.press('oset', k + ':S')); x.press('oset', 'pot:3');
+  ok(x.run("['v','d','r','e','s'].every(function(k){return ui.oshi.d.st[k]==='S';})"), '全部 S にできる');
+  x.run("ui.oshi.d.tr=[];oshiTraits().slice(0,4).forEach(function(k){oshiSet('tr:'+k);});");
+  ok(x.run('ui.oshi.d.tr.length') === 3 && x.run("oshiTraits().every(function(k){return !/gold/.test(k);})"), '特性は3つまで');
+  x.run("ui.oshi.d.fam='<b>黒田';ui.oshi.d.giv='みのり';");
+  x.press('oshigo');
+  ok(x.run('ui.oshi.d.fam') === 'b黒田' && x.run('ui.oshi.buy') === true && uses(x) === 0 && !seated(x), 'チケットが無ければ買う画面。名前の記号は落とす');
+  const buyv = x.run('vOshi()');
+  ok(/¥300で買う/.test(buyv) && /¥800で買う/.test(buyv) && /アプリを消すと戻せず/.test(buyv), '値段と、消すと戻らないことを書く');
+  x.press('oshibuy', '3'); x.press('oshibuy', '1');
+  ok(x.posts.filter((p) => p.type === 'buy').map((p) => p.id).join() === 'hikari7_oshi_ticket_3', '手続き中は二重に買いに行かない');
+  x.run("hikariSetApp({tickets:3,buyDone:true,msg:'入りました'})");
+  ok(x.run('ui.oshi.buy') === false && !x.run('ui.oshiBusy') && x.run("ui.oshi.d.giv") === 'みのり', '買えたら買う画面を閉じ、作りかけは残る');
+
+  // 使う：2回押し → 頼む → 権利が来てから始まる
+  x.press('oshigo'); ok(uses(x) === 0, '1回目はチケットを使わない');
+  x.press('oshigo'); x.press('oshigo'); x.press('oshix');
+  ok(uses(x) === 1 && !seated(x) && x.run('!!ui.oshi'), '頼むのは1回。返事が来るまで始めない・戻れない');
+  x.run("hikariTicket('tok1',2,null)");
+  const st = x.run("(function(){var t=oshiOf(S);return JSON.stringify([t.name,Math.min(t.st.v,t.st.d,t.st.r,t.st.e,t.st.s),S.tr.filter(function(q){return q.oshi;}).length,S.sel.indexOf(t.id)>=0,t.traits||t.tr,S.sel.length<=S.caps.sel]);})()");
+  ok(/b黒田/.test(st) && JSON.parse(st)[1] >= 85 && JSON.parse(st)[2] === 1 && JSON.parse(st)[3] && JSON.parse(st)[5], '作ったとおりの子が1人だけ応募し、選んだ子に入る ' + st);
+  ok(x.run("S.tr.length") === x.run("newGame('f',ui.diff,ui.chal).tr.length") && x.run("(function(){var n={};return S.tr.every(function(t){if(n[t.name])return false;return n[t.name]=1;});})()"), '応募者の数は同じで、同じ名前の子がいない');
+  ok(/推しの練習生を作り直す/.test(x.run('vSelect()')) && x.run('vSelect()').indexOf('b黒田') > 0, '書類審査に札と作り直しの入口');
+  // 作り直しは無料
+  x.press('oshi', 'sel'); x.press('oset', 'v:D'); x.press('oshigo');
+  ok(uses(x) === 1 && x.run("oshiOf(S).st.v") < 45 && x.run("S.tr.filter(function(q){return q.oshi;}).length") === 1, '書類審査のあいだは無料で作り直せ、2人には増えない');
+  // 外したまま進もうとすると1回止める
+  x.run("S.sel=S.sel.filter(function(i){return i!==oshiOf(S).id;});var o9=S.tr.filter(function(t){return S.sel.indexOf(t.id)<0&&!t.oshi;});while(S.sel.length<S.caps.sel)S.sel.push(o9.pop().id);");
+  x.press('selok'); ok(x.run('S.phase') === 'select', '選び忘れは1回止める');
+  x.press('selok'); ok(x.run('S.phase') !== 'select' && x.run(`HStore.get('${KEY}')`) === 'tok1', '書類で選ばなければ、権利は減らない');
+  // 次のシーズンでチケットなしで応募
+  x.run('S=null;' + NEW); x.press('oshi', 'new'); x.press('oshigo');
+  if (!seated(x)) x.press('oshigo');
+  ok(uses(x) === 1 && seated(x), '残った権利で、次のシーズンにチケットなしで応募できる');
+
+  // 最終審査の発表まで進むと使い切る。途中では減らない
+  const SEL = "confirmSelect(S);";
+  x.run(SEL);
+  ok(x.run(`(function(){oshiDone({tr:S.tr,oshiTok:'ほかの印'});return HStore.get('${KEY}');})()`) === 'tok1', '別の権利で始めたシーズンでは使い切らない');
+  x.run('startSeason(S);');
+  let kept = true;
+  for (let i = 1; i <= 4; i++) { x.run(PLAY_ROUND); kept = kept && x.run('oshiTok()') === 'tok1'; x.press('nextround'); if (x.run('S.phase') === 'rank') x.press('rankok'); }
+  ok(kept, '途中の審査では減らない');
+  x.run(PLAY_ROUND.replace(/var B=alive[\s\S]*$/, '') + `var B=alive(S),res=S.stage.res;B.sort(function(a,b){return res[b.id].sc-res[a.id].sc;}).slice(0,Math.min(6,S.caps.finMax,B.length)).forEach(function(t){S.pass[t.id]=true;});decide(S);`);
+  ok(x.run(`HStore.get('${KEY}')`) === '-tok1' && x.run('oshiTok()') === '', '最終審査の発表まで進むと使い切る');
+  x.run('oshiDone(S)'); ok(x.run(`HStore.get('${KEY}')`) === '-tok1', '二度呼んでも同じ');
+  // 開き直し：使い切った後はまたチケットが要る
+  x = boot(V(1, { [KEY]: '-tok1' }));
+  x.run(NEW); x.press('oshi', 'new'); x.press('oshigo'); x.press('oshigo');
+  ok(uses(x) === 1, '使い切った後は、次の1枚を使う');
+  x.run("hikariTicket(null,1,'保存できませんでした')");
+  ok(!seated(x) && x.run('!!ui.oshi') && !x.run('ui.oshiWait'), '使えなかったら始めず、作った中身のまま残る');
+  // 返事が来ない → 押せるように戻り、遅れて届いた権利は残る
+  x.press('oshigo'); x.press('oshigo'); const nT = x.timers.length;
+  x.timers.filter(Boolean).slice(-1)[0]();
+  ok(!x.run('ui.oshiWait'), '返事が来なくても、15秒で押せるように戻る');
+  x.run("hikariTicket('late',0,null)");
+  ok(!seated(x) && x.run('oshiTok()') === 'late', '遅れて届いた権利は残る');
+  x.press('oshigo'); if (!seated(x)) x.press('oshigo');
+  ok(seated(x) && uses(x) === 2, '次に押すと、もう1枚使わずに始まる');
+  // 権利が付いた直後に落ちた → 開き直してチケットなし
+  x = boot(V(0, { [KEY]: 'tokX' }));
+  x.run(NEW); x.press('oshi', 'new'); ok(/チケットなしで応募できます/.test(x.run('vOshi()')), '落ちた後も、権利が残っていると伝える');
+  x.press('oshigo'); ok(seated(x) && uses(x) === 0, 'チケットなしで始まる');
+  // 今日のオーディションでは出ない
+  x.run('S.daily=1;'); ok(!/data-a="oshi"/.test(x.run('vSelect()')), '今日のオーディションには入口が無い');
+  x.press('oshi', 'sel'); ok(!x.run('ui.oshi'), '今日のオーディションでは開けない');
+  // 壊れた下書き・古いセーブ
+  for (const bad of ['{', '[]', '{"st":{"v":"Z"},"tr":["nope","nope"],"img":{"f":9999},"temper":"x","fam":5}']) {
+    x = boot(V(0, { hikari7_oshi_draft: bad })); x.run(NEW); x.press('oshi', 'new');
+    ok(x.run('vOshi()').length > 1000 && !/undefined|NaN/.test(x.run('vOshi()')), '壊れた下書きでも開ける ' + bad.slice(0, 12));
+  }
+  x = boot({ adFree: false, store: {}, owned: {} }); x.run(START);
+  ok(x.run('oshiOf(S)==null||oshiOf(S)===undefined||!oshiOf(S)'), '推しのいない前のセーブもそのまま遊べる');
+}
+
 if (fails) { console.error(fails + '件 外れ'); process.exitCode = 1; } else console.log('すべて通った');

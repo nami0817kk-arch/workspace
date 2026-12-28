@@ -22,7 +22,10 @@ class WebStore {
       if (k.startsWith(prefix) && _prefs.getString(k) != null) k.substring(prefix.length): _prefs.getString(k)!,
   };
 
-  Future<void> set(String key, String? value) =>
+  String? get(String key) => _prefs.getString(prefix + key);
+
+  /// 端末に書けたら true
+  Future<bool> set(String key, String? value) =>
       value == null ? _prefs.remove(prefix + key) : _prefs.setString(prefix + key, value);
 }
 
@@ -90,8 +93,8 @@ Rect shareOrigin(Rect? inPage, Rect view) {
 
 /// ゲーム本体から届く頼みごとを受けて、広告・課金・保存・外部リンクにつなぐ。
 ///
-/// 届く形は JSON 1つ: `{"type": "reward"|"rewardCancel"|"between"|"prepInter"|"store"|"buy"|"restore"|"refresh"|"open"|"licenses"|"haptic"|"review"|"theme"|"bgm"|"voice"|"share", ...}`。
-/// 返事は JS の関数を呼んで返す（`hikariAdResult` / `hikariAdShowing` / `hikariBetweenDone` / `hikariSetApp` / `hikariShareDone`）。
+/// 届く形は JSON 1つ: `{"type": "reward"|"rewardCancel"|"between"|"prepInter"|"store"|"buy"|"restore"|"refresh"|"open"|"licenses"|"haptic"|"review"|"theme"|"bgm"|"voice"|"share"|"ticketUse", ...}`。
+/// 返事は JS の関数を呼んで返す（`hikariAdResult` / `hikariAdShowing` / `hikariBetweenDone` / `hikariSetApp` / `hikariShareDone` / `hikariTicket`）。
 /// 動画の頼みには番号（id）が付き、返事にも同じ番号を付ける（「やめる」の後に届いた結果を、別の特典に入れないため）。
 class GameBridge {
   GameBridge({
@@ -176,6 +179,8 @@ class GameBridge {
       case 'buy':
         final id = m['id'];
         await _buy(id is String && PurchaseService.allIds.contains(id) ? id : PurchaseService.removeAdsId);
+      case 'ticketUse':
+        await _useTicket();
       case 'restore':
         await _restore();
       case 'open':
@@ -248,8 +253,57 @@ class GameBridge {
     await runJs('window.hikariShareDone&&hikariShareDone($ok,${jsonEncode(ok ? null : '共有できませんでした')})');
   }
 
+  /// ゲームに渡した「応募の権利」の印の置き場（game.html の OSHI_KEY と同じ）。使い切るとゲームが頭に「-」を付ける。
+  static const oshiKey = 'hikari7_oshi_tok';
+  bool _ticketBusy = false;
+
+  Future<bool> _ticketSaved(String token) async => (store.get(oshiKey) ?? '').contains(token);
+
+  /// 途中で落ちた1枚を片付ける（権利が保存されていれば使ったことにし、いなければ1枚戻す）。ゲームを読み込む前に呼ぶ
+  Future<void> settleTickets() => money.tickets.settle(_ticketSaved);
+
+  /// チケットを1枚「応募の権利」に替え、その印をゲームに返す。前の権利が残っていれば、減らさずにそれを返す。
+  /// **権利を端末に書けてから使ったことにする。** ゲームの返事の受け取りに失敗しても、次に開いたときに権利が残っている
+  Future<void> _useTicket() async {
+    if (_ticketBusy) return; // 前の頼みの返事が届く
+    _ticketBusy = true;
+    String? token;
+    try {
+      await settleTickets();
+      final had = store.get(oshiKey) ?? '';
+      if (had.isNotEmpty && !had.startsWith('-')) {
+        token = had;
+      } else {
+        final t = await money.tickets.use();
+        if (t != null) {
+          var ok = false;
+          await money.tickets.settle((_) async => ok = await store.set(oshiKey, t));
+          if (ok) token = t;
+        }
+      }
+    } catch (_) {
+      // 端末に書けない。使いかけの印が残っていれば、次に片付く
+    } finally {
+      _ticketBusy = false;
+      final n = money.tickets.count;
+      final msg = token != null ? null : n > 0 ? '保存できませんでした。チケットは減っていません。端末の空きを確かめて、もう一度お試しください' : 'チケットがありません';
+      await runJs('window.hikariTicket&&hikariTicket(${jsonEncode(token)},$n,${jsonEncode(msg)})');
+    }
+  }
+
   Future<void> _buy(String id) async {
     final r = await money.buy(id);
+    if (PurchaseService.ticketPacks[id] case final n?) {
+      return pushApp(buyDone: true, msg: switch (r) {
+        PurchaseOutcome.purchased => 'チケットが$n枚入りました。ありがとうございます',
+        PurchaseOutcome.pending => '保護者の承認を待っています。承認されるとチケットが入ります',
+        PurchaseOutcome.timedOut => '購入の結果がまだ届いていません。届きしだい自動で入ります',
+        PurchaseOutcome.notSaved => '購入は済みましたが、端末に保存できませんでした。端末の空きを確かめてアプリを開き直すと、チケットが入ります',
+        PurchaseOutcome.canceled => null,
+        PurchaseOutcome.unavailable => 'ストアに接続できませんでした',
+        PurchaseOutcome.failed => '購入できませんでした',
+      });
+    }
     await pushApp(msg: switch (r) {
       PurchaseOutcome.purchased => id == PurchaseService.removeAdsId ? '広告を消しました。ありがとうございます' : '追加パックを入れました。ありがとうございます',
       PurchaseOutcome.pending =>
@@ -257,7 +311,7 @@ class GameBridge {
       PurchaseOutcome.timedOut => '購入の結果がまだ届いていません。届きしだい自動で入ります',
       PurchaseOutcome.canceled => null,
       PurchaseOutcome.unavailable => 'ストアに接続できませんでした',
-      PurchaseOutcome.failed => '購入できませんでした',
+      PurchaseOutcome.failed || PurchaseOutcome.notSaved => '購入できませんでした',
     });
   }
 
@@ -274,8 +328,9 @@ class GameBridge {
   }
 
   /// 広告を消したか・価格をゲーム本体に伝える（購入が後から届いたときにも呼ぶ）。
-  Future<void> pushApp({String? msg}) async {
+  Future<void> pushApp({String? msg, bool buyDone = false}) async {
     final s = await appState();
+    if (buyDone) s['buyDone'] = true;
     if (msg != null) s['msg'] = msg;
     await runJs('window.hikariSetApp&&hikariSetApp(${jsonEncode(s)})');
   }
@@ -299,8 +354,12 @@ class GameBridge {
     avail = await get<bool>(money.storeAvailable) ?? false;
     prices['story'] = await get<String>(money.priceOf(PurchaseService.storyPackId));
     prices['audition'] = await get<String>(money.priceOf(PurchaseService.auditionPackId));
+    for (final MapEntry(key: id, value: n) in PurchaseService.ticketPacks.entries) {
+      prices['oshi$n'] = await get<String>(money.priceOf(id));
+    }
     return {
       'adFree': money.adFree,
+      'tickets': money.tickets.count,
       'price': price,
       'canBuy': canBuy,
       'storeOk': avail,
