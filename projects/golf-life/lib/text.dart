@@ -54,7 +54,7 @@ const givenNames = [
 // 力とクラブ
 const powerTexts = [
   ('飛距離', '全部のクラブが、遠くへ飛ぶ'),
-  ('間合い', '輪の合う間が長くなり、パットの曲がりが見える'),
+  ('間合い', '輪の合う間が長く、球の散らばりが小さくなる'),
   ('回転', '球がよく止まり、芝や砂に負けない'),
 ];
 /// 力が C に届くと、いつも効く。
@@ -75,6 +75,7 @@ String powerFull(String name) => '$nameは、もういっぱいまで伸びた';
 const powersHeading = '力', clubsHeading = 'クラブ', clubsHint = '押すと、持っているものに替わる';
 String driveLabel(int yards) => '1打目は、約$yardsヤード';
 String tightGrew(int a, int b) => '輪の合う間が、$a%増しから$b%増しへ';
+String wildGrew(int a, int b) => '球の散らばりが、$a%減から$b%減へ';
 String touchGrew(int a, int b) => '芝や砂で失う力が、$a%減から$b%減へ';
 String driveGrew(int a, int b) => '1打目は、約$aヤードから$bヤードへ';
 const slotLabels = ['木のクラブ', '鉄のクラブ', 'パター'];

@@ -284,10 +284,13 @@ function shot(b, a, club, p, A, lie, side, back, wind) {
   if (k === 0) s.over = true; if (k === 1) s.line = true; if (k === 2) { s.grip = true; s.skip = A.on.up ? 3 : 1; } return s;
 }
 // 当たりの良さ q を入れて打つ
+// wild は、腕の若さによる散らばり（主人公。1で、横に2度・距離に4%ほど）。会心なら半分。パットには無い
+const bell = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2, WILD = [2 * deg, .04], TIDY = [.5, .8, 1, 1.2];
 function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A, lie, wind) { // luck は芝や砂での飛ぶ力のぶれ（-1〜1）
   const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q] * A.spin, off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1);
   if (club === PUTT) return Object.assign(roll(b, a + off * .22 * Math.random(), reach * p * [1, .98, .94, .82][q]), { line: A.on?.k === 1 });
-  return shot(b, a + off * (.5 + Math.random() * .5), club, p * Q.k * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
+  const w = A.on?.k === 1 ? 0 : (A.wild ?? 0) * TIDY[q];
+  return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
 }
 const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
 // 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
@@ -314,11 +317,12 @@ function plan(b, tee, pin, wind, A) {
   }
   return best;
 }
-// sd は、離す間合いのばらつき（ミリ秒）。小さいほど上手い
+// sd は、離す間合いのばらつき（ミリ秒）。小さいほど上手い。A.slip は、相手の寄せとパットの散らばり（プロが1くらい、休みの日に打つ父が2くらい）
 function aiShot(b, tee, pin, wind, A, sd) {
-  const o = plan(b, tee, pin, wind, A), lie = tee ? 'tee' : surf(b.x, b.f), n = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2, ms = n() * sd;
+  const o = plan(b, tee, pin, wind, A), lie = tee ? 'tee' : surf(b.x, b.f), n = bell, ms = n() * sd, slip = A.on?.k === 1 ? 0 : A.slip ?? 0;
   o.q = judge(ms, tightK(A, o.club, lie, b.sink)); o.luck = luckOf(o.q); o.sign = ms < 0 ? -1 : 1;
   if (o.club === PUTT) { o.a = o.dir + (o.a - o.dir) * (1 - Math.random() * min(.8, sd / 170) * (1 - (A.read ?? 0))); o.reach *= 1 + n() * sd * .0007; } else { o.p = min(1, o.p * (1 + n() * sd * .0004)); o.a += n() * sd * .00012; }
+ if (o.club === PUTT) { o.a += n() * 4.5 * deg * sqrt(slip); o.reach *= 1 + n() * .06 * slip; } else { o.a += n() * 1.8 * deg * slip; o.p = min(1, o.p * (1 + n() * .035 * slip)); }
   return o;
 }
 /* ---------- 順位 ---------- */
