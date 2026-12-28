@@ -51,11 +51,13 @@ int trueScoreOf(Prospect p) => (p.player.ovr * 0.45 + p.player.pot * 0.55).round
 /// 今年の候補の中での、本当の力の順位(1始まり)。
 int trueRankOf(List<Prospect> pool, Prospect p) {
   final s = trueScoreOf(p);
-  return 1 + pool.where((x) => trueScoreOf(x) > s || (trueScoreOf(x) == s && x.player.id < p.player.id)).length;
+  // 自分で作った選手は、ほかの候補の順位を動かさない
+  return 1 + pool.where((x) => x.player.made == null).where((x) => trueScoreOf(x) > s || (trueScoreOf(x) == s && x.player.id < p.player.id)).length;
 }
 
 /// 指名の評価(指名した順番に比べて、本当の力の順位がどれだけ上か)。
 ({String grade, String label}) pickGrade(List<Prospect> pool, Prospect p) {
+  if (p.player.made != null) return (grade: '★', label: tr('自分で作った選手', 'Your own creation'));
   final no = p.pickNo ?? 0;
   final d = no - trueRankOf(pool, p);
   if (d >= 10) return (grade: 'A+', label: tr('大当たり', 'Huge hit'));
@@ -98,7 +100,7 @@ DraftSummary draftSummary(Career c) {
   int diff(Prospect p) => (p.pickNo ?? 0) - trueRankOf(c.prospects, p);
   Prospect? best(bool Function(Prospect) ok, int Function(Prospect) score) {
     Prospect? b;
-    for (final p in picked.where(ok)) {
+    for (final p in picked.where((p) => p.player.made == null && ok(p))) {
       if (b == null || score(p) > score(b)) b = p;
     }
     return b;

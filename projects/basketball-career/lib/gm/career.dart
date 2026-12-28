@@ -20,6 +20,7 @@ import 'policy.dart';
 import 'potential_view.dart';
 import 'rating.dart';
 import 'records.dart';
+import 'rookie.dart';
 import 'skills.dart';
 import 'summer.dart';
 import 'rng.dart';
@@ -667,6 +668,52 @@ class Career {
 
   /// ドラフトの候補・順番・何番目まで進んだか。
   List<Prospect> prospects = [];
+
+  /// 自分で作った、まだ入団していない選手(新人選手チケット)。次のドラフトで必ず自分のチームに入る。
+  /// 指名するまで [prospects] には入れない(他チームの指名・うわさ・予想順位に関わらず、乱数の列も変えない)。
+  RookiePlan? rookieNext;
+
+  /// 作った選手が、いまのドラフトで指名を待っているか(1回のドラフトに1人。2人目は次のドラフト)。
+  bool get rookieInDraft => phase == Phase.draft && rookieNext != null && !prospects.any((p) => p.player.made != null);
+
+  /// 自分の最後の指名権が来た。作った選手は指名権を1つ使って入る決まりなので、ほかの候補は指名できない(見送ればドラフト外で入る)。
+  bool get rookieMustPick => rookieInDraft && myTurn && ![for (var k = draftAt + 1; k < order.length; k++) picks[order[k]].owner].contains(mine);
+
+  /// [r] をドラフトに出せない理由(出せるなら null)。[edit] は、出したあとの作り直し(チケットは使わない)。
+  String? rookieProblem(RookiePlan r, {bool edit = false}) {
+    if (phase == Phase.over) return tr('任期が終わっているので、出せない', 'Your term is over');
+    if (!edit && rookieNext != null) return tr('次のドラフトに出る選手が、もう1人いる', 'You already have a player entering the next draft');
+    final n = r.nameProblem;
+    if (n != null) return n;
+    final name = r.name.trim();
+    if (_usedNames.contains(name) && name != rookieNext?.name.trim()) return tr('同じ名前の選手がリーグにいる', 'Another player in the league has that name');
+    return null;
+  }
+
+  // 作った選手の番号。リーグの続き(_nextId)をずらさない。1回のドラフトに1人なので、シーズンで重ならない
+  int get _rookieId => 1000000 + season;
+
+  /// 自分の番で、作った選手を指名する。
+  void pickRookie() {
+    final r = rookieNext;
+    if (r == null || !rookieInDraft || !canDraftPick) return;
+    final p = r.toProspect(_rookieId);
+    prospects.add(p);
+    rookieNext = null;
+    pickProspect(p);
+  }
+
+  /// ドラフトの終わりまでに指名しなかった(指名権が無い・見送った・人数がいっぱい)なら、ドラフト外で入る。
+  /// 払った人が受け取れないことがないよう、人数の上限は見ない(開幕までに減らす)。
+  void _joinUndrafted() {
+    if (!rookieInDraft) return;
+    final p = rookieNext!.toPlayer(_rookieId)..drafted = me.name;
+    rookieNext = null;
+    me.roster.add(p);
+    draftedIds.add(p.id);
+    news.add(tr('${p.name}がドラフト外で入団した', '${p.name} joined as an undrafted rookie'));
+    _log(tr('ドラフト外: ${p.name}(${me.def.short})', 'Undrafted: ${p.name} (${me.def.short})'));
+  }
   List<int> order = [];
   int draftAt = 0;
 
@@ -771,7 +818,7 @@ class Career {
 
   /// [p] の伸び方の型が分かっているか(型らしい伸びを見せた、または自分のチームに段階3の育成コーチがいる)。
   bool growthTypeKnown(Player p) =>
-      growthKnown.contains(p.id) || ((me.roster.contains(p) || me.twoWay.contains(p)) && me.staffLevel(Staff.development) == 3);
+      p.made != null || growthKnown.contains(p.id) || ((me.roster.contains(p) || me.twoWay.contains(p)) && me.staffLevel(Staff.development) == 3);
 
   /// 見立てが外れていたと分かって、知らせた選手(選手の id)。
   Set<int> potentialRevealed = {};
@@ -1171,9 +1218,11 @@ class Career {
         final name = rawNameOf(m.title.contains('\u306e\u5f15\u9000\u3092') ? m.title.split('\u306e\u5f15\u9000\u3092').first : m.title.replaceFirst('Send-off for ', ''));
         final tenure = int.tryParse(RegExp(r'(?:\u3053\u306e\u30c1\u30fc\u30e0\u3067|with this team for )(\d+)').firstMatch(m.body)?.group(1) ?? '') ?? 0;
         if (m.player != null && !retiredNames.contains(name)) {
-          retiredNumbers.add([jerseyOfId(m.player!), season, tenure]);
+          // 番号は、送ったときの返事の文から読む(作った選手の番号は id から決まらない)
+          final jersey = int.tryParse(RegExp(r'\d+').firstMatch(m.choices.firstOrNull ?? '')?.group(0) ?? '') ?? jerseyOfId(m.player!);
+          retiredNumbers.add([jersey, season, tenure]);
           retiredNames.add(name);
-          _log(tr('永久欠番: $nameの背番号${jerseyOfId(m.player!)}', 'Jersey retired: #${jerseyOfId(m.player!)} of ${localName(name)}'));
+          _log(tr('永久欠番: $nameの背番号$jersey', 'Jersey retired: #$jersey of ${localName(name)}'));
         }
       } else {
         hype = (hype + 1).clamp(0, 100);
@@ -2805,6 +2854,7 @@ class Career {
           for (final p in t.roster) p.nameJa,
         for (final p in freeAgents) p.nameJa,
         for (final p in prospects) p.player.nameJa,
+        if (rookieNext != null) rookieNext!.name.trim(),
       };
 
   /// まだ使われていない名前を作る(20回試して、だめなら重なってもよい)。
@@ -4469,7 +4519,7 @@ class Career {
 
   /// 自分の番で、候補を指名する。
   void pickProspect(Prospect p) {
-    if (!canDraftPick || p.pickedBy != null) return;
+    if (!canDraftPick || p.pickedBy != null || (rookieMustPick && p.player.made == null)) return;
     final pot = shown(p.player.pot);
     _fan(pot >= 82 ? 2 : pot >= 74 ? 1 : 0, tr('${p.player.name}の指名', 'drafting ${p.player.name}'));
     _sign(me, p, draftAt);
@@ -4583,6 +4633,7 @@ class Career {
   }
 
   void _endDraft() {
+    _joinUndrafted();
     // リーグ全体の指名を残す(過去のドラフトの表)
     for (final p in prospects) {
       if (p.pickedBy == null || p.pickNo == null) continue;
@@ -6197,6 +6248,7 @@ class Career {
         'fa': [for (final p in freeAgents) p.toJson()],
         'picks': [for (final p in picks) p.toJson()],
         'pros': [for (final p in prospects) p.toJson()],
+        if (rookieNext != null) 'rk': rookieNext!.toJson(),
         if (board.isNotEmpty) 'bb': board,
         'order': order,
         'da': draftAt,
@@ -6359,6 +6411,7 @@ class Career {
       ..freeAgents = [for (final p in maps('fa')) Player.fromJson(p)]
       ..picks = [for (final p in maps('picks')) DraftPick.fromJson(p)]
       ..prospects = [for (final p in maps('pros')) Prospect.fromJson(p)]
+      ..rookieNext = RookiePlan.fromJson(j['rk'])
       ..board = [for (final x in (j['bb'] as List? ?? const [])) x as int]
       ..order = [for (final x in (j['order'] as List? ?? const [])) x as int]
       ..draftAt = (j['da'] as int?) ?? 0

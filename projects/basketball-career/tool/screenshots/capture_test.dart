@@ -311,6 +311,12 @@ Future<void> _leagueShot(WidgetTester t, String name, String caption, {String? o
 /// 課金アイテムの審査用: 値段(¥370)が出る設定画面を撮るための、偽のストア。
 class _PricedStore implements PurchaseService {
   @override
+  set onTicket(OnTicket? cb) {}
+  @override
+  Future<String?> priceOf(String productId) async => PurchaseService.ticketPacks[productId] == 3 ? '¥800' : '¥300';
+  @override
+  Future<PurchaseOutcome> buy(String productId) async => PurchaseOutcome.unavailable;
+  @override
   set onDelivered(Future<void> Function(String productId)? callback) {}
   @override
   set onRevoked(Future<void> Function(String productId)? callback) {}

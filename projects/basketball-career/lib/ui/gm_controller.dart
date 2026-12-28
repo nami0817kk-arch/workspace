@@ -16,8 +16,10 @@ import '../gm/game_sim.dart';
 import '../gm/league.dart';
 import '../gm/player.dart';
 import '../gm/profile.dart';
+import '../gm/rookie.dart';
 import '../gm/scenario.dart';
 import '../gm/trade.dart';
+import '../l10n/lang.dart';
 import '../monetization/monetization.dart';
 import '../store/review_prompt.dart';
 
@@ -33,6 +35,7 @@ class GmController extends ChangeNotifier {
   static const _careerKey = 'gmCareer';
   static const _profileKey = 'gmProfile';
   static const _howtoKey = 'gmHowtoSeen';
+  static const _rookieKey = 'gmRookieWaiting';
 
   Profile profile = Profile();
   Career? _career;
@@ -102,6 +105,12 @@ class GmController extends ChangeNotifier {
           p.setString('$_careerKey.broken', cs);
         }
       }
+      // 前の任期で入団していなかった選手。任期に移したあと消す前に落ちた分は、2人にしない
+      try {
+        rookieWaiting = RookiePlan.fromJson(jsonDecode(p.getString(_rookieKey) ?? 'null'));
+      } catch (_) {}
+      final w = rookieWaiting;
+      if (w != null && (cs?.contains(_mark(w.token)) ?? false)) rookieWaiting = null;
     }
     notifyListeners();
     return career != null;
@@ -110,16 +119,99 @@ class GmController extends ChangeNotifier {
   bool _loadedOnce = false;
   bool _dirty = false;
 
-  Future<void> _save() async {
+  /// 保存する。任期を書けたら true(書けない・例外は false)。
+  Future<bool> _save() async {
     final p = _sp;
-    if (p == null) return;
-    await p.setString(_profileKey, jsonEncode(profile.toJson()));
-    final c = career;
-    if (c == null) {
-      await p.remove(_careerKey);
-    } else {
-      await p.setString(_careerKey, jsonEncode(c.toJson()));
+    if (p == null) return false;
+    try {
+      final c = career, w = rookieWaiting;
+      // 待っている選手は、任期を消す・上書きする前に書き、任期に移ったあとで消す(途中で落ちても失わない)
+      if (w != null && !await p.setString(_rookieKey, jsonEncode(w.toJson()))) return false;
+      await p.setString(_profileKey, jsonEncode(profile.toJson()));
+      final ok = c == null ? await p.remove(_careerKey) : await p.setString(_careerKey, jsonEncode(c.toJson()));
+      if (ok && w == null && rookieWaiting == null && p.containsKey(_rookieKey)) await p.remove(_rookieKey);
+      return ok;
+    } catch (_) {
+      return false;
     }
+  }
+
+  // ---------------------------------------------------------------- 新人選手チケット
+
+  /// 作りかけの選手(画面を閉じても、アプリを開いている間は残す)。
+  RookiePlan? rookieDraft;
+
+  /// 任期が終わった・新しく始めたときに、まだ入団していなかった選手。次の任期のドラフトにチケットなしで出る。
+  RookiePlan? rookieWaiting;
+
+  static String _mark(String token) => '"mt":"$token"';
+
+  /// チケットの印がセーブに残っているか(使っている途中で落ちた1枚を、起動のときに片付ける。main.dart)。
+  Future<bool> rookieSaved(String token) async =>
+      [_careerKey, _rookieKey].any((k) => _sp?.getString(k)?.contains(_mark(token)) ?? false);
+
+  static String get rookieNotSaved => tr('保存できなかったので、出すのをやめた。チケットは減っていない', 'Could not save, so nothing was sent. Your ticket was not used');
+
+  /// [r] をチケット1枚で次のドラフトに出す。出せたら null、だめなら理由。**出せなければチケットは減らない**。
+  Future<String?> sendRookie(RookiePlan r) async {
+    final c = career, m = money;
+    if (c == null || m == null || busy) return tr('今は使えない', 'Not available right now');
+    final no = c.rookieProblem(r);
+    if (no != null) return no;
+    // 使っている間は、ほかの操作で任期が進まないようにする
+    busy = true;
+    notifyListeners();
+    try {
+      final String? token;
+      try {
+        await m.tickets.settle(rookieSaved);
+        token = await m.tickets.use();
+      } catch (_) {
+        return rookieNotSaved;
+      }
+      if (token == null) return tr('チケットがない', 'You have no tickets');
+      final no2 = identical(career, c) ? c.rookieProblem(r) : tr('今は使えない', 'Not available right now');
+      var ok = false;
+      if (no2 == null) {
+        _dirty = true;
+        c.rookieNext = r.copy()..token = token;
+        ok = await _save();
+        if (!ok) {
+          // 待つ間に任期を閉じた・始め直したなら、選手は移った先から外す
+          for (final x in {c, ?career}) {
+            if (x.rookieNext?.token == token) x.rookieNext = null;
+          }
+          if (rookieWaiting?.token == token) rookieWaiting = null;
+        }
+      }
+      await m.tickets.settle((_) async => ok);
+      if (!ok) {
+        unawaited(_save());
+        return no2 ?? rookieNotSaved;
+      }
+      rookieDraft = null;
+      return null;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// 入団する前の選手を作り直す(チケットは使わない)。
+  String? editRookie(RookiePlan r) {
+    final c = career, old = c?.rookieNext;
+    if (c == null || old == null || busy) return tr('今は使えない', 'Not available right now');
+    final no = c.rookieProblem(r, edit: true);
+    if (no != null) return no;
+    c.rookieNext = r.copy()..token = old.token;
+    _changed();
+    return null;
+  }
+
+  /// 作った選手を指名する。
+  void pickRookie() {
+    _act((c) => c.pickRookie());
+    unawaited(Sfx.play(SoundEffect.tick));
   }
 
   /// 画面の中で直に変えた分(代理人との往復など)を保存する。
@@ -150,6 +242,8 @@ class GmController extends ChangeNotifier {
     if (old != null) profile.recordLegacy(old);
     if (old != null && old.phase == Phase.over) pending.addAll(profile.recordCareerEnd(old));
     career = Career.start(seed: seed ?? newSeed(), team: team, difficulty: difficulty)..legendNames = profile.legendNames;
+    career!.rookieNext = old?.rookieNext ?? rookieWaiting;
+    rookieWaiting = null;
     atHome = false;
     _changed();
   }
@@ -159,6 +253,7 @@ class GmController extends ChangeNotifier {
     final c = career;
     if (c != null) profile.recordLegacy(c);
     if (c != null && c.phase == Phase.over) pending.addAll(profile.recordCareerEnd(c));
+    rookieWaiting = c?.rookieNext ?? rookieWaiting;
     career = null;
     atHome = true;
     _changed();

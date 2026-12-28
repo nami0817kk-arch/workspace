@@ -52,6 +52,12 @@ class FakeAds implements AdService {
 }
 
 class FakeStore implements PurchaseService {
+  @override
+  set onTicket(OnTicket? cb) {}
+  @override
+  Future<String?> priceOf(String productId) async => PurchaseService.ticketPacks[productId] == 3 ? '¥800' : '¥300';
+  @override
+  Future<PurchaseOutcome> buy(String productId) async => PurchaseOutcome.unavailable;
   bool available = true;
   PurchaseOutcome buyResult = PurchaseOutcome.purchased;
   bool? entitlement;

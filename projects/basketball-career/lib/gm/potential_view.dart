@@ -65,7 +65,8 @@ int potentialSpan(int knowledge) => knowledge >= 90
 extension PotentialKnowledge on Career {
   /// [p] をどれだけ知っているか(0〜100)。乱数は使わない。
   int knowledgeOf(Player p) {
-    if (p.age >= 28) return 100;
+    // 自分で作った選手は、中身を知っている
+    if (p.age >= 28 || p.made != null) return 100;
     final seen = seenGames[p.id] ?? 0;
     final mineNow = me.roster.contains(p) || me.twoWay.contains(p);
     if (mineNow) {
