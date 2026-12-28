@@ -6,7 +6,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 const rngOf = s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 
 const SEA = -1.2;
-// コースは9つ、3ホールずつ。edge は土地のふちの高さ（マイナスなら海へ落ちる）、rise はまわりの丘の高さ、pine は針葉樹の割合、peaks は遠くの山の高さ。
+// コースは14、3ホールずつ。edge は土地のふちの高さ（マイナスなら海へ落ちる）、rise はまわりの丘の高さ、pine は針葉樹の割合、peaks は遠くの山の高さ。
 // tint・oak は葉の色（濃さと4色）、fir は針葉樹も染める濃さ、fringe は道のふち、mow は刈り目の2色、bush は下草、deco は広い所に散らす草花、drift は舞うものの色
 const COURSE = { edge: 7, rise: 9, pine: .5, peaks: .7, hill: '#86b878', trees: 300, grass: '#4c7a34', homes: 0 };
 const TOWN = { ...COURSE, trees: 150, grass: '#55803a', homes: 26 };
@@ -18,6 +18,12 @@ const DUNES = { ...COURSE, edge: -6, rise: 6, dune: 1.5, pine: 0, peaks: .22, hi
 const LAKE = { ...COURSE, edge: 12, rise: 7, pine: .88, peaks: 1.05, hill: '#5f8a78', trees: 440, grass: '#46743a' };
 const ISLE = { ...COURSE, edge: -6, rise: 3, palm: true, pine: 0, peaks: .16, hill: '#6fa3a8', trees: 170, grass: '#5e9440', bush: ['bush1', 'bloom1', 'bush0', 'bloom3', 'bush1', 'bloom'] };
 const SNOW = { ...COURSE, edge: 26, rise: 12, pine: .9, peaks: 1.7, hill: '#e4ecf4', trees: 380, grass: '#dfe5ec', fringe: '#a9b8a4', mow: ['#8fa86c', '#7b965c'], homes: 7, roof: '#eef3f8', tint: 1.5, fir: 1.4, oak: ['#d3e2e4', '#c0d3d4', '#e4eef2', '#b4cac8'], bush: ['bush0'], drift: '#ffffff' };
+const TEA = { ...COURSE, edge: 15, rise: 13, pine: .55, peaks: 1.15, hill: '#6f9a72', trees: 80, grass: '#5d8a3c', homes: 5 };
+const SUNNY = { ...COURSE, edge: 6, rise: 4, pine: .1, peaks: .5, hill: '#86ad74', trees: 55, grass: '#6c8f3a', homes: 7 };
+const BAMBOO = { ...COURSE, edge: 9, rise: 7, bamboo: true, pine: 0, peaks: .6, hill: '#7fa86a', trees: 330, grass: '#566f33', fringe: '#5d7d36', mow: ['#86aa50', '#67913c'], bush: ['bush0', 'reed'] };
+// ash は砂の色（火山の黒い砂）
+const VOLCANO = { ...COURSE, edge: 12, rise: 10, pine: .8, peaks: .5, hill: '#7c7a6c', trees: 110, grass: '#6a6c44', fringe: '#66703a', mow: ['#7fa24c', '#628a3c'], ash: '#5d5854', bush: ['reed', 'bush0', 'reed'] };
+const FALLS = { ...COURSE, edge: 30, rise: 17, pine: .72, peaks: 1.35, hill: '#5d8a6c', trees: 330, grass: '#4b7a3a', bush: ['bush0', 'bush1', 'bush1', 'reed'] };
 const HOLES = [
   { look: TOWN, par: 3, land: [-80, 80, -35, 165], road: [[0, 70], [4, 78]], w: 22, tee: 5, aim: [4, 92], tilt: [.022, .026],
     green: { x: 4, f: 92, rx: 14, rf: 11 }, lakes: [], sands: [{ x: -14, f: 86, rx: 5, rf: 6 }, { x: 22, f: 97, rx: 4, rf: 7 }], pins: [[1, 95], [9, 90], [0, 89]] },
@@ -85,6 +91,41 @@ const HOLES = [
     green: { x: 6, f: 175, rx: 16, rf: 12 }, lakes: [{ x: -28, f: 156, rx: 26, rf: 30 }], sands: [{ x: 28, f: 170, rx: 6, rf: 9 }, { x: 4, f: 194, rx: 11, rf: 4 }], pins: [[1, 178], [13, 174], [3, 170]] },
   { look: SNOW, par: 5, land: [-120, 145, -40, 600], road: [[0, 58], [-12, 140], [-6, 230], [30, 305], [44, 380], [26, 450]], w: 34, tee: 16, aim: [-7, 215], tilt: [.026, .034], high: 8,
     green: { x: 10, f: 497, rx: 16, rf: 14 }, lakes: [{ x: -2, f: 356, rx: 24, rf: 42 }], sands: [{ x: -34, f: 236, rx: 6, rf: 12 }, { x: 32, f: 492, rx: 6, rf: 8 }, { x: -11, f: 486, rx: 5, rf: 8 }], pins: [[7, 501], [16, 495], [6, 492]] },
+  // ここから5つは、はじめから実際の長さで書いてある（LONG で伸ばさない）。茶畑
+  { look: TEA, par: 4, land: [-120, 110, -40, 450], road: [[0, 60], [14, 140], [20, 215], [2, 285], [-12, 325]], w: 34, tee: 18, aim: [19, 205], tilt: [.028, .03],
+    green: { x: -16, f: 352, rx: 16, rf: 13 }, lakes: [{ x: -46, f: 304, rx: 20, rf: 22 }], sands: [{ x: 47, f: 214, rx: 6, rf: 11 }, { x: 6, f: 350, rx: 5, rf: 8 }, { x: -38, f: 356, rx: 5, rf: 8 }], pins: [[-20, 355], [-10, 350], [-18, 346]] },
+  { look: TEA, par: 3, land: [-105, 105, -40, 260], road: [[2, 138], [6, 148]], w: 24, tee: 28, aim: [8, 167], tilt: [-.03, .03],
+    green: { x: 8, f: 167, rx: 16, rf: 12 }, lakes: [{ x: -20, f: 134, rx: 24, rf: 20 }], sands: [{ x: 30, f: 163, rx: 5, rf: 9 }, { x: 8, f: 187, rx: 10, rf: 4 }], pins: [[4, 170], [15, 166], [5, 162]] },
+  { look: TEA, par: 5, land: [-125, 130, -40, 590], road: [[0, 58], [-13, 140], [-14, 225], [14, 300], [32, 375], [16, 445]], w: 34, tee: 15, aim: [-15, 210], tilt: [.028, .034], high: 6,
+    green: { x: 4, f: 492, rx: 16, rf: 14 }, lakes: [{ x: 12, f: 412, rx: 20, rf: 20 }], sands: [{ x: -43, f: 226, rx: 6, rf: 12 }, { x: 25, f: 486, rx: 5, rf: 8 }, { x: -18, f: 496, rx: 5, rf: 8 }], pins: [[0, 496], [10, 490], [0, 487]] },
+  // ひまわり
+  { look: SUNNY, par: 4, land: [-125, 115, -40, 455], road: [[0, 60], [-14, 140], [-20, 220], [-2, 290], [16, 332]], w: 36, tee: 8, aim: [-20, 210], tilt: [-.028, .03],
+    green: { x: 24, f: 358, rx: 17, rf: 13 }, lakes: [{ x: 46, f: 300, rx: 24, rf: 26 }], sands: [{ x: 12, f: 226, rx: 6, rf: 11 }, { x: 1, f: 356, rx: 5, rf: 8 }, { x: 47, f: 362, rx: 5, rf: 8 }], pins: [[19, 361], [31, 357], [22, 352]] },
+  { look: SUNNY, par: 3, land: [-105, 105, -40, 260], road: [[-4, 136], [-5, 144]], w: 24, tee: 10, aim: [-6, 164], tilt: [.028, .03],
+    green: { x: -6, f: 164, rx: 17, rf: 13 }, lakes: [{ x: 6, f: 122, rx: 42, rf: 24 }], sands: [{ x: -29, f: 160, rx: 5, rf: 9 }, { x: 16, f: 170, rx: 5, rf: 8 }], pins: [[-12, 167], [2, 163], [-8, 159]] },
+  { look: SUNNY, par: 5, land: [-130, 130, -40, 590], road: [[0, 58], [14, 150], [22, 235], [4, 315], [-20, 385], [-16, 450]], w: 36, tee: 8, aim: [20, 212], tilt: [-.028, .032],
+    green: { x: -6, f: 494, rx: 17, rf: 14 }, lakes: [{ x: 34, f: 340, rx: 24, rf: 40 }, { x: -50, f: 452, rx: 22, rf: 26 }], sands: [{ x: 51, f: 234, rx: 6, rf: 12 }, { x: 16, f: 490, rx: 5, rf: 8 }, { x: -29, f: 498, rx: 5, rf: 8 }], pins: [[-10, 498], [0, 492], [-10, 489]] },
+  // 竹林。道がせまい
+  { look: BAMBOO, par: 4, land: [-115, 115, -40, 440], road: [[0, 60], [10, 130], [6, 205], [-14, 275], [-26, 318]], w: 30, tee: 9, aim: [7, 200], tilt: [.026, .03],
+    green: { x: -34, f: 344, rx: 16, rf: 13 }, lakes: [{ x: 4, f: 306, rx: 18, rf: 22 }], sands: [{ x: -20, f: 208, rx: 5, rf: 10 }, { x: -56, f: 340, rx: 5, rf: 9 }], pins: [[-38, 347], [-28, 343], [-36, 339]] },
+  { look: BAMBOO, par: 3, land: [-95, 95, -40, 255], road: [[0, 132], [2, 142]], w: 22, tee: 13, aim: [2, 160], tilt: [-.028, .03],
+    green: { x: 2, f: 160, rx: 16, rf: 12 }, lakes: [{ x: 0, f: 102, rx: 220, rf: 9, run: true }], bridge: [-27, 102, 0, 24], sands: [{ x: -20, f: 156, rx: 5, rf: 8 }, { x: 24, f: 164, rx: 5, rf: 8 }], pins: [[-3, 163], [8, 159], [0, 155]] },
+  { look: BAMBOO, par: 4, land: [-110, 120, -40, 460], road: [[0, 60], [-10, 135], [-6, 210], [16, 280], [28, 336]], w: 31, tee: 8, aim: [-7, 202], tilt: [-.026, .032],
+    green: { x: 34, f: 366, rx: 16, rf: 13 }, lakes: [{ x: -34, f: 292, rx: 26, rf: 34 }], sands: [{ x: 22, f: 218, rx: 5, rf: 10 }, { x: 12, f: 364, rx: 5, rf: 8 }, { x: 56, f: 370, rx: 5, rf: 8 }], pins: [[30, 369], [41, 365], [31, 361]] },
+  // 火山。黒い砂と、湯気の立つ池
+  { look: VOLCANO, par: 4, land: [-125, 120, -40, 465], road: [[0, 60], [-12, 140], [-8, 220], [16, 290], [26, 338]], w: 35, tee: 20, aim: [-9, 212], tilt: [.03, .03],
+    green: { x: 30, f: 368, rx: 17, rf: 13 }, lakes: [{ x: -28, f: 306, rx: 24, rf: 30 }], sands: [{ x: 20, f: 222, rx: 7, rf: 12 }, { x: -36, f: 232, rx: 6, rf: 11 }, { x: 7, f: 366, rx: 5, rf: 9 }, { x: 53, f: 364, rx: 5, rf: 9 }], pins: [[25, 371], [37, 367], [28, 362]] },
+  { look: VOLCANO, par: 3, land: [-110, 110, -40, 275], road: [[0, 146], [-2, 156]], w: 24, tee: 26, aim: [-4, 176], tilt: [-.03, .032],
+    green: { x: -4, f: 176, rx: 17, rf: 13 }, lakes: [{ x: 22, f: 138, rx: 28, rf: 24 }], sands: [{ x: -27, f: 170, rx: 6, rf: 10 }, { x: 19, f: 184, rx: 5, rf: 7 }, { x: -6, f: 196, rx: 11, rf: 4 }], pins: [[-10, 179], [4, 175], [-6, 171]] },
+  { look: VOLCANO, par: 5, land: [-130, 135, -40, 605], road: [[0, 58], [14, 145], [10, 230], [-18, 305], [-26, 385], [-4, 455]], w: 36, tee: 14, aim: [11, 212], tilt: [.028, .034], high: 5,
+    green: { x: 8, f: 508, rx: 17, rf: 14 }, lakes: [{ x: 28, f: 352, rx: 34, rf: 42 }], sands: [{ x: 41, f: 232, rx: 7, rf: 12 }, { x: -20, f: 230, rx: 5, rf: 10 }, { x: 30, f: 502, rx: 6, rf: 9 }, { x: -14, f: 512, rx: 5, rf: 9 }], pins: [[4, 512], [14, 506], [4, 503]] },
+  // 滝の谷。fall は滝の場所（x・f・高さ・幅）
+  { look: FALLS, par: 4, land: [-120, 120, -40, 460], road: [[0, 60], [12, 140], [8, 215], [-12, 285], [-20, 330]], w: 33, tee: 20, aim: [9, 205], tilt: [-.03, .03], fall: [36, 379, 38, 14],
+    green: { x: -22, f: 360, rx: 16, rf: 13 }, lakes: [{ x: 32, f: 340, rx: 26, rf: 50 }], sands: [{ x: -20, f: 212, rx: 6, rf: 11 }, { x: -44, f: 356, rx: 5, rf: 9 }], pins: [[-26, 363], [-15, 360], [-24, 355]] },
+  { look: FALLS, par: 3, land: [-105, 105, -40, 265], road: [[-2, 140], [-3, 150]], w: 24, tee: 27, aim: [-6, 168], tilt: [.03, .032], fall: [30, 193, 36, 13],
+    green: { x: -6, f: 168, rx: 17, rf: 12 }, lakes: [{ x: 28, f: 156, rx: 20, rf: 46 }], sands: [{ x: -29, f: 164, rx: 5, rf: 9 }, { x: -8, f: 188, rx: 10, rf: 4 }], pins: [[-11, 171], [1, 167], [-8, 163]] },
+  { look: FALLS, par: 5, land: [-130, 130, -40, 600], road: [[0, 58], [-12, 140], [-16, 225], [6, 305], [24, 380], [16, 450]], w: 34, tee: 16, aim: [-15, 210], tilt: [-.028, .034], high: 4, fall: [-38, 521, 42, 15], bridge: [-24, 400, 0, 24],
+    green: { x: 10, f: 500, rx: 17, rf: 14 }, lakes: [{ x: 0, f: 400, rx: 280, rf: 9, run: true }, { x: -36, f: 486, rx: 22, rf: 46 }], sands: [{ x: 16, f: 222, rx: 6, rf: 12 }, { x: 33, f: 496, rx: 5, rf: 9 }], pins: [[5, 504], [16, 498], [8, 495]] },
 ];
 // 図より長くするホール（番号: 倍率）。グリーンの45ヤード手前から先は形を変えずに前へずらし、その手前だけを伸ばす
 const LONG = { 0: 1.42, 1: 1.5, 2: 1.45, 3: 1.18, 5: 1.09, 6: 1.13, 8: 1.05, 9: 1.5, 10: 1.7, 11: 1.62, 12: 1.5, 13: 1.33, 14: 1.48, 15: 1.2, 17: 1.1, 18: 1.08, 21: 1.08, 24: 1.17, 26: 1.06 };

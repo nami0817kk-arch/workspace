@@ -93,7 +93,6 @@ class RecordScreen extends StatelessWidget {
     final r = Save.records, life = Save.read();
     // 今は通らない年でも、前に取ったカップと回ったコースは出す
     final cups = {...route, ...r.cups.keys}.toList()..sort((a, b) => years[a].age - years[b].age);
-    final courses = {for (final y in route) years[y].holes.first ~/ 3, ...r.courses.keys}.toList()..sort();
     return _frame(context, recordsLabel, 'studio', [
       Text(shelfHeading, style: title(28)),
       const Rule(),
@@ -127,7 +126,7 @@ class RecordScreen extends StatelessWidget {
       const SizedBox(height: 20),
       Text(courseHeading, style: bold(16)),
       const Rule(),
-      for (final c in courses)
+      for (var c = 0; c < placeNames.length; c++)
         Row(children: [
           Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(artPath(placeArts[c]), width: 72, height: 46, fit: BoxFit.cover, excludeFromSemantics: true))),
           const SizedBox(width: 12),

@@ -255,13 +255,19 @@ void main() {
   });
 
   test('人生で通る年は、続けて同じコースにならない', () {
-    // 1代目は14大会で9つのコース。続けて同じ所には出ない。2代目からは、全部ちがう
-    expect({for (final y in route) years[y].holes.first ~/ 3}, hasLength(placeNames.length));
+    // 1代目は14大会で12のコース。同じ所へ戻るのは、物語で要る2つ（南の島と、父と同じ18番）だけ。2代目からは、全部ちがう
+    List<int> of(Life l) => [for (final y in l.path) (l..year = y).course];
+    final first = of(Life(family: 'a', given: 'b', female: false));
+    expect(first.toSet(), hasLength(first.length - 2));
+    expect([years[17].holes, years[18].holes], [years[7].holes, years[9].holes]);
     for (var i = 1; i < route.length; i++) {
       expect(years[route[i]].holes, isNot(years[route[i - 1]].holes));
     }
     final heir = Life(family: 'a', given: 'b', female: false)..gen = 2;
-    expect({for (final y in heir.path) years[y].holes.first ~/ 3}, hasLength(heir.path.length));
+    final later = of(heir);
+    expect(later.toSet(), hasLength(later.length));
+    expect({...first, ...later}, hasLength(placeNames.length));
+    expect((heir..year = 6).holes, [33, 34, 35]);
     final ages = [for (final y in route) years[y].age];
     expect(ages, [...ages]..sort());
     expect(ages.first, 16);

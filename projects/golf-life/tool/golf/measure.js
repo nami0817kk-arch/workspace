@@ -1,9 +1,9 @@
 // 試合の難しさを測る。先に dart run tool/golf/cups.dart 60 > build/cups.json。そのあと node tool/golf/measure.js [組数] [years の番号…]
 // 大会の設定は、本物の Life が作ったもの。腕は離す間合いのばらつき（ミリ秒）で、good が上手い人・usual がふつう・new が始めたばかり
-const fs = require('fs'), path = require('path'), N = +process.argv[2] || 60, root = path.join(__dirname, '../..'), ages = process.argv.slice(3);
-const cups = JSON.parse(fs.readFileSync(root + '/build/cups.json', 'utf8')), HANDS = { good: 60, usual: 100, new: 160 };
+const fs = require('fs'), path = require('path'), N = +process.argv[2] || 60, root = path.join(__dirname, '../..'), ages = process.argv.slice(3), CUPS = process.env.CUPS || 'cups'; // CUPS=cups2 なら build/cups2.json（2代目など）を読む
+const cups = JSON.parse(fs.readFileSync(root + '/build/' + CUPS + '.json', 'utf8')), HANDS = { good: 60, usual: 100, new: 160 };
 // REUSE=1 なら、前に打った3ホールの打数を使い回し、順位と予選の線だけを測り直す（数秒）
-const keep = (key, f) => { const p = root + '/build/plays ' + key + '.json'; if (process.env.REUSE) return JSON.parse(fs.readFileSync(p, 'utf8')); const v = f(); fs.writeFileSync(p, JSON.stringify(v)); return v; };
+const keep = (key, f) => { const p = root + '/build/plays ' + (CUPS === 'cups' ? '' : CUPS + ' ') + key + '.json'; if (process.env.REUSE) return JSON.parse(fs.readFileSync(p, 'utf8')); const v = f(); fs.writeFileSync(p, JSON.stringify(v)); return v; };
 new Function('N', 'cups', 'ages', 'HANDS', 'keep', fs.readFileSync(root + '/assets/golf/phys.js', 'utf8') + `
 HOLES.forEach((h, i) => { setHole(i); const bad = PINS.filter(p => surf(...p) !== 'green'); console.log(i, 'パー' + PAR, '木', TREES.length, 'ねらい', surf(...HOLE.aim), bad.length ? '旗がグリーンの外 ' + JSON.stringify(bad) : ''); });
 // 力学の点検。平らな所で宙を飛ぶ距離が表のとおりか、曲がり・風・打つ所の向きが合っているか

@@ -275,9 +275,9 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(placeArts[life.now.holes.first ~/ 3], height: life.ult != null || (life.grew != null && Learned.of(life, life.grew!).isNotEmpty) ? .1 : .17, [
+    return _page(placeArts[life.course], height: life.ult != null || (life.grew != null && Learned.of(life, life.grew!).isNotEmpty) ? .1 : .17, [
       Text(cupNames[life.year], style: title(24)),
-      Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
+      Text('${placeNames[life.course]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       if (life.year > 0) Text(cupLength(life.dayCount), style: bold(14, turf)),
       const Rule(),
       _calendar(),
@@ -317,10 +317,10 @@ class _LifeScreenState extends State<LifeScreen> {
   }
 
   /// 大会の作戦。力の数字と、コースとの相性を見て選ぶ。キャディのすすめが当たるかは、組んだ年の長さで変わる。
-  Widget _plan() => _page(placeArts[life.now.holes.first ~/ 3], height: .2, [
+  Widget _plan() => _page(placeArts[life.course], height: .2, [
         Text(planTitle, style: title(28)),
         const Rule(),
-        Text(courseTexts[life.now.holes.first ~/ 3], style: bold(17)),
+        Text(courseTexts[life.course], style: bold(17)),
         const SizedBox(height: 6),
         const Text(planText),
         if (life.year > 10 && !life.seat) Text(noSeatText, style: bold(14, clay)),
@@ -350,7 +350,7 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _board() {
     final all = life.board, me = life.start[0], place = life.rankIn(all, 0), cut = life.cut, at = all.indexWhere((e) => e.$1 == 0);
     final show = [for (final (k, e) in all.indexed) if (k < (cut == null ? 6 : 2) || (k - at).abs() < 2 || e.$1 == 1) e];
-    return _page(placeArts[life.now.holes.first ~/ 3], height: .16, [
+    return _page(placeArts[life.course], height: .16, [
       Text(boardTitle(life), style: bold(15, turf)),
       Text(totalLabel(me), style: title(32)),
       const Rule(),

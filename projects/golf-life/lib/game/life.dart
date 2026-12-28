@@ -44,9 +44,9 @@ const years = [
   Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.42, age: 38),
   Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.33, age: 45),
   // ここから5つは、第2章（20・21・22・24・25歳）。途中保存が番号で持つので、表では後ろに足してある。通る順は [route]
-  Year(holes: [12, 13, 14], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'meadow', after: ('win', 'walk'), sky: 'noon', field: -0.45, known: [2], age: 20),
-  Year(holes: [18, 19, 20], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'lake', after: ('win', 'night'), sky: 'wind', field: -0.4, known: [3], age: 21),
-  Year(holes: [15, 16, 17], pow: 1.01, foe: 3, sd: 48, slip: 1, foePow: 1.12, art: 'dunes', after: ('win', 'bench'), sky: 'dusk', field: -0.78, known: [], age: 22),
+  Year(holes: [27, 28, 29], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'tea', after: ('win', 'walk'), sky: 'noon', field: -0.45, known: [2], age: 20),
+  Year(holes: [30, 31, 32], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'sunflower', after: ('win', 'night'), sky: 'wind', field: -0.52, known: [3], age: 21),
+  Year(holes: [33, 34, 35], pow: 1.01, foe: 3, sd: 48, slip: 1, foePow: 1.12, art: 'bamboo', after: ('win', 'bench'), sky: 'dusk', field: -0.78, known: [], age: 22),
   Year(holes: [21, 22, 23], pow: 1.02, foe: 4, sd: 46, slip: 1, foePow: 1.13, art: 'isle', after: ('win', 'walk'), sky: 'noon', field: -0.85, known: [2], age: 24),
   Year(holes: [6, 7, 8], pow: 1.02, foe: 2, sd: 46, slip: 1, foePow: 1.08, art: 'maple', after: ('win', 'night'), sky: 'dusk', field: -0.78, known: [4], age: 25),
 ];
@@ -138,8 +138,11 @@ const _days = {6: 2, 7: 3, 8: 3};
 /// 大会に出る、自分と相手のほかの人数。
 const crowd = 98;
 
+/// 2代目からの、1代目とちがうコース（年 → コースの番号）。県予選は竹林、夏の全国はひまわり、最終テストは滝の谷、日本一は火山。
+const heirCourses = {6: 11, 8: 10, 9: 13, 11: 12};
+
 /// コースごとの、ものをいう力（[placeNames] と同じ並び）。
-const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow];
+const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow, Power.spin, Power.pow, Power.tight, Power.pow, Power.tight];
 
 /// 作戦（[Power] の番号）ごとの、1日の打数のばらつき。
 const _swing = [2.4, 1.6, 1.9];
@@ -351,6 +354,10 @@ class Life {
   int get age => now.age;
   Year get now => years[year];
 
+  /// 今年のコース（コースの番号と、打つ3ホール）。
+  int get course => (gen > 1 ? heirCourses[year] : null) ?? now.holes.first ~/ 3;
+  List<int> get holes => [for (var i = 0; i < 3; i++) course * 3 + i];
+
   /// 次に通る年。引退の大会なら null。
   int? get next => path.contains(year) ? path.elementAtOrNull(path.indexOf(year) + 1) : path.firstWhere((y) => y > year);
 
@@ -490,7 +497,7 @@ class Life {
     return ((own - foeLevels[year]!) * .06).clamp(-1.0, .8) + (suit == p ? .4 : 0) + (style == p ? .3 : 0);
   }
 
-  Power get suit => suits[now.holes.first ~/ 3];
+  Power get suit => suits[course];
 
   /// キャディ。[trust] は読みの確かさ。すすめる作戦は、はじめはコースだけ、慣れるとこちらの力も見る。
   double? get trust => _trust[year];
@@ -600,7 +607,7 @@ class Life {
 
   /// 立体の試合に渡す設定。
   Map<String, Object?> match() => {
-        'holes': now.holes,
+        'holes': holes,
         // 風の強さの上限（m/秒）と、足元の傾きの効き方。最初の年は弱い。measure.js も同じ式で測る
         'wind': 2 + .6 * min(year, _hardest),
         'lean': .3 + .09 * min(year, _hardest),

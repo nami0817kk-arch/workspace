@@ -30,7 +30,7 @@ function paintGround() {
   blob(GREEN, 1.22); g.fillStyle = L.mow ? mow[1] : '#769f45'; g.fill();
   const [s2, c2] = paper(48, 48); c2.fillStyle = '#97ba5d'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = 'rgba(214,236,140,.2)'; c2.fillRect(0, 0, 24, 48); c2.fillRect(0, 0, 48, 24); // 縦と横に刈る
   const cut = g.createPattern(s2, 'repeat'); cut.setTransform(new DOMMatrix().rotate(33).scale(.5)); blob(GREEN, 1.03); g.fillStyle = '#6f9a42'; g.fill(); blob(GREEN, 1); g.fillStyle = cut; g.fill();
-  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = L.fringe ?? '#5c8438'; g.fill(); blob(b, 1.025); g.fillStyle = '#6a5433'; g.fill(); blob(b, 1); g.fillStyle = '#ecdfc0'; g.fill(); for (let k = 0; k < 7; k++) { blob(b, 1 - k * .022); g.strokeStyle = `rgba(122,92,54,${.17 - k * .022})`; g.lineWidth = PX * .5; g.stroke(); } } // ふちの土と、壁の下の影
+  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = L.fringe ?? '#5c8438'; g.fill(); blob(b, 1.025); g.fillStyle = '#6a5433'; g.fill(); blob(b, 1); g.fillStyle = L.ash ?? '#ecdfc0'; g.fill(); for (let k = 0; k < 7; k++) { blob(b, 1 - k * .022); g.strokeStyle = `rgba(122,92,54,${.17 - k * .022})`; g.lineWidth = PX * .5; g.stroke(); } } // ふちの土と、壁の下の影
   // ティー。角の丸い台に、縦の刈り目と、少し長い芝のふち
   const mat = (g, k, e) => { g.beginPath(); g.roundRect((-5 - e - LAND.x0) * k, (LAND.f1 - 5.4 - e) * k, (10 + e * 2) * k, (15 + e * 2) * k, (2.6 + e) * k); };
   mat(g, PX, 1.1); g.fillStyle = L.fringe ?? '#4f7a33'; g.fill(); g.save(); mat(g, PX, 0); g.clip(); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#6f9443' : '#8cad57'; g.fillRect(X(-5 + i * 10 / 6), F(6), 10 / 6 * PX + 1, 17 * PX); } g.restore();
@@ -62,7 +62,7 @@ function buildBowl(o) {
 /* ---------- 木 ---------- */
 function buildTrees() {
   const q = rngOf(77), L = HOLE.look, bush = L.bush ?? ['bush0', 'bush1', 'bush0', 'reed', 'bloom', 'bloom1', 'bloom2', 'bloom3'], away = (x, f) => abs(x - roadX(f)), inLand = (x, f) => x > LAND.x0 + 6 && x < LAND.x1 - 6 && f > LAND.f0 + 6 && f < LAND.f1 - 6;
-  if (L.palm) setPalms(); else for (const t of TREES) plant1((t.pine ? 'fir' : 'oak') + floor(t.c * 2.999), t.x, t.y, t.f, t.s * (t.pine ? 10.5 : 7.4), L.tint ? L.oak[floor(t.a * 7) % 4] : '#fff', (t.pine ? L.fir : L.tint) ?? 0);
+  if (L.palm) setPalms(); else if (!L.bamboo) for (const t of TREES) plant1((t.pine ? 'fir' : 'oak') + floor(t.c * 2.999), t.x, t.y, t.f, t.s * (t.pine ? 10.5 : 7.4), L.tint ? L.oak[floor(t.a * 7) % 4] : '#fff', (t.pine ? L.fir : L.tint) ?? 0);
   // 木のまわりと林のふちに茂みと花、池のまわりに岩と葦
   for (const t of TREES) if (q() < .55) { const a = q() * 6.3, d = 1.5 + q() * 3, x = t.x + cos(a) * d, f = t.f + sin(a) * d; if (away(x, f) > ROAD_W / 2 + 7 && height(x, f) > SEA + .8) plant1(bush[floor(q() * bush.length)], x, height(x, f), f, 1 + q() * 1.1, '#e9eff6', L.fir ?? 0); }
   // 広い所に散らす草花。ひとかたまりごとに同じ種類
@@ -79,8 +79,9 @@ function buildTrees() {
   }
   if (homes.length) setHomes(homes.map(([x, f, i]) => [x, f, snowy ? '#8a6748' : wall[i % 4], snowy ?? roof[(i >> 2) % 4], atan2(roadX(f) - x, 60) * -.5]), !!snowy);
   // 土地のへりの林。見えるだけで、球の道からは遠い
-  if (!L.palm) for (let i = 0; i < 420; i++) { const s = q(), e = 3 + q() * 24, x = s < .25 ? LAND.x0 + e : s < .5 ? LAND.x1 - e : lerp(LAND.x0, LAND.x1, q()), f = s < .5 ? lerp(30, LAND.f1, q()) : LAND.f1 - e, y = height(x, f), pine = q() < L.pine, c = q(); if (y < SEA + 1.4 || away(x, f) < ROAD_W / 2 + 20 || rad(GREEN, x, f) < 2.6 || homes.some(h => hypot(h[0] - x, h[1] - f) < 9) || TREES.some(t => hypot(t.x - x, t.f - f) < 3)) continue; plant1((pine ? 'fir' : 'oak') + floor(c * 2.999), x, y, f, (.75 + q() * .5) * (pine ? 10.5 : 7.4), L.tint ? L.oak[floor(q() * 4)] : '#fff', (pine ? L.fir : L.tint) ?? 0); }
-  growPlants(); setRocks();
+  const canes = L.bamboo && [...TREES];
+  if (!L.palm) for (let i = 0; i < 420; i++) { const s = q(), e = 3 + q() * 24, x = s < .25 ? LAND.x0 + e : s < .5 ? LAND.x1 - e : lerp(LAND.x0, LAND.x1, q()), f = s < .5 ? lerp(30, LAND.f1, q()) : LAND.f1 - e, y = height(x, f), pine = q() < L.pine, c = q(); if (y < SEA + 1.4 || away(x, f) < ROAD_W / 2 + 20 || rad(GREEN, x, f) < 2.6 || homes.some(h => hypot(h[0] - x, h[1] - f) < 9) || TREES.some(t => hypot(t.x - x, t.f - f) < 3)) continue; if (canes) { if (c < .5) canes.push({ x, y, f, s: .9 + q() * .5, a: q() * 6, c }); continue; } plant1((pine ? 'fir' : 'oak') + floor(c * 2.999), x, y, f, (.75 + q() * .5) * (pine ? 10.5 : 7.4), L.tint ? L.oak[floor(q() * 4)] : '#fff', (pine ? L.fir : L.tint) ?? 0); }
+  if (canes) setBamboo(canes); growPlants(); setRocks();
 }
 
 /* ---------- 家。同じ形を、壁と屋根の色を変えて並べる ---------- */

@@ -1,5 +1,5 @@
 // 難しさを測るための、大会の設定を作る。本物の Life を最後まで歩かせて、試合に渡す中身をそのまま並べる。
-// dart run tool/golf/cups.dart 人生の数 > build/cups.json のあと、node tool/golf/measure.js
+// dart run tool/golf/cups.dart 人生の数 [代] > build/cups.json のあと、node tool/golf/measure.js
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -12,6 +12,7 @@ void main(List<String> args) {
   for (final (who, wins) in [('good', .4), ('usual', .2), ('new', .0)]) {
     for (var n = 0; n < lives; n++) {
       final k = n % 3, l = Life(family: 'a', given: 'b', female: false, trait: traits[n % traits.length], random: Random(n));
+      if (args.length > 1) l.gen = int.parse(args[1]);
       while (l.step != Step.end) {
         switch (l.step) {
           case Step.season:
