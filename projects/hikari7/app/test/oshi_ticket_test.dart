@@ -1,7 +1,6 @@
 // 推しの練習生チケット（消耗型。2026-12-27 決定）。本物の StorePurchaseService を偽の App Store につなぎ、
 // 買った分が必ず1度だけ入ること、使った1枚と「応募の権利」の片方だけにならないことを見る。
 // ignore_for_file: depend_on_referenced_packages, invalid_use_of_visible_for_testing_member
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
