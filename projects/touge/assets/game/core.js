@@ -65,13 +65,15 @@
     const type = pickOf(rng, Object.keys(T.TYPE)), call = fresh(rng, T.SEI, used); const face = fresh(rng, T.FACES, faces); used.push(call); faces.push(face); return { face, call, name: call + ' ' + pickOf(rng, T.MEI), type, tr: Math.floor(rng() * T.TYPE[type].trait.length), q, town: pickOf(rng, T.TOWNS), lv: 36 + tier(s) * 2 + q * 5 + rng() * 6 - 3 };
   }
   const facesOf = s => s.team.map(m => m.grade < 3 && s.folk[m.id]?.face).filter(Boolean); // 春に残る人の顔
+  /* 性格は、しばらく部にいなかったものから選ぶ（同じ話を続けて見ないように） */
+  const natOf = (s, rng, used) => { const last = n => Math.max(0, ...Object.values(s.folk).filter(f => f.nat === n).map(f => f.y)), l = Object.keys(T.NATURE).filter(n => !used.includes(n)); return pickOf(rng, l.sort((a, b) => last(a) - last(b)).slice(0, 4)); };
   const calledSo = s => Object.values(s.folk).map(f => f.call);
   /* 12月：走りを見てきた5人。評判が高いほど、良い子が見つかる */
   function scouts(s, rng) { const used = calledSo(s), faces = facesOf(s), epi = [], n = tier(s); s.cand = Array.from({ length: 5 }, () => { const x = rng(), c = kid(s, rng, x < .05 + n * .08 ? 2 : x < .45 + n * .13 ? 1 : 0, used, faces); c.epi = fresh(rng, T.EPI, epi); epi.push(c.epi); return c; }); return s.cand; }
   /* 来てくれる見込み。m=いっしょに行く部員（同じ走りの先輩なら、話が合う） */
   const comes = (s, c, m) => clamp(.34 + tier(s) * .08 - c.q * .15 + (m ? .06 + (m.aim === c.type ? .22 : 0) + m.trust * .0015 : 0), .05, .95), hope = p => p >= .6 ? '来そう' : p >= .38 ? '五分五分' : 'むずかしい';
   /* l=[[何人目, いっしょに行く部員]]。返すのは、その場の返事に使う性格 */
-  function invite(s, l, rng) { const used = s.team.map(m => s.folk[m.id]?.nat); s.asked = l.map(([i, id]) => { const c = s.cand[i], nat = fresh(rng, Object.keys(T.NATURE), used); used.push(nat); return { ...c, nat, by: id, p: comes(s, c, by(s, id)) }; }); s.cand = null; s.sent = s.y; return s.asked; }
+  function invite(s, l, rng) { const used = s.team.map(m => s.folk[m.id]?.nat); s.asked = l.map(([i, id]) => { const c = s.cand[i], nat = natOf(s, rng, used); used.push(nat); return { ...c, nat, by: id, p: comes(s, c, by(s, id)) }; }); s.cand = null; s.sent = s.y; return s.asked; }
   /* 1年の締めくくり。目標に届いていれば、届いた所まで章が進む */
   function close(s) {
     const g = goalOf(s), n = s.results.filter(o => R.RACES[o.id].keep).map(o => o.rank), ok = g.ok(s), top = !s.champ && s.results.some(o => o.id === 'nat' && o.rank === 1), out = { y: s.y, ch: s.ch, ok, top, best: Math.min(...n), nat: s.results.find(o => o.id === 'nat')?.rank || 0, team: s.team.length };
@@ -80,8 +82,8 @@
   /* 4月。学年が上がり、新入生が入る。返り値 came=声をかけて来た人 not=来なかった人 own=自分から来た人 */
   function nextYear(s, rng) {
     const out = { came: [], not: [], own: [] }, y = ++s.y, put = (c, list) => {
-      const on = s.team.map(m => s.folk[m.id]).filter(Boolean), id = 'y' + y + 'abcdefgh'[out.came.length + out.own.length], f = { call: c.call, name: c.name, type: c.type, tr: c.tr, nat: c.nat || fresh(rng, Object.keys(T.NATURE), on.map(f => f.nat)), face: on.some(f => f.face === c.face) ? fresh(rng, T.FACES, on.map(f => f.face)) : c.face, town: c.town, y }, Y = T.TYPE[c.type];
-      s.folk[id] = f; const used = s.team.map(m => m.style), rare = rng() < .125, free = Object.keys(K.STYLE).filter(k => !used.includes(k)), kind = free.filter(k => !!K.STYLE[k].rare === rare), style = pickOf(rng, kind.length ? kind : free), aim = c.type;
+      const on = s.team.map(m => s.folk[m.id]).filter(Boolean), id = 'y' + y + 'abcdefgh'[out.came.length + out.own.length], f = { call: c.call, name: c.name, type: c.type, tr: c.tr, nat: c.nat || natOf(s, rng, on.map(f => f.nat)), face: on.some(f => f.face === c.face) ? fresh(rng, T.FACES, on.map(f => f.face)) : c.face, town: c.town, y }, Y = T.TYPE[c.type];
+      s.folk[id] = f; const told = s.done.filter(d => d.startsWith('n-' + f.nat)); if (told.length > 3) s.done = s.done.filter(d => !told.includes(d)); const used = s.team.map(m => m.style), rare = rng() < .125, free = Object.keys(K.STYLE).filter(k => !used.includes(k)), kind = free.filter(k => !!K.STYLE[k].rare === rare), style = pickOf(rng, kind.length ? kind : free), aim = c.type;
       s.team.push({ id, style, known: 0, knacks: [], miss: {}, habit: null, perk: null, habitN: 0, eager: 0, grade: 1, base: Object.fromEntries(Object.keys(BASE).map((b, i) => [b, clamp(c.lv + Y.a[i] + rng() * 6 - 3, 15, 80)])), trust: c.by ? 44 : 34, mood: 62, fatigue: 10, hurt: 0, aim, did: {}, found: [], menu: AIM[aim].plan[0], out: 0 }); if (c.by && by(s, c.by)) s.bond[pair(id, c.by)] = 45; list.push(id);
     };
     for (const m of s.team) Object.assign(m, { grade: m.grade + 1, fatigue: 10, hurt: 0, off: 0, ache: 0, out: 0, eager: 0, fell: 0, sat: 0, row: 0, last: null, did: {}, mood: m.mood + (60 - m.mood) * .5 });
@@ -271,7 +273,7 @@
   function stopOf(s, rng) {
     if (due(s)) return null; const ok = e => !s.done.includes(e.id) && has(s, e), echo = [];
     for (const id in T.ECHO) T.ECHO[id].forEach((two, n) => { const a = s.said?.[id + n], e = a && two[a[0]]; if (e && s.t > a[1] && !(e.now && s.talk[id] > n + 1)) echo.push({ ...e, id: 'e-' + id + n, bg: 'school', who: id, need: [id, ...(e.need || [])], fx: { t: { [id]: 3 }, m: { [id]: 3 } } }); });
-    const mine = []; for (const m of s.team) (T.PEOPLE[m.id].stops || []).forEach(([d, lines], i) => mine.push({ id: 'n-' + m.id + i, d, bg: 'pass', who: m.id, lines, fx: { t: { [m.id]: 4 }, m: { [m.id]: 5 } } }));
+    const mine = []; for (const m of s.team) (T.PEOPLE[m.id].stops || []).forEach(([d, lines], i) => mine.push({ id: 'n-' + s.folk[m.id].nat + i, d, bg: 'pass', who: m.id, lines, fx: { t: { [m.id]: 4 }, m: { [m.id]: 5 } } }));
     if (s.day.d === 'coach') for (const x of s.left) if (x.why === '引退' && x.y < s.y && !s.done.includes('v-' + x.id + s.y) && T.PEOPLE[x.id].visit) mine.push({ id: 'v-' + x.id + s.y, d: 'coach', bg: 'pass', who: x.id, lines: T.PEOPLE[x.id].visit, fx: { all: [2, 3] } }); // 卒業した先輩が来た日
     const old = mine.filter(e => e.id.startsWith('v-') && ok(e)); if (old.length) return pickOf(rng, old);
     const l = echo.filter(ok), c = [...T.STOPS, ...mine].filter(e => e.d === s.day.d && ok(e)); return l.length && (!c.length || rng() < .5) ? pickOf(rng, l) : c.length ? pickOf(rng, c) : null;
