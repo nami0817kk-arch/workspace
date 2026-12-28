@@ -220,7 +220,7 @@ class TennisMatch {
 
   /// 負けた試合で、いちばん点を失った相手の組み立てと、それに勝つために覚えたい手。もう持っていれば null。
   (Scheme, Scheme)? get missing {
-    if (winner != Side.foe) return null;
+    if (winner != Side.foe || _hurt.isEmpty) return null;
     final top = _hurt.keys.reduce((a, b) => _hurt[b]! > _hurt[a]! ? b : a);
     if (open.any(top.beaters.contains)) return null;
     return (top, top.beaters.reduce((a, b) => fitOf(b) > fitOf(a) ? b : a));

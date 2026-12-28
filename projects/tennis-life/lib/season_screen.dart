@@ -1267,15 +1267,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
         // 見せるのは次の1つだけ
         if (growing.where((a) => s.targetOf(a) != null).firstOrNull case final a?)
           Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, sunColor).copyWith(height: 1.45)),
-        if (s.wanted case (final foe, final mine) when s.schemeOf(p) == mine)
-          Text(tr('前の負けは、「${foe.label}」に勝てる手が無かったから。「${mine.label}」なら勝てる', 'You had no answer to ${foe.label} last time. ${mine.label} beats it'), style: bold(15, Colors.white).copyWith(height: 1.45)),
         if (s.schemeOf(p) case final c?)
           Text(
               s.polished(c)
                   ? tr('試合の手「${c.label}」は、もう得意', 'Game plan: ${c.label} (mastered)')
                   : s.knows(c)
                       ? tr('試合の手「${c.label}」が得意になるまで：${_near(s.craftNear(c))}', 'Mastering ${c.label}: ${_near(s.craftNear(c))}')
-                      : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
+                      : s.wanted?.$2 == c
+                          ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
+                          : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
               style: bold(14, s.knows(c) ? Colors.white : sunColor).copyWith(height: 1.45)),
         if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
         const SizedBox(height: 10),
