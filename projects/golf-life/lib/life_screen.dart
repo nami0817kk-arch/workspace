@@ -270,7 +270,7 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
-  String get _foeArt => life.now.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.year == years.length - 1 && !life.female ? 'rival_old' : artOf(foeArts[life.now.foe], life.female);
+  String get _foeArt => life.now.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.year == route.last && !life.female ? 'rival_old' : artOf(foeArts[life.now.foe], life.female);
 
   Widget _home() {
     final foe = life.now.foe;

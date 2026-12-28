@@ -30,7 +30,7 @@ void main() {
     for (final m in [scenes, cupAfter, cupOther, foeTalks, memories]) {
       expect(m.keys, route);
     }
-    expect([...between.keys, ...heirBetween.keys], [...route.skip(1), ...route.skip(1)]);
+    expect([...between.keys, ...heirBetween.keys], [...route.skip(1), ...route.where((y) => y > 0 && y < 14)]);
     for (final (i, y) in years.indexed.where((e) => route.contains(e.$1))) {
       expect(foeTalks[i]!.keys, ['good', 'bad', 'own', 'oops', 'last']);
       expect(memories[i]!.length, 3);
@@ -48,7 +48,8 @@ void main() {
     expect(traitTexts.keys, [for (final t in traits) t.id]);
     for (final stage in [0, 1, 2]) {
       // 1つの人生で要る数より多い
-      expect(dailies.where((d) => d.$1 == stage).length, greaterThanOrEqualTo(3 * route.skip(1).where((y) => stageOf(y) == stage).length));
+      // 第2章の年は2つずつ、ほかは3つずつ
+      expect(dailies.where((d) => d.$1 == stage).length, greaterThanOrEqualTo(route.skip(1).where((y) => stageOf(y) == stage).fold<int>(0, (a, y) => a + (stage == 1 ? 2 : 3))));
     }
     for (final MapEntry(:key, :value) in sequels.entries) {
       expect(dailies[value].$1, lessThan(dailies[key].$1));
@@ -119,15 +120,15 @@ void main() {
     expect(told[(1, 12, true, 0)], isNot(told[(1, 12, false, 0)]));
     expect(told[(2, 6, true, 0)], isNot(told[(2, 6, false, 0)]));
     // 1代目と同じ話は、2代目には出ない
-    for (final y in route) {
+    for (final y in route.where((y) => y < 14)) {
       expect(told[(2, y, true, 0)], isNot(told[(1, y, true, 0)]));
     }
   });
 
-  test('第1章は、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
+  test('第1章と第2章は、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
     final names = RegExp(r'^([^「」、。\n]{1,6})：');
-    for (final (i, m) in [scenes[0]!.text, scenes[6]!.text, scenes[7]!.text, scenes[8]!.text, for (final y in [0, 6, 7, 8]) ...[cupAfter[y]!.$1, cupAfter[y]!.$2, if (y > 0) cupOther[y]!], for (final y in [6, 7, 8]) between[y]!.$3(Life(family: 'a', given: 'b', female: false))].indexed) {
-      expect(isTalk(m), isTrue, reason: '$i');
+    for (final m in [...cupTales.values, for (final y in route.where((y) => years[y].age < 26)) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]]]) {
+      expect(isTalk(m), isTrue, reason: m);
       for (final p in m.split('\n')) {
         if (names.firstMatch(p) case final n?) expect(faces.keys, contains(n[1]), reason: p);
       }

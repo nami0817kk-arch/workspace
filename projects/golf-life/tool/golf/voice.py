@@ -77,8 +77,8 @@ def mp3(x):
 src = (ROOT / 'lib/text.dart').read_text(encoding='utf8')
 block = src[src.index('const foeTalks = {'):]
 talks = [dict(re.findall(r"'(\w+)': '([^']*)'", l)) for l in block[:block.index('\n};')].splitlines()[1:]]
-assert len(talks) == 9 and all(len(t) == 5 for t in talks), [len(t) for t in talks]
-FOE = ['chichi', 'himuro', 'amano', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'himuro']  # life.dart の route と同じ並び
+FOE = ['chichi', 'himuro', 'amano', 'himuro', 'kurose', 'kurose', 'amano', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro', 'himuro']  # life.dart の route と同じ並び
+assert len(talks) == len(FOE) and all(len(t) == 5 for t in talks), [len(t) for t in talks]
 mother = dict(re.findall(r"'(\w+)': '([^']*)'", re.search(r'const motherTalk = (.*)', src)[1]))
 assert len(mother) == 5
 only = [a for a in sys.argv[1:] if not a.startswith('-')]

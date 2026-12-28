@@ -92,7 +92,7 @@ class RecordScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = Save.records, life = Save.read();
     // 今は通らない年でも、前に取ったカップと回ったコースは出す
-    final cups = {...route, ...r.cups.keys}.toList()..sort();
+    final cups = {...route, ...r.cups.keys}.toList()..sort((a, b) => years[a].age - years[b].age);
     final courses = {for (final y in route) years[y].holes.first ~/ 3, ...r.courses.keys}.toList()..sort();
     return _frame(context, recordsLabel, 'studio', [
       Text(shelfHeading, style: title(28)),

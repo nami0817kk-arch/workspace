@@ -2,6 +2,7 @@
 // flutter test tool/shots.dart --update-goldens
 // GIRL=1 で女子、LOSE=1 で負けたとき。立体の試合は映らない（assets/golf/index.html をブラウザで開いて見る）。
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
@@ -49,7 +50,7 @@ void main() {
 
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
-    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3]);
+    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3], random: Random(5));
     while (l.step != Step.end) {
       Future<void> now() async {
         await shot('${l.age}_${l.step.name}', LifeScreen(l));
@@ -78,7 +79,9 @@ void main() {
         l.go(l.advice);
         await now();
       }
-      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
+      // 首位で並ぶと延長になって、結果の画面に進まない
+      final mine = (l.start.firstOrNull ?? 0) + (lose ? 13 : 11), foe = (l.start.elementAtOrNull(1) ?? 0) + 12;
+      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'sum': [mine, mine == foe ? foe + 1 : foe], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
       l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
       await now();
       l.leaveResult();
@@ -109,7 +112,7 @@ void main() {
     final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
     await shot('heir_scene', LifeScreen(kid));
     await shot('heir_home', LifeScreen(kid..choose(1)));
-    for (final y in route.skip(1)) {
+    for (final y in kid.path.skip(1)) {
       final k = Life.heirOf(l, given: '光', female: !girl)..year = y;
       await shot('heir_${k.age}_between', LifeScreen(k..step = Step.between));
       await shot('heir_${k.age}_scene', LifeScreen(k..step = Step.scene));

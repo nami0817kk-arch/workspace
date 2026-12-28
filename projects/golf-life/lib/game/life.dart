@@ -39,14 +39,20 @@ const years = [
   Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, slip: 1.4, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2], age: 17),
   Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 54, slip: 1.1, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.25, known: [4], age: 18),
   Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, slip: 1.2, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.55, age: 19),
-  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.42, known: [3], age: 23),
-  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.5, known: [2], age: 30),
+  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.56, known: [3], age: 23),
+  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.6, known: [2], age: 30),
   Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.42, age: 38),
-  Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.25, age: 45),
+  Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.33, age: 45),
+  // ここから5つは、第2章（20・21・22・24・25歳）。途中保存が番号で持つので、表では後ろに足してある。通る順は [route]
+  Year(holes: [12, 13, 14], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'meadow', after: ('win', 'walk'), sky: 'noon', field: -0.45, known: [2], age: 20),
+  Year(holes: [18, 19, 20], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'lake', after: ('win', 'night'), sky: 'wind', field: -0.4, known: [3], age: 21),
+  Year(holes: [15, 16, 17], pow: 1.01, foe: 3, sd: 48, slip: 1, foePow: 1.12, art: 'dunes', after: ('win', 'bench'), sky: 'dusk', field: -0.78, known: [], age: 22),
+  Year(holes: [21, 22, 23], pow: 1.02, foe: 4, sd: 46, slip: 1, foePow: 1.13, art: 'isle', after: ('win', 'walk'), sky: 'noon', field: -0.85, known: [2], age: 24),
+  Year(holes: [6, 7, 8], pow: 1.02, foe: 2, sd: 46, slip: 1, foePow: 1.08, art: 'maple', after: ('win', 'night'), sky: 'dusk', field: -0.78, known: [4], age: 25),
 ];
 
-/// 人生で通る年（[years] の番号）。9 からがプロ。1〜5 は、10歳から始まっていた 0.29 までの大会で、もう通らない。前に取ったカップと戦績のために、表と名前だけ残してある。
-const route = [0, 6, 7, 8, 9, 10, 11, 12, 13];
+/// 人生で通る年（[years] の番号）。9 からがプロ。順は年齢のとおりで、番号の順ではない。1〜5 は、10歳から始まっていた 0.29 までの大会で、もう通らない。前に取ったカップと戦績のために、表と名前だけ残してある。
+const route = [0, 6, 7, 8, 9, 14, 15, 16, 10, 17, 18, 11, 12, 13];
 
 /// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は `assets/golf/man_<body>.js`（女子の人生では、同い年の3人に _f を付ける）。
 const _looks = [
@@ -87,8 +93,8 @@ const _foeUlts = [null, null, 1, 0, 2];
 /// 大会1つで、ふつうに出る回数（遠くへ飛ばして道に残した・会心・旗のそばに寄せた）。tool/golf/measure.js が出す。
 const _usual = [1.2, 3.7, 1.7];
 
-/// 伸びやすさ（◎○△）ごとの、大会のあとの伸び。高校のあいだと、そのあと。tool/golf/measure.js もここを読む。
-const gains = [[8, 6, 5], [2, 1, 1]];
+/// 伸びやすさ（◎○△）ごとの、大会のあとの伸び。高校のあいだ・間が何年かあく大会・1年ごとの第2章（[Life.pace]）。
+const gains = [[8, 6, 5], [2, 1, 1], [1, 0, 0]];
 
 /// 生まれつきの特性。名前と説明は text.dart の traitTexts。[lean] があれば、その力がはじめから伸びやすい。
 class Trait {
@@ -123,7 +129,7 @@ const traits = [
 const tasks = {'water': Power.tight, 'putt': Power.tight, 'sand': Power.spin, 'drive': Power.pow, 'near': Power.spin, 'perfect': Power.tight};
 
 /// 画面に出す、相手の力の真ん中（年ごと。物差しは自分と同じ）と、人ごとの片寄り（[foeNames] の番号）。氷室だけは、こちらの型を見て変わる。
-const foeLevels = {0: 44, 6: 48, 7: 52, 8: 57, 9: 62, 10: 67, 11: 72, 12: 76, 13: 78};
+const foeLevels = {0: 44, 6: 48, 7: 52, 8: 57, 9: 62, 14: 63, 15: 65, 16: 68, 10: 69, 17: 72, 18: 73, 11: 75, 12: 78, 13: 80};
 const _foeLeans = {0: [-4, 6, 0], 3: [8, -2, -4], 4: [2, -6, 6]};
 
 /// 大会の日数。書いていない年は4日間。最初の親子の勝負だけは、3ホール。
@@ -139,7 +145,7 @@ const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.
 const _swing = [2.4, 1.6, 1.9];
 
 /// キャディの読みの確かさ。組んだ年が長いほど当たる。
-const _trust = {6: .4, 7: .4, 8: .45, 9: .5, 10: .7, 11: .85, 12: 1.0, 13: 1.0};
+const _trust = {6: .4, 7: .4, 8: .45, 9: .5, 14: .55, 15: .6, 16: .65, 10: .7, 17: .75, 18: .8, 11: .85, 12: 1.0, 13: 1.0};
 
 /// 予選落ちの大会の、[Life.results] の打数。
 const missedCut = 99;
@@ -346,10 +352,16 @@ class Life {
   Year get now => years[year];
 
   /// 次に通る年。引退の大会なら null。
-  int? get next => route.where((y) => y > year).firstOrNull;
+  int? get next => path.contains(year) ? path.elementAtOrNull(path.indexOf(year) + 1) : path.firstWhere((y) => y > year);
+
+  /// この人生で通る年。2代目からは、父の謎を追う第2章の5大会を通らない。
+  List<int> get path => gen > 1 ? [for (final y in route) if (y < 14) y] : route;
+
+  /// [gains] のどれで伸びるか。
+  int get pace => _young ? 0 : gen < 2 && age > 18 && age < 26 ? 2 : 1;
 
   /// ここまで歩いた割合（0〜1）。
-  double get walked => step == Step.end ? 1 : (route.where((y) => y < year).length + step.index / Step.end.index) / route.length;
+  double get walked => step == Step.end ? 1 : (path.indexOf(year) + step.index / Step.end.index) / path.length;
   String get name => '$family $given';
   double get power => _power(grown[0]);
   double _power(int n) => now.pow * (1 + growth[0] * n / unit);
@@ -619,7 +631,7 @@ class Life {
           'body': female ? 'girl' : 'boy',
           'shirt': (female ? const ['#c94f6d', '#7a5bb5', '#1f8f8a'] : const ['#1f5fbf', '#2a8f5f', '#c8642a'])[(gen - 1) % 3],
           'hat': '#ffffff',
-          if (year >= _grey) 'hair': '#77706b',
+          if (year == _grey) 'hair': '#77706b',
         },
         'foe': {
           'name': foeName,
@@ -635,7 +647,7 @@ class Life {
           'body': _looks[now.foe].body + (female && now.foe > 1 ? '_f' : ''),
           'shirt': _looks[now.foe].shirt,
           'hat': _looks[now.foe].hat,
-          'hair': year >= _grey ? '#8b8f97' : _looks[now.foe].hair,
+          'hair': year == _grey ? '#8b8f97' : _looks[now.foe].hair,
           // 2代目からの最初の相手は、父か母になった、前の主人公
           if (now.foe == 0 && gen > 1) ...{'pow': 1.0, 'sd': now.sd, 'size': 1.0, 'body': mother ? 'mama' : 'papa', 'shirt': '#3c4f63', 'hair': '#77706b'},
         },
@@ -757,9 +769,9 @@ class Life {
     ups = [0, 0, 0];
     final late = trait?.id == 'late', grudge = trait?.id == 'grudge' && !wonOf(results.last);
     for (final q in Power.values) {
-      _up(q, gains[_young ? 0 : 1][easeOf(q)] - (late && _young ? 1 : 0));
+      _up(q, gains[pace][easeOf(q)] - (late && _young ? 1 : 0));
     }
-    _up(p, (_young ? 2 : 1) + (grudge ? (_young ? 3 : 1) + (awake ? _young ? 2 : 1 : 0) : 0) + (late && !_young ? awake ? 3 : 2 : 0));
+    _up(p, (_young ? 2 : pace == 2 && ups[p.index] > 0 ? 0 : 1) + (grudge ? (_young ? 3 : 1) + (awake ? _young ? 2 : 1 : 0) : 0) + (late && !_young ? awake ? 3 : 2 : 0));
     if (met case final t?) _up(tasks[t]!, _young ? 2 : 1);
     grew = p;
     step = Step.grow;
@@ -774,7 +786,7 @@ class Life {
     cut = null;
     tactic = null;
     _live(from);
-    step = year > 9 ? Step.season : Step.between;
+    step = year > 9 && lately.isNotEmpty ? Step.season : Step.between;
   }
 
   void leaveSeason() => step = Step.between;
@@ -786,7 +798,7 @@ class Life {
     for (var age = max(20, years[from].age); age < now.age; age++) {
       final hurt = age == hurtAge, cup = age == years[from].age && r != null ? placeOf(r) : null;
       final own = Power.values.fold(0, (a, p) => a + score(p)) / 3;
-      final rank = (44 - (own - foeLevels[year]! + 6) * 1.8 + _luck() * 14 + (seat ? 0 : 10) + (hurt ? 70 : 0) + max(0, age - 40) * 2 - (cup == null ? 0 : cup == 1 ? 25 : cup < 6 ? 8 : 0)).round().clamp(1, 140);
+      final rank = (44 - (own - foeLevels[year]! + 6) * 1.8 + _luck() * 14 + (seat ? 0 : 10) + (hurt ? 70 : 0) + max(0, age - 40) * 2 - (cup == null ? 0 : cup == 1 ? 25 : cup < 6 ? 8 : 0)).round().clamp(gen < 2 && age < 22 ? seatRank + 1 : 1, 140); // 第2章の最初の2年は、小さな大会だけ。まだ権利に届かない
       var wins = cup == 1 ? 1 : 0;
       if (!hurt && _random.nextDouble() < (30 - rank) / 32) wins++;
       if (rank < 4 && _random.nextBool()) wins++;
@@ -797,15 +809,15 @@ class Life {
   }
 
   /// いま出てきた、間の年の成績。
-  List<Season> get lately => [for (final s in seasons) if (s.age >= years[route[route.indexOf(year) - 1]].age) s];
+  List<Season> get lately => [for (final s in seasons) if (s.age >= years[path[path.indexOf(year) - 1]].age) s];
 
-  /// 間の場面のあと、日々の出来事が3つ。この人生でまだ出ていないものから選ぶ。
+  /// 間の場面のあと、日々の出来事が3つ（1年ごとの第2章は2つ）。この人生でまだ出ていないものから選ぶ。
   void leaveBetween() {
     final all = [for (final (i, d) in dailies.indexed) if (d.$1 == stageOf(year)) i]..shuffle(_random);
     // 前に会った人の続きがあれば、3つ目に1つ
     final more = all.where((i) => sequels.containsKey(i) && kept.containsKey(sequels[i]) && !seen.contains(i)).take(1).toList();
     all.removeWhere(sequels.containsKey);
-    asks = [...[...all.where((i) => !seen.contains(i)), ...all.where(seen.contains)].take(3 - more.length), ...more];
+    asks = [...[...all.where((i) => !seen.contains(i)), ...all.where(seen.contains)].take((pace == 2 ? 2 : 3) - more.length), ...more];
     asked = 0;
     told = null;
     step = Step.daily;
