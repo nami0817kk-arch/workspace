@@ -474,11 +474,6 @@
     const to = rank(r), ok = d <= 2; if (heard) lift(m, 'trust', p.last ? 2 : .8); else { lift(m, 'mood', ok ? 4 : -3); w.bold = 1; r.bold.push({ id: m.id, ok: ok && to < from }); } if (p.last) lift(m, 'mood', 4);
     return { id: m.id, k, how: real, heard, d, won, own, wake, hit, to: p.to && r.line[p.to], last: p.last, out: out.filter(x => x !== k).map(x => r.line[x]), ok, from, now: to, text: !heard ? T.PEOPLE[m.id].solo[ok ? 0 : 1] : real === 'save' ? b.stay : ok ? b.ok : b.ng };
   }
-  /* 走っている間の「行け！」。just=すきを突いた early・late=早い・遅い none=押さない。d=秒 legs=引いた人の脚 */
-  const STRIKE = { just: { d: -5, legs: 4 }, early: { d: 4, legs: 12 }, late: { d: 3, legs: 6 }, none: { d: 0, legs: 0 } };
-  /* 押した時ごとの、区間の終わり（まだ動かさない）。脚はここでは尽きない */
-  function struck(r, k, how) { const x = STRIKE[how], us = Math.min(r.pos[r.top.name] + LEAD, r.pos[US] - x.d); return { us, d: Math.round(r.pos[US] - us), rank: 1 + Object.entries(r.pos).filter(([n, p]) => n !== US && p > us).length, gap: Math.round(r.pos[r.top.name] - us), legs: r.legs[k] > 0 ? Math.max(1, r.legs[k] - x.legs) : 0 }; }
-  function strike(r, k, how) { const x = struck(r, k, how), p = r.end || r.work[k].pulls.at(-1); r.pos[US] = x.us; r.legs[k] = x.legs; p.d += x.d; p.hit = how; if (r.end) { r.end.to = x.rank; Object.assign(r.segs.at(-1), { d: p.d, hit: how }); } return x; }
   function wakeUp(s, r, m) { m.known = 1; s.f.woke = 1; r.woke.push(m.id); lift(m, 'mood', 12); lift(m, 'trust', 5); s.log.push({ t: s.t, x: T.PEOPLE[m.id].call + 'の走り方「' + styleOf(m).n + '」が目覚めた', big: 1 }); }
   /* 前を引ける人が1人もいない区間 */
   function alone(r, rng) { r.fore.length = 0; r.chain = null; others(r, rng); r.segs.push({ ti: r.beats[r.i].ti, ab: r.beats[r.i].ab, d: move(r, 22) }); r.i++; }
@@ -517,13 +512,13 @@
     if (C.big) s.f.scout = s.f.tune = 0; s.results.push({ id: out.id, name: C.name, rank: n, place, of: out.of, good: out.good, ace: out.ace, t: s.t }); s.log.push({ t: s.t, x: C.name + '　' + out.of + '校中' + n + '位', big: n <= 3 }); return out;
   }
   /* 離された理由。実際に起きた事から、いちばん直しやすいもの1つ */
-  const reason = x => !x.id ? 'none' : x.end && !(x.leg > 0) ? 'empty' : !x.heard ? 'deaf' : x.leg < 40 ? 'tired' : x.how === 'go' && x.sign > 0 ? 'rush' : x.hit === 'early' || x.hit === 'late' ? x.hit : 'weak';
+  const reason = x => !x.id ? 'none' : x.end && !(x.leg > 0) ? 'empty' : !x.heard ? 'deaf' : x.leg < 40 ? 'tired' : x.how === 'go' && x.sign > 0 ? 'rush' : 'weak';
   const worst = o => o.segs.reduce((a, x) => x.d > a.d ? x : a);
   /* 次の部の大会までの宿題。①いちばん離された場面の力を、文字が上がるのに近い子1人が上げる ②走り方を1つ直す */
   function homework(s, o) {
-    const c = CAL.find(([t]) => t > s.t && R.RACES[raceAt(t, s)].big); if (!c) return null; const id = raceAt(c[0], s), a = worst(o).ab, k = Object.keys(R.TASK).find(k => k === 'just' || !R.TASK[k].ok(o));
+    const c = CAL.find(([t]) => t > s.t && R.RACES[raceAt(t, s)].big); if (!c) return null; const id = raceAt(c[0], s), a = worst(o).ab, k = Object.keys(R.TASK).find(k => !R.TASK[k].ok(o)) || 'calm';
     const l = s.team.filter(m => !(R.RACES[id].young && m.grade > 2) && ab(m, a) < 90).sort((x, y) => ab(y, a) - ab(x, a)).slice(0, 3), left = m => (step(ab(m, a)) + 1) * 10 - ab(m, a), m = l.reduce((x, y) => !x || left(y) < left(x) ? y : x, null); if (!m) return null;
-    return { id: m.id, ab: a, to: step(ab(m, a)) + 1, k, n: R.TASK[k].n?.(o), race: id, done: [0, 0] };
+    return { id: m.id, ab: a, to: step(ab(m, a)) + 1, k, race: id, done: [0, 0] };
   }
   const praise = s => { for (const m of s.team) lift(m, 'mood', 6); renown(s, 2); };
   function homeUp(s) { const h = s.hw, m = h && by(s, h.id); if (!m || h.done[0] || step(ab(m, h.ab)) < h.to) return false; h.done[0] = 1; praise(s); return true; }
@@ -546,5 +541,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { course, held, stopOf, shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, STRIKE, struck, strike, duo, lookEnd, shoot, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
+  return { course, held, stopOf, shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, duo, lookEnd, shoot, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
 });

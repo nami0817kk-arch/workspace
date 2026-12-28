@@ -5,13 +5,13 @@
   const FOES = a => ['北稜', '港南', '霧ヶ峰', '鳴瀬川', '東岬', '石花', '大根田', '桂木', '日吉原', '南天', '沢渡'].map((n, i) => [n, a[i]]);
   const RACES = {
     rec: { name: '春の記録会', km: 24, goal: 6, dif: 0, fame: 2, fit: { flat: .5, sprint: .5 }, env: ['clear'], foes: FOES([66, 62, 57, 54, 52, 49, 47, 44, 41, 38, 35]), prof: [.1, .14, .1, .12, .2, .16, .1, .12, .14, .1], text: '川沿いの、平らな小さな大会', course: '平地とスプリント' },
-    pref: { name: '県予選　夏の全国をかけて', big: 1, keep: 1, km: 72, goal: 4, dif: 4.5, fame: 8, fit: { climb: .7, stam: .3 }, env: ['clear', 'clear', 'rain'], at: { own: '北の峠道', sprint: '港の周回路', flat: '川ぞいの街道', tech: '谷の旧道' }, foes: FOES([79, 75, 72, 70, 67, 63, 59, 55, 51, 46, 41]), prof: [.1, .12, .1, .16, .3, .48, .4, .2, .16, .2, .18, .3, .5, .72, 1], text: '最後の長い登りで決まる', course: '登りと粘り' },
-    nat: { name: '夏の全国', big: 1, km: 98, goal: 16, dif: 8.6, ease: { sprint: 2.5, flat: 2.5, tech: 1 }, /* 道の型でならす難しさ */ fame: 12, fit: { climb: .7, stam: .3 }, env: ['clear', 'high', 'sunset'], at: { own: '三つの峠', sprint: '城下町の大通り', flat: '海ぞいの長い道', tech: '火山のふもと' }, prof: [.1, .2, .36, .3, .18, .3, .5, .6, .42, .3, .4, .55, .7, .85, 1], text: '山が続く。全国から24校', course: '登りと粘り',
+    pref: { name: '県予選　夏の全国をかけて', big: 1, keep: 1, km: 72, goal: 4, dif: 3.3, fame: 8, fit: { climb: .7, stam: .3 }, env: ['clear', 'clear', 'rain'], at: { own: '北の峠道', sprint: '港の周回路', flat: '川ぞいの街道', tech: '谷の旧道' }, foes: FOES([79, 75, 72, 70, 67, 63, 59, 55, 51, 46, 41]), prof: [.1, .12, .1, .16, .3, .48, .4, .2, .16, .2, .18, .3, .5, .72, 1], text: '最後の長い登りで決まる', course: '登りと粘り' },
+    nat: { name: '夏の全国', big: 1, km: 98, goal: 16, dif: 7.8, ease: { sprint: 2.5, flat: 2.5, tech: 1 }, /* 道の型でならす難しさ */ fame: 12, fit: { climb: .7, stam: .3 }, env: ['clear', 'high', 'sunset'], at: { own: '三つの峠', sprint: '城下町の大通り', flat: '海ぞいの長い道', tech: '火山のふもと' }, prof: [.1, .2, .36, .3, .18, .3, .5, .6, .42, .3, .4, .55, .7, .85, 1], text: '山が続く。全国から24校', course: '登りと粘り',
       foes: ['北稜', '白嶺', '港南', '浜名原', '八雲台', '讃岐路', '伊那谷', '日向灘', '湖東', '大雪', '磐梯', '赤城山', '丹沢', '越前浜', '安芸灘', '筑後川', '最上川', '陸奥湾', '房総台', '木曽路', '熊野', '土佐浜', '佐渡島'].map((n, i) => [n, 86 - i * 1.7]) },
     last: { name: '夏の町内ロード', km: 40, goal: 3, dif: 0, fame: 1, fit: { flat: .5, climb: .5 }, env: ['clear'], foes: FOES([62, 60, 57, 53, 50, 48, 46, 43, 41, 38, 35]), prof: [.1, .2, .35, .5, .35, .2, .3, .45, .3, .15], text: '小さな大会。3年生の、最後のレース', course: '平地と登り' },
-    rookie: { name: '秋の新人戦', big: 1, keep: 1, young: 1, km: 60, goal: 4, dif: 7.9, fame: 6, fit: { climb: .5, sprint: .5 }, env: ['clear', 'fog', 'sunset'], at: { own: '丘の道', sprint: '駅前の通り', flat: '田んぼの一本道', tech: 'みかん山' }, foes: FOES([81, 78, 76, 74, 72, 68, 62, 57, 51, 46, 42]), prof: [.1, .2, .4, .3, .2, .42, .6, .44, .3, .25, .4, .62, .7, .74, .8], text: '丘をいくつも越える。1・2年生だけ', course: '登りとスプリント' },
+    rookie: { name: '秋の新人戦', big: 1, keep: 1, young: 1, km: 60, goal: 4, dif: 7, fame: 6, fit: { climb: .5, sprint: .5 }, env: ['clear', 'fog', 'sunset'], at: { own: '丘の道', sprint: '駅前の通り', flat: '田んぼの一本道', tech: 'みかん山' }, foes: FOES([81, 78, 76, 74, 72, 68, 62, 57, 51, 46, 42]), prof: [.1, .2, .4, .3, .2, .42, .6, .44, .3, .25, .4, .62, .7, .74, .8], text: '丘をいくつも越える。1・2年生だけ', course: '登りとスプリント' },
     winter: { name: '冬の周回レース', km: 30, goal: 5, dif: 0, fame: 2, fit: { sprint: .6, tech: .4 }, env: ['clear'], foes: FOES([70, 67, 63, 60, 58, 56, 53, 50, 47, 44, 40]), prof: [.1, .1, .16, .1, .1, .16, .1, .1, .16, .1], text: '町なかの曲がり角と、短い直線', course: 'スプリントと下り' },
-    spring: { name: '春の県選手権', big: 1, keep: 1, km: 80, goal: 4, dif: 15.3, fame: 8, fit: { climb: .6, stam: .2, sprint: .2 }, env: ['clear', 'rain', 'fog'], at: { own: '天狗峠', sprint: '飛行場の横', flat: '湖のまわり', tech: '石切り場の道' }, foes: FOES([85, 82, 80, 78, 76, 72, 66, 61, 55, 50, 45]), prof: [.1, .16, .3, .22, .16, .3, .45, .36, .2, .26, .4, .5, .66, .82, 1], text: '1年の締めくくり。最後は長い登り', course: '登りと粘り' },
+    spring: { name: '春の県選手権', big: 1, keep: 1, km: 80, goal: 4, dif: 14.5, fame: 8, fit: { climb: .6, stam: .2, sprint: .2 }, env: ['clear', 'rain', 'fog'], at: { own: '天狗峠', sprint: '飛行場の横', flat: '湖のまわり', tech: '石切り場の道' }, foes: FOES([85, 82, 80, 78, 76, 72, 66, 61, 55, 50, 45]), prof: [.1, .16, .3, .22, .16, .3, .45, .36, .2, .26, .4, .5, .66, .82, 1], text: '1年の締めくくり。最後は長い登り', course: '登りと粘り' },
   };
   /* 2年目から、部の大会のコースは年ごとに替わる。own=1年目と同じ道（上の表のまま） end=残り5kmで要る力 like=出やすい場面 */
   const WAY = {
@@ -106,11 +106,10 @@
     港南: { sprint: 4, flat: 2, tech: 1, read: 0, stam: -4, climb: -5 }, 霧ヶ峰: { stam: 4, climb: 2, flat: 1, read: -2, sprint: -4, tech: -4 }, 東岬: { flat: 4, read: 3, tech: 2, stam: -2, climb: -4, sprint: -4 },
     浜名原: { flat: 4, stam: 3, sprint: 1, read: -2, climb: -3, tech: -4 }, 讃岐路: { sprint: 4, read: 3, tech: 1, flat: 0, stam: -4, climb: -4 }, 大雪: { climb: 4, stam: 3, flat: 0, read: 0, sprint: -4, tech: -4 } };
   /* 宿題の2つ目。上から順に、できていなかったもの1つ。o=大会の結果 h=宿題 */
-  const n = o => o.segs.filter(x => x.hit === 'just').length, TASK = {
+  const TASK = {
     ace: { t: () => '最後の5kmに、エースの脚を30残す', ok: o => o.segs.at(-1).leg >= 30, now: o => '残り' + Math.round(o.segs.at(-1).leg) },
     calm: { t: () => '相手が速くなる時は、攻めない', ok: o => !o.segs.some(x => x.how === 'go' && x.sign > 0), now: o => o.segs.filter(x => x.how === 'go' && x.sign > 0).length + '回攻めた' },
-    give: { t: () => '最後の5kmで、だれかの脚をエースに渡す', ok: o => !!o.end?.mate, now: o => o.end?.mate ? '渡した' : 'エース1人だった' },
-    just: { t: h => '「行け！」で、すきを' + h.n + '回突く', ok: (o, h) => n(o) >= h.n, now: o => n(o) + '回', n: o => Math.min(6, n(o) + 1) } };
+    give: { t: () => '最後の5kmで、だれかの脚をエースに渡す', ok: o => !!o.end?.mate, now: o => o.end?.mate ? '渡した' : 'エース1人だった' } };
   /* 残り5km */
   const FINAL = { climb: { ti: '最後の登り', say: 'ゴールまで、あと5km。{R}が、腰を上げた。' }, sprint: { ti: '最後の直線', say: 'ゴールまで、あと5km。{R}が、前へ上がってきた。' }, flat: { ti: '最後の向かい風', say: 'ゴールまで、あと5km。{R}が、風の中へ出ていった。' } };
   /* 道の様子の呼び名（いま前を引く人に要る力から） */

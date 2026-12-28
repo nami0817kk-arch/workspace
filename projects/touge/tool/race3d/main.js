@@ -207,8 +207,8 @@ async function make(canvas, over) {
     play(o) { stop(); set(o); size(); on = true; const me = ++turn; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n, me); }); }); },
     cruise(o) { stop(); const no = () => {}; set({ field: 80, rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no, ...o, type: 'cruise' }); size(); on = true; const me = ++turn; requestAnimationFrame(n => { last = n - 40; glide(n, me); }); },
     /* 抜き合い。終わると { how } を返す */
-    chase(o) { stop(); clear(o); duel.start(o); size(); on = true; const me = ++turn; return new Promise(f => { done = () => { duel.close(); f(duel.result()); }; const run = now => { if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now; adapt(raw); if (duel.frame(clamp(raw, 0, .05))) { on = false; const d = done; done = null; return d(); } requestAnimationFrame(run); }; requestAnimationFrame(n => { last = n; run(n); }); }); },
-    go: () => duel.go(), get chasing() { return duel.at; },
+    chase(o) { stop(); clear(o); duel.start(o); size(); on = true; const me = ++turn; return new Promise(f => { done = () => { duel.close(); f(); }; const run = now => { if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now; adapt(raw); if (duel.frame(clamp(raw, 0, .05))) { on = false; const d = done; done = null; return d(); } requestAnimationFrame(run); }; requestAnimationFrame(n => { last = n; run(n); }); }); },
+    get chasing() { return duel.at; },
     stop, camera(k) { pick = k; }, seek(x) { while (on && t < x - 1e-6) step(1 / 60); draw(1e-4); },
     fps() { if (stat.length < 30) return null; const a = [...stat].sort((x, y) => y - x); return { avg: Math.round(a.length / a.reduce((x, y) => x + y, 0)), low: Math.round(1 / a[Math.floor(a.length * .05)]) }; },
     get cost() { return R.info.render; }, get t() { return t; },
