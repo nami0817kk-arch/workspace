@@ -24,6 +24,7 @@ void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain =
   elderName = elder?.name ?? const Say('', '');
   grandma = elder?.kin == Kin.child && elder!.me.woman;
   kidLook = age < 15 && !cover;
+  heroAge = cover || age < 24 ? 1 : age < 33 ? 2 : 3;
   final colors = kitLook = kit ?? kitOf(Shirt.white, Frame.red);
   townClub = me.nation != Nation.japan;
   final peers = .84 + .16 * ((age - 12) / 5).clamp(0, 1);

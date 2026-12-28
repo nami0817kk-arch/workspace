@@ -20,6 +20,9 @@ BG={
 'slump':[[(119,265),(126,275),(136,300),(134,325),(124,345),(114,385),(110,372),(113,350),(117,300)],[(168,420),(198,420),(209,455),(216,500),(220,533),(138,533),(146,500),(158,450)],[(84,480),(104,470),(106,533),(80,533)]],
 'w_slump':[[(113,268),(122,285),(135,305),(132,325),(118,362),(112,378),(108,360),(110,300)],[(182,392),(205,392),(208,440),(222,490),(236,533),(144,533),(152,490),(166,440)],[(84,480),(104,470),(106,533),(80,533)]],
 }
+# grabCut で落ちる細い所（元の絵の画素）。形の中の濃い所を足し、SKY の中の空の色を抜く：ラケットの根もとの上の棒と、耳の前の髪
+FINE={'w_home':[[(264,514),(292,499),(332,458),(338,467),(300,503),(292,512),(270,521)],[(311,424),(323,424),(325,455),(324,476),(332,507),(319,486),(314,460)]]}
+SKY={'w_home':[(300,400),(327,400),(336,455),(345,490),(330,511),(296,515)]}
 ZONE={'home':[(195,330,211,410),(124,236,140,252)],'w_home':[(192,325,206,400),(136,436,160,534),(114,176,134,203),(170,174,188,196)],'slump':[(108,255,146,392),(135,405,228,534)],'w_slump':[(108,255,143,385),(135,388,240,534)]}
 GRIP={'home':((88,265),(136,243)),'w_home':((82,225),(118,205)),'slump':((100,390),(80,419)),'w_slump':((100,390),(80,419))}
 def cut(n,p):
@@ -48,4 +51,21 @@ def cut(n,p):
         x,y,rx,ry,t=p['net'];g=np.zeros((H,W),np.uint8);cv2.ellipse(g,(int(x*K),int(y*K)),(int(rx*K),int(ry*K)),t,0,360,1,-1)
         l=cv2.cvtColor(im,cv2.COLOR_RGB2GRAY);d=cv2.medianBlur(l,31).astype(float)-l
         s=np.where((g>0)&(a==0),np.maximum(s,np.clip((d-6)/45,0,1)),s)
+    if n in FINE:
+        z=np.zeros((H,W),np.uint8);[cv2.fillPoly(z,[np.array(f,np.int32)],1) for f in FINE[n]]
+        k=np.zeros((H,W),np.uint8);cv2.fillPoly(k,[np.array(SKY[n],np.int32)],1);l=cv2.cvtColor(im,cv2.COLOR_RGB2GRAY).astype(float)
+        s=np.where(cv2.dilate(z,np.ones((7,7)))>0,np.maximum(s,np.clip((165-l)/80,0,1)),s);s=np.where((k>0)&(R_-B_<12),np.minimum(s,np.clip((190-l)/90,0,1)),s)
     return im,s
+def ink(f,pts,w,Z,c=(52,40,38)):
+    k=4;b=cv2.resize(f,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC);n=len(pts)
+    for i,(x,y) in enumerate(pts):
+        t=i/(n-1);cv2.circle(b,(int(x*Z*k),int(y*Z*k)),max(1,int(w*(.45+.55*np.sin(np.pi*min(1,t*1.15)))*Z*k/2)),c,-1,cv2.LINE_AA)
+    return cv2.resize(b,(f.shape[1],f.shape[0]),interpolation=cv2.INTER_AREA)
+def skin(f,ells,Z,at):                                     # 近くの頬の色で埋める
+    k=np.zeros(f.shape[:2],np.uint8)
+    p=np.zeros(f.shape,np.float32)
+    for (x,y,w,h),(ax,ay) in zip(ells,at):
+        e=np.zeros_like(k);cv2.ellipse(e,(int(x*Z),int(y*Z)),(int(w*Z),int(h*Z)),0,0,360,255,-1);k|=e
+        t=int(2*Z);c=np.median(f[int(ay*Z)-t:int(ay*Z)+t,int(ax*Z)-t:int(ax*Z)+t].reshape(-1,3),0);p[cv2.dilate(e,np.ones((int(9*Z)|1,)*2))>0]=c
+    g=cv2.GaussianBlur(k,(0,0),1.5*Z)[...,None]/255
+    return (p*g+f*(1-g)).astype(np.uint8)

@@ -143,7 +143,19 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final later = heroArt.toSet();
     for (final n in artNames) {
+      if (!later.contains(n)) precacheImage(AssetImage(artPath(n)), context);
+    }
+  }
+
+  /// 主人公の姿は、性別と年ごろが変わったときに、その分だけ読む。
+  String _warm = '';
+  void _warmUp() {
+    final now = heroFile('home');
+    if (now == _warm || kidLook) return;
+    _warm = now;
+    for (final n in heroNow) {
       precacheImage(AssetImage(artPath(n)), context);
     }
   }
@@ -160,6 +172,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget build(BuildContext context) {
     final s = _s;
     dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover, elder: s == null ? _elder : s.elder, kit: s?.kit);
+    _warmUp();
     if (_cover) return _coverView(s);
     if (s == null) return _startView();
     if (s.lesson case final l?) {
@@ -984,7 +997,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     ? ('carry', 'joy')
                     : ('stand', s.gains.isEmpty ? 'focus' : 'smile');
     // 4大大会の前は、顔も空も張りつめる
-    return {'kind': 'home', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month, eve: s.eve), 'pose': pose, 'mood': s.eve ? 'focus' : mood};
+    return {'kind': 'home', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month, eve: s.eve), 'pose': pose, 'mood': s.eve ? 'focus' : mood, 'calm': !s.junior && _picks(s).lastOrNull?.event.tier == Tier.slam};
   }
 
   Widget _homeView(Season s) {
