@@ -317,11 +317,11 @@ function preview() {
       const rest = read < 1 ? max(0, d - gone()) : 0; for (let i = 1; pts.length < 90; i++) { const u = rest * min(1, i / 8); put(t.x + sin(dir) * u, t.f + cos(dir) * u); } }
     else for (let i = 1; i <= 30; i++) { const x = lerp(b.x, aimEnd.x, i / 30), f = lerp(b.f, aimEnd.f, i / 30); pts.push(x, height(x, f) + .06, -f); } }
   else {
-    const t = fire(b, { club, a, p: p / QUALITY[0].k, q: 0, sign: 1, side, back }, A(), lie(), [0, 0]); let e, n = 0; while (n++ < 500 && t.air && t.hops < 1 && e !== 'water') { e = advance(t, 1 / 45, [999, 999]); if (e === 'tree') break; if (n % 7 === 0 && pts.length < 90) pts.push(t.x, t.y, -t.f); }
+    const t = fire(b, { club, a, p: p / QUALITY[0].k, q: 0, sign: 1, side, back }, { ...A(), wild: 0 }, lie(), [0, 0]); let e, n = 0; while (n++ < 500 && t.air && t.hops < 1 && e !== 'water') { e = advance(t, 1 / 45, [999, 999]); if (e === 'tree') break; if (n % 7 === 0 && pts.length < 90) pts.push(t.x, t.y, -t.f); }
     aimEnd = { x: t.x, f: t.f }; while (pts.length < 90) pts.push(t.x, t.y, -t.f);
   }
   at.array.set(pts); at.needsUpdate = true;
-  const h = max(SEA, height(aimEnd.x, aimEnd.f)), D = hypot(aimEnd.x - b.x, aimEnd.f - b.f), k = club === PUTT ? .22 : clamp(D * .022, .7, 4.4);
+  const h = max(SEA, height(aimEnd.x, aimEnd.f)), D = hypot(aimEnd.x - b.x, aimEnd.f - b.f), k = club === PUTT ? .22 : clamp(D * (.016 + .014 * (hot?.on?.k === 1 ? 0 : A().wild ?? .5)), .7, 6); // 輪の大きさは、散らばる広さ
   aimG.position.set(aimEnd.x, h + .08, -aimEnd.f); ring.scale.setScalar(k); beam.visible = club !== PUTT; beam.scale.set(k * .5, clamp(D / 110, .25, 1.4), k * .5); beam.position.y = 13 * beam.scale.y;
   const g = surf(aimEnd.x, aimEnd.f); ring.material.color.set({ water: '#39b6ff', sand: '#ffe08a', rough: '#ffffff', fair: '#ffffff', green: '#ffcf33' }[g]); aimEnd.g = g; aimEnd.d = D;
 }

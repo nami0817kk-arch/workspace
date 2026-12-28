@@ -33,7 +33,7 @@ class GrewLine extends StatelessWidget {
       if (!brief) Text(
           switch (power) {
             Power.pow => driveGrew(life.driveAt(was), life.driveAt(n)),
-            Power.tight => tightGrew(((Life.tightAt(was) - 1) * 100).round(), ((Life.tightAt(n) - 1) * 100).round()),
+            Power.tight => '${tightGrew(((Life.tightAt(was) - 1) * 100).round(), ((Life.tightAt(n) - 1) * 100).round())}\n${wildGrew(((1 - Life.wildAt(was) / Life.wildAt(0)) * 100).round(), ((1 - Life.wildAt(n) / Life.wildAt(0)) * 100).round())}',
             Power.spin => touchGrew(Life.touchAt(was), Life.touchAt(n)),
           },
           style: small),

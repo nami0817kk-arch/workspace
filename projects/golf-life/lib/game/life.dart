@@ -6,9 +6,12 @@ import '../text.dart';
 /// [pow] は、その年の体で飛ぶ割合。[sd] は相手の間合いのばらつき（ミリ秒。小さいほど上手い）。
 /// 難しさは tool/golf/measure.js で測る。この行の書き方を変えるときは、measure.js の読み方も直す。
 class Year {
-  const Year({required this.holes, required this.pow, required this.foe, required this.sd, required this.foePow, required this.art, required this.after, required this.sky, this.field, this.known = const [], required this.age});
+  const Year({required this.holes, required this.pow, required this.foe, required this.sd, required this.foePow, required this.art, required this.after, required this.sky, this.field, this.known = const [], this.slip = 1, required this.age});
   final List<int> holes;
   final double pow, foePow;
+
+  /// 相手の寄せとパットの散らばり。1 がプロ、大きいほど下手。
+  final double slip;
   final int foe, sd, age;
 
   /// 空もよう。名前は assets/golf/phys.js の WEATHER、文は text.dart の skyTexts。
@@ -26,20 +29,20 @@ class Year {
 }
 
 const years = [
-  Year(holes: [0, 1, 2], pow: .92, foe: 0, sd: 85, foePow: .93, art: 'spring', after: ('home', 'home'), sky: 'noon', age: 16),
+  Year(holes: [0, 1, 2], pow: .92, foe: 0, sd: 78, slip: 1.8, foePow: .93, art: 'spring', after: ('home', 'home'), sky: 'noon', age: 16),
   Year(holes: [9, 10, 11], pow: .665, foe: 1, sd: 145, foePow: .7, art: 'campus', after: ('win', 'walk'), sky: 'dusk', field: 0.7, known: [2], age: 11),
   Year(holes: [12, 13, 14], pow: .73, foe: 2, sd: 98, foePow: .78, art: 'woods', after: ('win', 'night'), sky: 'dawn', field: 0.25, known: [1], age: 12),
   Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 104, foePow: .92, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2], age: 13),
   Year(holes: [15, 16, 17], pow: .86, foe: 2, sd: 82, foePow: .93, art: 'dawn', after: ('win', 'night'), sky: 'wind', field: 0.1, known: [1, 3], age: 14),
   Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 80, foePow: 1.0, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.1, known: [1, 2], age: 15),
-  Year(holes: [12, 13, 14], pow: .93, foe: 2, sd: 54, foePow: 1.0, art: 'woods', after: ('win', 'night'), sky: 'rain', field: -0.5, age: 16),
-  Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.7, known: [2], age: 17),
-  Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 58, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.8, known: [4], age: 18),
-  Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -1.0, age: 19),
-  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.85, known: [3], age: 23),
-  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.75, known: [2], age: 30),
-  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.6, age: 38),
-  Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.65, age: 45),
+  Year(holes: [12, 13, 14], pow: .93, foe: 2, sd: 54, slip: 1.4, foePow: 1.0, art: 'woods', after: ('win', 'night'), sky: 'rain', field: -0.05, age: 16),
+  Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, slip: 1.4, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2], age: 17),
+  Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 54, slip: 1.1, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.25, known: [4], age: 18),
+  Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, slip: 1.2, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.55, age: 19),
+  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.42, known: [3], age: 23),
+  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.5, known: [2], age: 30),
+  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.42, age: 38),
+  Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.25, age: 45),
 ];
 
 /// 人生で通る年（[years] の番号）。9 からがプロ。1〜5 は、10歳から始まっていた 0.29 までの大会で、もう通らない。前に取ったカップと戦績のために、表と名前だけ残してある。
@@ -271,7 +274,7 @@ class Life {
   static const edgeBase = .6;
 
   /// 予選のあとに寄っていく、首位との差と、1日に寄る割合。
-  static const closeAt = 2.7, closeBy = .4;
+  static const closeAt = 3.2, closeBy = .4;
 
   /// いちばん得意な力。
   Power get forte => Power.values.reduce((a, b) => grown[b.index] > grown[a.index] ? b : a);
@@ -364,6 +367,9 @@ class Life {
 
   /// 輪の合う間が、伸ばす前の何倍か。
   static double tightAt(int n) => 1 + growth[1] * n / unit;
+
+  /// 打った球の散らばり。1 で横に2度・距離に4%ほど（phys.js の WILD）。16歳は大きく、間合いが伸びると小さくなる。
+  static double wildAt(int n) => 2.2 - 1.2 * n / top;
 
   /// 芝や砂で失う力が、何%減るか。C の技のぶんも入れる（phys.js の touchOf と同じ）。
   static int touchAt(int n) => (100 * min(.95, growth[4] * n / unit + (n >= skillAt ? .15 : 0))).round();
@@ -602,6 +608,7 @@ class Life {
         'me': {
           'pow': power,
           'tight': tightAt(grown[1]),
+          'wild': wildAt(grown[1]),
           'read': growth[2] * grown[1] / unit,
           'spin': 1 + growth[3] * grown[2] / unit,
           'touch': growth[4] * grown[2] / unit + ((awake ? trait?.awakeTouch : trait?.touch) ?? 0),
@@ -621,6 +628,7 @@ class Life {
           'spin': counter == Power.spin ? 1.2 : 1,
           if (counter == Power.spin) 'touch': .2,
           'gear': const [{}, {}, {}],
+          'slip': now.slip * (now.foe == 0 && gen > 1 ? .7 : 1),
           'sd': now.sd * (1 - _shift(sdHeat)) * (counter == Power.tight ? .94 : 1),
           if (_foeUlts[now.foe] case final u?) 'ult': _ultOf(Power.values[u], false),
           'size': now.foe == 0 ? 1.08 : 1,
