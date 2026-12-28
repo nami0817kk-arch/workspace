@@ -38,7 +38,7 @@ void main() {
 
   test('前のゲーム（塔の意志）を同梱していない', () {
     expect(File('assets/game/index.html').existsSync(), isFalse);
-    expect(File(gameAsset).readAsStringSync(), isNot(contains('index.html')));
+    expect(File(gameAsset).readAsStringSync(), isNot(contains('塔の意志')));
   });
 
   test('外のリンクだけを外のブラウザに渡す', () {
