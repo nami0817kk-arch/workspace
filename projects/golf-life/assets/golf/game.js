@@ -23,7 +23,7 @@ const dirOf = (x, f) => atan2(x - b.x, f - b.f), dPin = (o = b) => hypot(pin[0] 
 const lie = () => shots ? surf(b.x, b.f) : 'tee';
 const can = i => lie() === 'green' ? i === PUTT : i === PUTT ? lie() === 'fair' && dPin() < 34 : !(i === 0 && shots) && !(i < 3 && lie() === 'sand');
 const reach = i => i === PUTT ? clamp(dPin() * 1.8, 4, 40) : CLUBS[i].d * farK(A(), i, lie(), b.sink);
-const placeFlag = () => { flag.position.set(pin[0], height(...pin), -pin[1]); cupAt.value.set(pin[0], -pin[1]); paintFlag(max(0, HOLES.indexOf(HOLE)) % 3 + 1); };
+const placeFlag = () => { flag.position.set(pin[0], height(...pin), -pin[1]); cupAt.value.set(pin[0], -pin[1]); paintFlag(max(0, HOLES.indexOf(HOLE)) % 3 + (cfg.start ? 16 : 1)); };
 const swap = t => { Object.assign(P[turn], { b, shots }); turn = t; ({ b, shots } = P[t]); };
 
 function setUp(i) { // 旗と風と球を置く
@@ -266,7 +266,7 @@ function cupEnd(v) {
 function card(html, f) { mode = 'title'; $('bar').hidden = true; hint(''); $('say').className = ''; $('talk').className = ''; $('card').hidden = false; $('card').innerHTML = html; if (f) $('go').onclick = () => { snd('tap'); f(); }; }
 
 /* ---------- 文字 ---------- */
-function say(a, c = '', cls = '') { const e = $('say'), m = document.createElement('small'); e.className = ''; e.textContent = a; m.textContent = c; e.append(m); void e.offsetWidth; e.className = 'on ' + cls; }
+function say(a, c = '', cls = '') { const e = $('say'), m = document.createElement('small'); e.className = ''; e.textContent = a; e.style.fontSize = a.length > 8 ? `${floor((W - 24) / a.length)}px` : ''; m.textContent = c; e.append(m); void e.offsetWidth; e.className = 'on ' + cls; }
 const hint = t => $('hint').textContent = t;
 const HEADS = [ // 木・鉄・パターの頭
   '<path d="M25 1 19 26" stroke="#8a979e" stroke-width="2.6" stroke-linecap="round"/><path d="M20 24c4 2 4 9-1 12-6 3-15 2-17-3-1-5 5-10 18-9Z" fill="#b5322a" stroke="#7c1d18"/><path d="M6 29c3-3 8-4 12-3" stroke="#ffb3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
@@ -409,7 +409,7 @@ function tag(t, x, y, c) { oc.font = '800 15px "Hiragino Maru Gothic ProN","Hira
 function overlay(now) {
   oc.setTransform(DPR, 0, 0, DPR, 0, 0); oc.clearRect(0, 0, W, H); if (mode === 'title') return;
   if (flash > 0 && from) { const c = at2(from.x, from.y + .1, from.f); if (c) { oc.fillStyle = `rgba(255,236,160,${flash * .7})`; for (let i = 0; i < 22; i++) { const a = i * 2.399, r0 = 60 + (1 - flash) * 210 + i * 7 % 50, r1 = r0 + 90 + i * 37 % 120, w = .012 + i % 3 * .008; oc.beginPath(); oc.moveTo(c[0] + cos(a) * r0, c[1] + sin(a) * r0); oc.lineTo(c[0] + cos(a - w) * r1, c[1] + sin(a - w) * r1); oc.lineTo(c[0] + cos(a + w) * r1, c[1] + sin(a + w) * r1); oc.fill(); } } }
-  if ((mode === 'aim' && club !== PUTT) || mode === 'tour') { const p = at2(pin[0], height(...pin) + 2.6 * flag.children[0].scale.y, pin[1]); if (p && p[1] > 0) tag(`旗 ${round(dPin())}`, p[0], max((cfg.top ?? 0) + (p[0] < 130 ? 304 : 170), p[1] - 28), '#e5402f'); }
+  if (mode === 'aim' && club !== PUTT) { const p = at2(pin[0], height(...pin) + 2.6 * flag.children[0].scale.y, pin[1]); if (p && p[1] > 0) tag(`旗 ${round(dPin())}`, p[0], max((cfg.top ?? 0) + (p[0] < 130 ? 326 : 170), p[1] - 28), '#e5402f'); }
   { const m = !shots && mode === 'aim' && !turn && cfg.marks[hole9()]; if (m) { const p = at2(m[0], height(...m), m[1]); if (p && p[1] > 90) tag(`前回 ${round(hypot(...m))}`, p[0], p[1], '#2f8f4e'); } }
   if (mode !== 'aim' || !drag?.t0) return;
   if (aimEnd) { const p = at2(aimEnd.x, max(SEA, height(aimEnd.x, aimEnd.f)), aimEnd.f); if (p) tag(club === PUTT ? `平らなら${reach(PUTT) * strength() < 20 ? (reach(PUTT) * strength()).toFixed(1) : round(reach(PUTT) * strength())}` : `${round(aimEnd.d)}ヤード${{ water: '・池', sand: '・砂' }[aimEnd.g] ?? ''}`, p[0], p[1] + 24, '#12324a'); }
