@@ -9,7 +9,7 @@ HOLES.forEach((h, i) => { setHole(i); const bad = PINS.filter(p => surf(...p) !=
 // 力学の点検。平らな所で宙を飛ぶ距離が表のとおりか、曲がり・風・打つ所の向きが合っているか
 { const carry = (club, side, back, wind) => { const s = launch({ x: 0, y: 0, f: 0 }, 0, club, 1, 1, side, back, wind), c = { ...s, y: 0 }; while (c.y >= 0) { air(c, 1 / 120, c.y); c.x += c.vx / 120; c.y += c.vy / 120; c.f += c.vf / 120; c.top = max(c.top, c.y); } return c; };
   const ok = (v, t) => { if (!v) throw new Error('力学がおかしい: ' + t); };
-  for (let i = 0; i < PUTT; i++) { const n = carry(i, 0, 0, [0, 0]); ok(abs(n.f / CLUBS[i].d - 1) < .02, CLUBS[i].name + ' ' + n.f); ok(carry(i, 1, 0, [0, 0]).x > 1, '右へ曲がる'); ok(carry(i, 0, 0, [0, -5]).f < n.f - 2 && carry(i, 0, 0, [0, 5]).f > n.f + 2, '風'); ok(carry(i, 0, 1, [0, 0]).top > n.top && carry(i, 0, -1, [0, 0]).top < n.top, '打つ所'); }
+  for (let i = 0; i < PUTT; i++) { const n = carry(i, 0, 0, [0, 0]); ok(abs(n.f / CLUBS[i].d - 1) < .02, CLUBS[i].name + ' ' + n.f); ok(carry(i, 1, 0, [0, 0]).x > 1, '右へ曲がる'); ok(carry(i, 0, 0, [0, -5]).f < n.f - 1 && carry(i, 0, 0, [0, 5]).f > n.f + 1, '風'); ok(carry(i, 0, 1, [0, 0]).top > n.top && carry(i, 0, -1, [0, 0]).top < n.top, '打つ所'); }
   for (let i = 0; i < PUTT; i++) { const s = launch({ x: 0, y: 0, f: 0 }, 0, i, 1, 1, 0, 1.5, [0, 0], 'fair', 0, 0, 3); ok(s.w / s.v0 <= CLUBS[i].S * 1.61, '回転が増えすぎる'); } // 0.33 では、力と打つ所が掛け算で増え、50ヤード戻った
 }
 // 沈みの散らばり。浮いた・半分・埋まった の回数

@@ -162,15 +162,16 @@ const inTree = (x, y, f) => treeAt.get(cell(x, f))?.find(t => {
 const G = 10.7, CUP = .2, deg = PI / 180;
 // d は、平らな所で風なしに、いっぱいに打ったとき宙を飛ぶ距離。th は打ち出しの角度、S は回転の強さ（球の表面の速さ÷球の速さ）
 // 実際の決まりの上限と同じ14本。50度・54度・58度は、短い距離の打ち分けに使う
-const CLUBS = [['ドライバー', 214, 13, .1], ['3番ウッド', 197, 14.5, .13], ['5番ウッド', 184, 15.8, .16], ['4番ユーティリティ', 173, 17, .19], ['5番アイアン', 163, 18.2, .21], ['6番アイアン', 153, 19.7, .235], ['7番アイアン', 142, 21.5, .265], ['8番アイアン', 131, 23.8, .3], ['9番アイアン', 119, 26.5, .345], ['ピッチング', 106, 29.5, .39], ['50度', 91, 33, .425], ['54度', 76, 36.5, .45], ['58度', 60, 40, .465], ['パター', 0, 0, 0]]
+// 名前、距離、打ち出しの角度、回転（球の表面の速さ÷球の速さ）。角度と回転は、女子ツアーの平均の実測値（ドライバー13.2度・毎分2600回転、7番19度・6700、ピッチング25.6度・8400）に合わせてある
+const CLUBS = [['ドライバー', 214, 13.2, 0.093], ['3番ウッド', 197, 11.4, 0.122], ['5番ウッド', 184, 12.3, 0.155], ['4番ユーティリティ', 173, 13.4, 0.19], ['5番アイアン', 163, 14.8, 0.227], ['6番アイアン', 153, 17.1, 0.273], ['7番アイアン', 142, 19, 0.322], ['8番アイアン', 131, 20.8, 0.37], ['9番アイアン', 119, 23.2, 0.42], ['ピッチング', 106, 25.6, 0.489], ['50度', 91, 28.5, 0.55], ['54度', 76, 31, 0.6], ['58度', 60, 34, 0.64], ['パター', 0, 0, 0]]
   .map(([name, d, th, S]) => ({ name, d, th: th * deg, S }));
 const PUTT = 13, WEDGE = 9, FRICTION = { green: 1.75, fair: 6.5, rough: 13, sand: 40, water: 9 };
 // 落ちた所。はね返り、芝がのみこんだあと残る前への速さ、こすれる強さ
-const TURF = { green: [.3, .74, .42], fair: [.33, .92, .24], rough: [.2, .5, .25], sand: [.02, .08, .2] };
+const TURF = { green: [.3, .74, .34], fair: [.33, .92, .24], rough: [.2, .5, .25], sand: [.02, .08, .2] };
 // 空もよう。fair・green は芝の抵抗、keep は落ちたあと残る速さの割合、blow・least は風の強さと、いちばん弱いときの割合
 const WEATHER = { noon: {}, dawn: { fair: 1.35, green: 1.25, keep: .88 }, dusk: { fair: .72, green: .8, keep: 1.04 }, rain: { fair: 2, green: 1.4, keep: .68 }, wind: { blow: 1.7, least: .55 }, snow: { fair: .8, green: .78, keep: 1.04 } };
-let KEEP = 1, BLOW = 1, LEAST = 0;
-function setWeather(k) { const w = WEATHER[k]; FRICTION.fair = 6.5 * (w.fair ?? 1); FRICTION.green = 1.75 * (w.green ?? 1); KEEP = w.keep ?? 1; BLOW = w.blow ?? 1; LEAST = w.least ?? 0; }
+let KEEP = 1, WET = 1, BLOW = 1, LEAST = 0;
+function setWeather(k) { const w = WEATHER[k]; FRICTION.fair = 6.5 * (w.fair ?? 1); FRICTION.green = 1.75 * (w.green ?? 1); KEEP = w.keep ?? 1; WET = min(1, KEEP); /* ぬれた芝は、球がすべって回転が効きにくい */ BLOW = w.blow ?? 1; LEAST = w.least ?? 0; }
 const newWind = top => { const a = Math.random() * 6.3, w = lerp(LEAST, 1, Math.random()) * top * BLOW; return [sin(a) * w, cos(a) * w]; };
 /* 球の沈み。0 は上に浮いている、1 は埋まっている。b.sink に持ち、飛ぶ力・輪の広さ・回転・絵・札が、みな同じ値を使う */
 const LIE = { // 浮いているとき → 埋まっているとき。far 飛ぶ力、out 短いクラブで砂から出すとき、tight 輪の合う間、bite 回転、luck 飛ぶ力のぶれ
@@ -188,7 +189,8 @@ let LEAN = 1; // 足元の傾きが効く度合い。小さい子の年は弱く
 
 // 空気。AIR は 空気の重さ×球の断面÷2÷球の重さ（1ヤードあたり）。BALL は球の半径（ヤード）、WIND は m/秒 → ヤード/秒
 const AIR = .01747, BALL = .02334, WIND = 1.094;
-const dragK = S => .21 + .3 * min(S, .5), liftK = S => { const k = min(S, .306); return 1.99 * k - 3.25 * k * k; };
+// 空気の抵抗と浮く力。男子・女子ツアーの平均12行（球の速さ・角度・回転 → 高さ・落ちる角度・距離）に合うように求めた係数
+const dragK = S => .194 + .463 * min(S, .43), liftK = S => { const k = min(S, .507); return .043 + 1.366 * k - 1.347 * k * k; };
 // 風は上ほど強い。低い球は風の下を通る
 const gust = y => clamp(.35 + y * .035, .35, 1.5);
 // 1こまの空気の力を速さに足す。w は球の表面の速さ（逆回転）、thin は空気の薄さ（天越えだけ1より小さい）、tilt は回転の軸の傾き（右が正）
@@ -203,14 +205,14 @@ function speedFor(th, S, d, thin) {
   if (!q) speeds.set(key, q = Array.from({ length: 46 }, (_, i) => { const v = i * 3, s = { vx: 0, vf: v * cos(th), vy: v * sin(th), w: S * v, tilt: 0, thin, wind: [0, 0] }; let y = 0, f = 0; while (i) { const a = s.vf, b = s.vy; air(s, 1 / 60, y); const dy = (b + s.vy) / 120; if (y + dy < 0) { f += (a + s.vf) / 120 * y / -dy; break; } y += dy; f += (a + s.vf) / 120; } return f; }));
   let i = 1; while (i < q.length - 1 && q[i] < d) i++; return 3 * (i - 1 + clamp((d - q[i - 1]) / (q[i] - q[i - 1]), 0, 1));
 }
-// 回転は、クラブ本来の量の MORE 倍ぶんまでしか増えない。力・打つ所・クラブの効き目が重なっても、球は数ヤードしか戻らない
-const MORE = .6, spinCap = (S, own) => S > own ? own * (1 + MORE * (1 - Math.exp((1 - S / own) / MORE))) : S;
+// 力・打つ所・クラブの効き目が掛け算で重なっても、回転は少しずつしか増えない（全部そろって、クラブ本来の約1.4倍。毎分1万2千回転ほどで、実際の上限に近い）
+const spinCap = (S, own) => S > own ? own * (S / own) ** .25 : S;
 // a は向き（右が正）、p は強さ、k は飛ぶ割合、side は曲げ、back は球を打つ所（正が下：高く上がって逆回転、負が上：低く出て転がる）
 function launch(b, a, club, p, k, side, back, wind, lie = 'tee', high = 0, lean = LEAN, bite = lieAt(lie, 'bite', b.sink)) {
-  const c = CLUBS[club], th0 = max(c.th, high), S0 = max(c.S, high && .2) * bite, thin = high ? .5 : 1, v = speedFor(th0, S0, max(1, c.d * k * p), thin);
+  const c = CLUBS[club], ease = max(1, k), th0 = max(c.th * ease ** -.7, high), own = max(c.S * ease ** -.45, high && .2), S0 = own * bite, thin = high ? .5 : 1, v = speedFor(th0, spinCap(S0, own), max(1, c.d * k * p), thin); // ease：速く振る人ほど低く出て、回転は速さほどには増えない（男子ツアーの平均に近づく）
   // 足元。のぼりは高く、くだりは低く。つま先上がりは左、つま先下がりは右
   const [nx, nf] = lie === 'tee' || !lean ? [0, 0] : slope(b.x, b.f), rise = nx * sin(a) + nf * cos(a), toe = nx * cos(a) - nf * sin(a), e = clamp(back, -1, 1);
-  const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean, 5 * deg, 62 * deg), S = spinCap(S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), max(c.S, high && .2)), vh = v * cos(th);
+  const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean, 5 * deg, 62 * deg), S = spinCap(S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), own), vh = v * cos(th);
   return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(th), w: S * v, tilt: clamp(side * .2 - toe * lean * .9, -.6, .6), thin, wind, hd: [sin(a), cos(a)], hops: 0, air: true, t: 0, v0: v, th, top: 0 };
 }
 const roll = (b, a, dist) => { const v = sqrt(2 * FRICTION.green * dist); return { x: b.x, y: b.y, f: b.f, vx: sin(a) * v, vf: cos(a) * v, vy: 0, putt: true, air: false, w: 0, hops: 0, t: 0 }; };
@@ -236,7 +238,7 @@ function advance(s, dt, pin) {
     s.y = h; s.hit = -vn; s.hitOn = g; s.tilt = 0;
     if (s.grip && (g === 'green' || g === 'fair')) { s.air = false; s.vx *= .02; s.vf *= .02; s.vy = 0; s.hops++; return 'bounce'; }
     // 面にはね返す。前への速さは芝がのみこみ、逆回転は芝をこすって引き戻す
-    s.vx = (s.vx + nx / n * vn) * keep * KEEP; s.vf = (s.vf + nf / n * vn) * keep * KEEP; scrub(s, rub * (1 + e) * -vn, 1.1);
+    s.vx = (s.vx + nx / n * vn) * keep * KEEP; s.vf = (s.vf + nf / n * vn) * keep * KEEP; scrub(s, rub * WET * (1 + e) * -vn, 1.1);
     const up = -vn * e; s.vx += -nx * up; s.vf += -nf * up; s.vy = up; s.hops++;
     if (up < 1.5 || g === 'sand') { s.air = false; s.vy = 0; }
     return 'bounce';
@@ -250,7 +252,7 @@ function advance(s, dt, pin) {
   const fr = FRICTION[g] * (g === 'rough' ? .6 + deep(s.x, s.f) * .9 : 1), hill = s.line ? 0 : G * .72, pull = hypot(nx, nf) * hill;
   if (v < .16 && pull < fr && !(s.w > 1)) return dPin < CUP + .07 ? 'cup' : 'stop'; // ふちに乗って止まったら、コロンと落ちる
   s.vx -= nx * hill * dt; s.vf -= nf * hill * dt;
-  if (s.w > .5) scrub(s, TURF[g]?.[2] * G * dt || 0, 1.6);
+  if (s.w > .5) scrub(s, TURF[g]?.[2] * WET * G * dt || 0, 1.6);
   const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
   if (w > 0) { s.vx *= nw / w; s.vf *= nw / w; }
   s.x += s.vx * dt; s.f += s.vf * dt; s.y = height(s.x, s.f);
