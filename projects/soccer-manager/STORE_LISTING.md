@@ -12,7 +12,7 @@
 | アプリ名（短縮・ホーム画面表示） | サカマネ |
 | カテゴリ | ゲーム > スポーツ / シミュレーション |
 | 対象年齢 | 全年齢（暴力表現・実写、ギャンブル要素なし。クラブ経営の「融資」「スポンサー契約」はすべて架空のゲーム内通貨） |
-| 価格モデル | 無料（ゲームの中で3か月ごとの全画面広告 + それを消す買い切りの課金「広告を消す」370円）。2026-11-26 に整理: 動画広告(リワード)と資金パックはやめた。課金の商品IDは前の「サポーター」の `soccer_manager_supporter` をそのまま使う |
+| 価格モデル | 無料（ゲームの中で3か月ごとの全画面広告 + それを消す買い切りの課金「広告を消す」370円 + 1.4.0 から消耗型の「新人選手チケット」1枚300円・3枚800円。2026-12-27 決定）。2026-11-26 に整理: 動画広告(リワード)と資金パックはやめた。課金の商品IDは前の「サポーター」の `soccer_manager_supporter` をそのまま使う |
 | 対応言語 | 日本語・英語（アプリ内で切り替え可。既定は端末の設定に従う） |
 | プライバシーポリシー | https://soccer-manager.pages.dev/legal/privacy.html |
 | 利用規約 | https://soccer-manager.pages.dev/legal/terms.html |
@@ -96,13 +96,47 @@
 
 広告は、ゲームの中で3か月たつごとに出る全画面広告だけです。試合中や
 メニュー操作には割り込みません。バナー広告はありません。
-課金は「広告を消す」（買い切り）の1つだけです。購入すると全画面広告が
-表示されなくなります。変わるのはそれだけで、選手の成長・試合の勝率・資金は
-変わりません。月額ではありません。
+課金は任意です。「広告を消す」（買い切り）は、全画面広告が表示されなく
+なります。「新人選手チケット」（使うとなくなります）は、自分で作った若手を
+1人、次の新人の加入でユースに迎えられます。買わなくても最後まで遊べます。
 ```
 
 > **Android(Google Play)には出さない**(2026-09-26 決定)。以下に Play 向けの
 > 記述が残っているのは、出すことになったときのため。当面は iOS だけを見る。
+
+## このバージョンの新機能（1.4.0）
+
+### 日本語
+
+```
+若手選手を自分で作れるようになりました。名前、ポジション、利き足、身長、得意、伸びしろ、性格、特徴を決めると、次の新人の加入で必ずあなたのクラブのユースに入ります。
+手放すと決めない限り、クラブを出ていきません。
+作ってみるのは無料です。迎えるときに「新人選手チケット」を1枚使います。
+```
+
+### 英語
+
+```
+Create your own youngster. Choose his name, position, preferred foot, height, strength, potential, personality and traits, and he joins your academy at the next youth intake.
+He stays at your club unless you decide to let him go.
+Creating a player is free. Bringing him in uses one Rookie Ticket.
+```
+
+### 審査メモ（英語・課金の場所）
+
+```
+There are three in-app purchases.
+1) "Remove Ads" (non-consumable, soccer_manager_supporter). It is in Settings, with "Restore purchase" in the same box.
+2) Rookie Ticket x1 and x3 (consumable, soccer_manager_rookie_ticket_1 and _3), new in 1.4.0. Start a new game, open "Club" > "Youth team", tap "Create your own youngster", type a name, then tap "Bring him in (1 ticket)". With no tickets left, the ticket shop opens. One ticket brings the exact player the user designed into the user's academy at the next youth intake. Nothing is random.
+Loans, sponsors and funds in the game are fictional and never involve real money.
+```
+
+### 課金アイテムの表示名と説明
+
+| 製品 ID | 日本語 | 英語 |
+|---|---|---|
+| `soccer_manager_rookie_ticket_1` | 新人選手チケット 1枚／自分で作った若手を1人、ユースに迎えます | Rookie Ticket x1 / Bring one youngster you create into your academy |
+| `soccer_manager_rookie_ticket_3` | 新人選手チケット 3枚／自分で作った若手を3人、ユースに迎えます | Rookie Ticket x3 / Bring three youngsters you create into your academy |
 
 ## このバージョンの新機能（1.3.0）
 
@@ -623,9 +657,9 @@ Your progress is saved on your device. No account, no sign-in.
 
 The only ad is a full-screen one every three in-game months, never during a
 match or while you are in the menus. There are no banners.
-The only purchase is Remove Ads, a one-off that stops those ads. That is all it
-changes: player growth, your chances in a match and your funds stay the same.
-It is not a subscription.
+Purchases are optional. Remove Ads is a one-off that stops those ads. A Rookie
+Ticket (used up when spent) brings one youngster you create into your academy
+at the next youth intake. You can play the whole game without buying anything.
 ```
 
 ## キーワード（App Store キーワードフィールド、100字以内目安）
@@ -819,8 +853,10 @@ App Preview は「アプリが動いている様子」であることを求め�
 - [ ] コンテンツのレーティング アンケートに回答した
 - [ ] ターゲット層と広告の申告で**「広告あり」**を選んだ
 - [ ] データセーフティで「広告 ID」「デバイスまたはその他の ID」の収集を申告した
-- [ ] アプリ内課金の商品を登録した（IDを1文字も違えないこと）。**いま画面から
-      売っているのは「広告を消す」の1件だけ**（`lib/widgets/supporter_section.dart`）
+- [ ] アプリ内課金の商品を登録した（IDを1文字も違えないこと）。画面から
+      売っているのは「広告を消す」と新人選手チケット2件（1.4.0 から）
+      - `soccer_manager_rookie_ticket_1`（1枚 300円）・`soccer_manager_rookie_ticket_3`
+        （3枚 800円）。どちらも**消耗型**
       - `soccer_manager_supporter`（**非消費型**。前の名前は「サポーター」。1.2.0 の提出で
         表示名・説明を「広告を消す」に、値段を370円に書き換える）
       - 資金パック3件（`soccer_manager_funds_small` / `soccer_manager_funds_medium` /
@@ -845,8 +881,10 @@ App Preview は「アプリが動いている様子」であることを求め�
 - [ ] IPA をアップロードし、TestFlight にビルドが出たことを確認した
 - [ ] App プライバシーで「識別子 > デバイス ID」を
       「サードパーティ広告」の目的で申告した
-- [ ] アプリ内課金の商品を登録した（IDを1文字も違えないこと）。**いま画面から
-      売っているのは「広告を消す」の1件だけ**（`lib/widgets/supporter_section.dart`）
+- [ ] アプリ内課金の商品を登録した（IDを1文字も違えないこと）。画面から
+      売っているのは「広告を消す」と新人選手チケット2件（1.4.0 から）
+      - `soccer_manager_rookie_ticket_1`（1枚 300円）・`soccer_manager_rookie_ticket_3`
+        （3枚 800円）。どちらも**消耗型**
       - `soccer_manager_supporter`（**非消費型**。前の名前は「サポーター」。1.2.0 の提出で
         表示名・説明を「広告を消す」に、値段を370円に書き換える）
       - 資金パック3件（`soccer_manager_funds_small` / `soccer_manager_funds_medium` /
