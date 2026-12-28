@@ -39,7 +39,7 @@ class Records {
   /// 終わったばかりの大会。[over] は3ホールのパーとの差。
   void cup(Life l, int? over) {
     if (l.step != Step.result) return;
-    final course = l.now.holes.first ~/ 3;
+    final course = l.course;
     if (over != null) courses[course] = min(courses[course] ?? 99, over);
     if (Life.wonOf(l.results.last)) (cups[l.year] ??= []).add(l.name);
     if (l.now.field != null && Life.placeOf(l.results.last) == 2) (silvers[l.year] ??= []).add(l.name);

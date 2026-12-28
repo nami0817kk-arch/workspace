@@ -65,7 +65,7 @@ class _MatchScreenState extends State<MatchScreen> {
     switch (m['kind']) {
       case 'ready':
         _limit?.cancel();
-        _web!.runJavaScript('golf.play(${jsonEncode({...widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.now.holes.first ~/ 3, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        _web!.runJavaScript('golf.play(${jsonEncode({...widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
@@ -100,7 +100,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           StatusBar(
-            widget.drill == null ? [cupNames[widget.life.year], placeNames[widget.life.now.holes.first ~/ 3]] : [practiceLabel, drillTexts[widget.drill]!.$1],
+            widget.drill == null ? [cupNames[widget.life.year], placeNames[widget.life.course]] : [practiceLabel, drillTexts[widget.drill]!.$1],
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(
