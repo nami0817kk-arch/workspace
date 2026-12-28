@@ -42,7 +42,9 @@ void main() {
       var user = 0.0, cpu3 = 0.0, cpu1 = 0.0;
       // 潜在に近い選手は伸びが頭打ちになるので、1部の倍率(1.3)ほどは
       // 差が開かない(実測で 1.10〜1.25)。
-      const n = 20;
+      // 20チームでは本当の差が2%でも約40回に1回は1割を超えた(2026-12-28 の
+      // TestFlight のビルド)ので、60チームで比べる。
+      const n = 60;
       for (var i = 0; i < n; i++) {
         Team mk(String id) {
           final t =
@@ -75,7 +77,7 @@ void main() {
           reason: '自クラブ ${user / n} と CPU 3部 ${cpu3 / n}');
       expect(cpu1 / cpu3, inInclusiveRange(1.05, 1.4),
           reason: '1部 ${cpu1 / n} と 3部 ${cpu3 / n}');
-    });
+    }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('画面外の若手の1年の伸びは、CPU の1年の練習と ±0.8 以内', () {
       final rng = Random(7);
