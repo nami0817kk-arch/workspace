@@ -1,0 +1,101 @@
+# 物語完結型ショート 江戸の大晦日 s1（2026-12-27）。本編 scripts/omisoka-story.yaml（12/31 12:00 公開、https://youtu.be/qigjJ_ee2Rk）の第5章（夜明けが、勝負の終わり）から。2027-01-01 9:00 に予約。
+# 形式は goemon_kamayude_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（omisoka_facts_20261227.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/omisoka-story.images.yaml で ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/omisoka/short/）、
+#   実在の絵は縦の額の板（assets/paintings/omisoka_vboard_*.jpg）。新しい AI 絵は作らない。
+# 作り話の区別：川柳は「川柳」と言う。句の読み解きは西原柳雨の注（1928年）と、「そう読むと」の読み方。
+# 理解テスト：①江戸の借金取り（掛け取り） ②元日の朝、1770年の川柳 ③提灯に火をつけたまま来る。まだ大晦日のうち、という理屈 ④句のおかしさが分かる
+# 最後の問いの答え（借金は消えない。次の約束の日まで）は本編 第5章。ここでは言わない。
+title: 元日の朝、消えない提灯
+yt_title: 元日の朝なのに、提灯に火をつけたまま来る江戸の借金取り　川柳に詠まれた「まだ大晦日のうち」
+description: |-
+  元日の朝、提灯に火をつけたまま、やって来る男がいる。江戸の川柳に出てくる、借金取りです。
+
+  「掛取のとぼして来るで春でなし」。1770年の『誹風柳多留』五篇に載っている句です。掛取り（掛け取り）は、つけで売った代金を集めに来る人のこと。昭和の初めに、西原柳雨は「夜が明けてもまだ大晦日の内」と注を付けました。同じ頁には「かけ乞も二三町ほど春をふみ」という句もあります。
+
+  出どころ：『誹風柳樽全集』（1924年）、西原柳雨『川柳年中行事』（1928年）、『精選版 日本国語大辞典』。句は川柳で、出来事の記録ではありません。
+
+  本編では、江戸の大晦日は、なぜ借金取りとの勝負だったのかを、日記や奉行所の記録、川柳から確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#大晦日', '#元日', '#江戸時代', '#川柳', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/omisoka
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: omisoka_story_s1
+header:
+  tag: 江戸の借金取りと、元日の朝
+  title: 消えない、《提灯》
+now:
+- {at: 元日の朝, text: 川柳の　元日の朝, point: 1}
+- {at: 掛け取りの, text: 1770年の川柳, point: 1}
+- {at: 江戸では, text: 江戸の　大晦日, point: 0}
+- {at: では明るい, text: 川柳の　元日の朝, point: 1}
+timeline:
+- {label: "大晦日"}
+- {label: "元日"}
+shots:
+  TOB: {kind: ai, file: omisoka/short/TOBO.jpg, focus: [0.36, 0.0], move: in, text_y: 0.8, must: 明るい朝、火のともった提灯をはさむ借金取りと町人（想像図）}
+  YAN: {kind: real, image: paintings/omisoka_vboard_yanagi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の本　『誹風柳多留』五篇（1924年の活字本、国立国会図書館）, must: 柳多留五篇の、この句のある頁}
+  TOR: {kind: ai, file: omisoka/short/TORI.jpg, focus: [0.3, 0.0], move: left, text_y: 0.8, must: 大晦日の夜の掛け取り（想像図）}
+  CHB: {kind: ai, file: omisoka/short/CHOBA.jpg, focus: [0.2, 0.0], move: right, text_y: 0.8, must: 積んだ帳面とそろばん}
+  ASM: {kind: ai, file: omisoka/short/ASAM.jpg, focus: [0.35, 0.0], move: in, text_y: 0.8, must: 夜明けの通りに、火のともった提灯}
+  KAO: {kind: ai, file: omisoka/short/KAO.jpg, focus: [0.62, 0.0], move: in, text_y: 0.8, must: 元日の朝、詰め寄られる町人（想像図）}
+  TOBb: {kind: ai, file: omisoka/short/TOBO.jpg, focus: [0.62, 0.0], move: left, text_y: 0.8, must: 提灯の火と町人}
+  SEN: {kind: ai, file: omisoka/short/SENRYU.jpg, focus: [0.5, 0.0], move: left, text_y: 0.8, must: 川柳を楽しむ江戸の町人（想像図）}
+  ASH: {kind: ai, file: omisoka/short/ASAHI.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 元日の朝の町の屋根}
+  ZEN: {kind: ai, file: omisoka/short/ZENI.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 銭と銀}
+lines:
+  # fact: omisoka-01
+- 語り: "元日の朝、提灯に、《火》をつけたまま、やって来る男がいる。｜江戸の川柳に出てくる、借金取りだ。"
+  shots: [TOB, SEN]
+  tone: 強調
+  pause: 0.15
+  # fact: omisoka-01
+- 語り: "掛け取りの、とぼして来るで、春でなし。1770年の、柳多留という、川柳の本にある。"
+  shot: YAN
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-40
+- 語り: "掛け取りとは、つけで売った代金を、集めに来る人のことだ。"
+  shot: TOR
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-39
+- 語り: "江戸では、つけを払う時期が、年に2回。盆の前と、年の暮れ。その年の、最後の日。それが、大晦日だ。"
+  shot: CHB
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-01
+- 語り: "では、明るい朝に、なぜ、提灯の火がいるのか。"
+  shot: ASM
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-01, omisoka-44
+- 語り: "昭和の初めに、西原柳雨が、注を付けている。夜が明けても、《まだ、大晦日のうち》。"
+  shot: KAO
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-01
+- 語り: "提灯がともる間は、まだ、取り立ての続き。そう読むと、この句の、おかしさが、分かる。"
+  shot: TOBb
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-02
+- 語り: "同じ頁に、こんな句も並ぶ。かけ乞いも、二三町ほど、春を踏み。帰り道は、もう、元日だ。"
+  shot: ASH
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-17, omisoka-27
+- 語り: "では、大晦日に、払えなかった分は、夜が明けたら、《消えた》のか。"
+  shot: ZEN
+  tone: 疑問
+  pause: 0.15

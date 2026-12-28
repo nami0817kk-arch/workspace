@@ -25,6 +25,10 @@ _engine_up = yomi.engine_up
 # --- 5. 見つけた誤読（台本, 文の一部, 置き換えたあとの文に入るもの, VOICEVOX のカナに入るもの）-----------------
 # カナが「／」で始まるものは、区切りの頭にその読みが来ること（「勝家」が「〜とか／ついえ」に切れないこと）
 MISREADS = [
+    # 2027-01-01 もしも豊臣秀頼が大坂城を明け渡していたら（hideyori-kunigae-if-story、12-27）。公の→オオヤケノ・常真→ツネシン・下野→ゲヤ ほか
+    ("hideyori-kunigae-if-story", "大和か、伊勢か。", "ヤマトか、", "ヤマトカ"),
+    ("hideyori-kunigae-if-story", "家康の側が、講和", "ガワが、", "ガワガ"),
+    ("hideyori-kunigae-if-story", "世のいたずら者", "イタズラモノ", "イタズラモノガ"),
     # 12-27 もしも柴田勝家（12/31 19時）。賤ヶ岳＝しずがたけ、主＝あるじ、都＝みやこ
     ("katsuie-if-story", "賤ヶ岳で、秀吉に勝って", "シズガタケで、秀吉に勝って", "シズガタケデ"),
     ("katsuie-if-story", "盛政の軍は、四度", "守正の軍は、四度", "モリマサノ"),
@@ -2249,6 +2253,26 @@ MISREADS = [
     ("omisoka-story", "悔やんで返らぬ", "悔やんで帰らぬ", "カエラヌ"),
     ("omisoka-story", "銭や銀が無くては", "ぜにや", "ゼニヤ"),
     ("omisoka-story", "600文の銭。", "モンのぜに", "ゼニ"),
+    # 2027-01-01 信長・秀吉・家康の正月（12-27）。謡い初め→ウタイ／ハジメ・宗湛→ソオジン・大夫→タイフ・主殿助→オモドノスケ・四十石→ヨンジュッセキ・候→コオ・秀頼公→ヒデヨリオオヤケ ほか
+    ("sanketsu-shogatsu-story", "謡い初めがありました", "ウタイゾメ", "ウタイゾメガ"),
+    ("sanketsu-shogatsu-story", "神屋宗湛のもとへ", "ソータン", "カミヤソオタンノ"),
+    ("sanketsu-shogatsu-story", "能の観世大夫が呼ばれて", "カンゼダユー", "カンゼダユウガ"),
+    ("sanketsu-shogatsu-story", "四座の大夫を呼んで", "ヨザのタユー", "ヨザノ"),
+    ("sanketsu-shogatsu-story", "主殿助と改めます", "トノモノスケ", "トノモノスケト"),
+    ("sanketsu-shogatsu-story", "井戸茶碗に、ぬるく", "イドジャワン", "イドジャワンニ"),
+    ("sanketsu-shogatsu-story", "四十石の茶を一服", "シジッコク", "シジッコクノ"),
+    ("sanketsu-shogatsu-story", "暮松新九郎です", "クレマツ", "クレマツ"),
+    ("sanketsu-shogatsu-story", "お拾。のちの", "オヒロイ", "オヒロイ"),
+    ("sanketsu-shogatsu-story", "肩衣、脱ぎ候", "ヌギソーロー", "ヌギソオロオ"),
+    ("sanketsu-shogatsu-story", "扇投げ候", "おうぎなげソーロー", "ソオロオ"),
+    ("sanketsu-shogatsu-story", "まず秀頼公のもとへ", "ヒデヨリコー", "ヒデヨリコオノ"),
+    ("sanketsu-shogatsu-story", "唐物の菓子", "カラモノ", "カラモノノ"),
+    ("sanketsu-shogatsu-story", "門の前は市のよう", "イチのよう", "イチノ"),
+    ("sanketsu-shogatsu-story", "黒い南蛮笠。描いた", "ナンバンガサ", "ナンバンガサ"),
+    ("sanketsu-shogatsu-story", "書き役を二人か", "カキヤク", "カキヤクオ"),
+    ("sanketsu-shogatsu-story", "『秀吉事記』の記録", "ヒデヨシジキ", "ジキ"),
+    ("sanketsu-shogatsu-story", "描いた眉。そして", "かいた眉", "カイタ"),
+    ("sanketsu-shogatsu-story", "そして、そのまま町へ乗り出し", "そのまま、町へ", "マチエ"),
 ]
 
 

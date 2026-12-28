@@ -1,0 +1,927 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+# 12-28 本番の動画は film-kit で作った。この表は実際に使った絵（lines は動画の時刻）
+AZUCHI.jpg:
+  when: 5行＝天正7〜9年の元日（春）、16行＝天正6年元日（春）、28行＝天正9年元日（春）、49行＝天正9年の暮れ（冬）、90行＝天正9年正月（春）を振り返る
+  seen: 湖のほとりの山の上に、金と朱の上層をのせた天守（安土城の復元に近い形）、帆舟、茅葺きの町。山の緑は枯れ色に直した。遠い山にわずかな緑
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9658f0b8584c578d665539809ebd354412ab78ef0bc24b772b291308796979ef
+  lines: 動画の時刻 0:46 2:31 4:36 7:53
+BKS.jpg:
+  when: 9・87行＝時期の無い問い、29・32行＝天正9年元日（春）の話の本、114行＝慶長8年正月（春、図の下地）、129行＝元和2年元日（春）の話の記録
+  seen: 角行灯と、文机に積んだ和綴じの本、開いた一冊、傷んだ畳。人なし。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9aadca47364fa212e8eda56cfc35f35538a4142216ba86bcf2049ea50d7aec61
+  lines: 動画の時刻 1:29 3:32 5:27 13:23
+CHA.jpg:
+  when: 17行＝天正6年元日（春）の安土城、55行＝天正14年正月16日（春）、60・61・65行＝天正15年正月3日（春）の大坂城の茶
+  seen: 土壁の茶室に黒い風炉と釜、柄杓、水指、黒い茶碗と茶筅、下地窓。人なし。今の作法なら正月は炉だが、釜の置き方は語りに無い。55行の黄金の茶室ではない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ae6f6b10b17b9c901009fa9fcc27197e58099a350e397d64243a0a3f6bd8a041
+  lines: 動画の時刻 1:04 2:43 3:14 8:08 10:18
+CHIZU.jpg:
+  when: 天正15年正月（春）、島津攻めの受け持ちを決める話
+  seen: 夜の広間に広げた絵図、行灯、紺の扇、湯のみ。床の間の秋の草花と、手前の団扇は消した。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6d9ce8334ec45af9ff4b52a0ffe260c2e1c2a2d81d9b41d41e848c1c92606e2c
+  lines: 動画の時刻 11:44
+EZU.jpg:
+  when: 天正9年正月8日（春）、馬廻へ触れを出す信長の想像
+  seen: 板の間で絵図を扇で指す信長と家来3人。月代と髷、素足。後ろへ出ていた長い刀3本は消し、信長の短い柄だけ残した。絵図は触れの話には無い
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6bb138fc91a105471211629cd2084340c9e055417c0259d97efc032c94a71634
+  lines: 動画の時刻 6:32 7:42
+FUDA.jpg:
+  when: 天正15年正月3日、大坂城の茶会で、くじの木の札を取り合う大名たち
+  seen: 肩衣の男5人（月代と髷）、畳に落ちる字のない木の札、松の金の襖と障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 4041271c2a291496c61c6aaf0d44964c2e1280a1f46511b4607f8b9698675ce6
+  lines: 動画の時刻 11:13 11:17
+FUMI.jpg:
+  when: 慶長元年正月2日（今の暦で1月末、冬の寒さ）、病の床で手紙を書く秀吉（60歳）
+  seen: 白髪の髷とひげの老人、紺の上着に白い小袖、筆と白い紙、布団、木の馬の玩具と漆の箱、障子の外の雪
+  season: 冬
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ed2bcf963f7e8c8426d2c5f6f4526e7a5083fcda4f6a3abe26745986168aee0a
+  lines: 動画の時刻 14:03 14:21
+FUNADE.jpg:
+  when: 72・73行＝文禄元年の暮れ（冬）の名護屋から朝鮮へ渡る船
+  seen: 曇りの浜から出る帆と櫂の軍船の群れ、枯れ木と枯れ草、浜の兵。近代の船なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 72f84b801182c92c2f4fce607eb4a34e40e2b79c93b74f03b01e21bc9dfc17db
+  lines: 動画の時刻 12:05 12:21
+FUNE.jpg:
+  when: 天正7年正月（春）、嘉隆が伊勢へ帰る船の想像
+  seen: 松の浜から出る小舟に、小袖の武士5人と櫂を持つ船頭。髷は1つずつ、船頭の月代は塗って足した。松のほかの草に少し緑
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 72464f0a072a339c5fb084d56b37a78167579fa3eaa39c2e21f7b8bb6f7a08d7
+  lines: 動画の時刻 3:47
+FUSHIMI.jpg:
+  when: 82行＝慶長元年正月（春）、86行＝慶長4年元日（春）、106行＝慶長5年（季節は言わない）、109行＝慶長7年3月（春）、110行＝慶長7年大晦日（冬、頁の下地）の伏見城
+  seen: 赤い夕空に白い五層の天守と櫓、石垣、川と城下。木の緑は枯れ色に寄せた。電柱・煙突なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 1402f59555487cf8d9365a7d5b91395dc120bc93d8c23b242645cdfa4f710e30
+  lines: 動画の時刻 0:07 13:54
+FUSHIMIMON.jpg:
+  when: 伏見城の門。慶長4年元日、慶長5年、慶長8年元日の夜明けか夕暮れ
+  seen: 木の門と石垣、白い壁の天守、かがり火と門番、裸の木
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8e8142eccf2b87e778fec73a80bb3af26f7affb3e5e63f97750a103fe54e8681
+  lines: 動画の時刻 14:32 18:06 19:23
+FUSHIN.jpg:
+  when: 天正9年正月3日（春）からの陣の工事
+  seen: 枯れ野で堀を掘り土を運ぶ笠の人足、丸太の足場と物見、柵。電動の物なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 14e119b7b5dfbd700416551fce5d6377c1a87f815b5e7eac0bb2fb5c533c079a
+  lines: 動画の時刻 6:13
+GEKO.jpg:
+  when: 正月の城の座敷を進む武士の足元（序章の問い、天正15年正月の大坂城、天正20年正月の江戸城、慶長19年正月の江戸城）
+  seen: 袴と腰の刀の武士たち、白い足袋、畳、障子。長い刀を差したまま座敷を歩いている（足元の寄りで使う）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1326416c9868448de953626f7c818e05ed2ba36f9623b0d4fa8e1bfd30ddaf75
+  lines: 動画の時刻 1:34 10:09 16:27 21:15
+GIFU.jpg:
+  when: 永禄12年正月6日（春の初め）の岐阜城
+  seen: 夕焼けの岩山の上の天守、川、茅葺きの町と煙。紅葉と緑は枯れ色に直した。雪は無い（大雪は次の行）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b4c62f93ec25385616de316a202d1ee0d7cf2b2da222dfe1cf8e8eb4bbae9910
+  lines: 動画の時刻 1:48
+GUN.jpg:
+  when: 天正15年2月10日（春）からの九州への軍勢
+  seen: 枯れ野の道を進む長い軍勢の後ろ姿、無地の旗と槍。赤い葉は枯れ色に直した。電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f10ae0fea8984f69c3c7e7648a7bd59f3db35b81f6060a21a0fd38d9edff586f
+  lines: 動画の時刻 11:50
+GYOR.jpg:
+  when: 3・115行＝慶長8年2月（春）、51行＝天正11年元日（春）、96行＝天正19年の暮れ（冬）、109行＝慶長7年3月（春）の道
+  seen: 松並木と枯れ田、葉の無い木の道を行く後ろ姿の列。鎧の騎馬、荷馬、箱形の乗り物、白と紺の無地の幟。あいさつの旅にしては鎧の供が多いが、警固の列として見られる
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b160f5ccf5173d6e8f68e4e4604d048b58c66fb68c5c335da2568c3e3860acae
+  lines: 動画の時刻 0:32 4:20 8:01
+HALL.jpg:
+  when: 0行＝慶長7年大晦日（冬）の命令の想像、9行＝時期の無い問い、17行＝天正6年元日（春）の安土城、63・64行（65は額の下地）＝天正15年正月3日（春）の大坂城、119行＝慶長17年元日（春）の駿府城
+  seen: 金地に松の襖の広間。左右に居並ぶ裃の男たちと中央の1人の後ろ姿（素足）、奥の上座に1人。頭を下げた後ろ姿なので月代は見えない（髷はそれぞれ1つ）。刀なし。白い水干の家康は写っていない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f725299bdf2cd32bbc1465c4109f41be228f2319f7b52f7d564dc8cb02e40562
+  lines: 動画の時刻 0:29 3:03 10:43 10:48
+HASHI.jpg:
+  when: 88行＝天正6年正月2日（春）、91行＝天正8年正月2日（春）の浜松城へ行く道
+  seen: 早春の川の長い木の橋を渡る騎馬と供、対岸の土塁と櫓の城、梅の花、枯れ草
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 8d719053e6755bb5e68bf9e3a6b92025edf0c8ab75703e52360da6e4bae0c915
+  lines: 動画の時刻 4:03 6:40 14:59 15:28
+HIDEYORI.jpg:
+  when: 86行＝慶長4年元日（春）の伏見城（7歳）、111行＝慶長8年元日（春）の大坂城（11歳）、115行＝慶長8年2月（春）
+  seen: 金地に松の広間の上座に、前髪の子が1人。並んで座る肩衣の大名の後ろ姿（月代と髷・素足・刀なし）。子の頭の左右の小さな結いは消し、髷を1つにした。11歳には少し幼い。家康の姿は見分けられない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ad8586634d6e4617eed3ac1a19269e69d94abaa535592813dd9c16c3bc1bbcc7
+  lines: 動画の時刻 14:33 19:00 19:33
+HIROMA.jpg:
+  when: 2行＝慶長8年元日（春）の大坂城、92行＝室町将軍家の正月（春）、104・109行は図と額の下地、108行＝慶長6年正月（春）、114行＝慶長8年正月（春、図の下地）、119行＝慶長17年正月（春）、121行＝慶長14年元日（春）の駿府城
+  seen: 灯の並ぶ畳の大広間、金地に松の床の絵、障子。人なし。ガラス・洋風の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 66397ec74b67f960202776e6bac02d5483ab259e943324560b49c560adfa14d0
+  lines: 動画の時刻 2:53 9:15 13:17 21:06
+HITO.jpg:
+  when: 年始のあいさつをする2人（天正9年正月の安土、天正11年正月の姫路、文禄2年正月の名護屋、慶長8年正月2日の伏見城）
+  seen: 小袖の武士と手をつく男（月代と髷）、白い足袋、畳、襖と障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d5597ca5c2aa8e9a2541e3d227d0855d7f5ecc74bab5ab5106c734299ac131bf
+  lines: 動画の時刻 4:42 8:42 12:36 13:09 19:20 19:16
+HON.jpg:
+  when: 本の話の手もと：15行＝永禄12年正月（春）、33行＝天正9年元日（春）、50行＝天正9年の暮れ（冬）、53行＝天正11年正月（春）、75行（76・79は額の下地）＝文禄2年正月（春）、102行＝江戸時代の本、116行＝慶長8年2月（春、図の下地）
+  seen: 行灯のそばで、合戦の挿絵のある和本をめくる年配の両手。指は正常。字は読めない。語りの本そのものではない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+  lines: 動画の時刻 2:27 5:10 5:56 8:22 17:12
+IEYASU2.jpg:
+  when: 慶長7年大晦日の夜、伏見城の座敷で大名たちに命じる家康（61歳）。107・127行も同じころの伏見城
+  seen: 白髪まじりの髷1つとあごひげの恰幅のよい男、茶の胴服と小袖、無地の扇、金の障子と襖、ろうそくの燭台、手前に大名の背。季節の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 536aa035aac26a1f76a782952b17dfc73f0de16e91b93a4bad70c11376097766
+  lines: 動画の時刻 0:02 0:09 0:12 0:35 14:43 18:40 21:37
+IKUSA.jpg:
+  when: 天正8年正月6日（春）、播磨の三木の戦の想像
+  seen: 煙の中、陣笠の足軽が槍を構えて向き合う。無地の旗。真ん中の空のぼけた跡は雲で塗り直した。城の構えは写っていない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 4031d1d3c89d9f4e75159e2fc9684077814d32955ad67bc501f4538b9bc6cec9
+  lines: 動画の時刻 0:05 4:05 18:00
+JIN.jpg:
+  when: 21行（22・23は額の下地）＝天正7年元日（春）の伊丹城を囲む陣、29行＝天正9年元日（春）の前の陣、37行＝天正9年元日（春）、高天神城を囲む陣
+  seen: 夜の陣。先を尖らせた丸太の柵、陣幕、かがり火、遠くに人影3つ、落ち葉。葉の茂った木は暗い影だけ。鉄条網・電灯なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 6994f61fe91a87185d197972f11f948fc01d11ef55f3c8d2ed4c63ec8547b6d7
+  lines: 動画の時刻 3:27 3:54 5:53
+JIN2.jpg:
+  when: 天正9年正月の高天神城を囲む陣。天正17年の家忠の話にも使う
+  seen: 陣幕、床几に座る具足の武将、机で書く武士、足軽とたき火、枯れ草
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9bd8aea7b49102f28648e7684f7b1538c20edff86c80885bca6c9ed10375d7a9
+  lines: 動画の時刻 4:45 6:01 6:09 16:13
+KAGO.jpg:
+  when: 正月に乗り物で城へ向かう道（天正15年の大坂、天正19年の暮れの江戸、慶長8年2月の大坂）
+  seen: 黒い乗り物をかつぐ4人と供の武士2人（月代と髷）、草鞋、枯れた田
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: a45cb6a73c326d15834a6538baa771ed62a45f77237cff139b109fcfc093d9f2
+  lines: 動画の時刻 10:04 16:20 19:29
+KAWA.jpg:
+  when: 89行＝天正6年正月（春）、風で止まった舟の渡し。天正20年（1592年）正月の江戸城にも使う
+  seen: つないだ荷舟と桟橋、俵、茅葺きの小屋、対岸の板塀の城、曇り空。強い風は見えない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: de2eef108806f9531cf59011021a430a92d1b0650f379b4e3e68d0aca4fb06ba
+  lines: 動画の時刻 15:06 16:17
+KEND.jpg:
+  when: 結びと終了画面（季節を言わない）
+  seen: 夜明けの空と雪をいただく富士、暗い山と霧。人・建物・字なし。右上は空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 28e3875fb8709fcb28b626a3bb5cb8923efdaef8f7c2253850f58207ac2514f3
+  lines: 動画の時刻 22:28 22:38
+KINNOTSUKAI.jpg:
+  when: 慶長15年正月2日の駿府城、秀頼の使者と家康
+  seen: 白い布をかけた台を捧げる使者の後ろ姿（白い足袋）、奥に烏帽子と白い装束の人、障子と畳
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e8155143d602637d79b8c54653a1d14c4571e0ff5ef2d44ff5170fcc21ab4522
+  lines: 動画の時刻 19:56
+KOSODE.jpg:
+  when: 天正9年の暮れ（冬）の歳暮の小袖の想像
+  seen: たたんだ紫の布を手から手へ渡す2人の手もとと畳。左端の庭の緑は抜いた。指は正常
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 28435fd72fc1a998bd753e4e075e12e017c7f9a81e9939afb942b71b6e425904
+  lines: 動画の時刻 6:35 9:45 12:18
+KOSODE200.jpg:
+  when: 天正9年の暮れに秀吉が安土城へ贈った小袖。天正20年と慶長18年の衣の話にも使う
+  seen: 台に積んだ色とりどりの小袖、打掛の女性2人、障子と襖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8975ec3855413e7a3d284f6a12125f62fe3197294a59583c59f85e3ce2ccd651
+  lines: 動画の時刻 8:11 17:09 20:26
+KUGE.jpg:
+  when: 慶長8年元日（春）、雪の夜明け前のことを日記に書いた公家
+  seen: 障子の明るい部屋で机に向かう、立烏帽子と黒い衣の白髪の公家の後ろ姿。右手に筆、巻紙。雪は写っていない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 981cc5ba82c4cce8987fb52f946d69046febe2ecd5ed815abe07dddb05ec0ca9
+  lines: 動画の時刻 3:38 4:27 10:00 19:12 19:36 21:45
+KUUSEKI.jpg:
+  when: 客の来ない元日の安土城（天正7年・9年）。大坂城の座敷（天正15年正月）と駿府城（慶長14年元日）にも使う
+  seen: 人のいない畳の広間、松の襖のすき間から日がさす、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e24552bb50124f7319c61de3b8fa81d2dca8acbfa02d3655a9584b9737d5b27b
+  lines: 動画の時刻 0:49 3:22 4:30 10:39 20:29
+KYO.jpg:
+  when: 永禄12年正月（春の初め）、将軍のいる京都の寺が囲まれた知らせ
+  seen: 夕闇の京の町、堀と築地塀の大きな寺、周りを埋める松明と旗の兵。木々は枯れ色に直した。雪・電灯なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e01f70321e1b9d750ef494a7415f2447db7f13f69a744b55c4e241ae5240d72c
+  lines: 動画の時刻 1:59
+MACHI.jpg:
+  when: 6・43・44・46行＝天正9年正月15日（春）、39行＝正月2日（春）の安土の町、127行＝そのまとめ
+  seen: 石を置いた板屋根の店が並ぶ通り、荷馬と月代の男たち、籠を担ぐ人、女、奥の山に天守。草履か裸足。山は枯れ色に直した。馬に乗った信長は写っていない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e75cc4d6a7cf5ce47cbe4aa1b37d8d56c84b37c9a4e264ef4ffa89976a255e46
+  lines: 動画の時刻 6:26 8:37
+MICHI.jpg:
+  when: 31行（図の下地）・36行＝天正9年元日（春）の雨、91行＝天正8年元日（春）の雨
+  seen: 雨あがりの松林の曲がった土の道、霧。人・電柱なし。下草の緑は枯れ色に直した。わだちが少し深い
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 6d864719f1b0644d56c7611346a7beb29b1dc9ff592ac8fae9cf815feb7f28e9
+  lines: 動画の時刻 4:15 5:06 5:38 13:02 15:25
+MINATO.jpg:
+  when: 56・58行（59は額の下地）＝天正15年正月2日（春）の堺と大坂へ行く前
+  seen: 川ぞいの白壁の蔵と瓦屋根の町、荷を積む小舟、石段。山と木の緑・赤は枯れ色に直した。山が近く、堺の地形とは少し違う
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 24f4ae1116e81d5392cd3c0ae20c43ed58b4d3e60b0f9f40e298fb79da75a386
+  lines: 動画の時刻 9:31 9:48
+MISE.jpg:
+  when: 天正9年正月15日（早春）の昼、安土の町を駆ける騎馬の一行と町人
+  seen: 黒い頭巾に色とりどりの小袖の騎馬、手を上げる町人、瓦と板の町家、枯れ木と茶色の山、白い煙と火の粉
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 70d5c23f759426cd8e9b711cfd70d3839d901968010eed2bb2e97350da8c32cb
+  lines: 動画の時刻 0:53 7:09 7:12 7:37 21:28
+MON.jpg:
+  when: 1・113行＝慶長8年元日（春）、伏見城へ戻る大名、16行＝天正6年元日（春）、27行＝天正8年の暮れ（冬）、30行＝天正9年元日（春）の安土城の門
+  seen: 石垣と瓦屋根の櫓門へ上る裃と羽織袴の男たちの後ろ姿（月代と髷・二本差し・草履）。花に見えた木は、灰茶の枯れ色に直した。松
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e388f643308cabbe859e83ee8a4ca4dfcc750a027178598c49baeff82910cabd
+  lines: 動画の時刻 2:39
+MONUCHI.jpg:
+  when: 元日の城の門を通る侍たち（慶長8年、天正9年の安土城は雨、天正15年の大坂城）
+  seen: 肩衣と袴の列、濡れた石畳、開いた木の門、裸の木
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: a504a8e039b15340ee015caecdaa4f5d2dfbc37b769c86ed42485c2f1f615f5d
+  lines: 動画の時刻 0:20 4:59 5:22 9:58
+NIKKI.jpg:
+  when: 机の上の日記（当代記・宗湛日記・家忠日記・元寛日記の話）
+  seen: 和綴じの本と筆、硯、墨。くずし字は読めない字
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 93f474a4603484dc992b76e13fb6afcdae978662755a319f4dc91f58db1b5f85
+  lines: 動画の時刻 4:49 8:46 14:47 21:56
+NOH.jpg:
+  when: 文禄2年正月（今の暦で2月、雪の残る冬の寒さ）、名護屋城の山里で能の稽古をする秀吉（57歳）
+  seen: 金茶の装束で扇を持つ白髪の男、正座の武士と師匠、磨いた板の台、開いた障子の外の雪と枯れ木
+  season: 冬
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5d7c64c2903f23757607846f5f9c14ecf6247d25530d0df5518077f88fcaa35a
+  lines: 動画の時刻 0:01 0:44 12:42 13:06 13:34 21:34
+OMOCHA2.jpg:
+  when: 83行＝慶長元年正月2日（春）、数え4歳のお拾へ
+  seen: 同じ座敷。庭の緑を枯れ色に直した版。木の馬の玩具と凧。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 249e667a3ad0e4e6cdbbff93cb7e93010722c5ff0a20682a942e91c14d568f43
+  lines: 動画の時刻 13:42 13:46 18:37 21:10
+OSAKA.jpg:
+  when: 2・111行＝慶長8年元日（春）の大坂城、93行＝天正15年正月2日（春）の大坂城
+  seen: 朝夕の金色の空に黒い板張りの五重の天守、石垣、松、瓦屋根の町と軒の灯、小さな人影。電柱・煙突なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 3f9c3564907e86b8fe81125a940606b0d471ebeb575139336e0ae0258b4c1b5d
+  lines: 動画の時刻 9:25 11:57 13:49 18:12
+OSAKAHASHI.jpg:
+  when: 慶長8年元日の夜明け前の大坂城。慶長18年の駿府城の前後にも使う
+  seen: 黒い板壁の天守、石垣と堀、木の橋、松明の列、橋の霜
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 468673df6f76d21497df65ed50cf244b178ded8bf9b05d204a31392f0fecfa70
+  lines: 動画の時刻 0:25 20:15
+OUGI.jpg:
+  when: 天正20年正月2日の夜、江戸城の謡い初め。105行の後半も同じ宴の思い返し
+  seen: 白い小袖と黒い袴の男たち（月代と髷）、宙を飛ぶ金と白の扇、ろうそく、障子、畳。季節の物なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 64bbd19c6ff9ccf7c97643162ebf80fbc9ba80f5685a26b70c92c8e467a569ed
+  lines: 動画の時刻 1:21 1:22 16:41 16:44 17:51
+RETSU.jpg:
+  when: 4・10・126行＝時期の無い問い、52行＝天正11年正月（春）の姫路城、65行＝天正15年正月3日（春）の大坂城
+  seen: 障子と松の襖の畳廊下を奥へ進む、裃と長袴の男たちの後ろ姿。白足袋、髷は1つずつ、刀なし。人の数や並びは想像
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 70b5fbf299d7dc7b57cc9347a49e238609ff2aa62d0e0fd607033118c9d0925e
+  lines: 動画の時刻 0:38 4:54
+RIKYU.jpg:
+  when: 天正15年正月3日（春）、利休が点てる茶
+  seen: 小間の茶室で茶碗を差し出す剃髪の茶人と、受ける月代と髷の武士。畳に切った炉と釜。黒い茶碗は、井戸茶碗に合わせて枇杷色に塗った。大名は1人だけ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0ce99a5732ec2deba88c2c07b24bf81634152bbabbb71560af63b2be8f6e5e65
+  lines: 動画の時刻 11:30 11:38
+ROUKA.jpg:
+  when: 21行＝天正7年元日（春）、26行（図の下地）＝天正9年元日（春）の前、27行は額の下地、60行＝天正15年正月3日（春）の大坂城、101行＝江戸城の謡い初めの翌日（春）
+  seen: 人のいない板の廊下、障子、金地に松の襖。ガラスなし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 96f5f25a3cc35752c41747d944bb79c76684ee9b700d6f5726bbe8d0f1a41307
+  lines: 動画の時刻 10:12 17:04
+SAKE.jpg:
+  when: 91行＝天正8年正月2日（春）、94行＝天正17年正月2日（春）、97・98行＝天正20年正月2日（春）、105行＝そのまとめ、家康の城の謡い初めの宴の想像
+  seen: ろうそくの灯のもと、柄の付いた銅の器から朱の盃へ酒を注ぐ手もと。顔はあごだけ。指は正常。畳と襖。扇や肩衣を脱ぐ人は写っていない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 133fca67a199ddd18373af91b2f3ecd850cc59a66ae5c4bbb4a2775c175e834b
+  lines: 動画の時刻 9:50 11:01 9:50
+SHIROI.jpg:
+  when: 慶長17年元日（春）の朝、駿府城の白い装束の家康（71歳）
+  seen: 黒い烏帽子、白い髪とひげ、白い装束、朝日の当たる障子と柱。季節の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f860f0b96e5ebf21044548222b65db5ca3e5d7dd88f8058d76d838fb2628f283
+  lines: 動画の時刻 20:04 20:10
+SHOIN.jpg:
+  when: 24行＝天正8年元日（春）、一日じゅう雪の日、74行＝文禄2年正月（春）の名護屋
+  seen: 雪の庭の見える座敷で、火鉢をはさむ肩衣の武士と小袖の男。月代と髷、右前、白足袋、刀なし。灯籠と松
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 621c9794686865948ca10d093db0f8d0284c1131e9f07ef0eb51b617ccd60c30
+  lines: 動画の時刻 3:44 4:12 12:52 17:35 18:24
+SHUKO.jpg:
+  when: 天正11年正月2日・3日、姫路城で秀吉にあいさつする大名たち
+  seen: 広間に並んで平伏する男たち、金の屏風、御簾、わきに置いた刀、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 8eb06bf7399d730fad52cc58a505c5f00aa2fc216c81e4f3e6b234975d09e5a2
+  lines: 動画の時刻 8:25
+SOU.jpg:
+  when: 奈良の僧の日記：27行＝天正8年の暮れ（冬）、34行＝天正9年元日（春、図の下地）、45行＝天正9年正月（春、頁の下地）。90行＝家忠の日記、天正6年正月15日（春）
+  seen: 灯明皿のもと、文机の白い帳面に筆を持つ黒い衣の人の手もと。素足。顔は写らない。指は正常。90行は僧ではなく武士の家忠
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5057bcb166aa4128c88b864dbb6b8ec3f929ab5baf5acce3aebc5109e73e707a
+  lines: 動画の時刻 9:01 14:51 15:12 22:10
+SOUAME.jpg:
+  when: 天正9年元日の奈良、興福寺の僧の日記。雨の夕暮れ（旧暦の正月）
+  seen: 剃髪の僧の後ろ姿、行灯、机と筆、障子の外は雨と五重塔と裸の木
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e1165613a1314d11669d66e86847cc41390a21513119abbeb1172f5705be4f7f
+  lines: 動画の時刻 4:32 5:36 7:19
+SUNPU.jpg:
+  when: 94行＝天正17年正月2日（春）、118行＝慶長15年正月2日（春）、120行＝慶長18年正月2日（春）の駿府城
+  seen: 霜の川原と平城の黒い板の天守、板塀、遠くに雪の富士。天守の形は想像。電線なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: dccacac347bb5872679adfe8a66e5400c77e0d4a5e375ae86b51ac791f184f80
+  lines: 動画の時刻 15:58 16:01 17:43 19:53 20:18
+TAKA.jpg:
+  when: 元和2年正月21日（春）、駿河の田中の鷹狩り
+  seen: 梅の咲く枯れ田で、笠をかぶり鷹を手にのせた白いひげの家康、供と馬。草鞋。指は正常。75歳より少し若く見える
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 6e0ec161020bf31df20a79e7d070826d9b1ecd1f1cc1fd113d52c03e13481816
+  lines: 動画の時刻 22:03
+TATERU.jpg:
+  when: 天正15年正月の大坂城などで茶を点てる手元
+  seen: 黒い茶碗と茶筅、湯気、行灯、釜と火
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6d757f1b979e446458002d6e27135f62f7f2f96069d83c68c1b1b6793625d36e
+  lines: 動画の時刻 9:42 10:15 11:24
+TE.jpg:
+  when: 家忠の日記：35行＝天正9年元日（春、地図の下地）、88行＝天正6年正月2日（春）、97・99行＝天正20年正月2日（春）。秀吉の手紙：72行＝文禄元年の暮れ（冬）、82行＝慶長元年正月2日（春）
+  seen: 行灯のそばで白い巻紙に筆をおろす手と紺の袖。顔は写らない。指は正常。刀の柄が少し見えるが暗い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d1f1ff15fd62b4ded1e516758729c756a3a517325db6d1d6dcaf9f47cc78abbe
+  lines: 動画の時刻 5:46 12:12 13:29 13:59
+TEGAMI.jpg:
+  when: 56行＝天正15年正月2日（春）に届いた手紙、79・80行＝日付の無いおね宛ての手紙、84行＝慶長元年正月2日（春、頁の下地）
+  seen: 角行灯のもと、机に広げた巻紙の手紙、硯と筆、文鎮。字は読めない仮名ふうの線。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: eaf722fe132e762c86ff0082cb537c02fef8ae33c7145d3f40fd37b41531c794
+  lines: 動画の時刻 1:17 2:46 3:05 11:32 13:39 15:16 16:10 20:38
+TENSHU.jpg:
+  when: 6・41・46・105行（7は額の下地）＝天正9年正月（春）、18・19行＝天正6年元日（春）の安土城、20行は額の下地
+  seen: 金の広間から湖をながめる信長の後ろ姿（月代と髷、緑の肩衣）。腰の長い刀は消し、短い柄だけ残した。窓の外の木は枯れ色に直した。6・41行の南蛮笠と虎の皮は写っていない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 445356b728a597787e40d708b9b3d6e5deb1bfcd42f1145a87d2a0774292c0e5
+  lines: 動画の時刻 1:25 3:09 7:31
+TOKO.jpg:
+  when: 53・54行＝天正11年正月（春）の姫路、85行＝慶長元年正月（春）の秀吉の病の床、86行＝慶長3年8月（秋）の死の話、102行＝家光の夢（年の分からない話）、108行＝慶長6年元日（春）、家康の病
+  seen: 敷いた寝具と衣桁の衣、薬の器、障子、霧の竹。人なし。ガラスのほやの付いた洋風のランプは、ろうそくに描き直した。竹と霧は季節を決めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0c5c9620fc8237bfbec85329b0720958203b6c81a39f6716f83efb1ccd2ee062
+  lines: 動画の時刻 8:56 9:10 14:27 14:40 17:18 18:17
+TORA2.jpg:
+  when: 天正9年正月15日（早春）、安土の馬場と町の信長（48歳）。90・105行はその場面の思い返し
+  seen: 黒い南蛮笠、太い眉、赤い小袖に唐錦の袖なし、虎の皮、葦毛の馬、燃える青竹、見上げる町人（月代と髷）、青空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c07af940ecbb5a875a4db5d40e169214b3c8310f512414ca5fccad2bf33b5814
+  lines: 動画の時刻 0:42 0:56 6:43 6:50 7:21 15:20
+TORA4.jpg:
+  when: 天正9年正月15日（早春）、南蛮笠と描いた眉の信長（48歳）。結びの思い返しにも使う
+  seen: 黒い南蛮笠と赤いひも、太い眉、赤い小袖に唐錦、肩の虎の皮、燃える青竹、町人、青空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c10c2196067af407d9a5a57096879bbc0ba52cf7ef2a04778e8b21261c41b19c
+  lines: 動画の時刻 0:00 0:59 1:02 6:46 7:05 17:47 21:22 7:05
+TSUKUSHI.jpg:
+  when: 天正15年正月3日の朝、大坂城の座敷。商人の神屋宗湛（37歳・剃髪）を指す秀吉（51歳）
+  seen: 髷1つの細身の男（赤い袖なしと白い小袖）、剃髪の若い商人、黒い棚に釜と茶入、松の金の壁、障子、御簾
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5a04f4585ee3ad3e33a8f5ab47fd2cb6773d64b0355558059251285aa615e7e1
+  lines: 動画の時刻 1:07 1:10 10:24 10:36 10:54 11:19 21:30
+UMA.jpg:
+  when: 天正11年元日の夜、姫路へ向かう秀吉。天正15年正月2日、大坂へ急ぐ宗湛
+  seen: 笠の男が乗る馬の後ろ姿、松、茅葺きの家、枯れた田、夕焼けの空（8:55 の夜の場面は、動画で夜の色に落とした）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9d00f50f0ce3d759f8dce36fb0f89ec73ef053fa8dfa1d37126cb38b813971c7
+  lines: 動画の時刻 8:54 9:35
+UMAYA.jpg:
+  when: 天正10年元日（春）、厩の口で礼の銭を受け取る信長
+  seen: 厩の前で、肩衣の信長が、腰をかがめた武士から銭を手で受け取る。後ろに銭の束を持つ列。月代と髷、刀なし、草履。葉の無い木
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 04974954019f5ae9c7d0832eccf001ba53ce56426d80969f55e47331e246bc73
+  lines: 動画の時刻 7:56 7:56
+UTAI.jpg:
+  when: 正月2日の晩の謡い初め（天正8年の浜松城、天正15年の大坂城、慶長18年の駿府城）
+  seen: 肩衣の男が扇を前に置いて謡う、ろうそくの燭台、松の襖、月代と髷の客たち
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 310079d6de2a4ed2d7fb9c686e93837c0e6044602bd750a3c06d8c8590995601
+  lines: 動画の時刻 15:30 15:49 20:22
+YANE.jpg:
+  when: 15行＝永禄12年正月（春の初め）の京都、112行＝慶長8年元日（春）の雪の京都
+  seen: うっすら雪をかぶった瓦屋根の二階家、はしご、烏。人・電線・雨どいなし。瓦屋根の並びは江戸の町に近い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4ecf52667f8492c3554ccbcc7e69511a742359f5beabf2cfe3f30ee5adb89a94
+  lines: 動画の時刻 2:22 4:00 19:06
+YOMU.jpg:
+  when: 天正11年正月（春）の姫路、夕方の話し合いと、ほうびの書き付け
+  seen: 夜の座敷で巻紙を指で追う月代と髷の50歳前後の男。角行灯、和本の棚。1人だけで、書き役は写っていない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ac8b8ac6efa88d416c92c2aeeabcf2bc5d9c0ace27f670ab23f7dfc6fd99bc8d
+  lines: 動画の時刻 5:15 9:06 16:30
+YORU.jpg:
+  when: 1・131行＝慶長7年大晦日（冬）の夜から元日、53行＝天正11年元日（春）の夜の姫路、59行＝天正15年正月3日（春）の明け方前の大坂城の外、111行＝慶長8年元日（春）の夜中、122・124・125行は図と額の下地
+  seen: 星の夜、葉の落ちた木と枯れ草の水辺の道を、松明・騎馬・乗り物の列が進む遠景。雪は無い（雪は京都の公家の日記の話）。電柱・旗なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: be5b1bfb518e729915d4c2368c32b332b75135284543af42eb524271f77ef70e
+  lines: 動画の時刻 0:17
+YUKI.jpg:
+  when: 11・13・14・15行＝永禄12年正月（春の初め）、大雪の中を岐阜から京都へ。本文が大雪と書くので雪景色でよい
+  seen: 雪の山道を行く陣笠と鎧の列、荷を積んだ馬、騎馬、無地の旗。草鞋。14行は荷馬の寄り。10騎より人が多い
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f17bffee2fa5b0ac533570582f1a0f7bcfa179129a03dd6b4796eb29b5c89cbe
+  lines: 動画の時刻 1:42 2:03 2:15
+YUKI2.jpg:
+  when: 14行＝永禄12年正月（春の初め）の大雪の道
+  seen: 雪の谷を、笠と藁の深沓の男たちが木の鋤とほうきで分け、後ろに荷馬の列。言い争う場面ではない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 64d7976e29e79996ee67730d4f68990e8bcefcdecbebe4d81cec8c41ff20c4c4
+  lines: 動画の時刻 2:10 3:50
+YUKIMICHI.jpg:
+  when: 慶長7年大晦日の夜から慶長8年元日の未明（正月の深夜。今の暦で2月、雪の降る冬の寒さ）、大坂へ急ぐ大名の一行。122・131行はその大晦日を思い返す文
+  seen: 雪の夜道、蓑と笠で馬に乗る武士、笠と松明の供5人、枯れ木、灯のともる屋敷、湖のような水面
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 01e9b863f2d3a28bdde839f96fed029407e818017b934b904b8cabe746331806
+  lines: 動画の時刻 0:15 18:54 20:43 22:14
+ZASHIKI.jpg:
+  when: 7・62・64・127行＝天正15年正月3日（春）の大坂城の座敷の想像
+  seen: 障子の座敷に正座する月代と髷の武士たちと、手をつく剃髪の男、奥に若い剃髪の男。右前、刀なし。手前の男は70歳近くに見え、数え37歳の宗湛には老けている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c0fcb4f032b042fa11e458744532d4aea7a18ffa49dcdbd55e062c48e4d64552
+  lines: 動画の時刻 12:57
+paintings/hanbei_araki_yoshiiku.jpg:
+  when: 天正6年10月（冬）に背いた荒木村重の姿
+  seen: 落合芳幾の1867年の錦絵。烏帽子と紺の衣の村重、刀の先の饅頭。紅葉は衝立と敷物の模様。版の字だけ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 62146ea6ae68b42b0436b29bad94f74beabdb0e9814d867efb8205996ef5cdca
+  lines: 動画の時刻 3:17
+paintings/ieyasu_portrait_toshodaigongen.jpg:
+  when: 109行＝慶長7年3月（春）に大坂へ行く家康、130行＝元和2年4月17日（夏）に世を去った家康
+  seen: 黒い束帯で笏を持つ家康の座像（伝狩野探幽、17世紀）。葵の紋の幕。季節の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3b6253770ed7fc0667d7432fe7655747458f61bfbe71952a254db0f2593dcbd8
+  lines: 動画の時刻 18:27
+paintings/sanada_tokugawa_hidetada_portrait.jpg:
+  when: 124行＝慶長19年元日（春）、128行＝元和2年元日（春）の秀忠
+  seen: 茶色の紙に線で描いた、束帯と冠の秀忠の像。傷みは原本のもの
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8839af68f2852269967e0ff3899ddfec49331a6f37c348befb32b720ada98ef9
+  lines: 動画の時刻 21:00 21:45
+paintings/ieyasu_ishida_mitsunari_portrait.jpg:
+  when: 天正15年正月2日・3日（春）、宗湛を迎え膳を運ぶ三成
+  seen: 紫の肩衣に扇を持つ三成の肖像。月代と髷。江戸時代の絵
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 157226444811cd5fa80ed5380409108cde9083cfcc4dac146a5b9838e198f3cf
+  lines: 動画の時刻 9:55
+paintings/nene_portrait_ectype_bust.jpg:
+  when: 79行＝おねへの日付の無い手紙
+  seen: 白い頭巾に数珠を持つ、尼になったあとの高台院の肖像の模写。手紙のころの姿ではない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ef31cfe063a62ea708283627e9cfecc2e4f3c17132a0aa8ca554b9a39d276ee5
+  lines: 動画の時刻 13:25
+paintings/ieyasu_honda_tadakatsu_portrait.jpg:
+  when: 天正8年正月2日（春）、取り次ぎの本多忠勝
+  seen: 鹿の角の兜と黒い鎧、数珠をかけて床几に座る忠勝の肖像。宴の姿ではない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: aa82f8de393898cfbfff2a9cf393a07a27b9954630f98c8a4eb6a8c79c50367d
+  lines: 動画の時刻 15:36
+paintings/shogatsu_ietada_1592.jpg:
+  when: 天正20年正月2日（春）を書く『家忠日記』の頁
+  seen: 1897年の刊本のくずし字の頁、天正廿年壬辰正月大。赤枠はうたひ初出・きる物ぬき・あふきなけの行
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 47c5cbd1eb17131678a5bbccd014c7b04f4d354a6036fadd7560e9805dc942e8
+  lines: 動画の時刻 16:37
+paintings/shogatsu_hiroi_letter.jpg:
+  when: 慶長元年正月2日（春）のお拾への手紙の頁
+  seen: 『豊太閤真蹟集』の活字の頁。赤枠はやがて参り候ての行。色見本は切ってある
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6ae829938e672ffa769691daf145022fcb7ee97f4f6670b5b3fe88182902a7d3
+  lines: 動画の時刻 14:13
+paintings/shogatsu_shinchoko_1581.jpg:
+  when: 天正9年正月15日（春）を書く『信長公記』の頁
+  seen: 1921年の活字本の見開き。赤枠の行に黒き南蛮笠
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fd0b853c6db3ba6f0b47e1efdc5dc80a3732c390213a56c56c8e46c4e9bf6135
+  lines: 動画の時刻 6:56
+paintings/shogatsu_sotan_1587.jpg:
+  when: 天正15年正月3日（春）を書く『宗湛日記』の頁
+  seen: 1927年の活字本の頁。赤枠に筑紫の坊主一人に能みせよ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4335987d3591f91b5f371eb7e78d721a33c808b9c015376193411705f3f76f9c
+  lines: 動画の時刻 10:28
+paintings/shogatsu_tamonin_1581.jpg:
+  when: 天正9年正月（春）のうわさを書く『多聞院日記』の頁
+  seen: 1939年の活字本の見開き。赤枠は「増は減の基」の行
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d244f10d27d089271be9c14697de8c2869d0b7de8ea1eb1850e38e893cb1ccb3
+  lines: 動画の時刻 7:25
+paintings/shogatsu_todaiki_1603.jpg:
+  when: 慶長7年大晦日（冬）の命令と慶長8年元日を書く『当代記』の頁
+  seen: 1911年の活字本の頁。赤枠は元日は先秀頼公への行
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 547463c5d6e9b5740b57c1b4624163b4a01007ebe2668c3df38b48cce87308ed
+  lines: 動画の時刻 18:46
+paintings/azuchi_eitoku_hinoki.jpg:
+  when: 天正6年元日（春）、永徳の絵のある御殿の話
+  seen: 金地に檜の大木の屏風（伝狩野永徳）。安土城の絵そのものではなく、同じ絵師の作とされるもの
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7b5a55ffc600148fa42a5efa8c71b6202724af8a1ba1be7db733cbab43a63af8
+  lines: 動画の時刻 2:58
+paintings/hidenaga_rikyu_tohaku.jpg:
+  when: 天正15年正月3日（春）、宗湛が会った利休
+  seen: 黒い頭巾と黒い衣で扇を持つ利休の座像（1595年）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5d25b849cddc898bab6d773a99f7e9fa9ba88ef3523c45fe7b4b7694703b7a91
+  lines: 動画の時刻 10:00
+paintings/hidenaga_tsutsui_junkei.jpg:
+  when: 天正8年の暮れ（冬）に安土へ行った筒井順慶
+  seen: 頭を剃り、黒い衣の襟を立て、帯のような袈裟をかけた順慶の肖像。出典の札あり
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: edafbf2fa36b1f8828d3940fde069d20f43fcaedc8aa4ede8bdf8593a60594bd
+  lines: 動画の時刻 4:27
+paintings/hideyoshi_hideyori_1914copy.jpg:
+  when: 81行＝文禄2年8月（秋）に生まれた子、109行＝慶長7年3月（春）の相手、秀頼
+  seen: 白い衣に冠の、大人になった秀頼の肖像の模写。81行は生まれた年の話なので「のちの豊臣秀頼」の所に出す
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6374633064dd148535dd4eb880841210f0e1f31de2160b5a1a43b43d9bf50bc2
+  lines: 動画の時刻 13:46 18:37
+paintings/hideyoshi_nagoya_castle_screen.jpg:
+  when: 71・74行＝文禄2年正月（春）の肥前名護屋
+  seen: 名護屋城と城下、港の舟を描いた屏風の下絵
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 03c73eb5cca4379814fefa2e4d94bf2fae8d3558f5128f9c1baef4bd001b314b
+  lines: 動画の時刻 11:59 12:32
+paintings/hideyoshi_portrait_seisho_1599.jpg:
+  when: 61行＝天正15年正月3日（春）、76行＝文禄2年正月（春）の秀吉
+  seen: 唐冠と白い衣で笏を持つ秀吉の座像（1599年）。上は帳、下は敷物
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8a12b79274acbe177f555991b6f018bdeb69e3c7ef4e78559f1ffaf38369f2f6
+  lines: 動画の時刻 1:04 8:08
+paintings/ieyasu_edo_zu_byobu_castle_detail.jpg:
+  when: 96行＝天正19年の暮れ（冬）の江戸城、126行＝時期の無い問い、128行＝元和2年元日（春）の江戸城
+  seen: 金地に江戸城の天守・堀・石垣・行列の屏風（17世紀）。96行の1591年には天守が無い。札に「のちの時代の江戸城」と出す
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d593f8638fe42ddf8be024d553556dcf454043fbe4bb2c5a0e52e9aa0d2a46e2
+  lines: 動画の時刻 16:49 21:17 21:41
+paintings/nene_rakuchu_funaki_1.jpg:
+  when: 天正14年正月16日（春）の京都の御所の話。屏風は17世紀初めの京都
+  seen: 金雲の間に京都の町と大勢の人、大仏殿や五条の橋のあたり。御所の茶の場面ではない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ac302222366d583e417c5b656f26b66bb354442b41503d134e76b2a22c994ef3
+  lines: 動画の時刻 9:18
+paintings/nobunaga_portrait_chokoji.jpg:
+  when: 天正7年正月（春）、嘉隆に帰れと言う信長
+  seen: 緑の肩衣に白い小袖の信長の肖像（1583年）。月代と髷。出典の札あり
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b3925f56d424f097c496ce6ca09d5b3a5977a74cf9757694df7039096cea58fd
+  lines: 動画の時刻 3:38
+paintings/shingen_takatenjin_zue.jpg:
+  when: 天正9年元日（春）に囲まれていた高天神城の場所
+  seen: 山と曲輪を描いた江戸時代の図。くずし字の書き込みは図のもの
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: dd2e7e33f1eb3dd5b0c3da2c4e24f3b36cb5751fab684d08f3de99f346a79e21
+  lines: 動画の時刻 6:05
+paintings/shogatsu_kuki.jpg:
+  when: 天正7年正月5日（春）に安土へ来た九鬼嘉隆
+  seen: 黒い束帯の九鬼嘉隆の肖像。上に賛。出典の札あり
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a35d6d8f29196fbedd7760bfe481dec056deab3990ad777ac30c0628149ef58f
+  lines: 動画の時刻 3:32
+paintings/shogatsu_kuki_fleet.jpg:
+  when: 22行＝天正7年正月（春）の話で、九鬼の水軍を見せる。絵は1593年の船団を描いた後の時代のもの
+  seen: 日の丸の旗を立てた大船と、囲む軍船の列。年が違うことは出典の札に書いてある
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f011e64db320604999c7c91040f72a18ae1a3f333c09f02734c2d446b97563b0
+  lines: 動画の時刻 3:36
+paintings/shogatsu_noh_kogyo.jpg:
+  when: 75・77・80・127行＝文禄2年正月（春）からの秀吉の能
+  seen: 月岡耕漁の1910年ごろの能の絵。熊手を持つ老人の役と女の役（高砂と見られる）。秀吉ではなく、能の姿を見せるため
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e6b48fb795fb244ad2ea46b3e35116d056eb1f1e2931eaaa4a8f815012119c3a
+  lines: 動画の時刻 13:13
+paintings/shogatsu_onagare_1897.jpg:
+  when: 天正15年正月3日（春）、板を奪い合う大名の代わり。絵は江戸城の正月の儀式
+  seen: 楊洲周延の1897年の錦絵。裃の武士が集まって酒や肴を受ける。札の奪い合いではない（→新 FUDA で替える）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 9c5c46e8bc8e1215ced4324104fb6cb3de99723c59aeb0e18a655a3d338fcd53
+  lines: 動画の時刻 11:04
+paintings/shogatsu_senge_1897.jpg:
+  when: 慶長8年2月12日（春）、家康が将軍になる。絵は江戸時代の江戸城の将軍宣下
+  seen: 楊洲周延の1897年の錦絵。黒い束帯と冠の公家と武家が広間に並ぶ。家康の宣下は伏見城なので、その場の絵ではない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 54e64ac7ebf106ded44a6e338d7febb56a05cb762e678ea85abf376398334e72
+  lines: 動画の時刻 19:47
+paintings/shogatsu_tadanaga.jpg:
+  when: 慶長19年正月5日（春）に能を演じた国松、のちの忠長
+  seen: 黒い束帯の大人の忠長の肖像。9歳の姿ではなく、語りの「のちの徳川忠長」に合わせる
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e354b9394354da7b2a7f85bb8e4f502a43334c0e318ff40308ae94c4090a088a
+  lines: 動画の時刻 21:10
+paintings/shogatsu_taikoki_noh.jpg:
+  when: 文禄2年正月（春）から50日ほどの稽古を書く『太閤記』の頁
+  seen: 1646年の版本のくずし字の見開き。原本の版の字だけ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a1beeb44b7ef27651f93920cc9201d6385627b39f1454bf6bd53b1c622c90e01
+  lines: 動画の時刻 8:49 12:49
+paintings/shogatsu_tojo_gebaB_1897.jpg:
+  when: 131行＝慶長8年元日（春）からの年始のあいさつが、将軍家の儀式になった話
+  seen: 元日の登城の供の列（錦絵の真ん中）。裃と脇差・刀、草履。屋外なので刀でよい
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 037ef65b5652e3624e3c08cda9489f50842c2326d799a50fa6135376cda46bf4
+  lines: 動画の時刻 22:22
+paintings/shogatsu_tojo_geba_1897.jpg:
+  when: 慶長19年元日（春）、江戸城へあいさつに行く大名
+  seen: 楊洲周延の1897年の錦絵。元日の下馬所に並ぶ大名の供、挟箱、槍、駕籠、櫓。江戸時代のもっと後の城の姿
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 82ad922a1c91a44d54d38a624e072601d0bf1d81d16f58f92b162050e1b63b3c
+  lines: 動画の時刻 20:48
+paintings/shogatsu_tojo_genkanB_1897.jpg:
+  when: 元和2年元日（春）に定めた年始の儀式
+  seen: 門松の前に並ぶ烏帽子・素襖・裃の大名たち（錦絵の左半分）。顔は切れていない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ad2da9f1aa193d0f028880c2f1ba42bfe82df020f8daf780f481498cf65ab047
+  lines: 動画の時刻 21:52
+paintings/shogatsu_tojo_genkan_1897.jpg:
+  when: 慶長19年元日・2日（春）の江戸城のあいさつ
+  seen: 同じ続き物。門松の立つ玄関前の烏帽子と裃の大名たち。草履
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: af4dfc1f774206b66e97d69a720da2a5ea4035ded7fd11aa82213ac817884a71
+  lines: 動画の時刻 20:52
+paintings/shogatsu_tsuru_1897.jpg:
+  when: 39行＝天正9年正月2日（春）に配った鷹狩りの鶴、73行＝文禄元年の暮れ（冬）に送った鶴
+  seen: 楊洲周延の1897年の錦絵。冬枯れの水辺で鶴を押さえる男と走る男。江戸時代の鷹狩りの絵
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b827307869d8db9f02cce3ddabf44c9949dad3389b6b68f460829fe97d9cac74
+  lines: 動画の時刻 6:19 12:27 14:08
+paintings/shogatsu_umazoroe_1897.jpg:
+  when: 天正9年正月23日（春）の馬揃えの触れの話
+  seen: 楊洲周延の1897年の錦絵。鎧の騎馬と陣笠の供、松。江戸時代の馬揃えの絵で、京都の馬揃えそのものではない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 47c810627133a18b3f5fee6415a34d59bb94441cdb6880cbefd3ddfe63301e92
+  lines: 動画の時刻 7:02 7:48
+paintings/shogatsu_utaizome3_1897.jpg:
+  when: 99行＝のちの江戸城の正月（春）の謡い初め
+  seen: 楊洲周延の1897年の三枚続き。舞う大夫、宙に舞う肩衣、上段の将軍、裃の武士
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e030e16ef6a85aec69fd744456e909aba83f02b3976943e44178a9c4a7bc035a
+  lines: 動画の時刻 15:39 16:57
+paintings/shogatsu_utaizomeA_1897.jpg:
+  when: 8・95行＝家康の城の正月（春）の謡い初め、92行＝室町将軍家の正月（春）、100・103行＝江戸城の謡い初め（春）、120行＝慶長18年正月2日（春）
+  seen: 楊洲周延の1897年の錦絵。烏帽子の観世大夫、宙に舞う肩衣、大ろうそく、裃の武士。脇差だけ。江戸時代の江戸城の想像だと札に出す
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5010b838169e455814776b9b204805ecdf446458bfe3cd0002b125eb87f97f31
+  lines: 動画の時刻 1:14 15:42 17:25
+paintings/shogatsu_utaizomeB_1897.jpg:
+  when: 100・103行＝江戸城の正月（春）の謡い初め。103行は家光の話
+  seen: 同じ錦絵の上段。金地に松の前の将軍と太刀持ち、州浜の飾り、大ろうそく。左の詞書きは絵のもの
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 20656f794eb718116d340c7f433fd7c8c3db5fd4b192004b1a628f6012b7ad22
+  lines: 動画の時刻 16:05 16:53 17:29
+paintings/toshiie_osaka_zu_crop.jpg:
+  when: 天正15年正月2日（春）に知らされた大坂城の茶会。屏風は1607〜1615年ごろの大坂
+  seen: 金雲の間に黒い板の天守と櫓、橋、人々。桜が咲く春の景色で、正月2日より少し先の季節
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 01c444bba4f7f224c2158621064f81d91ca2ed4e3f223a012b5a1470591291e0
+  lines: 動画の時刻 9:38

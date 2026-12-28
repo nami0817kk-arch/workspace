@@ -1,0 +1,105 @@
+# 物語完結型ショート 江戸の大晦日 s3（2026-12-27）。本編 scripts/omisoka-story.yaml（12/31 12:00 公開、https://youtu.be/qigjJ_ee2Rk）の第5章（北斎の合戦）から。2027-01-01 13:30 に予約。
+# 形式は goemon_kamayude_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（omisoka_facts_20261227.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/omisoka-story.images.yaml で ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/omisoka/short/）、
+#   実在の絵は縦の額の板（assets/paintings/omisoka_vboard_*.jpg）。新しい AI 絵は作らない。
+# 作り話の区別：『竈将軍勘略之巻』は「作り話」と言う。刊行は寛政12年と13年で割れるので「1800年ごろ」。
+# 理解テスト：①葛飾北斎の描いた、借金取りの軍勢とぜいたくな一家 ②1800年ごろに出た本の中 ③一家の味方が打って出て、最後はお金をすっかり払う ④神が現れて、戦は五分五分、と言い聞かせる
+# 最後の問いの答え（奉行所の構え）は本編 第4章。ここでは言わない。
+title: 葛飾北斎｜借金取りの軍勢
+yt_title: 葛飾北斎が描いた合戦は、借金取りの軍勢が城を攻め落とす話だった　竈将軍勘略之巻と、弓張提灯
+description: |-
+  葛飾北斎は、借金取りの軍勢に、城を攻め落とさせました。1800年ごろに出た作り話の本、『竈将軍勘略之巻』です。文も絵も、北斎が自分でかきました。
+
+  ぜいたくをした一家に、掛取り（つけの代金を集める人）の軍勢が攻めて来て、城は一度落ちます。軍勢は弓張提灯を選び出し、口先をそろえて攻めかかりますが、一家の味方に倒され、世の明けるのを待って引き上げました。最後は一家がすっかり払い、神が現れて、戦は五分五分、と言い聞かせます。
+
+  出どころ：『黄表紙十種』（1927年）の「竈将軍勘略之巻」、『葛飾北斎』（1930年）、『北斎改名考』（1922年）。
+
+  本編では、江戸の大晦日は、なぜ借金取りとの勝負だったのかを、日記や奉行所の記録、川柳から確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#葛飾北斎', '#江戸時代', '#黄表紙', '#大晦日', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/omisoka
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: omisoka_story_s3
+header:
+  tag: 葛飾北斎『竈将軍勘略之巻』
+  title: 借金取りの、《軍勢》
+now:
+- {at: 葛飾北斎は, text: 北斎の　作り話, point: 0}
+- {at: ぜいたくを, text: 軍勢が　来る, point: 0}
+- {at: 城は一度, text: 城が　落ちる, point: 1}
+- {at: ところが一家, text: 味方の　反撃, point: 2}
+- {at: 最後は, text: 仲直り, point: 3}
+- {at: では本物, text: 本物の　江戸, point: 3}
+timeline:
+- {label: "攻める"}
+- {label: "落城"}
+- {label: "反撃"}
+- {label: "仲直り"}
+shots:
+  RAL: {kind: real, image: paintings/omisoka_vboard_rakujoL.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 鎧の大将と提灯（落城の頁）}
+  RAR: {kind: real, image: paintings/omisoka_vboard_rakujoR.jpg, focus: [0.5, 0.5], move: left, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 川へ落ちる人々（落城の頁）}
+  YOM: {kind: ai, file: omisoka/short/YOMU.jpg, focus: [0.55, 0.0], move: in, text_y: 0.8, must: 江戸の絵本をめくる手（想像図）}
+  CHR: {kind: real, image: paintings/omisoka_vboard_chochinR.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 弓張提灯の軍勢}
+  CHL: {kind: real, image: paintings/omisoka_vboard_chochinL.jpg, focus: [0.5, 0.5], move: right, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 店の前へ押し寄せる提灯}
+  TAL: {kind: real, image: paintings/omisoka_vboard_tatakaiL.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 棒を振り上げる男と、倒れる借金取り}
+  TAR: {kind: real, image: paintings/omisoka_vboard_tatakaiR.jpg, focus: [0.5, 0.5], move: left, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 組み合う鎧の男}
+  KOS: {kind: real, image: paintings/omisoka_vboard_kosan.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 重なって倒れ、手を上げる借金取り}
+  KOJ: {kind: real, image: paintings/omisoka_vboard_kojin.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　葛飾北斎『竈将軍勘略之巻』（1927年の複製、国立国会図書館）, must: 光を放つ神と、座る男女}
+  GAT: {kind: ai, file: omisoka/short/GATE.jpg, focus: [0.3, 0.0], move: in, text_y: 0.71, must: 江戸の奉行所（想像図）}
+lines:
+  # fact: omisoka-29, omisoka-30
+- 語り: "葛飾北斎は、借金取りの《軍勢》に、城を、攻め落とさせた。｜つけの取り立てを、合戦にした、作り話だ。"
+  shots: [RAL, RAR]
+  tone: 強調
+  pause: 0.15
+  # fact: omisoka-29
+- 語り: "本の名は、竈将軍勘略之巻。1800年ごろに出た。北斎が、文も、絵も、自分でかいた。"
+  shot: YOM
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-30
+- 語り: "ぜいたくをして、お金を、湯水のように使った一家。そこへ、つけの代金を集める、掛け取りの軍勢が、攻めて来る。"
+  shot: CHL
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-30
+- 語り: "城は、一度、落ちた。軍勢は、さらに、《弓張提灯》を選び出し、口先をそろえて、攻めかかる。"
+  shot: CHR
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-31
+- 語り: "ところが、一家の味方が、打って出る。借金取りは、さんざんに、倒された。"
+  shot: TAL
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-31
+- 語り: "その手並みに恐れ、世の明けるのを待って、それぞれ、引き上げていく。"
+  shot: TAR
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-32
+- 語り: "最後は、一家が、代金を、すっかり払う。すると、借金取りの軍勢は、《降参》した。"
+  shot: KOS
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-32
+- 語り: "そこへ、光り輝く、神が現れる。戦は、五分五分。あとの恨みは、あるまじ。"
+  shot: KOJ
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-34
+- 語り: "では、本物の江戸で、払わない客を、《奉行所》に、訴えたら、どうなったのか。"
+  shot: GAT
+  tone: 疑問
+  pause: 0.15
