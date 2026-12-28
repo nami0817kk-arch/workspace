@@ -6,6 +6,7 @@ import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/rally.dart';
 
 import 'opponents.dart';
+import 'readers.dart';
 
 /// 決着まで交互に打ち、決めた側と得点が合っているか。
 void sound(List<Stroke> s, bool won) {
@@ -51,25 +52,24 @@ void main() {
   test('ふつうの1点は必ずサーブから始まり、打つ側は得点の合計で左右が替わる', () {
     final rng = Random(5);
     for (var n = 0; n < 3000; n++) {
-      final won = rng.nextBool(), server = rng.nextBool(), s = pointOf(won, server, rng);
+      final won = rng.nextBool(), server = rng.nextBool(), s = pointOf(won, server, rng, length: n % 7);
       sound(s, won);
       expect((s.first.serve, s.first.mine), (true, server));
       expect(s.length, lessThan(8));
+      expect(pointOf(server, server, rng, ace: true).single.end, End.into);
+      expect(pointOf(!server, server, rng, fault: true).every((e) => e.serve && e.mine == server), isTrue);
     }
     for (var seed = 0; seed < 200; seed++) {
       final m = TennisMatch(heroes.first, opponents.first, random: Random(seed));
       while (m.winner == null) {
-        final before = (m.myPoints, m.foePoints), p = m.drawPoint();
+        if (m.bench) m.sit(best(m));
+        final before = (m.myPoints, m.foePoints), p = m.drawPoint() ?? m.drawKey(go: m.moment!.shot != null);
+        sound(p.strokes, p.won);
         expect((m.myPoints, m.foePoints), before, reason: '決着まで得点は動かない');
-        if (p == null) {
-          m.choose(m.moment!.choices.first);
-          continue;
-        }
         expect((p.server, p.advantage), (m.server, (before.$1 + before.$2).isOdd));
-        m.settlePoint(p);
+        m.settle(p);
       }
       expect(m.sets.length, inInclusiveRange(2, 3));
-      expect(m.decisions.length, inInclusiveRange(2, 6));
     }
   });
 }

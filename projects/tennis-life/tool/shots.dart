@@ -404,13 +404,29 @@ void main() {
         ));
         await tester.pump(const Duration(milliseconds: 1200));
         await snap('${name}0');
-        if (m.moment == null) await press(find.byType(SideButton));
+        await press(find.byType(NextButton));
+        for (var i = 0; i < 9; i++) {
+          await tester.pump(const Duration(milliseconds: 420));
+        }
         await snap('${name}1');
-        await press(find.byType(NextButton));
-        await snap('${name}2');
-        await press(find.byType(NextButton));
+        final skip = find.text(tr('次の決めどころへ', 'To the next decision')), stay = find.text(tr('このままいく', 'Stay the course'));
+        var asked = false, benched = false;
         while (m.winner == null) {
-          m.playOut();
+          if (stay.evaluate().isNotEmpty) {
+            if (!asked) await snap('${name}2');
+            await press(stay);
+            if (!asked) await snap('${name}3');
+            asked = true;
+            await press(find.byType(NextButton));
+          } else if (skip.evaluate().isNotEmpty) {
+            await press(skip);
+          } else {
+            if (!benched && m.myGames + m.foeGames > 5) {
+              await snap('${name}4');
+              benched = true;
+            }
+            await press(find.byType(NextButton));
+          }
         }
         await tester.pump(const Duration(seconds: 1));
         await tester.pump(const Duration(seconds: 1));

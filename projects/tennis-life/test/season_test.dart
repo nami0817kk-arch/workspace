@@ -3,16 +3,13 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
-import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/season.dart';
-import 'package:tennis_life/l10n.dart';
+import 'package:tennis_life/game/tactic.dart';
+
+import 'readers.dart';
+export 'readers.dart';
 
 typedef Plan = (Practice, Event?, Effort) Function(Season);
-
-Choice best(Moment m) => m.choices.reduce((a, b) => a.percent >= b.percent ? a : b);
-
-/// 適当な選択。場面ごとに決まった1つ。
-Choice loose(Moment m) => m.choices[(m.scene.text.ja.length + m.title.ja.length) % m.choices.length];
 
 /// オフを過ごす。[want] があれば、札に出ている限りそれを選ぶ。
 void winter(Season s, int seed, [Off? want]) {
@@ -21,7 +18,7 @@ void winter(Season s, int seed, [Off? want]) {
 }
 
 /// 自分で戦った試合の数を返す。
-int playYear(Season s, Plan plan, Choice Function(Moment) pick, {bool say = true, Care care = Care.guard}) {
+int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Care.guard}) {
   var matches = 0, guard = 0;
   while (!s.finished) {
     expect(guard++ < 300, isTrue, reason: '1年が終わらない');
@@ -31,9 +28,7 @@ int playYear(Season s, Plan plan, Choice Function(Moment) pick, {bool say = true
         s.leave();
       } else {
         final m = s.newMatch();
-        while (m.winner == null) {
-          m.moment == null ? m.playGame() : m.choose(pick(m.moment!));
-        }
+        playBy(m, pick);
         matches++;
         s.play(m);
       }
@@ -86,9 +81,9 @@ Effort paceOf(Season s) => s.junior
 
 (Practice, Event?, Effort) always(Season s, Practice p, [Effort e = Effort.normal]) => (p, pickEvent(s), e);
 
-final ways = <String, (Plan, Choice Function(Moment))>{
+final ways = <String, (Plan, Reader)>{
   '考えて選ぶ': (careful, best),
-  '打ち方だけ適当': (careful, loose),
+  '作戦だけ適当': (careful, loose),
   '休むだけ': ((s) => always(s, Practice.rest), best),
   '備えるだけ': ((s) => always(s, Practice.prepare), best),
   '課題を無視': ((s) => (s.fatigue > 45 ? Practice.rest : growth(s), pickEvent(s), Effort.normal), best),
@@ -159,8 +154,8 @@ void main() {
     // ignore: avoid_print
     print('順位のならし ${level.map((k, v) => MapEntry(k, v.round()))}');
     // 打ち方の良し悪しは、1年目の順位では0.7%しか違わず、偶然に埋もれる（9600年で確かめた）。勝率で比べる
-    expect(rate['考えて選ぶ'], greaterThan(rate['打ち方だけ適当']!), reason: '打ち方を考えても勝てない');
-    for (final other in ways.keys.where((k) => k != '考えて選ぶ' && k != '打ち方だけ適当')) {
+    expect(rate['考えて選ぶ'], greaterThan(rate['作戦だけ適当']!), reason: '打ち方を考えても勝てない');
+    for (final other in ways.keys.where((k) => k != '考えて選ぶ' && k != '作戦だけ適当')) {
       expect(level['考えて選ぶ'], lessThan(level[other]!), reason: '「$other」が一番良い手になっている');
     }
   });
@@ -257,7 +252,7 @@ void main() {
     expect(() => s.plan(Practice.flaw, null), throwsStateError);
   });
 
-  test('練習を重ねるとできることが増え、勝負どころで選べる。コーチで枝分かれする', () {
+  test('練習を重ねるとできることが増え、コーチで枝分かれする', () {
     Set<Skill> learn(Coach c) {
       final s = Season(heroes.first, coach: c, random: Random(1));
       while (s.skills.length < 2) {
@@ -271,24 +266,6 @@ void main() {
 
     expect(learn(Coach.dante), {Skill.forehandBold, Skill.forehandBold2});
     expect(learn(Coach.mira), {Skill.forehandClever, Skill.forehandClever2});
-    var used = 0;
-    for (var i = 0; i < 200; i++) {
-      final m = TennisMatch(heroes.first, Season(heroes.first).roster.rival(0).on(Surface.hard, const Say('', ''), 0), random: Random(i), skills: {Skill.forehandBold});
-      while (m.winner == null) {
-        for (final c in m.moment?.choices ?? const <Choice>[]) {
-          if (c.skill == null) continue;
-          used++;
-          expect((c.shot, '${c.label}'), (Shot.line, '${Skill.forehandBold.label}'));
-        }
-        m.moment == null ? m.playGame() : m.choose(m.moment!.choices.last);
-      }
-    }
-    expect(used, greaterThan(60));
-    for (final k in Skill.values) {
-      for (final i in k.scenes) {
-        expect(scenes[i].options, contains(k.shot), reason: k.name);
-      }
-    }
   });
 
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
@@ -647,9 +624,13 @@ void main() {
   });
 
   test('癖はどれも、勝負どころの打ち方で突ける', () {
-    final offered = {for (final s in scenes) ...s.options};
+    final all = [
+      for (final s in Scheme.values)
+        for (final a in Target.values)
+          for (final n in [0, 1, 2]) Tactic(scheme: s, aim: a, serve: n, ret: n),
+    ];
     for (final h in Habit.values) {
-      expect(h.shots.intersection(offered), isNotEmpty);
+      expect(all.where((t) => t.hits(h, serving: true) || t.hits(h, serving: false)).length, inInclusiveRange(1, all.length ~/ 2));
     }
   });
 }

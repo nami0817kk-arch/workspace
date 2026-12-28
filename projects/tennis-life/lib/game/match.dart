@@ -3,6 +3,7 @@ import 'dart:math';
 import '../l10n.dart';
 import 'data.dart';
 import 'rally.dart';
+import 'tactic.dart';
 
 enum Side {
   me,
@@ -27,59 +28,35 @@ enum Odds {
           : bad;
 }
 
-class Choice {
-  Choice(this.shot, this.percent, {double? real, this.habit, this.hidden = false, this.read = false, this.special = false, this.skill})
-      : real = real ?? percent;
-  final Shot shot;
-
-  /// 見えている成功率と、まだ見抜いていない癖まで入れた本当の成功率。
-  final double percent, real;
-
-  /// この打ち方で突ける癖。[hidden] ならまだ見抜いていない。
-  final Habit? habit;
-  final bool hidden;
-
-  /// 同じ打ち方を続けて、相手に読まれている。
-  final bool read;
-  final bool special;
-
-  /// 練習でできるようになった打ち方なら入る。
-  final Skill? skill;
-  Say get label => skill?.label ?? shot.label;
-  Odds get odds => Odds.of(percent);
-}
-
-class Moment {
-  Moment(this.title, this.scene, this.choices);
-  final Say title;
-  final Scene scene;
-  final List<Choice> choices;
-}
-
-class Decision {
-  Decision(this.title, this.scene, this.choice, this.won, this.score, this.rally);
-  final Say title;
-  final Scene scene;
-  final Choice choice;
-  final bool won;
-
-  /// 決着までの打ち合い。1打ずつ見せる。
-  final List<Stroke> rally;
-
-  /// 選んだときのスコア。
-  final String score;
-}
-
-/// 勝負どころの合間に見せる、ふつうの1点。
+/// 1点。勝敗は引いた時点で決まっていて、見せ終わってから [TennisMatch.settle] で得点に入れる。
 class Point {
-  const Point(this.server, this.advantage, this.won, this.strokes);
+  const Point(this.server, this.advantage, this.won, this.why, this.text, this.strokes, {this.habit, this.key = false, this.went = false});
   final Side server;
   final bool advantage, won;
+  final Why why;
+
+  /// 何がこの点を分けたか。
+  final Say text;
   final List<Stroke> strokes;
+
+  /// 突いた癖。
+  final Habit? habit;
+
+  /// 大事な1点か。勝負をかけたか。
+  final bool key, went;
 }
 
-/// 3セットの試合1つ。[playGame] を繰り返し呼ぶと、1ゲームずつ進む。
-/// 勝負どころで止まったら [moment] が入り、[choose] するまで進まない。
+/// 大事な1点の前。勝負をかけるか、このままいくか、手を替えるかを選ぶ。
+class Moment {
+  const Moment(this.title, this.shot);
+  final Say title;
+
+  /// 勝負をかけるときの決め技。使い切っていれば null。
+  final Shot? shot;
+}
+
+/// 3セットの試合1つ。ラリーは操作せず、相手を読んで [my] の作戦を替える。
+/// [drawPoint] と [settle] を繰り返すと1点ずつ進み、ベンチ（[bench]）と大事な1点（[moment]）で止まる。
 class TennisMatch {
   TennisMatch(
     this.hero,
@@ -103,6 +80,9 @@ class TennisMatch {
         _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
     if (trait == Trait.home) momentum = 1;
+    foePlan = _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values);
+    foeStand = opponent.habits.contains(Habit.standsBack) ? 0 : _rng.nextInt(3);
+    rumor = _rng.nextInt(3) == 0 ? opponent.weak.other : opponent.weak;
   }
 
   final Trait? trait;
@@ -139,21 +119,59 @@ class TennisMatch {
 
   /// 勢い。正なら自分。1点ごとに薄れる。
   double momentum = 0;
-  Moment? moment;
   Side? winner;
-  final List<Decision> decisions = [];
   Say lastCall = const Say('試合開始。', 'Match begins.');
 
-  final Map<Shot, int> _used = {};
-  final Set<Scene> _seen = {};
-  bool _specialLeft = true;
-  int _gamesSinceMoment = 2, _momentsInSet = 0;
-  int _lostInRow = 0;
+  /// いまの作戦。次の1点から効く。
+  Tactic my = const Tactic();
+
+  /// ベンチにいるか。[sit] で作戦を決めるまで進まない。
+  bool bench = true;
+  Moment? moment;
+
+  /// 勝負をかけられる残りの回数。
+  int goLeft = 2;
+
+  /// 相手の組み立てとリターンの位置（0 後ろ〜2 前）。
+  late Scheme foePlan;
+  late int foeStand;
+
+  /// コーチが聞いてきた弱い側。3回に1回は外れている。
+  late final Target rumor;
+
+  /// 相手が待っている側。同じ側をねらい続けると待たれる。
+  Target? cover;
+  final _lean = {Target.fore: 0.0, Target.back: 0.0};
+
+  /// 相手がいまの組み立てにしてから見た点の数と、その間に取った点。
+  int _seen = 0, _took = 0;
+
+  /// 手ごとの、打った数と取った点。
+  final Map<Object, (int, int)> count = {};
+
+  /// 組み立ての読みで取った点と、外して失った点。
+  int readWon = 0, readLost = 0;
+
+  /// 続けて使った組み立て（35点ごとに1つ）。型の寄り方と、才能の見え方に効く。
+  final List<Scheme> leaned = [];
+  int _points = 0;
+
+  /// 点を落とした所。課題はここから見つかる。
+  final Map<Ability, int> _lostOn = {};
+  List<Ability> get lostOn => (_lostOn.keys.toList()..sort((a, b) => _lostOn[b]! - _lostOn[a]!)).take(3).toList();
+
+  int _momentsInSet = 0, _gamesSinceMoment = 2, _lostInRow = 0;
+
+  T _any<T>(List<T> of) => of[_rng.nextInt(of.length)];
+
+  /// 相手の組み立て。替えてから6点見るまでは分からない。
+  Scheme? get read => _seen >= 6 ? foePlan : null;
 
   Surface get surface => opponent.surface;
   Player get foe => opponent.player;
   bool get tiebreak => myGames == 6 && foeGames == 6;
   double get fatigue => _fatigue[Side.me]!;
+  double get foeFatigue => _fatigue[Side.foe]!;
 
   /// タイブレークは、1本目のあと2本ずつ交代する。
   Side get server => tiebreak && ((myPoints + foePoints + 1) ~/ 2).isOdd ? _server.other : _server;
@@ -206,144 +224,220 @@ class TennisMatch {
     return null;
   }
 
-  /// 1試合に3〜5回。1セット目は2回、2セット目は1回、3セット目は1〜2回。
+  /// 1セットに2回まで。
   Say? _momentNow() {
-    final set = sets.length, played = myGames + foeGames;
-    if (_momentsInSet >= (set == 1 ? 1 : 2)) return null;
-    final reason = _pressure();
+    if (_momentsInSet >= 2) return null;
     final big = _wouldWinSet(Side.me) || _wouldWinSet(Side.foe);
-    // 2セット目からは、競った終盤にとっておく
-    final open = set == 0 ? _gamesSinceMoment >= 2 : played >= 4 && (_gamesSinceMoment >= 2 || big);
-    if (reason != null && open) return reason;
-    final due = set == 0 ? played >= (_momentsInSet == 0 ? 3 : 5) : _momentsInSet == 0 && played >= 5;
-    return due ? const Say('流れを決める1本', 'A point to swing the match') : null;
+    return big || _gamesSinceMoment >= 2 ? _pressure() : null;
   }
 
-  double percentOf(Shot shot, int sceneEdge, {bool hidden = false, Skill? skill}) {
-    final repeat = _used[shot] ?? 0;
-    final p = 50 +
-        (hero[shot.mine] - foe[shot.theirs]) / 2 +
-        shot.base +
-        sceneEdge +
-        (skill?.boost ?? 0) +
-        edge +
-        form * 2 +
-        shot.style.on(surface) +
-        (trait?.on(shot.style) ?? 0) +
-        (opponent.habits.any((h) => h.shots.contains(shot) && (hidden || known.contains(h))) ? 11 : 0) -
-        (flaw == shot.mine ? min(16, 4 + exposure * 3) : 0) +
-        (shot.style == hero.style ? 4 : 0) -
-        (fatigue - _fatigue[Side.foe]!) / 5 -
-        repeat * 9;
-    return p.clamp(10, 90).toDouble();
+  /// 次の1点の、理由ごとの足し引き。
+  List<(Why, double, Object?)> _parts() {
+    final serving = server == Side.me, s = my.scheme;
+    final skill = skills.where((k) => my.uses(k.shot, serving: serving)).fold<Skill?>(null, (a, b) => a == null || b.step > a.step ? b : a);
+    return [
+      if (s.beats.contains(foePlan)) (Why.scheme, _gain, null) else if (foePlan.beats.contains(s)) (Why.scheme, -_gain, null),
+      (Why.fit, fitOf(s), null),
+      switch (my.aim) {
+        Target.body => (Why.body, foePlan == Scheme.net || foePlan == Scheme.attack ? .012 : -.012, null),
+        _ when cover == my.aim => (Why.covered, -.045, null),
+        _ when cover == my.aim.other => (Why.open, .035, null),
+        _ => (Why.aim, my.aim == opponent.weak ? .035 : -.035, null),
+      },
+      for (final h in opponent.habits)
+        if (my.hits(h, serving: serving)) (Why.habit, .025, h),
+      if (skill != null) (Why.skill, skill.step == 1 ? .012 : .02, skill),
+      if (serving)
+        (Why.serve, const [[.035, 0.0, -.04], [0.0, 0.0, 0.0], [-.04, 0.0, .035]][foeStand][my.serve], null)
+      else
+        (Why.ret, const [[-.04, 0.0, .035], [-.01, .01, -.01], [.035, 0.0, -.04]][opponent.pace][my.ret], null),
+    ];
   }
 
-  Moment _makeMoment(Say title) {
-    final turn = server == Side.me ? Turn.serving : Turn.receiving;
-    var pool = scenes.where((s) => (s.turn == Turn.any || s.turn == turn) && !_seen.contains(s)).toList();
-    if (pool.isEmpty) pool = scenes.where((s) => s.turn == Turn.any).toList();
-    // できるようになったことを使える場面は、出やすくする
-    pool = [...pool, ...pool.where((s) => skills.any((k) => k.scenes.contains(scenes.indexOf(s))))];
-    final scene = pool[_rng.nextInt(pool.length)], at = scenes.indexOf(scene), special = signatures.where((s) => s.fits(turn));
-    _seen.add(scene);
-    return Moment(title, scene, [
-      for (final (i, shot) in scene.options.indexed)
-        _choice(shot, scene.edge[i], skills.where((k) => k.shot == shot && k.scenes.contains(at)).fold(null, (a, b) => a == null || b.step > a.step ? b : a)),
-      if (_specialLeft)
-        // 型の決め技と、いちばん新しく覚えたもの
-        for (final s in {...special.take(1), ...special.skip(1).toList().reversed.take(1)}) _choice(s, 0),
-    ]);
+  static const _gain = .055;
+
+  /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分。
+  static const _weight = .52, _lift = .007;
+
+  /// その組み立てが、自分の力とこのコートに合っているか。
+  double fitOf(Scheme s) {
+    final able = (hero[s.uses[0]] * 2 + hero[s.uses[1]]) / 3 - hero.overall;
+    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03);
   }
 
-  Choice _choice(Shot shot, int sceneEdge, [Skill? skill]) {
-    final hits = opponent.habits.where((h) => h.shots.contains(shot));
-    final seen = hits.where(known.contains).firstOrNull;
-    return Choice(
-      shot,
-      percentOf(shot, sceneEdge, skill: skill),
-      real: percentOf(shot, sceneEdge, hidden: true, skill: skill),
-      habit: seen ?? hits.firstOrNull,
-      hidden: seen == null,
-      read: (_used[shot] ?? 0) > 0,
-      special: shot.signature,
-      skill: skill,
-    );
+  /// 次の1点を取る割合。
+  double _chance({bool go = false}) {
+    final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
+    return (_base() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0)).clamp(.1, .9);
   }
 
-  /// 勝負どころか、1ゲームの終わりまで進める。
-  void playGame() {
-    if (winner != null || moment != null) return;
-    while (true) {
-      final title = _momentNow();
-      if (title != null) {
-        moment = _makeMoment(title);
-        return;
-      }
-      if (_point(_rng.nextDouble() < _myPointChance() ? Side.me : Side.foe)) return;
-    }
-  }
+  double _goGain(Shot s) => .16 + (hero[s.mine] - foe[s.theirs]).clamp(-20, 20) * .003;
 
-  /// 次の1点を決める。スコアは [settlePoint] まで動かない。勝負どころなら [moment] を入れて null。
-  Point? drawPoint() {
-    if (winner != null || moment != null) return null;
-    if (_momentNow() case final title?) {
-      moment = _makeMoment(title);
-      return null;
-    }
-    final won = _rng.nextDouble() < _myPointChance();
-    return Point(server, advantage, won, pointOf(won, server == Side.me, _rng));
-  }
+  /// 大事な1点の見込み。数字では見せない。
+  Odds oddsOf({required bool go}) => Odds.of(_chance(go: go) * 100);
 
-  void settlePoint(Point p) {
-    if (!_point(p.won ? Side.me : Side.foe)) lastCall = callOf(p.strokes);
-  }
-
-  double _myPointChance() {
+  /// 作戦を抜きにした、1点を取る割合。
+  double _base() {
     double strength(Player p, Side s) => p.overall + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
-    return (.5 +
-            (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 - min(exposure, 4) * .7) * .008 +
-            (server == Side.me ? serveEdge : -serveEdge) +
-            momentum * .07)
-        .clamp(.15, .85);
+    return .5 +
+        (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 + edge * .25 - min(exposure, 4) * .7) * .0058 +
+        (server == Side.me ? serveEdge : -serveEdge) +
+        momentum * .03;
   }
 
-  /// 勝負どころの打ち方を決める。結果は [decisions] の最後に入る。
-  Decision choose(Choice c) => settle(draw(c));
+  /// 作戦を決めて、コートへ戻る。
+  void sit(Tactic t) {
+    my = t;
+    bench = false;
+  }
 
-  /// 打ち方を決めて結果だけ出す。スコアは [settle] まで動かない（打ち合いを見せる間に先が見えないように）。
-  Decision draw(Choice c) {
+  /// 次の1点を決める。スコアは [settle] まで動かない。ベンチか大事な1点で止まっていれば null。
+  Point? drawPoint() {
+    if (winner != null || bench || moment != null) return null;
+    if (_momentNow() case final title?) {
+      final turn = server == Side.me ? Turn.serving : Turn.receiving, fit = signatures.where((s) => s.fits(turn)).toList();
+      moment = Moment(title, goLeft == 0 || fit.isEmpty ? null : goLeft == 2 ? fit.first : fit.last);
+      return null;
+    }
+    final serving = server == Side.me, won = _rng.nextDouble() < _chance(), r = _rng.nextDouble();
+    // サーブだけで決まる点は、結果のあとで割りふる
+    final ace = won == serving && r < (serving ? const [.03, .1, .2][my.serve] : const [.04, .09, .18][opponent.pace]);
+    final fault = won != serving && r < (serving ? const [.02, .06, .12][my.serve] : const [.05, .06, .1][opponent.pace]);
+    final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : _cause(won);
+    return Point(server, advantage, won, cause.$1, _textOf(cause, won),
+        pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length),
+        habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
+  }
+
+  /// 大事な1点を決める。[go] なら決め技で勝負をかける。
+  Point drawKey({required bool go}) {
     final m = moment;
-    if (m == null || !m.choices.contains(c)) throw StateError('選べない打ち方');
-    final won = _rng.nextDouble() * 100 < c.real;
-    return Decision(m.title, m.scene, c, won, '$scoreText ($pointText)', rallyOf(c.shot, won, _rng, turn: m.scene.turn, second: m.scene.second));
+    if (m == null || go && m.shot == null) throw StateError('大事な1点ではない');
+    final won = _rng.nextDouble() < _chance(go: go), serving = server == Side.me;
+    final cause = go ? (Why.go, 0.0, null) : _cause(won);
+    return Point(server, advantage, won, cause.$1, _textOf(cause, won),
+        rallyOf(go ? m.shot! : plainShot, won, _rng, turn: serving ? Turn.serving : Turn.receiving),
+        habit: cause.$1 == Why.habit ? cause.$3! as Habit : null, key: true, went: go);
   }
 
-  Decision settle(Decision d) {
-    if (moment == null) throw StateError('もう決着した');
-    final c = d.choice, won = d.won;
-    decisions.add(d);
-    if (c.habit case final h?) known.add(h);
-    _used[c.shot] = (_used[c.shot] ?? 0) + 1;
-    if (c.special) _specialLeft = false;
-    _fatigue[Side.me] = (fatigue + c.shot.fatigue).clamp(0, 100).toDouble();
-    if (c.shot.style == Style.grinder) _fatigue[Side.foe] = (_fatigue[Side.foe]! + c.shot.fatigue).clamp(0, 100).toDouble();
-    // 当たれば流れが大きく来る。癖を突いたときはなおさら
-    momentum = won ? c.shot.swing + .4 + (c.habit != null ? .8 : 0) + (trait == Trait.home ? .4 : 0) : -c.shot.swing.toDouble();
-    moment = null;
-    _gamesSinceMoment = 0;
-    _momentsInSet++;
-    _point(won ? Side.me : Side.foe, keepMomentum: true);
-    return d;
+  /// 勝負をかけない1点で見せる打ち方。
+  Shot get plainShot => server == Side.me
+      ? my.serve == 2 ? Shot.bigServe : my.scheme == Scheme.net ? Shot.serveVolley : Shot.spinServe
+      : my.ret == 2 ? Shot.attackReturn : my.scheme == Scheme.net ? Shot.approach : Shot.blockReturn;
+
+  /// いちばん効いた理由。小さい理由は、ときどきしか言わない。
+  (Why, double, Object?) _cause(bool won) {
+    final legs = (_fatigue[Side.foe]! - fatigue) * .0015;
+    var best = (Why.none, .012, null as Object?);
+    for (final p in [..._parts(), (Why.legs, legs, null)]) {
+      if (p.$2 > 0 != won) continue;
+      final size = p.$2.abs() * (.5 + _rng.nextDouble());
+      if (size > best.$2) best = (p.$1, size, p.$3);
+    }
+    return best;
   }
 
-  /// 画面を出さずに最後まで進める。打ち方は適当に選ぶ。
+  Say _textOf((Why, double, Object?) c, bool won) => reasonOf(c.$1, won,
+      serving: server == Side.me, my: my, foe: foePlan, habit: c.$1 == Why.habit ? c.$3! as Habit : null, skill: c.$1 == Why.skill ? c.$3! as Skill : null, turn: _points);
+
+  /// 見せ終えた1点を得点に入れ、相手の動きの変化などを返す。
+  List<Say> settle(Point p) {
+    final news = <Say>[], s = my.scheme, by = p.won ? 1 : 0;
+    void tick(Object key) => count[key] = ((count[key]?.$1 ?? 0) + 1, (count[key]?.$2 ?? 0) + by);
+    if (p.why != Why.fault) {
+      tick(s);
+      tick(my.aim);
+    }
+    tick(p.server == Side.me ? ('serve', my.serve) : ('ret', my.ret));
+    if (p.why == Why.scheme) p.won ? readWon++ : readLost++;
+    if (!p.won) {
+      final a = switch (p.why) {
+        Why.fault || Why.serve => Ability.serve,
+        Why.ret || Why.ace => Ability.returning,
+        Why.covered || Why.go => Ability.mental,
+        Why.legs => Ability.stamina,
+        _ => s.uses[_points % 2],
+      };
+      _lostOn[a] = (_lostOn[a] ?? 0) + 1;
+    }
+    if (p.habit case final h? when known.add(h)) news.add(Say('癖を見抜いた：${h.label.ja}', 'Habit spotted: ${h.label.en}'));
+    void tire(Side side, double by) => _fatigue[side] = (_fatigue[side]! + by).clamp(0, 100).toDouble();
+    tire(Side.me, s.mine * tiring);
+    tire(Side.foe, s.theirs * (foe[Ability.stamina] < foe.overall - 4 ? 1.7 : 1));
+    if (++_points % 35 == 0) leaned.add(s);
+    _seen++;
+    _took += by;
+
+    for (final side in _lean.keys) {
+      _lean[side] = (_lean[side]! + (my.aim == side ? 1 : -1.3)).clamp(0, 16).toDouble();
+    }
+    final before = cover;
+    cover = _lean.keys.where((k) => _lean[k]! >= 13).firstOrNull ?? (before != null && _lean[before]! >= 6 ? before : null);
+    if (cover != before) {
+      news.add(cover != null
+          ? Say('相手が${cover!.label.ja}側で待ち始めた', 'They started guarding the ${cover!.label.en.toLowerCase()} side')
+          : Say('相手の${before!.label.ja}側の待ちが解けた', 'They stopped guarding the ${before.label.en.toLowerCase()} side'));
+    }
+
+    if (p.key) {
+      momentum = (p.won ? 1.0 : -1.0) * (p.went ? 1.6 : 1) + (p.won && trait == Trait.home ? .4 : 0);
+      if (p.went) {
+        goLeft--;
+        tire(Side.me, 3);
+      }
+      moment = null;
+      _momentsInSet++;
+      _gamesSinceMoment = 0;
+    }
+    final eyes = known.length, set = sets.length;
+    if (_point(p.won ? Side.me : Side.foe, keepMomentum: p.key) && winner == null) {
+      if (known.length > eyes) news.add(Say('癖を見抜いた：${known.last.label.ja}', 'Habit spotted: ${known.last.label.en}'));
+      final games = myGames + foeGames;
+      bench = sets.length > set || games % 4 == 3;
+      if (_adapt()) news.add(const Say('相手の動きが変わった', 'They changed something'));
+    }
+    return news;
+  }
+
+  /// うまくいっていなければ、相手も組み立てを替える。考える力のある相手ほど、こちらに強い手を当ててくる。
+  bool _adapt() {
+    if (_seen < 10 || _took / _seen < .52) {
+      if (_seen > 24) {
+        _took = _took * 12 ~/ _seen;
+        _seen = 12;
+      }
+      return false;
+    }
+    final next = _rng.nextDouble() < .25 + foe[Ability.mental] / 180 ? _any([for (final s in Scheme.values) if (s.beats.contains(my.scheme)) s]) : _any(Scheme.values);
+    if (!opponent.habits.contains(Habit.standsBack)) foeStand = _rng.nextInt(3);
+    _took = 0;
+    final changed = next != foePlan;
+    // 替えていなければ、見えたものは見えたまま
+    _seen = changed ? 0 : 6;
+    foePlan = next;
+    return changed;
+  }
+
+  /// 画面を出さずに最後まで進める。作戦はほどほどに当たったものとして、力の差だけで決める。
   void playOut() {
+    moment = null;
+    bench = false;
+    final hits = skills.fold(0, (a, k) => a + k.step);
     while (winner == null) {
-      final m = moment;
-      m == null ? playGame() : choose(m.choices[_rng.nextInt(m.choices.length)]);
+      _point(_rng.nextDouble() < (_base() + _par + hits * .0008).clamp(.15, .85) ? Side.me : Side.foe);
+    }
+    for (var i = 0; i < 3; i++) {
+      final a = _any(Ability.values);
+      _lostOn[a] = (_lostOn[a] ?? 0) + 1;
+    }
+    for (final h in opponent.habits) {
+      if (_rng.nextInt(3) == 0) known.add(h);
     }
   }
+
+  /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
+  static const _par = .0205;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
@@ -382,6 +476,7 @@ class TennisMatch {
       sets.add((myGames, foeGames));
       myGames = foeGames = 0;
       _momentsInSet = 0;
+      _gamesSinceMoment = 2;
       if (_setsOf(s) == 2) winner = s;
       lastCall = switch ((winner, s)) {
         (Side.me, _) => const Say('試合終了。あなたの勝ち。', 'Game, set and match. You win.'),

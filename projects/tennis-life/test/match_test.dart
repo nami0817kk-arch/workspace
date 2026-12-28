@@ -3,81 +3,120 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/match.dart';
+import 'package:tennis_life/game/tactic.dart';
+import 'package:tennis_life/game/tour.dart';
+import 'package:tennis_life/l10n.dart';
 
 import 'opponents.dart';
-
-TennisMatch play(int seed, Player hero, Opponent foe, Choice Function(Moment) pick) {
-  final m = TennisMatch(hero, foe, random: Random(seed));
-  var guard = 0;
-  while (m.winner == null) {
-    expect(guard++ < 500, isTrue, reason: '試合が終わらない');
-    m.moment == null ? m.playGame() : m.choose(pick(m.moment!));
-  }
-  return m;
-}
-
-Choice best(Moment m) => m.choices.reduce((a, b) => a.percent >= b.percent ? a : b);
-Choice worst(Moment m) => m.choices.reduce((a, b) => a.percent <= b.percent ? a : b);
+import 'readers.dart';
 
 void main() {
-  test('スコアはテニスとして正しく終わり、勝負どころは3〜5回', () {
-    final counts = <int, int>{};
+  test('組み立ての相性は、どれも2つに強く2つに弱い', () {
+    for (final s in Scheme.values) {
+      expect(s.beats.toSet().length, 2);
+      expect(s.beats, isNot(contains(s)));
+      expect(Scheme.values.where((o) => o.beats.contains(s)).length, 2);
+      for (final o in s.beats) {
+        expect(o.beats, isNot(contains(s)));
+      }
+    }
+    for (final h in heroes) {
+      expect(h.abilities.reduce((a, b) => a + b), 488);
+    }
+  });
+
+  test('スコアはテニスとして正しく終わり、手を止める回数は多すぎない', () {
+    var points = 0, benches = 0, keys = 0, n = 0;
     for (final hero in heroes) {
       for (final foe in opponents) {
-        for (var s = 0; s < 300; s++) {
-          final m = play(s, hero, foe, best);
+        for (var s = 0; s < 200; s++) {
+          final m = TennisMatch(hero, foe, random: Random(s));
+          final (p, b, k) = playBy(m, s.isEven ? best : loose);
+          points += p;
+          benches += b;
+          keys += k;
+          n++;
           expect(m.sets.length, inInclusiveRange(2, 3));
           for (final (a, b) in m.sets) {
             final hi = max(a, b), lo = min(a, b);
             expect((hi == 6 && lo <= 4) || (hi == 7 && (lo == 5 || lo == 6)), isTrue, reason: '$a-$b');
           }
-          final last = m.sets.last;
-          expect(m.winner == Side.me, last.$1 > last.$2);
-          expect(m.decisions.length, inInclusiveRange(3, 5));
-          counts[m.decisions.length] = (counts[m.decisions.length] ?? 0) + 1;
+          expect(m.winner == Side.me, m.sets.last.$1 > m.sets.last.$2);
+          expect(m.goLeft, inInclusiveRange(0, 2));
+          expect(k, lessThanOrEqualTo(6));
+          expect(m.leaned.length, p ~/ 35);
         }
       }
     }
     // ignore: avoid_print
-    print('勝負どころの回数: $counts');
+    print('1試合: 点 ${points / n} ベンチ ${benches / n} 大事な1点 ${keys / n}');
+    expect(benches / n, inInclusiveRange(5, 9));
+    expect(keys / n, inInclusiveRange(3, 6));
   });
 
-  test('選び方で勝率が変わる。どの型にも勝ち目があり、必勝の型はない', () {
-    for (final hero in heroes) {
-      for (final foe in opponents) {
-        double rate(Choice Function(Moment) f) =>
-            [for (var s = 0; s < 1000; s++) play(s, hero, foe, f)].where((m) => m.winner == Side.me).length / 1000;
-        final good = rate(best), poor = rate(worst);
-        // ignore: avoid_print
-        print('${hero.style.label.ja} 対 ${foe.player.name.ja}: よい選択 $good / 悪い選択 $poor');
-        expect(good - poor, greaterThan(.08));
-        expect(good, inInclusiveRange(.2, .92));
+  test('読めば勝てる。替えなければ苦しい。格上には、読めても負ける', () {
+    (double, double, double, double) rates(double diff) {
+      double rate(Reader? r) {
+        var won = 0;
+        for (var i = 0; i < 1500; i++) {
+          final hero = heroes[i % 4], pro = Roster(i, hero.style).rival(0), at = Surface.values[i % 3];
+          final m = TennisMatch(hero, pro.on(at, const Say('', ''), hero.overall + diff - pro.on(at, const Say('', ''), 0).player.overall), random: Random(i));
+          r == null ? m.playOut() : playBy(m, r);
+          if (m.winner == Side.me) won++;
+        }
+        return won / 1500;
+      }
+
+      final r = (rate(best), rate(loose), rate(keep), rate(null));
+      // ignore: avoid_print
+      print('力の差 ${-diff}: 読む ${r.$1.toStringAsFixed(2)} 適当 ${r.$2.toStringAsFixed(2)} 替えない ${r.$3.toStringAsFixed(2)} 結果だけ ${r.$4.toStringAsFixed(2)}');
+      return r;
+    }
+
+    final (even, loosely, still, auto) = rates(0);
+    expect(even, inInclusiveRange(.72, .88));
+    expect(even - loosely, greaterThan(.12));
+    expect(loosely - still, greaterThan(.1));
+    expect(auto, inInclusiveRange(loosely, even), reason: '結果だけの試合は、読む人と読まない人の間');
+    final (above, _, hard, _) = rates(8);
+    expect(above, inInclusiveRange(.3, .52), reason: '格上には、読めても半分は負ける');
+    expect(hard, greaterThan(.02));
+    expect(rates(-8).$3, lessThan(.9), reason: '格下でも、替えなければ落とすことがある');
+  });
+
+  test('相手の組み立ては6点見るまで分からず、同じ側をねらい続けると待たれる', () {
+    final m = TennisMatch(heroes.first, opponents.first, random: Random(4));
+    expect(m.drawPoint(), isNull, reason: '作戦を決めるまで始まらない');
+    m.sit(const Tactic(aim: Target.back));
+    expect(m.read, isNull);
+    for (var i = 0; i < 6; i++) {
+      m.settle(m.drawPoint() ?? m.drawKey(go: false));
+    }
+    expect(m.read, m.foePlan);
+    var waited = false;
+    for (var s = 0; s < 20; s++) {
+      final m = TennisMatch(heroes.first, opponents.first, random: Random(s));
+      while (m.winner == null) {
+        if (m.bench) m.sit(const Tactic(aim: Target.back));
+        m.settle(m.drawPoint() ?? m.drawKey(go: false));
+        waited |= m.cover == Target.back;
       }
     }
+    expect(waited, isTrue);
   });
 
-  test('決め技は1試合に1回、同じ打ち方は読まれて成功率が下がる', () {
-    for (var s = 0; s < 200; s++) {
-      final m = play(s, heroes.first, opponents.first, (m) => m.choices.last);
-      expect(m.decisions.where((d) => d.choice.special).length, 1);
-    }
-    final m = TennisMatch(heroes.first, opponents.first, random: Random(1));
-    while (m.moment == null) {
-      m.playGame();
-    }
-    final shot = m.moment!.choices.first;
-    final before = m.percentOf(shot.shot, 0);
-    m.choose(shot);
-    expect(m.percentOf(shot.shot, 0), lessThan(before));
-  });
-
-  test('場面の表：選択肢は3つで、向き不向きの数とそろっている', () {
-    for (final s in scenes) {
-      expect(s.options.toSet().length, 3);
-      expect(s.edge.length, 3);
-    }
-    for (final h in heroes) {
-      expect(h.abilities.reduce((a, b) => a + b), 488);
+  test('点の理由は、日英とも必ず文になる', () {
+    for (final why in Why.values) {
+      for (final my in Scheme.values) {
+        for (final foe in Scheme.values) {
+          for (final won in [true, false]) {
+            for (final aim in Target.values) {
+              final s = reasonOf(why, won, serving: won, my: Tactic(scheme: my, aim: aim), foe: foe, habit: Habit.impatient, skill: Skill.values.first);
+              expect(s.ja.isNotEmpty && s.en.isNotEmpty, isTrue);
+            }
+          }
+        }
+      }
     }
   });
 }
