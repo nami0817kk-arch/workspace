@@ -1,7 +1,7 @@
 # バスケGM：バスケットボール球団の経営ゲーム — ストア掲載文(2026-11-23 書き直し、名前と検索の言葉は 1.1.1 で変更)
 
 公開名義は「つるはし社」。本名・nami・0817 は入れない(`docs/public-identity.md`)。
-**まだ提出していない。** 文面はユーザーが見てから App Store Connect に入れる。
+文面はユーザーが見てから App Store Connect に入れる。
 
 ## 注意(先に読む)
 
@@ -12,7 +12,7 @@
 - 「Basketball GM」は既存のゲームの名前なので使わない。英語の名前は「Basuke GM」(2026-11-23 ユーザー決定。公開ページも同じ)。
 - 野球育成・サカマネ(同じ名義)と名前・説明・画像の作りが似ないようにする(審査 4.3)。「育成」「選手物語」「一代記」「クラブ経営」は使わない。
 - **1.1.0(2026-12-19)で画面を英語に対応した。** 端末の言語が日本語なら日本語、それ以外は英語。英語のページ(English (U.S.))と英語の掲載画像を足す。
-- 課金は「広告を消す」(370円・買い切り)だけ(2026-11-23 ユーザー決定)。
+- 課金は「広告を消す」(370円・買い切り)と、1.2.0 からの新人選手チケット(消耗型、1枚300円・3枚800円。2026-12-27 ユーザー決定)。
 
 ## 名前・サブタイトル・キーワード
 
@@ -70,6 +70,7 @@
 ・リーグ、チーム、選手の名前はすべて架空です
 ・オフラインで遊べます(広告と購入の確認には通信が必要)
 ・広告つき。「広告を消す」(買い切り)で、全画面広告が出なくなり、スカウトの追加とオーナーの説得も動画なしで使えます
+・「新人選手チケット」(任意・使うとなくなります)で、自分で作った新人選手を1人、次のドラフトに出せます。作った選手は必ず自分のチームに入ります
 
 ## 英語の掲載文(1.1.0、2026-12-19。English (U.S.) のローカライズに入れる)
 
@@ -113,6 +114,7 @@ Choose from all 30 teams. Take over a contender, or rebuild from the bottom. Thr
 - All leagues, teams, and players are fictional
 - Plays offline (ads and purchases need a connection)
 - Contains ads. "Remove Ads" (one-time purchase) turns off full-screen ads and lets you use extra scouting and the owner appeal without watching a video
+- Optional Rookie Tickets (consumable): enter one rookie you create in the next draft. He always joins your team
 
 ### What's New in 1.1.0
 
@@ -121,6 +123,18 @@ Choose from all 30 teams. Take over a contender, or rebuild from the bottom. Thr
 
 English:
 Now in English. If your device language is not Japanese, the whole game is shown in English.
+
+### What's New in 1.2.0
+
+日本語:
+
+新人選手を自分で作れるようになりました。名前、顔、身長、ポジション、型、伸びしろ、特性、伸び方を決めて、次のドラフトに出すと、必ず自分のチームに入ります。
+作ってみるのは無料です。ドラフトに出すときに「新人選手チケット」を1枚使います。
+
+English:
+
+Create your own rookie. Choose his name, face, height, position, archetype, potential, traits and growth, then enter him in the next draft. He always joins your team.
+Creating a player is free. Entering him in the draft uses one Rookie Ticket.
 
 ## スクリーンショット(横画面。iPhone 2622x1206・iPad 13インチ 2752x2064 の2組、各8枚。最初の3枚が検索結果に出る)
 
@@ -139,7 +153,9 @@ This is a single-player basketball general manager simulation. No account, login
 Games are simulated automatically; the player manages the roster through trades, the draft, contracts and free agency under a salary cap.
 All leagues, teams and players are fictional. Real city names are used only as locations; no real team names, logos or players are used.
 Ads are served by Google AdMob (limited to content suitable for all ages, no tracking permission requested).
-The only in-app purchase is "Remove Ads" (non-consumable, basketball_career_remove_ads). It is in Settings: on the title screen, tap "Settings" ("設定" in Japanese, gear icon); during a game, tap "Title" ("タイトル") at the bottom of the left menu first. "Restore purchases" is in the same box.
+There are three in-app purchases.
+1) "Remove Ads" (non-consumable, basketball_career_remove_ads). It is in Settings: on the title screen, tap "Settings" ("設定" in Japanese, gear icon); during a game, tap "Title" ("タイトル") at the bottom of the left menu first. "Restore purchases" is in the same box.
+2) Rookie Ticket x1 and x3 (consumable, basketball_career_rookie_ticket_1 and _3), new in 1.2.0. Start a career (pick any team), open "Team" in the left menu, tap "New rookie", type a name, then tap "Enter him in the draft (1 ticket)". With no tickets left, the ticket shop opens. One ticket enters the exact player the user designed in the next draft, and he always joins the user's team. Nothing is random.
 Full-screen ads appear when continuing after every 30 games (never in the first season) and when a new season starts.
 Rewarded videos are optional: extra scouting during each draft, and persuading the owner once per career after being fired.
 No gambling, cash prizes or random paid items.

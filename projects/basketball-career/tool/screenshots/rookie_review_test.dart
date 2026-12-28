@@ -47,7 +47,7 @@ Future<void> _save(WidgetTester t, String name) async {
   await t.pump(const Duration(milliseconds: 300));
   await t.runAsync(() async {
     final b = _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final data = await (await b.toImage(pixelRatio: 2)).toByteData(format: ui.ImageByteFormat.png);
+    final data = await (await b.toImage(pixelRatio: 3)).toByteData(format: ui.ImageByteFormat.png);
     File('build/rookie_review/${isEn ? 'en' : 'ja'}/$name.png')
       ..createSync(recursive: true)
       ..writeAsBytesSync(data!.buffer.asUint8List());
