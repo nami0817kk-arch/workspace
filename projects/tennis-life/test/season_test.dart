@@ -388,6 +388,23 @@ void main() {
     expect(flaws / all, lessThan(.5));
   });
 
+  test('もうすぐ覚える練習は、続けると本当に覚える', () {
+    final s = Season(heroes.first, random: Random(1))..talk = null;
+    expect(s.close, isNull);
+    s.craft[Scheme.net] = 50;
+    expect(s.close, (Practice.net, Scheme.net.label));
+    for (var n = 0; n < 10 && !s.polished(Scheme.net); n++) {
+      s
+        ..plan(s.close!.$1, null)
+        ..story = null
+        ..talk = null
+        ..slot = 0
+        ..fatigue = 0;
+    }
+    expect(s.polished(Scheme.net), isTrue);
+    expect(s.close?.$2, isNot(Scheme.net.label));
+  });
+
   test('先生が手をすすめるのは、人生で最初に自分で戦う試合だけ', () {
     final s = Season.child(const Me(), childOf(Spark.racket, Hand.right, Surface.hard), random: Random(1));
     final seen = <TennisMatch>{};

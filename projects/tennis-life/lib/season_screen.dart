@@ -1062,10 +1062,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             ? s.exposure >= 2
                                 ? tr('課題を、相手に知られ始めた', 'Rivals are learning your flaw')
                                 : tr('課題が1つある', 'You have a flaw to fix')
-                            : tr('まず1つ選ぶ', 'Pick one first'),
+                            : s.close != null
+                                ? tr('もうすぐ「${s.close!.$2}」', 'Almost: ${s.close!.$2}')
+                                : tr('まず1つ選ぶ', 'Pick one first'),
                 gold: p == null,
                 onTap: () => setState(() {
-                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : s.wanted != null ? Practice.teaching(s.wanted!.$2) : Practice.forehand);
+                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : s.wanted != null ? Practice.teaching(s.wanted!.$2) : s.close?.$1 ?? Practice.forehand);
                   _place = _Place.practice;
                 }),
               ),
@@ -1283,7 +1285,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
           child: Row(children: [
-            for (final q in {if (s.load == Load.limit) Practice.rest, if (s.flaw != null) Practice.flaw, if (s.wanted case (_, final w)?) Practice.teaching(w), ...Practice.values.where((q) => q != Practice.flaw)})
+            for (final q in {if (s.load == Load.limit) Practice.rest, if (s.flaw != null) Practice.flaw, if (s.wanted case (_, final w)?) Practice.teaching(w), ?s.close?.$1, ...Practice.values.where((q) => q != Practice.flaw)})
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: _chip('${q.label}', on: q == p, onTap: () => setState(() => _looking = q)),
