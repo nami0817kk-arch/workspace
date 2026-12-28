@@ -326,5 +326,12 @@
     kijima: [[{ lines: ['木島のノートに、みんなの背中の絵が並んでいる。', '@smile「早瀬先輩は、飛び出す前に、右の肩が下がるんです！」'], need: ['hayase'] }, { lines: ['「やめたいと思ったこと、昨日の夜、探してみました！」', '@smile !「ありませんでした！」'] }], [{ lines: ['「この部に来た理由、母さんに話しました」', '@smile「窓の外、いっしょに見てた、って言ってました」'] }, { lines: ['木島が、部室の古い箱を開けている。中身は、全部写真だ。', '@fire「いちばん後ろの人、必ず見つけます！　いま、2箱目です！」'], now: 1 }]],
     ashida: [[{ lines: ['「だれを探してるか、って話。もうちょい、待ってほしいっす」', '@smile「とっておきの、ネタなんで」'], now: 1 }, { lines: ['土手の上から、知らないおじさんが手を振り返してきた。', '@smile「監督のファンっすよ、あれ」'] }], [{ lines: ['「ばあちゃんに言ったっす。監督が、見える所を走らせてくれるって」', '@smile「今度、監督の分も弁当作るって、はりきってるっす」'] }, { lines: ['芦田の手に、赤と黄色のはちまきがある。', '「目印、考えてるんす。…監督、どっちが遠くから見えます？」'] }]],
   };
-  return { HUM, STOPS, ECHO, RIDE, DAYS, LEGACY, HEIR, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, INTRO, MAIN, SMALL, QUIT, RETIRE, END, LINES };
+  /* 地方版の見出し。[見出し, 写真の人]。小さな大会は3位以内だけ載る。x.first=初めて存続を決めた x.top=いちばん働いた人 */
+  function news(o, x) {
+    const race = o.name.split('　')[0], who = PEOPLE[x.top || o.ace], n = o.rank, big = o.work.length, ace = PEOPLE[o.ace]; if (!ace || (!big && n > 3)) return null;
+    const [h, id] = n === 1 ? [race + 'を制す　緑のジャージ、表彰台の真ん中', o.ace] : !big ? [race + 'で' + n + '位　' + ace.call + 'が先頭争い', o.ace] : o.id === 'nat' ? [o.good ? '山あいの学校、全国で' + n + '位' : '全国' + n + '位　山あいの学校が走った夏', o.ace]
+      : o.id === 'pref' && n <= 3 ? ['県' + n + '位　夏の全国へ', o.ace] : x.first ? ['廃部を免れる　' + race + 'で' + n + '位', o.ace] : o.good ? [race + 'で' + n + '位　もう、まぐれではない', o.ace] : o.lack <= 15 ? ['あと' + o.lack + '秒　4位に届かず', o.ace] : [n + '位　' + (x.grade(x.top) || '') + '年の' + who.call + 'が光る', x.top];
+    return { id, h };
+  }
+  return { news, HUM, STOPS, ECHO, RIDE, DAYS, LEGACY, HEIR, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, INTRO, MAIN, SMALL, QUIT, RETIRE, END, LINES };
 });

@@ -11,7 +11,7 @@
     last: { name: '夏の町内ロード', km: 40, goal: 3, dif: 0, fame: 1, fit: { flat: .5, climb: .5 }, env: ['clear'], foes: FOES([62, 60, 57, 53, 50, 48, 46, 43, 41, 38, 35]), prof: [.1, .2, .35, .5, .35, .2, .3, .45, .3, .15], text: '小さな大会。3年生の、最後のレース', course: '平地と登り' },
     rookie: { name: '秋の新人戦', big: 1, keep: 1, young: 1, km: 60, goal: 4, dif: 7.9, fame: 6, fit: { climb: .5, sprint: .5 }, env: ['clear', 'fog', 'sunset'], foe: 'kiryu', foes: FOES([81, 78, 76, 74, 72, 68, 62, 57, 51, 46, 42]), prof: [.1, .2, .4, .3, .2, .42, .6, .44, .3, .25, .4, .62, .7, .74, .8], text: '丘をいくつも越える。1・2年生だけ', course: '登りとスプリント' },
     winter: { name: '冬の周回レース', km: 30, goal: 5, dif: 0, fame: 2, fit: { sprint: .6, tech: .4 }, env: ['clear'], foes: FOES([70, 67, 63, 60, 58, 56, 53, 50, 47, 44, 40]), prof: [.1, .1, .16, .1, .1, .16, .1, .1, .16, .1], text: '町なかの曲がり角と、短い直線', course: 'スプリントと下り' },
-    spring: { name: '春の県選手権', big: 1, keep: 1, km: 80, goal: 4, dif: 14.1, fame: 8, fit: { climb: .6, stam: .2, sprint: .2 }, env: ['clear', 'rain', 'fog'], foe: 'kiryu', foes: FOES([85, 82, 80, 78, 76, 72, 66, 61, 55, 50, 45]), prof: [.1, .16, .3, .22, .16, .3, .45, .36, .2, .26, .4, .5, .66, .82, 1], text: '1年の締めくくり。最後は長い登り', course: '登りと粘り' },
+    spring: { name: '春の県選手権', big: 1, keep: 1, km: 80, goal: 4, dif: 14.6, fame: 8, fit: { climb: .6, stam: .2, sprint: .2 }, env: ['clear', 'rain', 'fog'], foe: 'kiryu', foes: FOES([85, 82, 80, 78, 76, 72, 66, 61, 55, 50, 45]), prof: [.1, .16, .3, .22, .16, .3, .45, .36, .2, .26, .4, .5, .66, .82, 1], text: '1年の締めくくり。最後は長い登り', course: '登りと粘り' },
   };
   /* 部の大会で、いちばん強い学校（相手のエースがいる学校） */
   const HOME = { kiryu: '北稜', kamishiro: '白嶺' };

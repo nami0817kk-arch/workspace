@@ -6,7 +6,7 @@
   let s = null, scene = null, wake = null, race = null, r = null, km = 0;
 
   /* ---------- 乱数と途中保存 ---------- */
-  const VER = 16; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
+  const VER = 17; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
@@ -26,7 +26,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const button = (text, cls, fn) => { const b = el('button', cls, text); if (fn) b.onclick = e => { Snd.se('tap'); fn(e); }; return b; };
   const press = (box, b) => [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b));
-  const TABS = { month: '練習', people: '部員', record: '記録' };
+  const TABS = { month: '練習', people: '部員', record: '学校' };
   let home = 'month', pan = false; // home=1つ目のタブが開く画面（月の初めは練習、札を選ぶ間は日程） pan=日程の画面の上に、枠で重ねて話す
   function show(id) {
     if ($(id).hidden && !(pan && id === 'story')) { const w = $('wipe'); w.className = ''; void w.offsetWidth; w.className = 'on'; } // 画面が替わる時だけ、斜めの線が走る
@@ -139,6 +139,10 @@
   /* ---------- 日程の札 ---------- */
   /* 日の印。太い線の絵を、その場で描く（w=白 c=色） */
   const ICON = {
+    wheel: '<circle class="w" cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.500"/><path d="M12 5.500v13M5.500 12h13M7.400 7.400l9.200 9.200M16.600 7.400l-9.200 9.200"/><circle class="c" cx="12" cy="12" r="2"/>',
+    bed: '<path class="c" d="M2 10h20v4H2z"/><path d="M5 14v7M19 14v7M5 18h14"/><path class="w" d="M3 6.500h6V10H3z"/>',
+    cam: '<path class="w" d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle class="c" cx="12" cy="13" r="4.500"/><path d="M18.500 10h1"/>',
+    roller: '<circle class="w" cx="12" cy="8" r="6"/><path d="M12 8h0M2 21h20"/><circle class="c" cx="7" cy="17" r="2.800"/><circle class="c" cx="17" cy="17" r="2.800"/>',
     camp: '<circle class="w" cx="8" cy="7" r="3.6"/><path class="c" d="M2 20c0-5 2-8 6-8s6 3 6 8z"/><circle class="w" cx="17" cy="8.5" r="3"/><path class="w" d="M14.5 20c0-4 .5-6.5 3-6.5 3 0 4.5 2.5 4.5 6.5z"/>',
     coach: '<path class="c" d="M3 9h11l7-3v5l-4 1a6.5 6.5 0 1 1-13 1z"/><circle class="w" cx="10.5" cy="14" r="2.5"/><path d="M6 6V2.5M10 6V3.5"/>',
     bath: '<path class="c" d="M2.5 13h19c0 5-3 8-9.5 8s-9.5-3-9.5-8z"/><path d="M7 10c-2-2.5 2-4 0-7M12 10c-2-2.5 2-4 0-7M17 10c-2-2.5 2-4 0-7"/>',
@@ -383,9 +387,28 @@
     const d = el('div', 'seg'); [['bgm', '曲'], ['se', '効果音']].forEach(([k, n]) => { const b = button('', '', () => { meta[k] = meta[k] ? 0 : 1; Snd.set(meta); keepMeta(); put(); }), put = () => { b.textContent = n + (meta[k] ? '：あり' : '：なし'); b.setAttribute('aria-pressed', !!meta[k]); }; put(); d.append(b); }); return d;
   }
   const story = () => { const tl = el('ul', 'tl'); s.log.forEach(l => tl.append(el('li', l.big ? 'w' : '', (l.t < 0 ? '' : C.month(l.t) + '月　') + l.x))); return tl; };
+  /* 新聞の切り抜き1枚。写真は白黒 */
+  const clip = c => { const d = el('div', 'clip'), p = el('span', 'ph'), t = el('div'); p.append(img(CUT(c.id))); t.append(el('small', '', 'つるはし新聞　' + C.month(c.t) + '月'), el('b', '', c.h)); d.append(p, t); return d; };
+  /* 道具1つ。next=買ったあとの効き目を見せる */
+  function tool(k, next) { const n = C.lv(s, k), D = C.TOOL[k], d = el('div', 'tl2' + (n || next ? '' : ' off')), g = el('span', 'lv'); [0, 1].forEach(i => g.append(el('i', i < n ? 'on' : next && i === n ? 'nx' : ''))); d.append(icon(k), el('b', '', D.name), g, el('small', '', next ? D.t[n] : n ? D.t[n - 1] : 'まだ無い')); return d; }
+  /* 部費が届いた月の初め。道具を n つ選ぶ */
+  function shop(n) {
+    return new Promise(res => {
+      const on = [], hd = el('div', 'sh1'), g = el('div', 'tools'), w = el('p', 'word'), go = button('', 'go push', () => res([...on])), said = 'この評判なら、道具を' + n + 'つ入れられる。部のいまに合うものを選びなさい';
+      const draw = () => { g.replaceChildren(...Object.keys(C.TOOL).map(k => { const full = !C.sale(s).includes(k), b = button('', on.includes(k) ? 'sel' : '', () => { if (on.includes(k)) on.splice(on.indexOf(k), 1); else { if (on.length >= n) on.shift(); on.push(k); } draw(); }); b.append(tool(k, !full)); b.disabled = full; b.setAttribute('aria-pressed', on.includes(k)); return b; })); go.textContent = on.length < n ? 'あと' + (n - on.length) + 'つ選ぶ' : 'これを入れる'; go.disabled = on.length < n; };
+      hd.append(el('small', '', C.month(s.t) + '月　学校の評判「' + C.TIER[C.tier(s)][1] + '」'), el('b', '', '部費が届いた')); w.append(face('coach'), el('span', '', '久保寺先生「' + said + '」')); draw(); $('shop').replaceChildren(hd, w, g, go); show('shop'); Snd.se('good');
+    });
+  }
+  /* 学校の評判。上は部室の絵と、いまの段 */
+  function school() {
+    const n = C.tier(s), nx = C.TIER[n + 1], top = el('div', 'sc'), ld = el('div', 'lad'), pay = C.FUND.find(t => t > s.t || (t === s.t && s.paid !== t)), box = el('div', 'tools');
+    C.TIER.forEach((x, i) => ld.append(el('span', i < n ? 'ok' : i === n ? 'on' : '', x[1].replace('の学校', '').replace('全国の', '全国'))));
+    top.append(el('small', '', '県立の自転車部　1年目'), el('b', '', C.TIER[n][1]), ld, bar(nx ? (s.fame - C.TIER[n][0]) / (nx[0] - C.TIER[n][0]) * 100 : 100, 'w'), el('p', '', nx ? '「' + nx[1] + '」まで、評判あと' + Math.ceil(nx[0] - s.fame) : '日本中が、この部を知っている')); box.append(...Object.keys(C.TOOL).map(k => tool(k)));
+    return [top, card('部の道具', box, el('p', 'soft', pay == null ? '今年の部費は、使い終わった。' : '次の部費は' + C.month(pay) + '月。いまの評判なら、道具' + C.TIER[n][2] + 'つ分。評判は、大会の目標に届くか、宿題をやりとげると上がる。')), card('切り抜き帳' + (s.clips.length ? '　' + s.clips.length + '枚' : ''), ...(s.clips.length ? [...s.clips].reverse().map(clip) : [el('p', 'soft', '大会のあと、新聞に載ると、ここに残る。')]))];
+  }
   function record() {
     const big = s.results.filter(o => R.RACES[o.id].keep).map(o => o.rank), best = big.length ? Math.min(...big) : 0;
-    $('record').replaceChildren(card(s.f.keep ? '部は、来年も続く' : '廃部の期限は、3月末', el('p', '', s.f.keep ? '県で' + best + '位。部を残す条件を、もう満たしている。' : '県の大会（6月・10月・3月）のどれかで、4位以内に入る。' + (best ? 'いまの最高は' + best + '位。' : ''))), nums([['県の最高', best ? best + '位' : '—'], ['評判', Math.round(s.fame)], ['部員', s.team.length + '人']]), card('今年の大会', calendar()), card(s.name + '監督　得意分野「' + C.SPEC[s.spec].name + '」', el('p', 'soft', C.SPEC[s.spec].text)), card('これまで', story()), card('音', sounds()));
+    $('record').replaceChildren(...school(), card(s.f.keep ? '部は、来年も続く' : '廃部の期限は、3月末', el('p', '', s.f.keep ? '県で' + best + '位。部を残す条件を、もう満たしている。' : '県の大会（6月・10月・3月）のどれかで、4位以内に入る。' + (best ? 'いまの最高は' + best + '位。' : ''))), card('今年の大会', calendar()), card(s.name + '監督　得意分野「' + C.SPEC[s.spec].name + '」', el('p', 'soft', C.SPEC[s.spec].text)), card('これまで', story()), card('音', sounds()));
   }
   const RENDER = { month() { drawMonth(); }, days() {}, people, record };
   Object.entries(TABS).forEach(([k, n]) => { const b = button(n, '', () => { closeSheet(); tab = k === 'month' ? home : k; RENDER[tab](); show(tab); }); b.dataset.t = k; $('nav').append(b); });
@@ -689,7 +712,7 @@
       o.work.forEach(w => { const li = el('li', 'wk'), q = el('span', '', did(o, w)), up = (o.grew[w.id] || []).reduce((a, x) => a + x.n, 0), n = el('b', '', call(w.id)); if (C.by(s, w.id)) n.append(gr(C.by(s, w.id))); if (up) n.append(el('em', '', '力 +' + up)); q.prepend(n); li.append(face(w.id), q); tl.append(li); });
       const line = el('div', 'faces'); o.line.forEach(id => line.append(face(id)));
       const hw = [], add = (t, ...b) => { const c = card(t, ...b); c.classList.add('hwc'); hw.push(c); }; if (o.old) add('前の宿題' + (o.old.done[0] && o.old.done[1] ? '　全部できた！' : ''), tasks(o.old, 1), ...(o.old.done[1] ? [el('p', 'soft', '1つできるごとに、全員の気持ちと評判が上がる')] : [])); if (o.hw) add('次の大会までの宿題', tasks(o.hw), el('p', 'soft', '①は個人練習で選べる。②は「' + R.RACES[o.hw.race].name.split('　')[0] + '」で'));
-      $('result').classList.toggle('bigr', !!o.segs.length); if (o.segs.length) $('result').replaceChildren(top, card('', aims(o), el('p', '', verdict(o))), losses(o), ...hw, card('5人の働き', tl), button(o.hw ? '宿題をもらう' : '次へ', 'go push', res)); else $('result').replaceChildren(top, nums([['エース', o.ace ? call(o.ace) : '—'], ['個人の順位', o.ace ? o.place + '位' : '—'], ['評判', Math.round(s.fame)]]), card('', aims(o), el('p', '', verdict(o))), card('走った5人', line), button('次へ', 'go push', res));
+      $('result').classList.toggle('bigr', !!o.segs.length); if (o.segs.length) $('result').replaceChildren(top, card('', aims(o), el('p', '', verdict(o))), losses(o), ...hw, ...(o.clip ? [clip(o.clip)] : []), card('5人の働き', tl), button(o.hw ? '宿題をもらう' : '次へ', 'go push', res)); else $('result').replaceChildren(top, nums([['エース', o.ace ? call(o.ace) : '—'], ['個人の順位', o.ace ? o.place + '位' : '—'], ['評判', Math.round(s.fame)]]), card('', aims(o), el('p', '', verdict(o))), ...(o.clip ? [clip(o.clip)] : []), card('走った5人', line), button('次へ', 'go push', res));
     });
   }
   const verdict = o => o.rank === 1 ? '緑のジャージが、いちばん高い所に立った。' : o.id === 'pref' ? (o.rank <= 3 ? '3位以内。夏の全国への切符をつかんだ！' : o.good ? '4位。全国には1つ足りなかった。でも、部を残す条件は満たした。' : '3位以内には届かなかった。三枝たちの全国は、ここで終わった。') : o.id === 'nat' ? (o.good ? '全国の山で、最後まで戦った。山あいの学校の名前が、場内に流れた。' : '全国は遠かった。それでも、全員がゴールまで走りきった。') : R.RACES[o.id].keep ? (o.good ? '県で' + o.rank + '位。もう、弱い学校とは呼ばれない。' : '4位以内には届かなかった。何が足りないかは、もう分かっている。') : o.good ? '小さな大会の、小さな手ごたえ。' : '思ったようには、走れなかった。';
@@ -706,6 +729,7 @@
   /* ---------- 札1枚ぶん ---------- 月の初めなら個人練習を決める → 札で進む → 半月の終わりなら大会か出来事 */
   async function turn() {
     if (!s.set) {
+      const fund = C.funds(s); if (fund) { const l = await input(() => shop(fund)); if (l.length !== fund || new Set(l).size !== fund || l.some(k => !C.sale(s).includes(k))) must([], 0); C.buy(s, l); }
       C.open(s, rng); if (s.t === 0) for (const [bg, who, lines] of T.INTRO) await say(bg, who, lines);
       if (s.skip) C.assign(s, C.same(s), s.power);
       else { const v = await plan(); if (!C.POWER[v[2]]) must([], 0); s.pair = v[3] || null; C.assign(s, v[1], v[2]); if (v[0] === 'skip') { s.skip = 1; s.sum = []; s.from = {}; s.star = null; } } // skip=次の大会まで、札もおまかせ
@@ -761,7 +785,7 @@
     await input(() => new Promise(res => {
       const g = el('div', 'folk'); s.team.forEach(m => { const b = el('button'); b.append(img(CUT(m.id)), el('span', '', call(m.id) + '　総合 ' + grade(C.overall(m)))); b.disabled = true; g.append(b); });
       const top = el('div', 'top'), big = el('p', 'big', n); big.append(el('small', '', '位（県の最高）')); top.append(img('cut_mori.webp', 'me'), el('h2', '', '監督1年目が終わった'), big);
-      $('result').replaceChildren(top, card(s.f.keep ? '自転車部は、来年も続く' : 'あと1年だけ、待ってもらえることになった', el('p', '', '2年目からの、新入生集めと新しい部員は、次の版で入ります。')), nums([['評判', Math.round(s.fame)], ['全国', s.f.nat ? '出場' : '届かず'], ['残った部員', s.team.length + '人']]), card('今年の大会', calendar()), g, card('この1年', story()), button('題名に戻る', 'go', () => res(0))); show('result');
+      $('result').replaceChildren(top, card(s.f.keep ? '自転車部は、来年も続く' : 'あと1年だけ、待ってもらえることになった', el('p', '', '2年目からの、新入生集めと新しい部員は、次の版で入ります。')), nums([['評判', C.TIER[C.tier(s)][1].replace('の学校', '')], ['全国', s.f.nat ? '出場' : '届かず'], ['残った部員', s.team.length + '人']]), card('今年の大会', calendar()), g, card('この1年', story()), button('題名に戻る', 'go', () => res(0))); show('result');
     }));
   }
 
