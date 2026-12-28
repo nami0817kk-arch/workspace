@@ -1810,7 +1810,12 @@ class Season {
       if (memory?.kind == Memory.bitter) {
         _remember(Memory.settled, m.foe.name);
         _feel(.5);
-        news.add(const Say('苦い負けの町で勝った。借りは返した。', 'You won in the town that once broke you. The score is settled.'));
+        news.add(const [
+          Say('苦い負けの町で勝った。借りは返した。', 'You won in the town that once broke you. The score is settled.'),
+          Say('あの日と同じコートで、今度は手を上げて終わった。', 'The same court as that day. This time you finished with your hand in the air.'),
+          Say('前は下を向いて出た門を、今日は顔を上げて出た。', 'You once left through that gate looking down. Today you looked up.'),
+          Say('この町の名前を聞いても、もう胸は痛まない。', 'The name of this town does not hurt anymore.'),
+        ][now % 4]);
       }
       if (r.event.tier == Tier.slam && r.round >= r._qualifiers) _first(First.slamWin, title, m.foe.name);
     } else {
@@ -2021,7 +2026,12 @@ class Season {
       if (_rng.nextDouble() >= painRisk) return;
       if (open.contains(Who.trainer) && _rng.nextBool()) {
         _tire(-8);
-        news.add(Say('${trainerName.ja}が、痛みになる前の張りに気づいてくれた。', '${trainerName.en} caught the tightness before it turned into pain.'));
+        news.add([
+          Say('${trainerName.ja}が、痛みになる前の張りに気づいてくれた。', '${trainerName.en} caught the tightness before it turned into pain.'),
+          Say('「今日はここまで」。${trainerName.ja}の一言で、痛めずに済んだ。', '"That is enough today." One word from ${trainerName.en} saved you from an injury.'),
+          Say('歩き方を見ただけで、${trainerName.ja}が足の張りをほぐしてくれた。', '${trainerName.en} saw how you walked and worked the tightness out of your legs.'),
+          Say('${trainerName.ja}がテープを1本巻いた。それだけで、足が軽くなった。', '${trainerName.en} put on one strip of tape. Your legs felt lighter at once.'),
+        ][now % 4]);
         return;
       }
       pain = Body.values[_rng.nextInt(Body.values.length)];
