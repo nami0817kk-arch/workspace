@@ -123,7 +123,7 @@ class _LifeScreenState extends State<LifeScreen> {
     ];
     final art = dailies[life.asks[life.asked]].$2;
     if (told == null) {
-      return _page(art, [...head, Text(say(d.text, life))], [
+      return _page(art, [...head, Text(dailyText(life))], [
         for (final (i, c) in d.choices.indexed)
           Panel(
             onTap: () => _do(() => life.answer(i)),
@@ -188,7 +188,7 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _powers() => Panel(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 11),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text([_style(), if (life.trait case final t?) traitLine(t.name)].join('　'), style: bold(14, turf)),
+        Text([_style(), if (life.trait != null) traitLine(traitName(life))].join('　'), style: bold(14, turf)),
         const SizedBox(height: 6),
         Row(children: [
         for (final p in Power.values) ...[
@@ -203,6 +203,10 @@ class _LifeScreenState extends State<LifeScreen> {
               ]),
               const SizedBox(height: 5),
               Meter(life.score(p)),
+              const SizedBox(height: 4),
+              Text('${life.foeName} ${life.foeScores[p.index]}', style: small.copyWith(height: 1.2)),
+              const SizedBox(height: 2),
+              Meter(life.foeScores[p.index], color: clay),
             ]),
           ),
         ],
@@ -216,32 +220,32 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.of(life, life.grew!).isNotEmpty ? .1 : .17, [
+    return _page(placeArts[life.now.holes.first ~/ 3], height: life.ult != null || (life.grew != null && Learned.of(life, life.grew!).isNotEmpty) ? .1 : .17, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       const Rule(),
       _calendar(),
       const SizedBox(height: 10),
       Text(say(life.scene.choices[life.said].after, life)),
+      if (taskTexts[life.task] case final t?) Text('$taskHeading　$t', style: bold(15, gold)),
       const SizedBox(height: 10),
       Row(children: [
         Portrait(_foeArt, size: 62),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$foeHeading　${life.foeName}', style: bold(17)),
-            Text(duelLabel(won, lost), style: small),
-            if (life.heat > 1) Text(foeHot, style: bold(13, clay)),
+            Text.rich(TextSpan(text: '$foeHeading　${life.foeName}　', style: bold(17), children: [TextSpan(text: duelLabel(won, lost), style: small)])),
+            if (life.counter != null) Text(counterTexts[life.style!.index], style: bold(13, clay)) else if (life.heat > 1) Text(foeHot, style: bold(13, clay)),
           ]),
         ),
       ]),
       const SizedBox(height: 10),
-      if (life.grew case final p?) ...[for (final c in Learned.of(life, p)) Learned(p, c), GrewLine(life, p), const SizedBox(height: 8)],
+      if (life.grew case final p?) ...[for (final c in Learned.of(life, p)) Learned(p, c), GrewLine(life, p, brief: life.ult != null), const SizedBox(height: 8)],
       _powers(),
       const SizedBox(height: 4),
-      if (life.grew != Power.pow) Text(driveLabel(life.drive), style: small),
+      if (life.grew != Power.pow && life.ult == null) Text(driveLabel(life.drive), style: small),
     ], [
-      if (life.have.length > 3) const Text(clubsHint, style: small),
+      if (life.have.length > 3 && life.ult == null) const Text(clubsHint, style: small),
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (var slot = 0; slot < 3; slot++) Expanded(child: _club(slot))]),
       ),
@@ -310,7 +314,7 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _result() {
     final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now;
-    return _page(won ? y.after.$1 : y.after.$2, height: .42, [
+    return _page(won ? y.after.$1 : y.after.$2, height: .2, [
       Row(children: [
         if (won || Life.placeOf(r) == 2) ...[
           Image.asset(artPath(won ? 'cup_gold' : 'cup_silver'), height: 76, excludeFromSemantics: true),
@@ -325,12 +329,35 @@ class _LifeScreenState extends State<LifeScreen> {
       ]),
       const Rule(),
       Text(scoreLine(r[0], r[1], life.foeName), style: bold(17)),
-      if (champion > 1) Text(championLabel(rivalsOf(life.year)[champion - 2]), style: small),
-      const SizedBox(height: 10),
+      if (champion > 1) Text(championLabel(life.rivals[champion - 2]), style: small),
+      const SizedBox(height: 8),
       Text(afterOf(life, champion)),
+      const SizedBox(height: 10),
+      _review(),
     ], [
       FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel)),
     ]);
+  }
+
+  /// ホールごとの打数と、差がついた所。最後に、次の課題。
+  Widget _review() {
+    final holes = life.played;
+    Widget cell(Object v, [TextStyle? style]) => SizedBox(width: 40, child: Text('$v', textAlign: TextAlign.center, style: style ?? bold(15)));
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (i, name) in ['', youLabel, life.foeName].indexed)
+          Row(children: [
+            Expanded(child: Text(name, style: small)),
+            for (final (k, c) in holes.take(4).indexed)
+              if (i == 0) cell(playedHoles[k], small) else cell(c[i - 1], bold(15, c[i - 1] < c[2 - i] ? gold : ink)),
+          ]),
+        const SizedBox(height: 6),
+        Text(turnText(life.turning), style: bold(14)),
+        Text(slipText(life.slips), style: small),
+        if (life.miss case final d? when d < 5) Text(missText(life.missAt, d), style: small),
+        if (life.next != null) Text('$taskNextHeading　${taskTexts[life.task]}', style: bold(15, gold)),
+      ]),
+    );
   }
 
   Widget _gift() => _page('studio', [
@@ -362,8 +389,20 @@ class _LifeScreenState extends State<LifeScreen> {
     return _page('spring', height: .2, [
       Text(growTitle(powerTexts[p.index].$1), style: title(28, gold)),
       const Rule(),
-      GrewView(life, p),
+      if (life.stir == 2)
+        Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Tag(wakeHeading, gold),
+            Text(traitName(life), style: title(30, navy)),
+            Text(traitTexts[life.trait!.id]!.$5, style: bold(15)),
+          ]),
+        )
+      else
+        GrewView(life, p),
       const SizedBox(height: 8),
+      if (life.met case final t?) Text(taskMet(powerTexts[tasks[t]!.index].$1), style: bold(15, gold)),
+      if (life.stir == 1) Text(wakeNear(traitTexts[life.trait!.id]!.$3, Life.wakeAt - life.xp), style: bold(13, turf)),
+      if (life.met != null || life.stir > 0) const SizedBox(height: 8),
       GrewLine(life, p),
       Text(growUntil(years[life.next!].age, cupMonth(life.next!, life.female)), style: small),
       const SizedBox(height: 8),
@@ -391,6 +430,8 @@ class _LifeScreenState extends State<LifeScreen> {
     return _page('heir', [
       Text(endTitle, style: title(28)),
       const Rule(),
+      Text(titleOf(life), style: title(24, gold)),
+      const SizedBox(height: 8),
       Text(say(endText(wins, won, lost, life.saidAt(0)), life)),
       const SizedBox(height: 12),
       for (final t in [endWins(wins, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)]) Text(t, style: bold(16)),

@@ -71,11 +71,11 @@ class RecordScreen extends StatelessWidget {
   const RecordScreen({super.key});
 
   Widget _cup(int year) {
-    final who = Save.records.cups[year];
+    final gold = Save.records.cups[year], who = gold ?? Save.records.silvers[year];
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
       child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-        Opacity(opacity: who == null ? .16 : 1, child: Image.asset(artPath(who == null ? 'cup_silver' : 'cup_gold'), height: 84, excludeFromSemantics: true)),
+        Opacity(opacity: who == null ? .16 : 1, child: Image.asset(artPath(gold == null ? 'cup_silver' : 'cup_gold'), height: 84, excludeFromSemantics: true)),
         const SizedBox(height: 6),
         Text(cupNames[year], style: bold(13.5), textAlign: TextAlign.center),
         Text(who == null ? notYet : cupsBy(who.last, who.length), style: small, textAlign: TextAlign.center),
@@ -116,6 +116,10 @@ class RecordScreen extends StatelessWidget {
       ],
       const SizedBox(height: 26),
       if (life != null && life.gen > 1) ...[FamilyLines(life), const SizedBox(height: 18)],
+      Row(children: [Expanded(child: Text(titlesHeading, style: title(22))), Text(titlesCount(r.titles.length), style: bold(16, gold))]),
+      const Rule(),
+      if (r.titles.isEmpty) const Text(notYet) else Wrap(spacing: 8, runSpacing: 8, children: [for (final t in r.titles) Tag(t, navy)]),
+      const SizedBox(height: 22),
       Text(bestHeading, style: title(22)),
       const Rule(),
       _row(bestTexts[0], r.drive == 0 ? notYet : yardsLabel(r.drive)),

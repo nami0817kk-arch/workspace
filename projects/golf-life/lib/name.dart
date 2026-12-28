@@ -117,8 +117,9 @@ class _NameScreenState extends State<NameScreen> {
                 ]),
                 Panel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(_trait.name, style: title(20, navy)),
-                    Text(_trait.note, style: small),
+                    Text(traitTexts[_trait.id]!.$1, style: title(20, navy)),
+                    Text(traitTexts[_trait.id]!.$2, style: bold(14)),
+                    Text(wakeHow(traitTexts[_trait.id]!.$3), style: small),
                   ]),
                 ),
                 const SizedBox(height: 14),

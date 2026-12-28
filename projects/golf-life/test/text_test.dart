@@ -45,6 +45,11 @@ void main() {
       // 1つの人生で要る数より多い
       expect(dailies.where((d) => d.$1 == stage).length, greaterThanOrEqualTo(3 * route.skip(1).where((y) => stageOf(y) == stage).length));
     }
+    for (final MapEntry(:key, :value) in sequels.entries) {
+      expect(dailies[value].$1, lessThan(dailies[key].$1));
+    }
+    expect(taskTexts.keys, tasks.keys);
+    expect(foeLevels.keys, route);
     for (final s in [...scenes.values, ...heirScenes.values, for (final d in dailies) d.$3]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
@@ -61,11 +66,12 @@ void main() {
       final l = Life(family: '高橋', given: '光', female: mother)
         ..gen = gen
         ..mother = mother;
-      if (gen > 1) l.elders.add((name: '高橋 誠', wins: 3, cups: 9, won: won ? 3 : 1, lost: won ? 1 : 3));
+      if (gen > 1) l.elders.add((name: '高橋 誠', wins: 3, cups: 9, won: won ? 3 : 1, lost: won ? 1 : 3, title: null));
       while (l.step != Step.end) {
         see(l);
         if (l.step == Step.between) l.leaveBetween();
         while (l.step == Step.daily) {
+          see(l);
           l.answer(said);
           l.leaveDaily();
         }
@@ -87,7 +93,7 @@ void main() {
         for (final won in [true, false]) {
           for (final said in [0, 1, 2]) {
             walk(gen, mother, won, said, (l) {
-              final all = [sceneText(l), if (l.step == Step.between) betweenOf(l)!.$3, if (l.step == Step.home) ...[say(l.scene.choices[said].after, l), memoryOf(l)], if (l.step == Step.result) for (final c in [0, 1, 2]) afterOf(l, c)];
+              final all = [sceneText(l), if (l.step == Step.between) betweenOf(l)!.$3, if (l.step == Step.daily) dailyText(l), if (l.step == Step.home) ...[say(l.scene.choices[said].after, l), memoryOf(l)], if (l.step == Step.result) for (final c in [0, 1, 2]) afterOf(l, c)];
               for (final t in all) {
                 expect(t, isNot(contains('{}')));
                 if (mother) expect(t, isNot(contains('父')), reason: t);

@@ -350,6 +350,92 @@ void main() {
     expect(sd([1, 2, 2, 2]), greaterThan(sd([])));
   });
 
+  Life cup(Life l, List<List<int>> card, int place, {Map<String, Object> more = const {}, List<int> day = const [0, 0, 0]}) => l
+    ..choose(0)
+    ..hole({'card': card, 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': day, 'field': const [], ...more})
+    ..finish(place, place == 1 ? 0 : 1);
+
+  void toNext(Life l) {
+    l.leaveResult();
+    if (l.step == Step.gift) l.take(l.gifts.first);
+    l
+      ..leaveGrow()
+      ..leaveBetween();
+    while (l.step == Step.daily) {
+      l
+        ..answer(0)
+        ..leaveDaily();
+    }
+  }
+
+  test('負けた理由から次の課題が決まり、果たすと、順位に関係なく余分に伸びる', () {
+    final l = cup(Life(family: 'a', given: 'b', female: false), [[3, 3], [6, 4], [4, 4]], 2, more: {'water': 1, 'putt': 6, 'miss': .4});
+    expect((l.turning, l.task, l.met, l.miss), ((1, 2), 'water', null, .4));
+    expect(slipText(l.slips), contains('池'));
+    toNext(l);
+    expect(l.match()['task'], taskTexts['water']);
+    cup(l, [[4, 4], [5, 4], [4, 4]], 2);
+    expect((l.met, l.task), ('water', 'near'));
+    final before = l.grown[1];
+    l.leaveResult();
+    expect(l.grown[1] - before, greaterThan(gains[0][l.easeOf(Power.tight)]));
+    expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
+  });
+
+  test('特性は、合った働きを2回すると目覚め、子にも少し伝わる', () {
+    final l = Life(family: 'a', given: 'b', female: false, trait: traits.firstWhere((t) => t.id == 'mud'));
+    cup(l, [[4, 4], [4, 4], [5, 4]], 2, more: {'save': 1});
+    expect((l.stir, l.awake), (1, false));
+    toNext(l);
+    cup(l, [[4, 4], [4, 4], [5, 4]], 2, more: {'save': 1});
+    expect((l.stir, l.awake, traitName(l)), (2, true, traitTexts['mud']!.$4));
+    expect((l.match()['me'] as Map)['touch'], greaterThan(.4));
+    expect(Life.heirOf(l, given: 'c', female: false, trait: l.trait).xp, 1);
+    expect(Life.heirOf(l, given: 'c', female: false, trait: traits.first).xp, 0);
+  });
+
+  test('前に会った人の続きは、会った人生にだけ出る。教えた小学生は、プロの大会に名前が出る', () {
+    for (var n = 0; n < 40; n++) {
+      final l = Life(family: 'a', given: 'b', female: false)..year = 11;
+      final met = n.isEven;
+      if (met) l.kept[kidDaily] = 1;
+      l.leaveBetween();
+      expect(l.asks, hasLength(3));
+      expect(l.asks.where(sequels.containsKey), met ? [31] : isEmpty);
+      expect(l.rivals.contains(kidName), met);
+      expect(l.rivals.toSet(), hasLength(6));
+    }
+  });
+
+  test('氷室は、こちらの型に備えた力を伸ばしてくる', () {
+    final l = Life(family: 'a', given: 'b', female: false)..year = 6;
+    expect(l.counter, isNull);
+    l.days.addAll([0, 0, 0]);
+    expect(l.counter, Power.tight);
+    expect(l.foeScores[1], greaterThan(l.foeScores[0]));
+    l.year = 7; // 天野は変わらない
+    expect(l.counter, isNull);
+  });
+
+  test('引退すると、戦績と育て方で呼び名が付き、家と記録に残る', () {
+    Life end(List<int> places, List<int> grown) {
+      final l = Life(family: 'a', given: 'b', female: false)
+        ..year = 13
+        ..step = Step.result;
+      l.grown.setAll(0, grown);
+      l.results.addAll([for (final (i, p) in places.indexed) [12, 13, p, p == 1 ? 0 : 1, route[i], 0]]);
+      return l;
+    }
+    expect(titleOf(end([3, 3, 3, 3, 3, 3, 3, 3, 3], [50, 20, 20])), titleHeads[7] + styleTexts[0]);
+    expect(titleOf(end([2, 2, 2, 3, 3, 3, 3, 3, 3], [20, 20, 50])), titleHeads[6] + styleTexts[2]);
+    final l = end([1, 1, 1, 1, 1, 1, 1, 1, 1], [30, 30, 30]);
+    expect(titleOf(l), titleHeads[0] + styleTexts[3]);
+    final r = Records()..cup(l, 0)..cup(l, 0);
+    expect(Records.fromJson(r.toJson()).titles, [titleOf(l)]);
+    final kid = Life.heirOf(l, given: 'c', female: false);
+    expect(Life.fromJson(kid.toJson()).elders.single.title, titleOf(l));
+  });
+
   test('同点のままでは終わらない', () {
     final l = Life(family: 'a', given: 'b', female: false)..choose(1);
     l.hole({'card': [[3, 3], [4, 4], [4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});

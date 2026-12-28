@@ -64,7 +64,7 @@ void main() {
       }
       l.choose(l.year < 7 ? 0 : 1);
       await now();
-      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
+      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
       l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
       await now();
       l.leaveResult();
@@ -78,7 +78,7 @@ void main() {
       }
     }
     await shot('end', LifeScreen(l));
-    await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3))), down: 900);
+    await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3, title: '名高い寄せの職人'))), down: 900);
     await shot('heir', NameScreen(parent: l));
     final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
     await shot('heir_scene', LifeScreen(kid));
@@ -93,6 +93,8 @@ void main() {
     Save.records
       ..past(l)
       ..drive = 268
+      ..titles.addAll(['無冠の飛ばし屋', '名高い寄せの職人'])
+      ..silvers[6] = ['高橋 樹']
       ..near = 0.4
       ..drills['near'] = 21.4
       ..courses.addAll({0: 1, 8: -2});

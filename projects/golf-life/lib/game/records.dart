@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../text.dart';
 import 'life.dart';
 
 /// 自己ベストと、取ったカップ。人生をまたいで残る。
@@ -19,6 +20,12 @@ class Records {
   /// 大会（[years] の番号）ごとの、取った人の名前。取るたびに1つ増える。
   final cups = <int, List<String>>{};
 
+  /// 2位の、銀のカップ。
+  final silvers = <int, List<String>>{};
+
+  /// 引退した人たちの呼び名。同じものは1つ。
+  final titles = <String>[];
+
   /// 立体の試合に渡す、ここまでのベスト。
   Map<String, Object?> best(int course, String? kind) => {'drive': drive, 'near': near, 'course': courses[course], 'drill': drills[kind]};
 
@@ -35,6 +42,8 @@ class Records {
     final course = l.now.holes.first ~/ 3;
     if (over != null) courses[course] = min(courses[course] ?? 99, over);
     if (Life.wonOf(l.results.last)) (cups[l.year] ??= []).add(l.name);
+    if (l.now.field != null && Life.placeOf(l.results.last) == 2) (silvers[l.year] ??= []).add(l.name);
+    if (l.next == null && !titles.contains(titleOf(l))) titles.add(titleOf(l));
   }
 
   /// 記録ができる前の人生で取ったカップ。
@@ -47,6 +56,7 @@ class Records {
   Map<String, Object?> toJson() => {
         'drive': drive, 'near': near, 'drills': drills, //
         'courses': courses.map((k, v) => MapEntry('$k', v)), 'cups': cups.map((k, v) => MapEntry('$k', v)),
+        'silvers': silvers.map((k, v) => MapEntry('$k', v)), 'titles': titles,
       };
 
   factory Records.fromJson(Map<String, dynamic> j) => Records()
@@ -54,5 +64,7 @@ class Records {
     ..near = (j['near'] as num?)?.toDouble()
     ..drills.addAll((j['drills'] as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as num).toDouble())))
     ..courses.addAll((j['courses'] as Map<String, dynamic>).map((k, v) => MapEntry(int.parse(k), v as int)))
+    ..silvers.addAll((j['silvers'] as Map<String, dynamic>? ?? const {}).map((k, v) => MapEntry(int.parse(k), List<String>.from(v as List))))
+    ..titles.addAll(List<String>.from(j['titles'] as List? ?? const []))
     ..cups.addAll((j['cups'] as Map<String, dynamic>).map((k, v) => MapEntry(int.parse(k), List<String>.from(v as List))));
 }
