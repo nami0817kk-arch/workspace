@@ -294,7 +294,7 @@ class NextActionAdvisor {
         team.players.fold<int>(0, (s, p) => s + p.overall) / team.players.length;
     Player? worst;
     for (final p in team.players) {
-      if (p.isLoan) continue;
+      if (p.isLoan || p.staysWithClub) continue;
       if (p.contractYearsRemaining > contractWarningYears) continue;
       if (p.overall < average + keyPlayerMargin) continue;
       if (worst == null || p.overall > worst.overall) worst = p;

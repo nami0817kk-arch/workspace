@@ -310,6 +310,7 @@ class PreContractEngine {
         maxSquad == null || t.players.length + (load[t.id] ?? 0) < maxSquad;
     for (final p in userTeam.players) {
       if (!inFinalYear(p) || alreadyTaken.contains(p.id)) continue;
+      if (p.staysWithClub) continue;
       if (ContractEngine.canExerciseOption(p, today)) continue;
       // [weeks]週ぶんの確率(1週の確率を週の数だけ重ねる)。
       final chance = 1 - pow(1 - userPlayerPoachChance(p), weeks).toDouble();

@@ -22,6 +22,9 @@ import 'save_store.dart';
 
 import '../models/achievement.dart';
 import '../models/bank_loan.dart';
+import '../models/rookie_plan.dart';
+import '../logic/rookie_engine.dart';
+import '../monetization/tickets.dart';
 import '../models/investment.dart';
 import '../models/ledger.dart';
 import '../logic/division_strength.dart';
@@ -204,6 +207,7 @@ part 'game_state_era_group.dart';
 part 'game_state_congestion.dart';
 part 'game_state_week.dart';
 part 'game_state_youth_analytics.dart';
+part 'game_state_rookie.dart';
 part 'game_state_fans.dart';
 part 'game_state_contract_style.dart';
 part 'game_state_coefficient.dart';
@@ -795,6 +799,7 @@ class GameState extends ChangeNotifier {
       if (raw == null) return false;
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final restored = SaveGame.fromJson(json['save'] as Map<String, dynamic>);
+      restored.rookies.addAll(_rookiesMissingFrom(restored));
       _save = restored;
       _repairLoadedSave(restored);
       _migrateDivisionPyramidIfNeeded();

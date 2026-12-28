@@ -21,6 +21,7 @@ import '../theme/semantic_colors.dart';
 import '../logic/economy_scale.dart';
 import '../widgets/disabled_reason.dart';
 import '../widgets/youth_analytics_card.dart';
+import 'rookie_screen.dart';
 
 /// 潜在能力と現在能力の差がこの値以上なら、伸びしろの大きい「有望株」として強調する。
 const int _wonderkidGap = 15;
@@ -118,7 +119,7 @@ class _YouthScreenState extends State<YouthScreen> {
       sort: _sort,
     );
     final canScout =
-        save.budget >= scoutCost && save.youthProspects.length < maxProspects;
+        save.budget >= scoutCost && gameState.youthPlacesUsed < maxProspects;
 
     final candidates = YouthScreen.filterAndSort(
       gameState.scoutCandidates,
@@ -215,8 +216,8 @@ class _YouthScreenState extends State<YouthScreen> {
                   Flexible(
                     child: Text(
                       Tr.pick(
-                          '昇格候補の枠: ${save.youthProspects.length}/$maxProspects',
-                          'Academy places: ${save.youthProspects.length}/$maxProspects'),
+                          '昇格候補の枠: ${gameState.youthPlacesUsed}/$maxProspects',
+                          'Academy places: ${gameState.youthPlacesUsed}/$maxProspects'),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -266,10 +267,10 @@ class _YouthScreenState extends State<YouthScreen> {
                     canScout ||
                             !candidates.any((p) => !gameState.isScoutedPro(p))
                         ? null
-                        : save.youthProspects.length >= maxProspects
+                        : gameState.youthPlacesUsed >= maxProspects
                             ? Tr.pick(
-                                '昇格候補の枠がいっぱいです(${save.youthProspects.length}/$maxProspects)。昇格か解雇で空けると獲得できます',
-                                'Your academy is full (${save.youthProspects.length}/$maxProspects). Promote or release someone to sign another')
+                                '昇格候補の枠がいっぱいです(${gameState.youthPlacesUsed}/$maxProspects)。昇格か解雇で空けると獲得できます',
+                                'Your academy is full (${gameState.youthPlacesUsed}/$maxProspects). Promote or release someone to sign another')
                             : Tr.pick(
                                 '獲得(1人 ${formatMoney(scoutCost)})には資金が足りません(あと ${formatMoney(scoutCost - save.budget)})',
                                 'Not enough funds to sign a prospect (${formatMoney(scoutCost)} each): ${formatMoney(scoutCost - save.budget)} short'),
@@ -395,6 +396,10 @@ class _YouthScreenState extends State<YouthScreen> {
                     '昇格候補はユース施設で育ち続けます(いまの成長は${gameState.youthAcademyGrowthFactor.toStringAsFixed(2)}倍。ユース施設のレベルを上げるほど、じっくり育てる価値が高まります)。毎週ユースの練習試合もあり、活躍した候補はさらに伸びます。',
                     'Prospects keep developing in your youth setup (growth x${gameState.youthAcademyGrowthFactor.toStringAsFixed(2)}; better facilities make it more worthwhile to be patient). They also play a youth match each week, and those who do well improve faster.'),
               ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RookieEntry(),
             ),
             if (gameState.save!.youthLeague != null)
               YouthLeagueTable(league: gameState.save!.youthLeague!),

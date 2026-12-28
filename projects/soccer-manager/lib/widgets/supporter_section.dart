@@ -71,6 +71,23 @@ class _SupporterSectionState extends State<SupporterSection> {
                           'player growth, your chances in a match and your funds stay the same. '
                           'It is not a subscription.'),
                 ),
+                if (money.ticketStore != null) ...[
+                  const SizedBox(height: 8),
+                  _PointRow(
+                    icon: Icons.person_add_alt,
+                    title: Tr.pick('新人選手チケット（使うとなくなる）',
+                        'Rookie Ticket (used up when spent)'),
+                    body: Tr.pick(
+                        '自分で作った若手を1人、次の新人の加入でユースに迎えられます。'
+                            '買わなくても、ゲームは最後まで遊べます。'
+                            '残り${money.tickets?.count ?? 0}枚。購入は「ユース」の画面から。'
+                            '「購入を復元」では戻せません。',
+                        'Brings one youngster you create into your academy at the next youth intake. '
+                            'You can play the whole game without it. '
+                            'You have ${money.tickets?.count ?? 0} left. Buy from the Youth screen. '
+                            'Restore purchase cannot bring tickets back.'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -149,6 +166,8 @@ class _SupporterSectionState extends State<SupporterSection> {
         Tr.pick('対象の購入が見つかりませんでした', 'No matching purchase was found'),
       PurchaseOutcome.failed => Tr.pick('購入処理に失敗しました。時間をおいてお試しください',
           'The purchase did not go through. Please try again later'),
+      // チケットの結果。ここでは返らない。
+      PurchaseOutcome.pending || PurchaseOutcome.notSaved => null,
     };
     if (message == null || !mounted) return;
     ScaffoldMessenger.of(context)

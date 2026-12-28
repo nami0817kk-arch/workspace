@@ -46,12 +46,12 @@ void main() {
       expect(FundsPack.byProductId(PurchaseService.supporterProductId), isNull);
     });
 
-    test('扱う商品の一覧に、サポーターと資金パックが全部入っている', () {
-      expect(PurchaseService.allProductIds,
-          containsAll(<String>{PurchaseService.supporterProductId,
-            ...FundsPack.productIds}));
-      expect(PurchaseService.allProductIds.length,
-          FundsPack.values.length + 1);
+    test('扱う商品の一覧に、サポーター・資金パック・チケットが全部入っている', () {
+      expect(PurchaseService.allProductIds, {
+        PurchaseService.supporterProductId,
+        ...FundsPack.productIds,
+        ...TicketStore.ticketPacks.keys,
+      });
     });
 
     test('購入すると、その額だけ資金が増えてニュースに残る', () async {

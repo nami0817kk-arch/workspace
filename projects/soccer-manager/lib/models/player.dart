@@ -5,6 +5,7 @@ import 'player_traits.dart';
 import 'attributes.dart';
 import 'card_rules.dart';
 import 'enum_json.dart';
+import 'rookie_plan.dart';
 import '../l10n/tr.dart';
 import '../logic/economy_scale.dart';
 
@@ -1415,6 +1416,17 @@ class Player {
   /// 選手特性(格上キラー/横綱相撲/波がある)。持たない選手も多い(null)。
   PlayerTrait? trait;
 
+  /// 新人選手チケットで自分で作った選手なら、そのときに決めたこと。
+  RookiePlan? made;
+
+  /// 効く特性の全部。作った選手だけ3つまで持てる(ほかは[trait]の1つ)。
+  List<PlayerTrait> get traitList =>
+      made?.traits ?? [if (trait != null) trait!];
+
+  /// オーナーが売る・解除すると決めない限り、クラブを出ていかない選手か
+  /// (移籍を求めない・19歳を過ぎてもユースに残る・更新に必ず応じる)。
+  bool get staysWithClub => made != null;
+
   /// 直近の試合での特性由来のパフォーマンス倍率(1.0で補正なし)。
   /// [MatchEngine]が試合開始時に算出する一時的な値で、セーブデータには
   /// 保存しない(次の試合ごとに改めて算出される)。
@@ -1520,6 +1532,7 @@ class Player {
     this.homegrown = false,
     this.lastYouthMatchRating = 0,
     this.trait,
+    this.made,
     this.growthType = PlayerGrowthType.balanced,
   })  : contractEndYear =
             contractEndYear ?? contractClockYear + contractYearsRemaining - 1,
@@ -1556,7 +1569,9 @@ class Player {
           .clamp(0, 100);
 
   /// 移籍を希望しているか(不満度が線を下回った、または約束を破られた)。
-  bool get wantsTransfer => promiseBroken || happiness < transferRequestLine;
+  /// 自分で作った選手([staysWithClub])は求めない。
+  bool get wantsTransfer =>
+      !staysWithClub && (promiseBroken || happiness < transferRequestLine);
 
   int attributeValue(String key) => attributes[key] ?? 50;
 
@@ -1852,6 +1867,7 @@ class Player {
     put('academyGraduate', academyGraduate, false);
     json['homegrown'] = homegrown;
     put('trait', trait?.name, null);
+    if (made != null) json['made'] = made!.toJson();
     put('growthType', growthType.name, PlayerGrowthType.balanced.name);
     return json;
   }
@@ -2027,6 +2043,7 @@ class Player {
           Player.homegrownFromId(json['id'] as String? ?? ''),
       lastYouthMatchRating:
           (json['lastYouthMatchRating'] as num?)?.toDouble() ?? 0,
+      made: RookiePlan.fromJson(json['made']),
       trait: json['trait'] == null
           ? null
           : enumFromName(

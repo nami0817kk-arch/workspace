@@ -17,6 +17,7 @@ import 'live_match_progress.dart';
 import 'news_item.dart';
 import 'youth_league.dart';
 import 'player.dart';
+import 'rookie_plan.dart';
 import 'pre_contract.dart';
 import 'transfer_talk.dart';
 import 'sd_brief.dart';
@@ -417,6 +418,11 @@ class SaveGame {
 
   /// シーズン終了時に一括生成された、選抜待ちのユースインテーク候補。
   List<Player> pendingYouthIntake;
+
+  /// 新人選手チケットで迎えた若手(迎えた順)。加入を待っている子
+  /// ([RookiePlan.joined] が false)は、次の新人の加入でユースに入る。
+  /// 入った後も残す(控えに戻したとき、払ったぶんを失わせないため)。
+  List<RookiePlan> rookies;
 
   /// ユースの年間リーグ。古いセーブには無いため null を許す
   /// (次の週次処理で作られる)。
@@ -1088,6 +1094,7 @@ class SaveGame {
     List<Player>? youthProspects,
     List<Player>? transferMarketPlayers,
     List<Player>? pendingYouthIntake,
+    List<RookiePlan>? rookies,
     this.youthLeague,
     List<String>? watchlistPlayerIds,
     Map<String, int>? scoutKnowledge,
@@ -1218,6 +1225,7 @@ class SaveGame {
         youthProspects = youthProspects ?? [],
         transferMarketPlayers = transferMarketPlayers ?? [],
         pendingYouthIntake = pendingYouthIntake ?? [],
+        rookies = rookies ?? [],
         watchlistPlayerIds = watchlistPlayerIds ?? [],
         scoutKnowledge = scoutKnowledge ?? {},
         scoutRegionKeys = scoutRegionKeys ?? [],
@@ -1512,6 +1520,8 @@ class SaveGame {
         'budgetPlan': budgetPlan.toJson(),
         'managerReputation': managerReputation,
         'pendingJobOfferTeamId': pendingJobOfferTeamId,
+        if (rookies.isNotEmpty)
+          'rookies': [for (final r in rookies) r.toJson()],
         'youthProspects': youthProspects.map((p) => p.toJson()).toList(),
         'transferMarketPlayers':
             transferMarketPlayers.map((p) => p.toJson()).toList(),
@@ -1992,6 +2002,10 @@ class SaveGame {
         ),
         managerReputation: json['managerReputation'] as int? ?? 50,
         pendingJobOfferTeamId: json['pendingJobOfferTeamId'] as String?,
+        rookies: [
+          for (final r in json['rookies'] as List? ?? const [])
+            if (RookiePlan.fromJson(r) case final plan?) plan,
+        ],
         youthProspects: (json['youthProspects'] as List?)
                 ?.map((e) => Player.fromJson(e as Map<String, dynamic>))
                 .toList() ??

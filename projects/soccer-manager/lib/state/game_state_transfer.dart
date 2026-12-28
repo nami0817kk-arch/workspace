@@ -334,6 +334,7 @@ extension GameStateTransfer on GameState {
     if (userTeam.players.contains(p)) return 100;
     // 作り物の市場(テストが置く)の選手は、報告が揃っている扱い。
     if (transferMarket.contains(p)) return 100;
+    if (p.made != null) return 100; // 自分で作った子は、最初から全部分かっている
     final stored = _save!.scoutKnowledge[p.id] ?? 0;
     final same = sameLeagueIds ?? sameLeaguePlayerIds();
     // 所属なしの選手は練習に呼んで見られるので、半分は見えている
@@ -1055,7 +1056,8 @@ extension GameStateTransfer on GameState {
       await _persist();
       return ContractOfferResult.accepted;
     }
-    negotiation.roundsUsed += 1;
+    // 自分で作った選手は、何度出し直しても席を立たない。
+    if (!player.staysWithClub) negotiation.roundsUsed += 1;
     if (negotiation.roundsUsed >= ContractEngine.maxNegotiationRounds) {
       _save!.pendingContractNegotiation = null;
       _notify();
@@ -1430,7 +1432,7 @@ extension GameStateTransfer on GameState {
       infra.facilityLevel(FacilityType.youthFacility),
     );
     if (_save!.budget < cost) return false;
-    if (_save!.youthProspects.length >= maxP) return false;
+    if (youthPlacesUsed >= maxP) return false;
     // ユースの候補を迎える費用はアカデミーへの投資(規則の判定で赤字に数えない)。
     _book(LedgerCategory.infrastructure, -(cost));
     if (_isInternationalMinor(scoutCandidates[idx])) return false;
@@ -1533,7 +1535,7 @@ extension GameStateTransfer on GameState {
   /// ユースインテーク候補をユース昇格候補として引き取る(枠が一杯なら失敗)。
   Future<bool> keepYouthIntakePlayer(String playerId) async {
     if (_save == null) return false;
-    if (_save!.youthProspects.length >= maxYouthProspects) return false;
+    if (youthPlacesUsed >= maxYouthProspects) return false;
     final idx = _save!.pendingYouthIntake.indexWhere((p) => p.id == playerId);
     if (idx < 0) return false;
     final player = _save!.pendingYouthIntake.removeAt(idx);
@@ -2226,6 +2228,7 @@ extension GameStateTransfer on GameState {
                 GameStateReleaseClause.aiClausePayChance(
                     clause, chosen.marketValue);
         final consents = paysClause &&
+            !chosen.staysWithClub &&
             GameState._offerRng.nextDouble() <
                 GameStateReleaseClause.releaseClauseConsentChance(chosen);
         if (paysClause && !consents) {

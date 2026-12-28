@@ -47,7 +47,7 @@ class YouthDepartureEngine {
     Player p, {
     required int facilityLevel,
   }) {
-    if (p.age < restlessAge) return 0;
+    if (p.age < restlessAge || p.staysWithClub) return 0;
     final base = p.age >= departureAge ? 0.020 : 0.006;
     final room = ((p.potential - p.overall) / 50).clamp(0.0, 1.0);
     final facility = (1 - facilityLevel * 0.08).clamp(0.4, 1.0);
@@ -83,5 +83,5 @@ class YouthDepartureEngine {
 
   /// 画面に出す「そろそろ危ない」の判定。確率そのものではなく、
   /// 利用者が動けるかどうかで線を引く。
-  static bool isAtRisk(Player p) => p.age >= restlessAge;
+  static bool isAtRisk(Player p) => p.age >= restlessAge && !p.staysWithClub;
 }

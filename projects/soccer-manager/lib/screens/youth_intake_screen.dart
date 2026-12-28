@@ -10,6 +10,7 @@ import '../l10n/tr.dart';
 import '../theme/semantic_colors.dart';
 import '../widgets/disabled_reason.dart';
 import 'player_actions.dart';
+import 'rookie_screen.dart';
 
 /// ユースコーチの見立て(推定幅)から、伸びしろの言葉とおすすめを出す
 /// (2026-11-25。数字の幅だけだと、取るか迷ったときの決め手が無かった)。
@@ -49,7 +50,7 @@ class YouthIntakeScreen extends StatelessWidget {
     final gameState = context.watch<GameState>();
     final candidates = gameState.pendingYouthIntake;
     final slotsLeft =
-        gameState.maxYouthProspects - gameState.save!.youthProspects.length;
+        gameState.maxYouthProspects - gameState.youthPlacesUsed;
 
     return Scaffold(
       appBar: AppBar(title: Text(Tr.pick('ユースインテーク', 'Youth intake'))),
@@ -78,6 +79,10 @@ class YouthIntakeScreen extends StatelessWidget {
                           'Your academy is full (${gameState.maxYouthProspects}). You cannot take on anyone else'),
                       key: const ValueKey('intake-blocked'),
                     ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: RookieEntry(),
+                  ),
                 ],
               ),
             ),

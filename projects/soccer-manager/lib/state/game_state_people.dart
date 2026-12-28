@@ -207,6 +207,7 @@ extension GameStatePeople on GameState {
 
   /// 約束を破った: 選手は大きく不満を持ち、移籍を願い出る(移籍リストに載る)。
   void _breakPromise(Player p, String why) {
+    if (p.staysWithClub) return; // 自分で作った選手は移籍を求めない
     p.promiseBroken = true;
     p.happiness = (p.happiness - 25).clamp(0, 100);
     p.isTransferListed = true;

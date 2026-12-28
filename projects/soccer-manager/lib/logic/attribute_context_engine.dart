@@ -133,8 +133,7 @@ class AttributeContextEngine {
     }
 
     // 1. 特性の発動条件。届いていなければ特性がまるごと死ぬので最優先。
-    final trait = player.trait;
-    if (trait != null) {
+    for (final trait in player.traitList) {
       final gate = MatchEngine.attributeGatedTraits[trait];
       if (gate != null) {
         final reached = player.attributeValue(gate.attribute) >= gate.threshold;

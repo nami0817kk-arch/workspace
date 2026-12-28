@@ -174,6 +174,13 @@ class ContractEngine {
     final nearingExpiry = <Player>[];
     for (final p in List<Player>.from(team.players)) {
       if (p.isLoan) continue;
+      if (p.staysWithClub) {
+        // 自分で作った選手は、更新を忘れても今の年俸のまま1年延びる。
+        if (p.contractEndYear < Player.contractClockYear) {
+          p.contractEndYear = Player.contractClockYear;
+        }
+        continue;
+      }
       if (p.contractEndYear < Player.contractClockYear) {
         expired.add(p);
       } else if (p.contractEndYear == Player.contractClockYear) {
@@ -391,7 +398,7 @@ class ContractEngine {
   ) {
     if (negativeWeeks < unpaidTerminationWeeks) return const [];
     final candidates = team.players
-        .where((p) => !p.isLoan && !p.isLoanedOut)
+        .where((p) => !p.isLoan && !p.isLoanedOut && !p.staysWithClub)
         .toList()
       ..sort((a, b) => b.wage.compareTo(a.wage));
     final leaving = <Player>[];
