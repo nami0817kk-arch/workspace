@@ -476,7 +476,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now, after = afterOf(life, champion), talk = isTalk(after);
     final leave = FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel));
     // 成績を見てから、会話へ
-    if (talk && _beat > 0) return _talk(y.art, cupNames[life.year], after, [leave], from: 1);
+    if (talk && _beat > 0) return _talk(life.year == route.last ? 'snow' : y.art, cupNames[life.year], after, [leave], from: 1);
     return _page(won ? y.after.$1 : y.after.$2, height: .2, [
       Row(children: [
         if (won || Life.placeOf(r) == 2) ...[

@@ -125,9 +125,9 @@ void main() {
     }
   });
 
-  test('第1章と第2章は、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
+  test('1代目の物語は、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
     final names = RegExp(r'^([^「」、。\n]{1,6})：');
-    for (final m in [...cupTales.values, for (final y in route.where((y) => years[y].age < 26)) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]]]) {
+    for (final m in [...cupTales.values, for (final y in route) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]]]) {
       expect(isTalk(m), isTrue, reason: m);
       for (final p in m.split('\n')) {
         if (names.firstMatch(p) case final n?) expect(faces.keys, contains(n[1]), reason: p);
