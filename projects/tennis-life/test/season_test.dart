@@ -251,7 +251,7 @@ void main() {
       times++;
     }
     expect(times, inInclusiveRange(2, 5));
-    expect(s.abilities[Ability.backhand.index], before + 10);
+    expect(s.abilities[Ability.backhand.index], before + 7);
     expect(s.signatures, contains(Shot.backFlash));
     expect(() => s.plan(Practice.flaw, null), throwsStateError);
   });

@@ -1602,7 +1602,7 @@ class Season {
     exposure = 0;
     if (flawLeft > 0) return;
     // 負けて見つけた課題を越えたときだけ、才能の天井を少し破れる
-    final v = abilities[a.index], by = min(v < 70 ? 8 : v < 80 ? 5 : 3, max(0, capOf(a) + 5 - v));
+    final v = abilities[a.index], by = min(junior ? 5 : v < 70 ? 7 : v < 80 ? 4 : 2, max(0, capOf(a) + 5 - v));
     _grow(a, by);
     gains = [if (by > 0) Gain(a, by)];
     _feel(1);
@@ -1614,7 +1614,7 @@ class Season {
     }
     lastFlaw = a;
     flaw = null;
-    calm = now + 3;
+    calm = now + (junior ? 1 : 3);
     if (stuck == Practice.flaw) stuck = null;
   }
 
@@ -2511,7 +2511,7 @@ class Season {
                   ? tired ? 0 : -2
                   : flaw != null ? -1 : 1,
           Coach.yuna => p == Practice.flaw
-              ? -1
+              ? -2
               : p == Practice.rest || p == Practice.prepare
                   ? 0
                   : p.style == born || p.abilities.any((a) => talents[a.index].bonus > 0) ? 2 : -1,
