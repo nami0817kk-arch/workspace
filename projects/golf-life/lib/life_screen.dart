@@ -36,7 +36,7 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
             // 間の場面は大会より前の話なので、歳と月を出さない
-            [if (life.step != Step.between && life.step != Step.daily) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
+            [if (life.step != Step.season && life.step != Step.between && life.step != Step.daily) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
             walked: life.walked,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
@@ -50,10 +50,13 @@ class _LifeScreenState extends State<LifeScreen> {
               child: KeyedSubtree(
                 key: ValueKey((life.year, life.step, life.asked, life.told)),
                 child: switch (life.step) {
+                  Step.season => _season(),
                   Step.between => _between(),
                   Step.daily => _daily(),
                   Step.scene => _scene(),
                   Step.home => _home(),
+                  Step.plan => _plan(),
+                  Step.board => _board(),
                   Step.result => _result(),
                   Step.gift => _gift(),
                   Step.grow => _grow(),
@@ -223,6 +226,7 @@ class _LifeScreenState extends State<LifeScreen> {
     return _page(placeArts[life.now.holes.first ~/ 3], height: life.ult != null || (life.grew != null && Learned.of(life, life.grew!).isNotEmpty) ? .1 : .17, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
+      if (life.year > 0) Text(cupLength(life.dayCount), style: bold(14, turf)),
       const Rule(),
       _calendar(),
       const SizedBox(height: 10),
@@ -255,8 +259,112 @@ class _LifeScreenState extends State<LifeScreen> {
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PracticeScreen(life))),
           child: Text(practiceLabel, style: bold(15, turf)),
         ),
-        Expanded(child: FilledButton(onPressed: _play, child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length)))),
+        Expanded(child: FilledButton(onPressed: life.direct ? _play : () => _do(life.leaveHome), child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length)))),
       ]),
+    ]);
+  }
+
+  /// 大会の作戦。力の数字と、コースとの相性を見て選ぶ。キャディのすすめが当たるかは、組んだ年の長さで変わる。
+  Widget _plan() => _page(placeArts[life.now.holes.first ~/ 3], height: .2, [
+        Text(planTitle, style: title(28)),
+        const Rule(),
+        Text(courseTexts[life.now.holes.first ~/ 3], style: bold(17)),
+        const SizedBox(height: 6),
+        const Text(planText),
+        if (life.year > 10 && !life.seat) Text(noSeatText, style: bold(14, clay)),
+        const SizedBox(height: 10),
+        Text(adviceText(life), style: bold(16, turf)),
+        Text(caddieNote(life), style: small),
+      ], [
+        for (final p in Power.values)
+          Panel(
+            onTap: () => _do(() => life.go(p)),
+            child: Row(children: [
+              Mark(p.index),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(planTexts[p.index].$1, style: bold(17, navy)),
+                  Text(planTexts[p.index].$2, style: small),
+                  Text([planSkill(powerTexts[p.index].$1, life.score(p)), if (life.suit == p) planSuits, if (life.style == p) planStyle].join('　'), style: bold(13, life.suit == p || life.style == p ? gold : turf)),
+                ]),
+              ),
+              const Icon(Icons.chevron_right, color: turf),
+            ]),
+          ),
+      ]);
+
+  /// 最後の3ホールの前の順位表。上の人と、自分のまわりだけ。
+  Widget _board() {
+    final all = life.board, me = life.start[0], place = life.rankIn(all, 0), cut = life.cut, at = all.indexWhere((e) => e.$1 == 0);
+    final show = [for (final (k, e) in all.indexed) if (k < (cut == null ? 6 : 2) || (k - at).abs() < 2 || e.$1 == 1) e];
+    return _page(placeArts[life.now.holes.first ~/ 3], height: .16, [
+      Text(boardTitle(life), style: bold(15, turf)),
+      Text(totalLabel(me), style: title(32)),
+      const Rule(),
+      Text(cut == null ? gapText(place, me, all.firstWhere((e) => e.$1 != 0).$2) : cutText(me, cut), style: bold(17, cut == null ? ink : clay)),
+      const SizedBox(height: 10),
+      Row(children: [
+        for (final (d, n) in life.rounds[0].indexed)
+          Expanded(
+            child: Column(children: [
+              Text(dayHeads[d], style: small),
+              Text(scoreOf(n), style: bold(20)),
+            ]),
+          ),
+      ]),
+      const Text(untilHole, style: small, textAlign: TextAlign.right),
+      const SizedBox(height: 8),
+      Panel(
+        child: Column(children: [
+          for (final (i, n) in show)
+            ColoredBox(
+              color: i == 0 ? leaf : Colors.transparent,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+                child: Row(children: [
+                  SizedBox(width: 52, child: Text(placeLabel(life.rankIn(all, i)), style: small)),
+                  Expanded(child: Text(i == 0 ? youLabel : i == 1 ? life.foeName : life.rivals[i - 2], style: bold(16, i == 1 ? clay : ink))),
+                  Text(scoreOf(n), style: bold(17)),
+                ]),
+              ),
+            ),
+        ]),
+      ),
+    ], [
+      FilledButton(onPressed: _play, child: Text(life.card.isNotEmpty ? resumeCup(life.card.length) : cut == null ? goLast : goCutHoles)),
+    ]);
+  }
+
+  /// 間の年の、プロの1年ごとの成績。
+  Widget _season() {
+    final all = life.lately;
+    Widget cell(String t, TextStyle s) => Expanded(child: Text(t, textAlign: TextAlign.center, style: s));
+    return _page('campus', height: .2, [
+      Text(seasonSpan(all.first.age, all.last.age), style: bold(15, turf)),
+      Text(seasonTitle, style: title(28)),
+      const Rule(),
+      Panel(
+        child: Column(children: [
+          Row(children: [for (final h in seasonHeads) cell(h, small)]),
+          for (final s in all) ...[
+            const SizedBox(height: 4),
+            Row(children: [
+              cell(ageLabel(s.age), bold(15)),
+              cell('${s.cups}', bold(15)),
+              cell('${s.wins}', bold(15, s.wins > 0 ? gold : ink)),
+              cell(rankLabel(s.best), bold(15)),
+              cell(rankLabel(s.rank), bold(15, s.rank > Life.seatRank ? clay : ink)),
+            ]),
+            if (!s.seat) const Align(alignment: Alignment.centerRight, child: Text(seasonNoSeat, style: small)),
+          ],
+        ]),
+      ),
+      const SizedBox(height: 10),
+      Text(seasonNow(life.seat), style: bold(16, life.seat ? gold : clay)),
+      const Text(seasonHow, style: small),
+    ], [
+      FilledButton(onPressed: () => _do(life.leaveSeason), child: const Text(continueLabel)),
     ]);
   }
 
@@ -323,12 +431,12 @@ class _LifeScreenState extends State<LifeScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(cupNames[life.year], style: small),
-            Text(won ? wonHeadline(life.year) : y.field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: title(36, won ? gold : ink)),
+            Text(won ? wonHeadline(life.year) : y.field == null ? lostHeadline : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r)), style: title(36, won ? gold : ink)),
           ]),
         ),
       ]),
       const Rule(),
-      Text(scoreLine(r[0], r[1], life.foeName), style: bold(17)),
+      Text(life.start.isEmpty ? scoreLine(r[0], r[1], life.foeName) : totalLine(r[0], r[1], life.foeName), style: bold(17)),
       if (champion > 1) Text(championLabel(life.rivals[champion - 2]), style: small),
       const SizedBox(height: 8),
       Text(afterOf(life, champion)),
@@ -349,12 +457,12 @@ class _LifeScreenState extends State<LifeScreen> {
           Row(children: [
             Expanded(child: Text(name, style: small)),
             for (final (k, c) in holes.take(4).indexed)
-              if (i == 0) cell(playedHoles[k], small) else cell(c[i - 1], bold(15, c[i - 1] < c[2 - i] ? gold : ink)),
+              if (i == 0) cell(playedHoles(life)[k], small) else cell(c[i - 1], bold(15, c[i - 1] < c[2 - i] ? gold : ink)),
           ]),
         const SizedBox(height: 6),
-        Text(turnText(life.turning), style: bold(14)),
+        Text(turnText(life), style: bold(14)),
         Text(slipText(life.slips), style: small),
-        if (life.miss case final d? when d < 5) Text(missText(life.missAt, d), style: small),
+        if (life.miss case final d? when d < 5) Text(missText(life, d), style: small),
         if (life.next != null) Text('$taskNextHeading　${taskTexts[life.task]}', style: bold(15, gold)),
       ]),
     );
@@ -434,7 +542,7 @@ class _LifeScreenState extends State<LifeScreen> {
       const SizedBox(height: 8),
       Text(say(endText(wins, won, lost, life.saidAt(0)), life)),
       const SizedBox(height: 12),
-      for (final t in [endWins(wins, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)]) Text(t, style: bold(16)),
+      for (final t in [endWins(wins, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots), if (life.seasons.isNotEmpty) endTour(life.seasons.fold(0, (a, s) => a + s.wins), life.seasons.map((s) => s.rank).reduce((a, b) => a < b ? a : b))]) Text(t, style: bold(16)),
       const SizedBox(height: 14),
       Text(careerHeading, style: title(20)),
       const Rule(),
@@ -442,7 +550,7 @@ class _LifeScreenState extends State<LifeScreen> {
         Row(children: [
           SizedBox(width: 52, child: Text(ageLabel(years[Life.yearOf(i, r)].age), style: small)),
           Expanded(child: Text(cupNames[Life.yearOf(i, r)], style: bold(14))),
-          Text(Life.wonOf(r) ? wonHeadline(Life.yearOf(i, r)) : years[Life.yearOf(i, r)].field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: bold(14, Life.wonOf(r) ? gold : ink)),
+          Text(Life.wonOf(r) ? wonHeadline(Life.yearOf(i, r)) : years[Life.yearOf(i, r)].field == null ? lostHeadline : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r)), style: bold(14, Life.wonOf(r) ? gold : ink)),
         ]),
       if (life.gen > 1) ...[const SizedBox(height: 14), FamilyLines(life)],
     ], [

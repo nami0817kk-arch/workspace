@@ -64,6 +64,12 @@ void main() {
       }
       l.choose(l.year < 7 ? 0 : 1);
       await now();
+      if (l.year > 0) {
+        l.leaveHome();
+        await now();
+        l.go(l.advice);
+        await now();
+      }
       l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
       l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
       await now();
@@ -75,7 +81,19 @@ void main() {
       if (l.step == Step.grow) {
         await now();
         l.leaveGrow();
+        if (l.step == Step.season) {
+          await now();
+          l.leaveSeason();
+        }
       }
+    }
+    for (var n = 0;; n++) {
+      final c = Life(family: '高橋', given: '樹', female: girl)..year = 12..choose(0)..leaveHome()..go(Power.pow);
+      if (c.cut == null) continue;
+      await shot('cut', LifeScreen(c));
+      c.hole({'card': [[3, 4], [4, 4], [6, 4]], 'sum': [c.cut! + 2, c.cut! - 3], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [0, 0, 0], 'field': const []});
+      await shot('cut_out', LifeScreen(c..finish(60, 2)));
+      break;
     }
     await shot('end', LifeScreen(l));
     await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3, title: '名高い寄せの職人'))), down: 900);

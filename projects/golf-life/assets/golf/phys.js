@@ -86,6 +86,13 @@ const HOLES = [
   { look: SNOW, par: 5, land: [-120, 145, -40, 600], road: [[0, 58], [-12, 140], [-6, 230], [30, 305], [44, 380], [26, 450]], w: 34, tee: 16, aim: [-7, 215], tilt: [.026, .034], high: 8,
     green: { x: 10, f: 497, rx: 16, rf: 14 }, lakes: [{ x: -2, f: 356, rx: 24, rf: 42 }], sands: [{ x: -34, f: 236, rx: 6, rf: 12 }, { x: 32, f: 492, rx: 6, rf: 8 }, { x: -11, f: 486, rx: 5, rf: 8 }], pins: [[7, 501], [16, 495], [6, 492]] },
 ];
+// 図より長くするホール（番号: 倍率）。グリーンの45ヤード手前から先は形を変えずに前へずらし、その手前だけを伸ばす
+const LONG = { 0: 1.42, 1: 1.5, 2: 1.45, 3: 1.18, 5: 1.09, 6: 1.13, 8: 1.05, 9: 1.5, 10: 1.7, 11: 1.62, 12: 1.5, 13: 1.33, 14: 1.48, 15: 1.2, 17: 1.1, 18: 1.08, 21: 1.08, 24: 1.17, 26: 1.06 };
+for (const [i, k] of Object.entries(LONG)) {
+  const h = HOLES[i], g = h.green.f, far = f => f > g - 45 ? f + g * (k - 1) : f > 0 ? f * (g * k - 45) / (g - 45) : f, s = (g * k - 45) / (g - 45), move = o => ({ ...o, f: far(o.f), rf: o.rf > 15 && !o.run && o.f <= g - 45 ? o.rf * s : o.rf });
+  const at = p => p && p.map((v, j) => j === 1 ? far(v) : v);
+  Object.assign(h, { k, land: [...h.land.slice(0, 3), h.land[3] + g * (k - 1)], road: h.road.map(at), aim: at(h.aim), pins: h.pins.map(at), green: { ...h.green, f: g * k }, lakes: h.lakes.map(move), coves: h.coves?.map(move), sands: h.sands.map(move), light: at(h.light), bridge: at(h.bridge), barn: at(h.barn) });
+}
 let HOLE, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
 
 const wob = (o, a) => 1 + .08 * sin(3 * a + o.x) + .05 * sin(5 * a + o.f);
@@ -126,7 +133,7 @@ const deep = (x, f) => clamp((.3 + .7 * clamp(shortBy(x, f) / DEEP, 0, 1)) * clu
 
 const plant = () => {
   const r = rngOf(4), out = [];
-  for (let i = 0; i < 5200 && out.length < HOLE.look.trees; i++) {
+  for (let i = 0; i < 5200 * (HOLE.k ?? 1) && out.length < HOLE.look.trees * (HOLE.k ?? 1); i++) {
     const x = lerp(LAND.x0 + 14, LAND.x1 - 14, r()), f = lerp(LAND.f0 + 14, LAND.f1 - 14, r()), d = roadD(x, f), s = .8 + r() * .6, pine = r() < HOLE.look.pine;
     if (d < 27 || nearTee(x, f) < 23 || height(x, f) < .4 || rad(GREEN, x, f) < 2.1 || LAKES.some(l => rad(l, x, f) < 1.25) || SANDS.some(b => rad(b, x, f) < 1.7)) continue;
     if (r() > (d < 62 ? .85 : .35) || out.some(t => hypot(t.x - x, t.f - f) < 4.4)) continue;
@@ -154,9 +161,10 @@ const inTree = (x, y, f) => treeAt.get(cell(x, f))?.find(t => {
 /* ---------- 球 ---------- */
 const G = 10.7, CUP = .2, deg = PI / 180;
 // d は、平らな所で風なしに、いっぱいに打ったとき宙を飛ぶ距離。th は打ち出しの角度、S は回転の強さ（球の表面の速さ÷球の速さ）
-const CLUBS = [['ドライバー', 214, 13, .1], ['3番ウッド', 194, 14.5, .13], ['5番アイアン', 172, 17, .19], ['7番アイアン', 148, 20.5, .25], ['9番アイアン', 122, 26, .34], ['ウェッジ', 94, 32, .42], ['サンド', 62, 39, .46], ['パター', 0, 0, 0]]
+// 実際の決まりの上限と同じ14本。50度・54度・58度は、短い距離の打ち分けに使う
+const CLUBS = [['ドライバー', 214, 13, .1], ['3番ウッド', 197, 14.5, .13], ['5番ウッド', 184, 15.8, .16], ['4番ユーティリティ', 173, 17, .19], ['5番アイアン', 163, 18.2, .21], ['6番アイアン', 153, 19.7, .235], ['7番アイアン', 142, 21.5, .265], ['8番アイアン', 131, 23.8, .3], ['9番アイアン', 119, 26.5, .345], ['ピッチング', 106, 29.5, .39], ['50度', 91, 33, .425], ['54度', 76, 36.5, .45], ['58度', 60, 40, .465], ['パター', 0, 0, 0]]
   .map(([name, d, th, S]) => ({ name, d, th: th * deg, S }));
-const PUTT = 7, FRICTION = { green: 1.75, fair: 6.5, rough: 13, sand: 40, water: 9 };
+const PUTT = 13, WEDGE = 9, FRICTION = { green: 1.75, fair: 6.5, rough: 13, sand: 40, water: 9 };
 // 落ちた所。はね返り、芝がのみこんだあと残る前への速さ、こすれる強さ
 const TURF = { green: [.3, .74, .42], fair: [.33, .92, .24], rough: [.2, .5, .25], sand: [.02, .08, .2] };
 // 空もよう。fair・green は芝の抵抗、keep は落ちたあと残る速さの割合、blow・least は風の強さと、いちばん弱いときの割合
@@ -257,13 +265,13 @@ const QUALITY = [{ name: '会心！', k: 1.03, a: 0 }, { name: 'ナイスショ�
 const skill = (A, k) => (A.lv?.[k] ?? 0) >= 3; // C に届くと、いつも効く技
 // 必殺技の使いどき（相手と measure.js が使う）
 const ripe = (k, first, b, pin) => k ? surf(b.x, b.f) !== 'green' && hypot(pin[0] - b.x, pin[1] - b.f) < 160 : first && PAR > 3;
-const groupOf = i => i < 2 ? 0 : i === PUTT ? 2 : 1;
+const groupOf = i => i < 3 ? 0 : i === PUTT ? 2 : 1;
 const farK = (A, i, lie, sink) => (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0) + (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * A.pow * (A.gear[groupOf(i)].d ?? 1) * lieFar(A, i, lie, sink);
 // 芝や砂で残る飛ぶ力（1がそのまま）と、いちばん弱いとき・強いとき
 // touch は、芝や砂に負けない割合（0〜1）。深い芝も砂も、そのぶん短い芝に近づく
 const touchOf = (A, i) => max(A.gear[groupOf(i)].tough ?? 0, min(.95, (A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
 const lieK = (A, i, lie, key, sink) => lerp(lieAt(lie, key, sink), key === 'luck' ? 0 : 1, touchOf(A, i));
-const lieFar = (A, i, lie, sink) => lieK(A, i, lie, lie === 'sand' && i >= 5 ? 'out' : 'far', sink);
+const lieFar = (A, i, lie, sink) => lieK(A, i, lie, lie === 'sand' && i >= WEDGE ? 'out' : 'far', sink);
 const lieRange = (A, i, lie, sink) => [-1, 1].map(k => min(1, lieFar(A, i, lie, sink) * (1 + k * lieK(A, i, lie, 'luck', sink))));
 const tightK = (A, i, lie, sink) => (A.on?.k === 1 && A.on.up ? 1.5 : 1) * A.tight * (A.gear[groupOf(i)].tight ?? 1) * lieK(A, i, lie, 'tight', sink);
 // 球を打ち出す。必殺技はここで効く
@@ -288,12 +296,12 @@ function plan(b, tee, pin, wind, A) {
     }
     return best;
   }
-  const first = tee ? 0 : lie === 'sand' ? 2 : 1, full = i => CLUBS[i].d * farK(A, i, lie, b.sink), goals = [pin];
+  const first = tee ? 0 : lie === 'sand' ? 4 : 1, full = i => CLUBS[i].d * farK(A, i, lie, b.sink), goals = [pin];
   for (const u of [.6, .8, 1, 1.15]) goals.push(road.reduce((m, p) => p[1] > b.f && abs(hypot(p[0] - b.x, p[1] - b.f) - full(first) * u) < abs(hypot(m[0] - b.x, m[1] - b.f) - full(first) * u) ? p : m, road.at(-1)));
   for (const g of goals) {
     const D = hypot(g[0] - b.x, g[1] - b.f), to = atan2(g[0] - b.x, g[1] - b.f); let a = to, dist = D;
     for (let i = 0; i < 4; i++) {
-      let club = 6; while (club > first && full(club) < dist) club--;
+      let club = PUTT - 1; while (club > first && full(club) < dist) club--;
       const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
       const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0);
       if (score < best.score) best = { score, club, a, dir: a, p };
@@ -314,16 +322,17 @@ function aiShot(b, tee, pin, wind, A, sd) {
 const playField = (rivals, holes) => rivals.map(r => holes.map(h => clamp(round(r.s + (Math.random() + Math.random() + Math.random() - 1.5) * 1.5), HOLES[h].par > 4 ? -2 : -1, 3)));
 const total = a => a.reduce((x, y) => x + y, 0);
 // 良い順に並べる。同じ打数なら、うしろのホールが良い人が上。i は 0 が自分、1 が相手、2からほかの選手
-const ranking = all => all.map((over, i) => ({ i, over, sum: total(over) })).sort((a, b) => a.sum - b.sum || (a.over.length === b.over.length ? [...a.over.keys()].reverse().map(k => a.over[k] - b.over[k]).find(d => d) : 0) || a.i - b.i);
+// base は、この3ホールに入る前までの、パーとの差（同じ並び）
+const ranking = (all, base = []) => all.map((over, i) => ({ i, over, sum: total(over) + (base[i] ?? 0) })).sort((a, b) => a.sum - b.sum || (a.over.length === b.over.length ? [...a.over.keys()].reverse().map(k => a.over[k] - b.over[k]).find(d => d) : 0) || a.i - b.i);
 // 3ホールを終えたあとの結果。自分と相手が首位で並んでいるあいだは null（延長戦）
-function verdict(me, foe, field) {
-  const r = ranking([me.slice(0, 3), foe.slice(0, 3), ...field]), first = r[0].i;
-  if (first > 1 || total(me.slice(0, 3)) !== total(foe.slice(0, 3))) return { place: r.findIndex(o => !o.i) + 1, champ: first };
-  const d = total(me) - total(foe); return d ? { place: d < 0 ? 1 : 2, champ: +(d > 0) } : null;
+function verdict(me, foe, field, base) {
+  const r = ranking([me.slice(0, 3), foe.slice(0, 3), ...field], base), first = r[0].i, [a, z] = [0, 1].map(i => r.find(o => o.i === i).sum);
+  if (first > 1 || a !== z) return { place: first ? max(2, 1 + r.filter(o => o.sum < a).length) : 1, champ: first }; // 同じ打数は、同じ順位
+  const d = total(me.slice(3)) - total(foe.slice(3)); return d ? { place: d < 0 ? 1 : 2, champ: +(d > 0) } : null;
 }
 // 練習場で、i 球目を置く所（パー4と5だけ。パー3は短い芝が足りない）。near は短い芝（1球ごとに遠く）、out は深い芝と砂を交互に
 function drillSpot(kind, i, pin, A) {
-  const far = CLUBS[2].d * farK(A, 2, 'fair') * (.34 + .15 * i), sand = kind === 'out' && i % 2, sink = kind === 'near' ? 0 : [.45, .4, .75, .95, 1][i]; let best = null, gap = 1e9;
+  const far = CLUBS[3].d * farK(A, 3, 'fair') * (.34 + .15 * i), sand = kind === 'out' && i % 2, sink = kind === 'near' ? 0 : [.45, .4, .75, .95, 1][i]; let best = null, gap = 1e9;
   for (let n = 0; n < 4000; n++) {
     const z = SANDS[n % SANDS.length], [u, w] = [Math.random(), Math.random()], [x, f] = sand ? [z.x + (u * 2 - 1) * z.rx, z.f + (w * 2 - 1) * z.rf] : [lerp(LAND.x0 + 16, LAND.x1 - 16, u), lerp(LAND.f0 + 16, LAND.f1 - 16, w)], g = surf(x, f), d = hypot(x - pin[0], f - pin[1]);
     if (g !== (kind === 'near' ? 'fair' : sand ? 'sand' : 'rough')) continue;

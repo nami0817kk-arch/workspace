@@ -3,7 +3,7 @@
 /// 立体の試合の中の文だけは assets/golf/game.js と index.html にある。
 library;
 
-import 'game/life.dart' show Life, Power, route;
+import 'game/life.dart' show Life, Power, crowd, missedCut, route;
 
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
@@ -118,7 +118,44 @@ const foeHeading = '相手';
 const foeHot = '勝ち続ける相手に、向こうも腕を上げてきた';
 String duelLabel(int won, int lost) => won + lost == 0 ? '初めて戦う' : '$won勝$lost敗';
 const goCup = '大会へ';
-String resumeCup(int holes) => holes < 3 ? '大会に戻る（$holesホールまで終了）' : '大会に戻る（延長戦）';
+
+// 大会の作戦と、最後の3ホールの前の順位表
+const _caddies = ['沢田', '大西', '倉田'];
+String caddieName(Life l) => l.year < 9 ? 'キャディ' : _caddies[(l.gen - 1) % 3];
+String caddieNote(Life l) => l.year < 9 ? '今日だけの、コースのキャディ' : l.age < 20 ? '同じコースで働く先輩。初めて組む' : '組んで${l.age - 19}年。${l.trust! < .8 ? '読みが、合ってきた' : '読みは、ほとんど外れない'}';
+String cupLength(int days) => '$days日間・${days * 18}ホール　${crowd + 2}人';
+const planTitle = 'どう回る？';
+const planText = '1番から、順番に回っていく。\n最後の3ホールは、自分で打つ。そこまでの打数は、この作戦と力で決まる。';
+/// コースごとの性格（[placeNames] と同じ並び）。
+const courseTexts = ['小さなグリーンのまわりで、差がつく', '広くて長い。遠くへ飛ぶほど、楽になる', '木が、両側から迫る。まっすぐが、いちばん効く', '小川が、グリーンのすぐ前を横切る', '道が広い。思い切り振っていい', '風が止まない。低く、まっすぐ', '池だらけ。外したら、終わり', '白い砂に囲まれた、小さなグリーン', '冷えた球は飛ばない。長い力がいる'];
+/// 作戦の名前と、どんな回り方か。[Power] と同じ並び。
+const planTexts = [('長いホールで攻める', '飛ばして稼ぐ。日によって、ばらつく'), ('道を外さない', '大きく崩れない。毎日、同じように'), ('寄せで粘る', '外しても、旗のそばで取り返す')];
+String planSkill(String power, int score) => '$power $score';
+const planSuits = 'このコースに合う', planStyle = '自分の型';
+String adviceText(Life l) => '${caddieName(l)}「${const ['ここは、飛ばした人が勝ちます', '曲げなければ、勝てます', '寄せで、差がつきます'][l.advice.index]}」';
+const noSeatText = '今年の権利が無く、予選会から勝ち上がって出る。その分、疲れがある';
+String boardTitle(Life l) => l.cut == null ? (l.dayCount < 3 ? '2日目、残り3ホール' : '最終日、残り3ホール') : '2日目、残り3ホール';
+String totalLabel(int over) => over > 0 ? '通算$overオーバー' : over < 0 ? '通算${-over}アンダー' : '通算パーと同じ';
+String scoreOf(int over) => over == missedCut ? '予選落ち' : over > 0 ? '+$over' : over < 0 ? '−${-over}' : '0';
+String gapText(int place, int me, int best) => me < best ? '首位。2位と${best - me}打差' : me == best ? '首位で並んでいる' : '$place位。首位と${me - best}打差';
+String cutText(int me, int line) => '予選通過は、${scoreOf(line)}まで。${me > line ? 'あと${me - line}打、縮めたい。\n落ちれば、賞金は無い。' : 'ちょうど線の上。\n1打でも落とせば、賞金は無い。'}';
+const dayHeads = ['1日目', '2日目', '3日目', '4日目'];
+const untilHole = '15番まで';
+const goLast = '最後の3ホールへ', goCutHoles = '予選通過をかけた3ホールへ';
+const missedHeadline = '予選落ち';
+String totalLine(int mine, int theirs, String foe) => 'あなた ${scoreOf(mine)}　$foe ${scoreOf(theirs)}';
+String cutAfter(bool missed) => missed ? '2日目の夕方、順位表の線の、下に名前があった。\n荷物をまとめて、駐車場へ歩く。遠くで、だれかの歓声が上がった。\n\n残りの2日は、練習場で打った。' : '線の、内側に残った。\n残りの2日、上には届かなかった。それでも、4日目の夕方まで芝の上にいた。\n\n賞金の紙に、自分の名前があった。';
+
+// プロの、間の年の成績
+const seasonTitle = 'プロの1年、1年';
+String seasonSpan(int from, int to) => from == to ? '$from歳' : '$from歳から$to歳まで';
+const seasonHeads = ['', '試合', '優勝', '最高', '賞金'];
+String rankLabel(int n) => '$n位';
+const seasonNoSeat = '予選会から';
+const seasonHow = '賞金の順位が50位までなら、次の年の大会に出られる。下なら、予選会からやり直し';
+String seasonNow(bool seat) => seat ? '次の年の、出る権利がある' : '出る権利を失った。予選会から、やり直す';
+String endTour(int wins, int best) => 'プロの年間成績は、通算$wins勝、賞金の順位は最高$best位';
+String resumeCup(int holes) => holes < 3 ? '大会に戻る（あと${3 - holes}ホール）' : '大会に戻る（延長戦）';
 const courseLoading = 'コースへ向かっています';
 const courseFailed = 'コースを開けませんでした。';
 const retryLabel = 'もう一度', backLabel = '戻る';
@@ -247,6 +284,15 @@ String skyLabel(String sky) => skyTexts[sky]!.$2.isEmpty ? skyTexts[sky]!.$1 : '
 
 /// 順位表に並ぶ、ほかの選手。実在の選手の名前にしない。
 const rivalNames = ['榎本', '長瀬', '滝口', '三枝', '日下', '柏木', '鳴海', '瀬戸', '五十嵐', '小暮'];
+/// 大会に出る、ほかの大勢。[rivalNames] と相手の名前は入れない。
+const crowdNames = [
+  '青木', '秋山', '浅野', '東', '安部', '荒井', '有田', '安藤', '飯島', '池上', '石黒', '石原', '市川', '伊原', '今井', '岩田', '上野', '植村', '内山', '江口', //
+  '大島', '大塚', '大野', '岡本', '小川', '奥田', '尾形', '落合', '小野', '梶原', '片山', '金子', '川上', '川端', '河合', '神田', '菊地', '北川', '木下', '久保', //
+  '熊谷', '栗原', '黒木', '桑原', '小池', '河野', '小島', '小西', '小山', '近藤', '斉藤', '坂口', '坂本', '佐野', '沢村', '塩田', '篠原', '柴田', '島田', '清水', //
+  '白石', '杉山', '須藤', '関口', '高木', '高野', '滝沢', '竹内', '武田', '田島', '立花', '谷口', '田村', '千葉', '津田', '土屋', '寺田', '戸田', '富田', '内藤', //
+  '中川', '永井', '中島', '中西', '中野', '成田', '西川', '西田', '野口', '野村', '橋本', '長谷', '服部', '花田', '浜田', '早川', '原田', '東山', '平田', '広瀬', //
+  '福島', '藤井', '藤原', '古川', '星野', '堀', '本田', '前川', '牧野', '松下', '松田', '丸山', '三浦', '水野', '宮崎', '村田', '森田', '矢野', '山口', '横山',
+];
 String placeLabel(int place) => '$place位';
 String championLabel(String name) => '優勝は、$name';
 
@@ -582,9 +628,10 @@ const taskTexts = {
 };
 const taskHeading = '課題', taskNextHeading = '次の課題';
 String taskMet(String power) => '課題を果たした。$powerが、もう少し伸びた';
-const playedHoles = ['1番', '2番', '3番', '延長'];
+/// 大会では、1日の最後の3ホール（16〜18番）。親子の勝負だけ1番から。
+List<String> playedHoles(Life l) => l.start.isEmpty ? const ['1番', '2番', '3番', '延長'] : const ['16番', '17番', '18番', '延長'];
 /// ふり返りの1行目。差がいちばん大きかったホール。
-String turnText((int, int)? at) => at == null ? 'どのホールも、同じ打数だった' : at.$2 > 0 ? '差がついたのは${at.$1 + 1}番。${at.$2}打の差' : 'ものにしたのは${at.$1 + 1}番。${-at.$2}打の差';
+String turnText(Life l) => switch (l.turning) { null => 'どのホールも、同じ打数だった', (final k, final n) => n > 0 ? '差がついたのは${playedHoles(l)[k]}。$n打の差' : 'ものにしたのは${playedHoles(l)[k]}。${-n}打の差' };
 /// 2行目。起きたことのうち、いちばん痛かったもの。池・砂・3回以上かかったパット。
 String slipText(List<int> slips) => slips[0] > 0
     ? '池に${slips[0]}回。1回ごとに、1打足された'
@@ -593,7 +640,7 @@ String slipText(List<int> slips) => slips[0] > 0
         : slips[1] > 0
             ? '砂に${slips[1]}回'
             : '大きなミスは、1つも無かった';
-String missText(int hole, double yards) => '惜しかったのは${playedHoles[hole > 3 ? 3 : hole]}。穴まで、あと${yards.toStringAsFixed(1)}ヤード';
+String missText(Life l, double yards) => '惜しかったのは${playedHoles(l)[l.missAt > 3 ? 3 : l.missAt]}。穴まで、あと${yards.toStringAsFixed(1)}ヤード';
 
 // 特性の目覚め
 String traitName(Life l) => l.trait == null ? '' : l.awake ? traitTexts[l.trait!.id]!.$4 : traitTexts[l.trait!.id]!.$1;
@@ -730,6 +777,7 @@ String memoryOf(Life l) => say(_tale(l, heirMemories, memories[l.year]!)[l.said]
 
 /// 大会のあとのひとこと。[champion] は 0 自分、1 相手、2から ほかの選手。
 String afterOf(Life l, int champion) {
+  if (l.cut != null) return cutAfter(l.sums[0] == missedCut);
   final (won, lost, other) = _tale(l, heirAfter, (cupAfter[l.year]!.$1, cupAfter[l.year]!.$2, cupOther[l.year]!));
   return say(champion == 0 ? won : champion == 1 ? lost : other, l);
 }

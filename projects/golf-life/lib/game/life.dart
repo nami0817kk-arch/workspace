@@ -32,14 +32,14 @@ const years = [
   Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 104, foePow: .92, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2], age: 13),
   Year(holes: [15, 16, 17], pow: .86, foe: 2, sd: 82, foePow: .93, art: 'dawn', after: ('win', 'night'), sky: 'wind', field: 0.1, known: [1, 3], age: 14),
   Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 80, foePow: 1.0, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.1, known: [1, 2], age: 15),
-  Year(holes: [12, 13, 14], pow: .93, foe: 2, sd: 54, foePow: 1.0, art: 'woods', after: ('win', 'night'), sky: 'rain', field: -0.8, age: 16),
-  Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.5, known: [2], age: 17),
-  Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 58, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.25, known: [4], age: 18),
-  Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.7, age: 19),
-  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -1.1, known: [3], age: 23),
+  Year(holes: [12, 13, 14], pow: .93, foe: 2, sd: 54, foePow: 1.0, art: 'woods', after: ('win', 'night'), sky: 'rain', field: -0.5, age: 16),
+  Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.7, known: [2], age: 17),
+  Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 58, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.8, known: [4], age: 18),
+  Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -1.0, age: 19),
+  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.85, known: [3], age: 23),
   Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.75, known: [2], age: 30),
-  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.7, age: 38),
-  Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.7, age: 45),
+  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.6, age: 38),
+  Year(holes: [24, 25, 26], pow: .95, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.65, age: 45),
 ];
 
 /// 人生で通る年（[years] の番号）。9 からがプロ。1〜5 は、10歳から始まっていた 0.29 までの大会で、もう通らない。前に取ったカップと戦績のために、表と名前だけ残してある。
@@ -123,6 +123,27 @@ const tasks = {'water': Power.tight, 'putt': Power.tight, 'sand': Power.spin, 'd
 const foeLevels = {0: 44, 6: 48, 7: 52, 8: 57, 9: 62, 10: 67, 11: 72, 12: 76, 13: 78};
 const _foeLeans = {0: [-4, 6, 0], 3: [8, -2, -4], 4: [2, -6, 6]};
 
+/// 大会の日数。書いていない年は4日間。最初の親子の勝負だけは、3ホール。
+const _days = {6: 2, 7: 3, 8: 3};
+
+/// 大会に出る、自分と相手のほかの人数。
+const crowd = 98;
+
+/// コースごとの、ものをいう力（[placeNames] と同じ並び）。
+const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow];
+
+/// 作戦（[Power] の番号）ごとの、1日の打数のばらつき。
+const _swing = [2.4, 1.6, 1.9];
+
+/// キャディの読みの確かさ。組んだ年が長いほど当たる。
+const _trust = {6: .4, 7: .4, 8: .45, 9: .5, 10: .7, 11: .85, 12: 1.0, 13: 1.0};
+
+/// 予選落ちの大会の、[Life.results] の打数。
+const missedCut = 99;
+
+/// プロの1年の成績。[seat] は、その年の大会に出る権利を持っていたか（無ければ予選会から）。
+typedef Season = ({int age, int cups, int wins, int best, int rank, bool seat});
+
 /// 終わった人生のひとまとめ。
 typedef Elder = ({String name, int wins, int cups, int won, int lost, String? title});
 
@@ -153,9 +174,9 @@ const gears = [
 ];
 Gear gearOf(String id) => gears.firstWhere((g) => g.id == id);
 
-/// 1年の中の、どこにいるか。
+/// 1年の中の、どこにいるか。season はプロの、間の年の成績。plan は大会の作戦、board は最後の3ホールの前の順位表。
 /// between は前の大会との間の場面、daily はその間の日々の出来事。年のはじめに出る。
-enum Step { between, daily, scene, home, result, gift, grow, end }
+enum Step { season, between, daily, scene, home, plan, board, result, gift, grow, end }
 
 /// 16歳から引退まで。画面を持たない。
 class Life {
@@ -246,6 +267,12 @@ class Life {
   /// 子に渡る力と、特性ではじめから伸びている力。
   static const gift = 6, born = 4;
 
+  /// 同じくらいの力の選手より、1日に縮められる打数。難しさは、ここと years の表で合わせる。
+  static const edgeBase = .6;
+
+  /// 予選のあとに寄っていく、首位との差と、1日に寄る割合。
+  static const closeAt = 2.7, closeBy = .4;
+
   /// いちばん得意な力。
   Power get forte => Power.values.reduce((a, b) => grown[b.index] > grown[a.index] ? b : a);
 
@@ -283,6 +310,26 @@ class Life {
 
   /// ほかの選手の、ホールごとのパーとの差。立体の試合が決めて、1ホール終わると届く。
   List<List<int>> field = [];
+
+  /// 最後の3ホールに入る前の通算（パーとの差）。自分、相手、[rivals] の順。親子の勝負と、0.32 までの大会の途中は空。
+  List<int> start = [];
+
+  /// 自分と相手の、1日ごとのパーとの差。最後の日は15番まで。
+  List<List<int>> rounds = [];
+
+  /// 大会に出ている、ほかの選手（[_names] の番号）。2日目で落ちた人は入らない。
+  List<int> pack = [];
+
+  /// 2日目の最後の3ホールを打つときの、予選通過の線（通算）。決勝の3ホールなら null。
+  int? cut;
+
+  /// 大会の作戦と、いまの通算（自分、相手）。
+  Power? tactic;
+  List<int> sums = [];
+
+  /// プロの、これまでの1年ごとの成績と、いま出る権利があるか。
+  List<Season> seasons = [];
+  bool seat = false;
 
   /// 前の年に1打目が止まった所。ホールの番号ごと。
   Map<String, Object?> marks = {};
@@ -392,11 +439,18 @@ class Life {
     return [for (final d in lean) (foeLevels[year]! + d + 2 * heat).clamp(36, 96)];
   }
 
-  /// ほかの選手の名前。上手い順。昔教えた小学生が、プロになって入ることがある。
+  /// ほかの選手の名前。いま出ている人だけ。
   List<String> get rivals {
+    final all = _names;
+    return pack.isEmpty ? all.take(6).toList() : [for (final i in pack) all[i]];
+  }
+
+  /// 大会に出る全員の名前。はじめの6人が上手い。昔教えた小学生が、プロになって入ることがある。
+  List<String> get _names {
     final all = rivalsOf(year);
     if (stageOf(year) == 2 && kept.containsKey(kidDaily)) all[1] = kidName;
-    return all;
+    final more = [for (final n in crowdNames) if (n != family) n];
+    return [...all, for (var i = 0; i < crowd - 6; i++) more[(year * 17 + i) % more.length]];
   }
 
   double _shift(List<double> by) => heat * by[heat < 0 ? 1 : 0];
@@ -407,6 +461,100 @@ class Life {
       m[key] = value * (m[key] as num? ?? 1);
     }
     return m;
+  }
+
+  /// 真ん中が0、ばらつきが1の乱数。
+  double _luck() => (_random.nextDouble() + _random.nextDouble() + _random.nextDouble() - 1.5) * 2;
+
+  /// その作戦で、1日に縮められる打数の目安。力・コースとの相性・選手の型から決まる。
+  double edgeOf(Power p) {
+    final own = (Power.values.fold(0, (a, q) => a + score(q)) + 2 * score(p)) / 5;
+    return ((own - foeLevels[year]!) * .06).clamp(-1.0, .8) + (suit == p ? .4 : 0) + (style == p ? .3 : 0);
+  }
+
+  Power get suit => suits[now.holes.first ~/ 3];
+
+  /// キャディ。[trust] は読みの確かさ。すすめる作戦は、はじめはコースだけ、慣れるとこちらの力も見る。
+  double? get trust => _trust[year];
+  Power get advice => trust! < .6 ? suit : Power.values.reduce((a, b) => edgeOf(b) > edgeOf(a) ? b : a);
+
+  /// 大会の日数。
+  int get dayCount => _days[year] ?? 4;
+
+  /// ほかの選手と相手の、1日の打数。[i] は [_names] の番号、-1 が相手。[part] は1日のうちの割合。
+  int _round(int i, [double part = 1]) {
+    final base = year < _hardest + 1 ? 1.5 : -1.5, top = base - heat * .1;
+    return ((i < 0 ? top - .5 : i < 6 ? top + .1 * i : base + .5 + .012 * i) * part + _luck() * (i < 6 ? 1.8 : 2.4) * sqrt(part)).round();
+  }
+
+  int _mine([double part = 1]) => (((year < _hardest + 1 ? 1.5 : -1.5) - edgeBase - edgeOf(tactic!) + (stageOf(year) > 0 && !seat && year > 9 ? .25 : 0)) * part + _luck() * _swing[tactic!.index] * sqrt(part)).round();
+
+  /// 大会の前の画面から進む。親子の勝負と、前の版の途中の大会は、そのまま打つ。
+  bool get direct => year == 0 || card.isNotEmpty;
+  void leaveHome() => step = Step.plan;
+
+  /// 作戦を決めて、最後の3ホールの前まで進める。プロの大会は、2日目に予選通過の線がある。
+  void go(Power p) {
+    tactic = p;
+    const last = 15 / 18;
+    pack = [for (var i = 0; i < crowd; i++) i];
+    cut = null;
+    rounds = [[], []];
+    final all = [for (var i = -2; i < crowd; i++) 0];
+    void play(double part) {
+      for (final i in pack) {
+        all[i + 2] += _round(i, part);
+      }
+      final now = [_mine(part), _round(-1, part)];
+      if (rounds[0].length > (year > 9 ? 1 : 0)) {
+        // 予選のあとは、力に見合った差へ寄っていく。自分で打つ3ホールで、ひっくり返せるように
+        final best = min(all[1] + now[1], pack.map((i) => all[i + 2]).reduce(min));
+        now[1] -= ((all[1] + now[1] - pack.map((i) => all[i + 2]).reduce(min) - 1) * closeBy).round();
+        now[0] -= ((all[0] + now[0] - best - closeAt + 2 * edgeOf(p) - heat * (heat < 0 ? .25 : .3)) * closeBy).round();
+      }
+      for (final (k, n) in now.indexed) {
+        rounds[k].add(n);
+        all[k] += n;
+      }
+    }
+
+    var left = dayCount;
+    if (year > 9) {
+      play(1);
+      play(last);
+      left -= 2;
+      final line = ([...all]..sort())[crowd ~/ 2];
+      if (all[0] >= line) {
+        // 線の外にいる。2日目の最後の3ホールは、自分で打つ
+        cut = line;
+        final over = all[0] - line - 2;
+        if (over > 0) {
+          rounds[0].last -= over;
+          all[0] -= over;
+        }
+        start = [all[0], all[1], for (final i in pack) all[i + 2]];
+        step = Step.board;
+        return;
+      }
+      pack = [for (final i in pack) if (all[i + 2] <= line) i];
+      if (all[1] > line) {
+        rounds[1].last -= all[1] - line;
+        all[1] = line;
+      }
+    }
+    for (; left > 1; left--) {
+      play(1);
+    }
+    play(last);
+    start = [all[0], all[1], for (final i in pack) all[i + 2]];
+    step = Step.board;
+  }
+
+  /// [start] と、終えたホールまでの順位。良い順に、番号（0 自分、1 相手、2から [rivals]）と通算。
+  List<(int, int)> get board => [for (final (i, n) in start.indexed) (i, n)]..sort((a, b) => a.$2 != b.$2 ? a.$2 - b.$2 : a.$1 - b.$1);
+  int rankIn(List<(int, int)> board, int i) {
+    final n = board.firstWhere((e) => e.$1 == i).$2;
+    return 1 + board.where((e) => e.$2 < n).length;
   }
 
   bool knows(Power p) => grown[p.index] >= ultAt;
@@ -440,7 +588,13 @@ class Life {
         'lean': .3 + .09 * min(year, _hardest),
         'sky': now.sky,
         'skyText': [skyTexts[now.sky]!.$1, skyTexts[now.sky]!.$2],
-        'rivals': [for (final (i, n) in rivals.indexed) {'name': n, 's': now.field! + .15 * i - _shift(fieldHeat)}],
+        'rivals': [
+          if (now.field case final f?)
+            for (final (i, n) in rivals.indexed) {'name': n, 's': f + (pack.isEmpty || pack[i] < 6 ? .15 * (pack.isEmpty ? i : pack[i]) - _shift(fieldHeat) : .8), if (start.isNotEmpty) 'start': start[i + 2]},
+        ],
+        'start': start.isEmpty ? null : start.take(2).toList(),
+        'cut': cut,
+        'caddie': trust == null ? null : {'name': caddieName(this), 'trust': trust},
         'field': field,
         'talk': now.foe == 0 && mother ? motherTalk : foeTalks[year]!,
         'memory': memoryOf(this),
@@ -486,7 +640,7 @@ class Life {
   /// 練習場に渡す設定。[kind] は near（旗に寄せる）か out（深い芝と砂から出す）。必殺技は無し。
   Map<String, Object?> drill(String kind) {
     final m = match();
-    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
+    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
   }
 
   /// 1ホール終わるたびに、立体の試合から届く。
@@ -494,6 +648,7 @@ class Life {
     card = [for (final c in m['card'] as List) List<int>.from(c as List)];
     marks = Map.of(m['marks'] as Map<String, dynamic>);
     field = [for (final f in m['field'] as List) List<int>.from(f as List)];
+    sums = [for (final p in [0, 1]) (m['sum'] as List?)?[p] as int? ?? (start.elementAtOrNull(p) ?? 0) + _total(p)];
     gauge = m['gauge'] as int;
     day = List<int>.from(m['day'] as List);
     shots += m['n'] as int;
@@ -512,8 +667,9 @@ class Life {
 
   /// 立体の試合が決めた順位と優勝した人を受け取る。相手と首位で並んだままなら、延長戦がまだある。
   void finish(int place, int champion) {
-    if (step != Step.home || card.length < 3 || (champion < 2 && _total(0) == _total(1))) return;
-    results.add([_total(0), _total(1), place, champion, year, said]);
+    if ((step != Step.home && step != Step.board) || card.length < 3 || (cut == null && champion < 2 && sums[0] == sums[1])) return;
+    if (cut case final line?) (place, champion) = _weekend(line);
+    results.add([...start.isEmpty ? [_total(0), _total(1)] : sums, place, champion, year, said]);
     met = task != null && _did(task!) ? task : null;
     task = _nextTask();
     stir = 0;
@@ -522,6 +678,19 @@ class Life {
     card = [];
     field = [];
     step = Step.result;
+  }
+
+  /// 予選通過を争ったあとの、残りの2日。落ちた人の通算は [missedCut]。通っても、優勝には届かない。
+  (int, int) _weekend(int line) {
+    final all = [...sums, for (final (i, n) in start.skip(2).indexed) n + (field.elementAtOrNull(i) ?? const <int>[]).fold<int>(0, (a, b) => a + b)];
+    final at = 1 + all.where((n) => n < all[0]).length;
+    for (final (i, n) in all.indexed) {
+      all[i] = n > line ? missedCut : n + (i == 0 ? _mine(2) : _round(i == 1 ? -1 : pack[i - 2], 2));
+    }
+    final others = all.skip(1).toList()..sort();
+    if (all[0] < missedCut) all[0] = max(all[0], others[3]);
+    sums = all.take(2).toList();
+    return (all[0] == missedCut ? at : max(4, 1 + others.where((n) => n < all[0]).length), all.indexOf(others.first, 1));
   }
 
   bool _did(String task) => switch (task) { 'water' => slips[0] == 0, 'sand' => slips[1] == 0, 'putt' => slips[2] == 0, 'drive' => day[0] > 1, 'near' => day[2] > 1, _ => day[1] > 3 };
@@ -589,9 +758,38 @@ class Life {
   }
 
   void leaveGrow() {
+    final from = year;
     year = next!;
-    step = Step.between;
+    start = [];
+    rounds = [];
+    pack = [];
+    cut = null;
+    tactic = null;
+    _live(from);
+    step = year > 9 ? Step.season : Step.between;
   }
+
+  void leaveSeason() => step = Step.between;
+
+  /// 前の大会の年から、次の大会の前の年までの、プロの1年ごとの成績。賞金の順位が [seatRank] より下なら、次の年は予選会から。
+  static const seatRank = 50, hurtAge = 27;
+  void _live(int from) {
+    final r = results.lastOrNull;
+    for (var age = max(20, years[from].age); age < now.age; age++) {
+      final hurt = age == hurtAge, cup = age == years[from].age && r != null ? placeOf(r) : null;
+      final own = Power.values.fold(0, (a, p) => a + score(p)) / 3;
+      final rank = (44 - (own - foeLevels[year]! + 6) * 1.8 + _luck() * 14 + (seat ? 0 : 10) + (hurt ? 70 : 0) + max(0, age - 40) * 2 - (cup == null ? 0 : cup == 1 ? 25 : cup < 6 ? 8 : 0)).round().clamp(1, 140);
+      var wins = cup == 1 ? 1 : 0;
+      if (!hurt && _random.nextDouble() < (30 - rank) / 32) wins++;
+      if (rank < 4 && _random.nextBool()) wins++;
+      final best = wins > 0 ? 1 : min(cup ?? 99, 2 + rank ~/ 9 + _random.nextInt(6));
+      seasons.add((age: age, cups: hurt ? 6 : (seat ? 22 : 9) + _random.nextInt(5), wins: wins, best: best, rank: rank, seat: seat));
+      seat = rank <= seatRank;
+    }
+  }
+
+  /// いま出てきた、間の年の成績。
+  List<Season> get lately => [for (final s in seasons) if (s.age >= years[route[route.indexOf(year) - 1]].age) s];
 
   /// 間の場面のあと、日々の出来事が3つ。この人生でまだ出ていないものから選ぶ。
   void leaveBetween() {
@@ -625,6 +823,7 @@ class Life {
         'card': card, 'field': field, 'marks': marks, 'results': results, 'gifts': gifts, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'grew': grew?.name, 'ups': ups, 'gauge': gauge, 'day': day,
         'trait': trait?.id, 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
+        'start': start, 'rounds': rounds, 'pack': pack, 'cut': cut, 'tactic': tactic?.name, 'sums': sums, 'seat': seat, 'seasons': [for (final s in seasons) [s.age, s.cups, s.wins, s.best, s.rank, s.seat ? 1 : 0]],
         'xp': xp, 'stir': stir, 'task': task, 'met': met, 'played': played, 'slips': slips, 'miss': miss, 'missAt': missAt, 'kept': kept.map((k, v) => MapEntry('$k', v)),
       };
 
@@ -661,6 +860,16 @@ class Life {
       ..miss = (j['miss'] as num?)?.toDouble()
       ..missAt = j['missAt'] as int? ?? 0
       ..kept.addAll({for (final MapEntry(:key, :value) in (j['kept'] as Map? ?? const {}).entries) int.parse(key as String): value as int});
+    List<int> ints(Object? v) => List<int>.from(v as List? ?? const []);
+    l
+      ..start = ints(j['start'])
+      ..rounds = [for (final r in j['rounds'] as List? ?? const []) ints(r)]
+      ..pack = ints(j['pack'])
+      ..cut = j['cut'] as int?
+      ..tactic = Power.values.asNameMap()[j['tactic']]
+      ..sums = ints(j['sums'])
+      ..seat = j['seat'] as bool? ?? l.year > 10 // 0.32 までのプロは、権利を持っていたことにする
+      ..seasons = [for (final s in (j['seasons'] as List? ?? const []).map(ints)) (age: s[0], cups: s[1], wins: s[2], best: s[3], rank: s[4], seat: s[5] == 1)];
     // 0.10 までの人生には、ここから下が無い
     Power? named(String k) => Power.values.asNameMap()[j[k]];
     l

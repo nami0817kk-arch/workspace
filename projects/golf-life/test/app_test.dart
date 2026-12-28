@@ -17,6 +17,14 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 
 import 'fake_web.dart';
 
+/// 作戦を選び、順位表から、最後の3ホールへ。
+Future<void> go(WidgetTester tester, [int plan = 0]) async {
+  await tap(tester, find.text(goCup));
+  expect(find.text(planTitle), findsOneWidget);
+  await tap(tester, find.text(planTexts[plan].$1));
+  await tap(tester, find.text(Save.read()!.cut == null ? goLast : goCutHoles));
+}
+
 Future<void> tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
   await tester.pump();
@@ -95,9 +103,16 @@ void main() {
       await tap(tester, find.text(startLife));
       await tap(tester, find.text(genders[female ? 1 : 0]));
       await tap(tester, find.text(nameDone));
+      final wins = <int>[];
       for (final y in route) {
         if (y > 0) {
           // 前の大会との間の場面。読んで1回押すだけ
+          if (y > 9) {
+            final at = Save.read()!;
+            expect((at.step, at.lately.last.age), (Step.season, at.age - 1));
+            expect(find.text(ageLabel(at.lately.first.age)), findsOneWidget);
+            await tap(tester, find.text(continueLabel));
+          }
           expect(Save.read()!.step, Step.between);
           expect(find.text(betweenOf(Save.read()!)!.$3), findsOneWidget);
           await tap(tester, find.text(continueLabel));
@@ -123,14 +138,16 @@ void main() {
         expect(calendarOf(y, female).where((c) => c.$3 == y), hasLength(1));
         expect(find.text(calendarOf(y, female).firstWhere((c) => c.$3 == y).$2), findsOneWidget);
         web.day = [for (var i = 0; i < 3; i++) i == y % 3 ? 9 : 0];
-        await tap(tester, find.text(goCup));
+        y == 0 ? await tap(tester, find.text(goCup)) : await go(tester, y % 3);
         expect(find.byType(MatchScreen), findsNothing);
+        final won = Save.read()!.cut == null; // 予選通過を争った大会は、通っても優勝にはならない
+        if (won) wins.add(y);
         expect(web.plays.last['foe']['name'], foeNames[years[y].foe]);
         // 体の絵が無いと、試合は黙って主人公の姿で進んでしまう
         for (final p in ['me', 'foe']) {
           expect(File('assets/golf/man_${web.plays.last[p]['body']}.js').existsSync(), isTrue);
         }
-        expect(find.text(wonHeadline(y)), findsOneWidget);
+        expect(find.text(wonHeadline(y)), won ? findsOneWidget : findsNothing);
         await tap(tester, find.text(continueLabel));
         if (find.text(giftTitle).evaluate().isNotEmpty) await tap(tester, find.byType(Panel).first);
         if (y == route.last) break;
@@ -142,10 +159,10 @@ void main() {
         await tap(tester, find.text(continueLabel));
       }
       expect(find.text(endTitle), findsOneWidget);
-      expect(find.text(endWins(9, 9)), findsOneWidget);
+      expect(find.text(endWins(wins.length, 9)), findsOneWidget);
       expect(Save.read()!.step, Step.end);
       // 取ったカップと記録は、棚に残る
-      expect(Save.records.cups.keys, route);
+      expect(Save.records.cups.keys, wins);
       await Save.load();
       expect((Save.records.drive, Save.records.near, Save.records.courses[0]), (184, 1.5, 2));
       // 子に継ぐ。名字とクラブ1本と、いちばん得意な力を少しもらい、最初の相手は親
@@ -166,9 +183,9 @@ void main() {
       await tap(tester, find.text(backLabel));
       expect(find.textContaining(genLabel(2)), findsOneWidget);
       await tap(tester, find.text(recordsLabel));
-      expect(find.text(familyLine(9, 9, 5, 0)), findsOneWidget);
+      expect(find.text(familyLine(wins.length, 9, 5, 0)), findsOneWidget);
       expect(find.text(yardsLabel(184)), findsOneWidget);
-      expect(find.text(cupNames[route.last]), findsOneWidget);
+      expect(find.text(cupNames[route.first]), findsOneWidget);
     });
   }
 
@@ -197,7 +214,7 @@ void main() {
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
     expect(find.textContaining(skyLabel('rain')), findsOneWidget);
-    await tap(tester, find.text(goCup));
+    await go(tester);
     expect(find.text(placeLabel(4)), findsOneWidget);
     expect(find.text(championLabel(rivalsOf(6)[1])), findsOneWidget);
     expect(find.text(cupOther[6]!), findsOneWidget);
@@ -255,6 +272,7 @@ void main() {
         final again = Life.fromJson(l.toJson());
         expect(again.grown, n); // 開き直しても、2度は伸びない
         l.leaveGrow();
+        if (l.step == Step.season) l.leaveSeason();
         expect(Life.fromJson(l.toJson()).step, Step.between);
         l.leaveBetween();
         for (var i = 0; i < 3; i++) {
@@ -360,6 +378,7 @@ void main() {
     if (l.step == Step.gift) l.take(l.gifts.first);
     l
       ..leaveGrow()
+      ..leaveSeason()
       ..leaveBetween();
     while (l.step == Step.daily) {
       l
@@ -434,6 +453,67 @@ void main() {
     expect(Records.fromJson(r.toJson()).titles, [titleOf(l)]);
     final kid = Life.heirOf(l, given: 'c', female: false);
     expect(Life.fromJson(kid.toJson()).elders.single.title, titleOf(l));
+  });
+
+  test('大会は、最後の3ホールの前まで進む。プロは2日目に、予選通過の線がある', () {
+    var cuts = 0, passed = 0;
+    for (final y in route.skip(1)) {
+      for (var n = 0; n < 60; n++) {
+        final l = Life(family: 'a', given: 'b', female: false, random: Random(n))
+          ..year = y
+          ..choose(0)
+          ..leaveHome()
+          ..go(Power.values[n % 3]);
+        expect(l.start, hasLength(l.rivals.length + 2));
+        for (final p in [0, 1]) {
+          expect(l.rounds[p].fold(0, (a, b) => a + b), l.start[p]); // 1日ごとの和が、通算
+        }
+        expect(l.rounds[0], hasLength(l.cut == null ? l.dayCount : 2));
+        expect((l.match()['rivals'] as List).last['start'], l.start.last);
+        expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
+        if (l.cut case final line?) {
+          cuts++;
+          expect(y, greaterThan(9));
+          expect(l.start[0] - line, inInclusiveRange(0, 2));
+          final ok = n.isEven;
+          l
+            ..hole({'card': [[4, 4], [4, 4], [4, 4]], 'sum': [line + (ok ? 0 : 1), line], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': 0, 'gauge': 0, 'day': const [0, 0, 0], 'field': [for (final _ in l.rivals) [0, 0, 0]]})
+            ..finish(1, 0);
+          final r = l.results.last;
+          expect((r[0] == missedCut, r[1] == missedCut, Life.wonOf(r)), (!ok, false, false));
+          expect(Life.placeOf(r), ok ? greaterThan(3) : greaterThan(20));
+          expect(Life.championOf(r) - 2, lessThan(l.rivals.length));
+          if (ok) passed++;
+        }
+      }
+    }
+    expect(cuts, greaterThan(10));
+    expect(passed, greaterThan(3));
+  });
+
+  test('間の年の成績は、1年もとばない。賞金の順位が下なら、次の年は予選会から', () {
+    final l = Life(family: 'a', given: 'b', female: false, random: Random(1));
+    while (true) {
+      cup(l, [[4, 4], [4, 4], [5, 4]], 2);
+      if (l.next == null) break;
+      toNext(l);
+    }
+    expect([for (final s in l.seasons) s.age], [for (var a = 20; a < 45; a++) a]);
+    expect(l.seasons.first.seat, isFalse);
+    for (var i = 1; i < l.seasons.length; i++) {
+      expect(l.seasons[i].seat, l.seasons[i - 1].rank <= Life.seatRank);
+    }
+    expect(l.seasons.firstWhere((s) => s.age == Life.hurtAge + 1).seat, isFalse);
+  });
+
+  test('0.32 の大会の途中と、プロの途中は、そのまま続けられる', () {
+    final l = Life(family: 'a', given: 'b', female: false)
+      ..year = 11
+      ..choose(0)
+      ..card = [[4, 4]];
+    final j = l.toJson()..removeWhere((k, _) => const ['start', 'rounds', 'pack', 'cut', 'tactic', 'sums', 'seat', 'seasons'].contains(k));
+    final old = Life.fromJson(j);
+    expect((old.direct, old.seat, old.match()['start'], (old.match()['rivals'] as List).length), (true, true, null, 6));
   });
 
   test('同点のままでは終わらない', () {
