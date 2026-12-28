@@ -1,6 +1,6 @@
 // node --test tool/core_test.mjs　　BAL=1 で、遊び方ごとの成績が出る
 import { test } from 'node:test'; import assert from 'node:assert'; import { createRequire } from 'node:module';
-const req = createRequire(import.meta.url), C = req('../assets/game/core.js'), T = req('../assets/game/story.js'), R = req('../assets/game/races.js');
+const req = createRequire(import.meta.url), C = req('../assets/game/core.js'), T = req('../assets/game/folk.js'), R = req('../assets/game/races.js');
 const gen = n => { let x = n * 7919 + 1; for (let i = 0; i < 9; i++) x = x * 16807 % 2147483647; return () => ((x = x * 16807 % 2147483647) - 1) / 2147483646; };
 /* 指示の選び方。wise=見込みの表を見て、差と脚の残りの両方で選ぶ（エースの脚は重く見る） read=得意な人に引かせ、相手がゆるめば攻め、速ければ守る。ほかは、いつも同じ走り方 */
 const any = (a, g) => a[Math.floor(g() * a.length)], least = (l, f) => l.reduce((a, x) => f(x) < f(a) ? x : a);
@@ -16,11 +16,12 @@ function ride(s, r, how, g, see = () => {}) {
   const l = [null, ...C.alive(r).filter(k => k !== 'ace')].flatMap(m => [[m, false], [m, true]]), [m, e] = how === 'rough' || !(r.legs.ace > 0) ? any(l, g) : least(l, ([m, e]) => C.lookEnd(s, r, m, e).d); C.shoot(s, r, m, e, g); if (r.end.id) C.strike(r, 'ace', tap(g));
 }
 /* 1年を通す。smart=考える人（おまかせ＋札に応える＋見込みの高い指示＋信頼の届く返事） lazy=軽い練習だけ rough=全部でたらめ */
-function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' ? 'wise' : 'rough') {
-  const g = gen(seed), s = C.newGame('青木', spec, g), any = a => a[Math.floor(g() * a.length)];
+function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' ? 'wise' : 'rough', g = gen(seed), s = C.newGame('青木', spec, g)) {
+  const any = a => a[Math.floor(g() * a.length)];
   const chat = () => { const q = how === 'rough' ? [...C.talkers(s), null] : C.talkers(s).sort((a, b) => (s.talk[b.id] || 0) - (s.talk[a.id] || 0)), w = how === 'rough' ? any(q) : q[0]; if (w) C.talk(s, w.id, any(T.TALK[w.id].steps[s.talk[w.id] || 0].opts)); }; // 話しかけた子を、続けて最後まで聞く
   while (s.t < 24) {
     if (!s.set) {
+      if (s.t === C.SCOUT && s.sent !== s.y) { const l = C.scouts(s, g), n = C.calls(s), best = c => s.team.reduce((a, m) => C.comes(s, c, m) > C.comes(s, c, a) ? m : a), v = l.map((c, i) => [i, best(c), c]); if (how === 'smart') v.sort((a, b) => C.comes(s, b[2], b[1]) * (6 + b[2].q * 5) - C.comes(s, a[2], a[1]) * (6 + a[2].q * 5)); C.invite(s, off === 'scout' ? [] : v.slice(0, n).map(([i, m]) => [i, m.id]), g); }
       const f = C.funds(s); if (f) C.buy(s, how === 'smart' ? (off === 'tool' ? [] : C.sale(s).slice(0, f)) : [...C.sale(s)].sort(() => g() - .5).slice(0, f)); C.open(s, g); if (how === 'smart' && off !== 'duo') { const e = C.lineup(s, s.t < 10 ? 'pref' : 'rookie').ace, l = s.team.filter(m => m.id !== e && !m.hurt && C.bond(s, e, m.id) < 70); s.pair = e && l.length ? [e, l.reduce((a, m) => C.bond(s, e, m.id) > C.bond(s, e, a.id) ? m : a).id] : null; }
       const near = [0, 1].some(i => C.raceAt(s.t + i, s) && C.raceAt(s.t + i, s) !== 'last'), p = how === 'smart' ? (off === 'power' ? 'mid' : near ? 'low' : 'high') : how === 'lazy' ? 'low' : any(Object.keys(C.POWER));
       C.assign(s, how === 'rough' ? Object.fromEntries(s.team.map(m => [m.id, any(Object.keys(C.MENU))])) : how === 'smart' ? C.answer(s, C.auto(s, p)) : C.auto(s, p), p); see(s);
@@ -39,6 +40,12 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
     C.next(s); if (s.t % 2) chat();
   }
   return s;
+}
+/* 何年も続ける。返すのは年ごとの結果 */
+function years(seed, how, n, see) {
+  const g = gen(seed); let s = C.newGame('青木', 'climb', g); const out = [];
+  for (let i = 0; i < n; i++) { year(seed, how, 'climb', see, undefined, g, s); const l = C.grads(s), to = [...s.team]; for (const id of l) if (to.length) C.give(s, id, to.shift().id); const o = { ...s.f, spring: best(s, 'spring'), pref: best(s, 'pref'), rookie: best(s, 'rookie'), all: s.team.reduce((a, m) => a + C.overall(m), 0) / s.team.length, fame: s.fame, n: s.team.length }; out.push({ ...o, ...C.close(s) }); s = C.load(JSON.parse(JSON.stringify(s))); C.nextYear(s, g); }
+  return [out, s];
 }
 /* 工夫を1つずつやめたときの成績を測る（BAL=1）。card=日程の札 power=練習の強さ duo=2人組 voice=監督の声 gear=機材 heir=受け継ぎ */
 let off = '';
@@ -237,4 +244,27 @@ test('止まった日の話：40話あり、だれと何が動くかが正しく
   for (const id in T.TALK) for (const n of [0, 1]) assert.equal(T.ECHO[id][n].length, T.TALK[id].steps[n].opts.length, id + n);
   const s = C.newGame('青木', 'climb', gen(5)), g = gen(9); s.day = { d: 'none' }; s.p = 1; C.talk(s, 'hayase', T.TALK.hayase.steps[0].opts[1]); assert.equal(C.stopOf(s, g), null); s.t = 2;
   const e = C.stopOf(s, g); assert.equal(e.id, 'e-hayase0'); assert.deepEqual(e.lines, T.ECHO.hayase[0][1].lines); C.settle(s, e, e); assert.equal(C.stopOf(s, g), null);
+});
+/* ---------- 2年目から ---------- */
+test('年度の変わり目：人数・学年・重なり・残すものと消すもの', () => {
+  for (let i = 1; i <= 12; i++) years(i, i % 2 ? 'smart' : 'rough', 5, s => {
+    if (s.t || s.y < 2) return; const f = s.team.map(m => s.folk[m.id]).filter(Boolean), uniq = l => assert.equal(new Set(l).size, l.length, l.join());
+    assert.equal(s.team.length, C.FULL); assert(s.team.some(m => m.grade === 1)); assert(s.team.every(m => m.grade < 4 && T.PEOPLE[m.id] && T.TALK[m.id])); assert(C.by(s, s.capt)); uniq(f.map(x => x.face)); uniq(f.map(x => x.nat)); uniq(s.team.map(m => T.PEOPLE[m.id].call)); assert.equal(s.results.length, 0); assert(s.tool);
+  });
+});
+test('新入生集め：12月に1年1度。呼べる人数を守り、同じ走りの先輩と行くと来やすく、すごい子ほど来にくい', () => {
+  const s = C.newGame('青木', 'climb', gen(3)); C.scouts(s, gen(4)); assert.equal(s.cand.length, 5); assert(C.calls(s) >= 2 && C.calls(s) <= 3);
+  const c = { ...s.cand[0], type: s.team[0].aim, q: 0 }, o = s.team.find(m => m.aim !== s.team[0].aim); assert(C.comes(s, c, s.team[0]) > C.comes(s, c, { ...s.team[0], aim: o.aim })); assert(C.comes(s, { ...c, q: 2 }, s.team[0]) < C.comes(s, c, s.team[0])); C.invite(s, [[0, s.team[0].id]], gen(5)); assert.equal(s.sent, s.y); assert.equal(s.asked.length, 1);
+});
+test('章：目標に届くと進み、届かなければ同じ目標のまま。部員は終わりにならない', () => {
+  const s = C.newGame('青木', 'climb', gen(3)); s.results = [{ id: 'pref', rank: 9, t: 5 }, { id: 'spring', rank: 8, t: 22 }]; assert.equal(C.close(s).ok, false); assert.equal(s.ch, 0); s.f.keep = 1; assert.equal(C.close(s).ok, true); assert.equal(s.ch, 1);
+});
+test('新入生の言葉：性格9つ×走り5つの全部がそろい、名前の印が残らない', () => {
+  assert.equal(Object.keys(T.NATURE).length, 9); let n = 0;
+  for (const nat in T.NATURE) for (const type in T.TYPE) T.TYPE[type].trait.forEach((_, tr) => { const id = 'q' + n++; T.enroll({ [id]: { call: '泉', name: '泉 蒼', nat, type, tr, face: 'n1' } }, K.SAY); const all = [T.PEOPLE, T.CARD, T.RIDE, T.HUM, T.HEIR, T.GIVEN, T.LEGACY, T.GRAD, K.SAY, T.TALK].map(x => { assert(x[id], nat); const v = JSON.stringify(x[id]); delete x[id]; return v; }).join(''); assert(!all.includes('{P}') && !all.includes('undefined')); assert.equal((all.match(/"(ask|drill|hurt|mood|pair|ok|care|up|back|save|keep|go|knack|gone|bench|did|one)":/g) || []).length >= 20, true); });
+  for (const m of C.newGame('青木', 'climb').team) for (const k of ['LEGACY', 'GRAD', 'GIVEN', 'HEIR']) assert(T[k][m.id], k + m.id); for (const m of C.newGame('青木', 'climb').team) assert(T.PEOPLE[m.id].visit, m.id);
+});
+test('何年も続けた成績：2年目は目標に半分ほど届き、日本一は3年目より前に取りにくい。でたらめは県の壁を越えない', () => {
+  const N = 40, Y = Array.from({ length: N }, (_, i) => years(i + 1, 'smart', 4)[0]), r = (y, f) => Y.filter(l => f(l[y])).length / N, Z = Array.from({ length: 20 }, (_, i) => years(i + 1, 'rough', 4)[0]);
+  assert(r(1, x => x.ok) > .4 && r(1, x => x.ok) < .85, r(1, x => x.ok)); assert(r(1, x => x.top) < .45, r(1, x => x.top)); assert(r(3, x => x.keep) > .75, r(3, x => x.keep)); assert(Z.filter(l => l[3].keep).length < 6);
 });
