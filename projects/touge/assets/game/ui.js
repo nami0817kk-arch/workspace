@@ -50,7 +50,7 @@
   const CUT = k => 'cut_' + k + '.webp', call = id => P[id].call, chip = (t, c) => el('span', 'chip ' + (c || ''), t), nums = rows => { const d = el('div', 'nums'); rows.forEach(([n, v]) => { const c = el('div', 'card'); c.append(el('b', '', v), n); d.append(c); }); return d; };
   /* 学年の小さな札。o=顔の左上に重ねる */
   const gr = (m, o) => el('u', 'gr' + (o ? ' o' : ''), m.grade + '年'), cut = (id, m) => CUT(MOOD.has(id + '_' + m) ? id + '_' + m : id);
-  const FOE = { kiryu: ['桐生', '紫'], kamishiro: ['神代', '水色'], matteo: ['マッテオ', '黄色'] };
+  const FOE = { kiryu: ['桐生', '紫'], kamishiro: ['神代', '水色'] };
   /* 文の {…} を置きかえる。who は {P}、n は {n} */
   const fill = (t, who, n) => t.replace(/\{(me|S|P|E|B|R|C|n)\}/g, (_, k) => k === 'me' ? s.name : k === 'S' ? C.SPEC[s.spec].name : k === 'n' ? n : k === 'P' ? call(who) : k === 'E' ? (r.line.ace ? call(r.line.ace) : 'エース') : k === 'B' ? (r.line.brk ? call(r.line.brk) : '逃げ役') : FOE[race.foe || 'kiryu'][k === 'R' ? 0 : 1]);
   const when = t => C.month(t) + '月 ' + (t % 2 ? '後半' : '前半'), season = m => m === 4 ? 'spring' : m === 7 ? 'camp' : m >= 9 && m <= 11 ? 'autumn' : m === 12 || m <= 3 ? 'winter' : 'pass';
@@ -62,9 +62,9 @@
   const MARKS = /^(?:@(\w+) ?)?([~!]?)([\s\S]*)$/, MOOD = new Set(['ace', 'iguchi', 'hayase', 'togawa', 'kusunoki', 'asahina', 'kijima', 'ashida'].flatMap(k => ['smile', 'sad', 'fire'].map(m => k + '_' + m))); let stopAt = null; // MOOD=絵のある表情
   async function say(bg, who, lines, opts, name) {
     if (replay()) return opts ? must(opts, await input()) : undefined;
-    show('story'); $('story').style.backgroundImage = `url(bg_${bg}.jpg)`; $('opts').replaceChildren(); $('when').textContent = s.spec ? stopAt == null ? when(s.t) : C.month(s.t) + '月　' + (C.DAY[stopAt].name === 'ふつう' ? 'いつもの日' : C.DAY[stopAt].name + 'の日').replace('前の日', '前') : '最後のレースの日'; if (stopAt != null) $('when').prepend(icon(stopAt));
+    show('story'); $('story').style.backgroundImage = `url(bg_${bg}.jpg)`; $('opts').replaceChildren(); $('when').textContent = stopAt == null ? when(s.t) : C.month(s.t) + '月　' + (C.DAY[stopAt].name === 'ふつう' ? 'いつもの日' : C.DAY[stopAt].name + 'の日').replace('前の日', '前'); if (stopAt != null) $('when').prepend(icon(stopAt));
     $('who').hidden = !who; const f = $('face'), mine = who && who !== 'rival' ? CUT(who) : who ? 'rival.jpg' : '', look = (src, turn) => { if (f.dataset.k === src) return; f.dataset.k = src; f.style.backgroundImage = src ? `url(${src})` : 'none'; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = turn ? 'kawaru .18s ease-out' : ''; }; look(mine);
-    f.className = who === 'rival' ? 'full' : ''; if (who) { $('who').textContent = P[who].name; const m = s.spec && C.by(s, who); if (m) $('who').append(gr(m)); } $('who').className = who === 'rival' ? 'r' : '';
+    f.className = who === 'rival' ? 'full' : ''; if (who) { $('who').textContent = P[who].name; const m = C.by(s, who); if (m) $('who').append(gr(m)); } $('who').className = who === 'rival' ? 'r' : '';
     for (const m of ['smile', 'sad', 'fire']) if (MOOD.has(who + '_' + m)) new Image().src = cut(who, m); // 先に読んでおく。替わる瞬間に顔が消えないように
     const face1 = m => look(m ? cut(who, m) : mine, 1);
     /* 行の頭の印どおりに、顔を変え、間をおき、揺らす */
@@ -124,28 +124,13 @@
     await say(bg, id, [stamp(undefined, fill(o.r, id)), change(b), ...(o.get ? [stamp(undefined, call(id) + (o.get === 'skill' ? 'に、特技「' : 'が変わった。「') + g.name + '」。' + g.text + '。')] : [])].filter(Boolean));
   }
 
-  /* ---------- 名前と、最後のレース ---------- */
+  /* ---------- 名前と、得意分野 ---------- */
   function setup() {
     return new Promise(res => {
-      show('setup'); const lab = el('label', '', '選手の名前'), nm = el('input'); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off';
-      $('setup').replaceChildren(el('h2', '', '最後の契約書'), img('me_calm_p.webp', 'pic'), lab, nm, el('p', '', '選手生活15年目。今日のレースを最後に、自転車を降りる。'), el('p', 'soft', 'このレースでどう走ったかが、監督になってからの得意分野になります。'), button('最後のレースへ', 'go push', () => { nm.blur(); res(nm.value.trim() || nm.placeholder); }));
+      show('setup'); const lab = el('label', '', '監督の名前'), nm = el('input'), box = el('div', 'pick'); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off'; let spec = 'climb';
+      box.append(...Object.entries(C.SPEC).map(([k, v]) => { const b = button(v.name, '', () => { spec = k; press(box, b); }); b.append(...v.menu.map(x => el('small', '', menuName(x)))); b.setAttribute('aria-pressed', k === spec); return b; }));
+      $('setup').replaceChildren(el('h2', '', '母校の監督になる'), img('me_calm_p.webp', 'pic'), lab, nm, el('p', '', '得意分野を1つ選ぶ'), box, el('p', 'soft', '選んだ2つの練習は、部員がいつもより伸びます。「作戦」は、大会の指示も通りやすくなります。'), button('就任する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, spec]); }));
     });
-  }
-  async function lastRace() {
-    const L = T.LAST, seen = {}; race = { name: L.name, km: L.km, prof: L.prof, foe: 'matteo' }; r = { last: 1, legs: 100, good: 0, beats: L.beats, line: {} }; km = 0;
-    for (const [who, lines] of L.intro) await say(who === 'boss' ? 'town' : 'alps', who, lines);
-    if (!replay()) { Snd.bgm('race'); openRace(); }
-    for (const b of [...L.beats, { ...L.final, km: 192, end: 1 }]) {
-      await ride(b.km); if (b.end && !replay()) Snd.bgm('climb'); for (const l of b.say) await log(l);
-      const i = await input(() => new Promise(res => { showRace(); const q = el('p', '', b.q); q.id = 'q'; $('ask').replaceChildren(q, ...b.opts.map((o, i) => order(fill(o.t), sm(C.SPEC[o.k].name + 'で勝負'), ['−' + o.cost, '自分の脚'], () => { $('ask').replaceChildren(); res(i); }))); })), o = must(b.opts, i);
-      seen[o.k] = (seen[o.k] || 0) + 1; r.legs -= o.cost; const ok = rng() < (b.end ? .3 + r.good * .1 + r.legs * .003 : .68); if (ok) r.good++; r.key = o.k; await log('「' + o.t + '」');
-      if (b.end) { r.place = ok ? 1 : 2 + Math.floor(rng() * 4); break; }
-      if (!replay()) squad(); if (b.film) await play3d({ type: ok ? 'rise' : 'crack', from: ok ? 14 : 5, to: ok ? 5 : 12 }); if (!replay()) Snd.se(ok ? 'good' : 'bad'); await log(ok ? o.ok : o.ng, ok ? 'good' : 'bad');
-    }
-    await ride(race.km); await play3d({ type: 'self', rank: r.place, from: 4, field: 120, sprint: r.key === 'sprint' }); if (!replay()) Snd.bgm('result');
-    const best = Object.keys(seen).reduce((a, k) => seen[k] > seen[a] || (seen[k] === seen[a] && k === r.key) ? k : a), n = r.place; s.spec = best; race = r = null;
-    await say('alps', 'soma', (n === 1 ? L.end.win : L.end.ng).map(t => fill(t, null, n))); await say('alps', null, [L.spec[best], stamp(undefined, '監督としての得意分野は「' + C.SPEC[best].name + '」。' + C.SPEC[best].text + '。')]);
-    await say('town', 'coach', ['夜、電話が鳴った。高校の恩師、久保寺先生だった。', '「見ておったよ。…なあ、{me}。頼みがある」']);
   }
 
   /* ---------- 月の初め：8人の個人練習を決める ---------- */
@@ -411,13 +396,13 @@
   const HOME = { kiryu: '北稜', kamishiro: '白嶺' }, isUs = g => g.us;
   /* 集団の呼び名 */
   const gname = (G, i) => { const g = G[i], n = g.names.length; return g.us ? (n > 1 ? 'うち＋' + (n - 1) + '校' : 'うちだけ') : n === 1 ? g.names[0] : (!i ? '先頭 ' : i < G.findIndex(isUs) ? '追う' : '後ろ') + n + '校'; };
-  let shirts = {}, tipOn = null, cruising = '';
+  let shirts = {}, tipOn = null;
   /* 道の図。右が先頭。ジャージは同じものを動かし続ける */
   const put = (e, x) => { const first = !e.style.transform; if (first) e.style.transition = 'none'; e.style.transform = x; if (first) { e.offsetWidth; e.style.transition = ''; } }; // 最初の1回は、動かさずに置く
   function drawRoad() {
-    const box = $('road'); if (r.last) { if (!box.firstChild) { box.className = 'last'; box.append(hill(race.prof, 0)); } return; }
+    const box = $('road');
     const many = race.foes.length > 12, rows = many ? 3 : 2, z = many ? 20 : 27, extra = g => g.us ? 1.5 : 0, cols = g => Math.ceil((g.names.length - (g.us ? 1 : 0)) / rows) + extra(g);
-    if (!box.firstChild) { box.className = ''; shirts = {}; box.append(el('div', 'lane'), hill(race.prof, 0)); for (const n in r.pos) { shirts[n] = shirt(n, n === C.US ? 37 : z); if (n === C.US) shirts[n].classList.add('us'); box.append(shirts[n]); } }
+    if (!box.firstChild) { shirts = {}; box.append(el('div', 'lane'), hill(race.prof, 0)); for (const n in r.pos) { shirts[n] = shirt(n, n === C.US ? 37 : z); if (n === C.US) shirts[n].classList.add('us'); box.append(shirts[n]); } }
     const G = C.groups(r), me = G.findIndex(isUs), W = box.clientWidth, ws = G.map(g => Math.max(64, cols(g) * z * .82 + 10)), sum = ws.reduce((a, b) => a + b, 0), sq = Math.min(1, (W - 12) / sum), free = Math.max(0, W - 12 - sum), wt = G.map((g, i) => i ? Math.sqrt(g.gap - G[i - 1].gap) : 0), all = wt.reduce((a, b) => a + b, 0) || 1, mid = [];
     box.querySelectorAll('.gp').forEach(e => e.remove()); let x = W - 6;
     G.forEach((g, i) => {
@@ -438,7 +423,6 @@
   }
   /* 5人の札。走る力と脚。p（見込み）を渡すと、この区間で減る分をしまで見せる。fn があれば押して選べる */
   function squad(p, a, on, fn) {
-    if (r.last) { const d = el('div', '', s.name); d.append(el('small', '', '自分の脚'), bar(r.legs, r.legs < 25 ? 'x' : r.legs < 50 ? 'w' : '')); return $('squad').replaceChildren(d); }
     $('squad').className = 'men'; $('squad').replaceChildren(...Object.keys(C.SLOT).filter(k => r.line[k]).map(k => {
       const id = r.line[k], L = Math.round(r.legs[k]), to = p && L ? Math.round(p.legs[k] ?? L) : L, b = button('', to < 25 ? 'low' : '', fn && (() => fn(k))), g = grade(C.ab(C.by(s, id), a || 'climb')), u = bar(Math.min(L, to), to < 25 ? 'x' : to < 50 ? 'w' : '');
       if (to < L) { const q = el('u'); q.style.cssText = `left:${to}%;width:${L - to}%`; u.append(q); } b.disabled = !fn || !L; b.classList.toggle('gone', !L); b.setAttribute('aria-pressed', on === k);
@@ -456,7 +440,6 @@
   }
   function where(d = 0) {
     const rest = Math.max(0, race.km - km), i = $('road').querySelector('.hill i'), t = rest <= 0 ? 'ゴール' : '残り ' + rest.toFixed(rest < 1 ? 1 : 0) + 'km'; if (i) i.style.left = km / race.km * 100 + '%';
-    if (r.last) { $('rk').hidden = true; $('rkm').className = 'pill s'; $('rkm').textContent = t; return; }
     const g = Math.round(lag), dir = r.dark ? '' : d < 0 ? ' up' : d > 0 && km ? ' dn' : ''; $('rk').hidden = false; $('rk').className = 'pill at'; $('rk').replaceChildren(r.ti || '', el('strong', '', t), el('small', 'sub', (R.SLOPE[r.ab] || '登り') + '　' + r.no + '／' + (r.beats.length + 1) + '区間' + (r.i < r.beats.length && C.suits(r, r.ab) ? '　◎' + C.GEAR[r.gear].name : '')));
     if (r.dark) { $('rkm').className = 'gapb'; return $('rkm').replaceChildren('いまの順位', el('b', '', '？位'), 'ゴールまで分からない'); }
     $('rkm').className = 'gapb' + (g <= 0 ? ' lead' : '') + dir; $('rkm').replaceChildren(...(km ? [r.top.name + (g < 0 ? 'より前' : g ? 'まで' : 'と並ぶ'), el('b', '', Math.abs(g) + '秒'), 'いま' + C.rank(r) + '位', ...toGoal()] : [(race.foes.length + 1) + '校が', el('b', '', '横一線')]));
@@ -465,23 +448,18 @@
   const toGoal = () => { if (C.rank(r) <= race.goal) return []; const x = Object.entries(r.pos).filter(([n]) => n !== C.US).map(e => e[1]).sort((a, b) => b - a)[race.goal - 1]; return [el('span', 'to', race.goal + '位まで' + Math.max(1, Math.round(x - r.pos[C.US])) + '秒')]; };
   let gas = ''; // いま走っている区間の指示（絵だけに使う）
   let lag = 0; // 画面に出している、いちばん強い学校との差
-  /* 上の3D（最後のレースだけ）。大会では、列の絵を出す */
-  function cruise() { if (!scene || replay() || !r.last) return; const o = { hero: 'hero', pro: true, rival: 'matteo', foe: 1, near: 4 }, k = JSON.stringify(o); if (k !== cruising) { cruising = k; scene.cruise(o); } }
-  function redraw() { $('race').classList.toggle('team', !r.last); drawRoad(); squad(); where(); cruise(); if (!r.last) pack(r.front || C.alive(r).find(k => k !== 'ace') || 'ace'); }
+  function redraw() { $('race').classList.add('team'); drawRoad(); squad(); where(); pack(r.front || C.alive(r).find(k => k !== 'ace') || 'ace'); }
   /* 下の欄で話す人（車の助手席の森下か、前を引く部員）。右の押しボタンで速さを変える */
   function crew(k, text) {
     if (replay()) return; quip = [k, text]; const b = button('', 'fast', () => { meta.fast = meta.fast ? 0 : 1; keepMeta(); name(); }), name = () => { b.textContent = meta.fast ? '速い ▶▶' : 'ふつう ▶'; b.setAttribute('aria-label', '大会の速さ：' + (meta.fast ? '速い' : 'ふつう')); }, m = mark(face(k), el('b', '', k === 'mori' ? '森下' : call(k)), text); name(); m.classList.add('crew'); m.append(b); $('ask').replaceChildren(m);
   }
   async function log(text, cls, who, more = 0) {
     if (replay()) return;
-    showRace(); if (!r.last) { const e = $('now'); e.hidden = false; e.className = cls || ''; e.textContent = fill(text, who); return wait(700 + (text.length + more) * 42); }
-    const box = $('log'); [...box.children].forEach(p => p.classList.add('old')); box.append(el('p', cls, fill(text, who)));
-    while (box.children.length > 5) box.firstChild.remove();
-    await wait(700 + text.length * 42);
+    showRace(); const e = $('now'); e.hidden = false; e.className = cls || ''; e.textContent = fill(text, who); await wait(700 + (text.length + more) * 42);
   }
   async function ride(to) {
-    const g1 = r.last ? 0 : C.gap(r); if (replay()) { km = to; lag = g1; return; }
-    showRace(); $('race').classList.add('run'); posed(); const g0 = lag, from = km, t0 = performance.now(), T0 = quick(1450), d = Math.round(g1 - g0); if (!r.last) { drawRoad(); if (d && from && !r.dark) $('rkm').classList.add(d < 0 ? 'up' : 'dn'); } const id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / T0); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(d); Snd.ride({ v: 7, legs: r.last ? r.legs : r.alone ? 12 : r.legs.ace || 60, left: null }); }, 33);
+    const g1 = C.gap(r); if (replay()) { km = to; lag = g1; return; }
+    showRace(); $('race').classList.add('run'); posed(); const g0 = lag, from = km, t0 = performance.now(), T0 = quick(1450), d = Math.round(g1 - g0); drawRoad(); if (d && from && !r.dark) $('rkm').classList.add(d < 0 ? 'up' : 'dn'); const id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / T0); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(d); Snd.ride({ v: 7, legs: r.alone ? 12 : r.legs.ace || 60, left: null }); }, 33);
     await wait(1500); clearInterval(id); Snd.ride(null); $('race').classList.remove('run'); gas = ''; posed(); km = to; lag = g1; where(d);
   }
   /* 走る間の抜き合い（3D）。p0=区間の前の道の上の場所（いまの r.pos が区間の後） legs0=前の脚 k=引く人。返すのは「行け！」を押した時（just・early・late・none）。quiet=仕掛けなし */
@@ -512,8 +490,8 @@
   }
   /* 区間ごとの景色（way.js の KIND と、3Dの world.js の PLACE） */
   const LAND = { 川沿いの横風: 'river', 濡れた市街地: 'town', にらみ合い: 'town', '1つ目の峠': 'forest', 最後の峠の入り口: 'forest', 砂の浮いた下り: 'down', 最後の登り: 'last' }; let land = {};
-  const sight = () => !race || !r || r.last || !r.ab || $('race').hidden || $('race').classList.contains('film') ? null : { ...land, id: r.no + r.ti, race, ab: r.ab, season: C.month(s.t) === 3 ? 'spring' : season(C.month(s.t)), run: $('race').classList.contains('run'), act: gas, top: r.top.name, dark: r.dark, pos: r.pos, us: C.US, color: R.COLOR, alone: r.alone, left: race.km - km };
-  function openRace() { $('race').classList.remove('solo', 'film'); show('race'); for (const k of ['road', 'log', 'ask', 'pack', 'squad']) $(k).replaceChildren(); $('squad').className = ''; $('now').hidden = $('duo').hidden = true; tipOn = null; cruising = ''; $('tip').hidden = true; redraw(); $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); }; }
+  const sight = () => !race || !r || !r.ab || $('race').hidden || $('race').classList.contains('film') ? null : { ...land, id: r.no + r.ti, race, ab: r.ab, season: C.month(s.t) === 3 ? 'spring' : season(C.month(s.t)), run: $('race').classList.contains('run'), act: gas, top: r.top.name, dark: r.dark, pos: r.pos, us: C.US, color: R.COLOR, alone: r.alone, left: race.km - km };
+  function openRace() { $('race').classList.remove('solo', 'film'); show('race'); for (const k of ['road', 'ask', 'pack', 'squad']) $(k).replaceChildren(); $('squad').className = ''; $('now').hidden = $('duo').hidden = true; tipOn = null; $('tip').hidden = true; redraw(); $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); }; }
   /* 開き直して同じ場面から始めるとき、レースの画面を出し直す */
   function showRace() { if (!replay() && $('race').hidden) { Snd.bgm('race'); openRace(); } }
   /* 指示の札1枚。right=[大きい字, 小さい字] */
@@ -576,11 +554,11 @@
     if (!scene || replay()) return;
     showRace(); $('race').classList.add('film'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const foe = race.foe || 'kiryu', name = FOE[foe][0], me = o.hero ? call(o.hero) : s.name, cams = $('cams');
     cams.replaceChildren(...[['auto', '自動'], ['back', '後ろ'], ['side', '横'], ['front', '正面']].map(([k, n]) => { const b = button(n, '', () => { scene.camera(k); press(cams, b); }); b.setAttribute('aria-pressed', k === 'auto'); return b; }), button('とばす', '', () => scene.stop()));
-    const legs = r.last ? r.legs : r.legs.ace;
-    await scene.play({ field: 80, ...o, env: r.env || 'clear', pro: !!r.last, rival: foe, se: k => Snd.se(k), rivalName: name, aceName: o.ace ? call(o.ace) : '', meName: me, say: x => { $('say').textContent = x; },
-      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k, who = k === 'H' ? o.hero : k === 'A' ? o.ace : foe === 'kiryu' && 'rival'; if (on) { e.querySelector('img')?.remove(); if (who && !r.last) e.append(img(who === 'rival' ? 'rival.jpg' : CUT(who))); e.querySelector('i').textContent = k === 'H' ? me : k === 'R' ? name : call(o.ace); e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
-      hud: h => { $('left').textContent = h.left === null ? (r.last ? '最後の峠' : r.ti) : h.over ? 'ゴール' : '残り ' + Math.round(h.left * 50) * 10 + ' m'; $('gap').textContent = (h.who === 5 ? call(o.ace) + ' ' : '') + (h.over ? h.place + '位' : h.place + '番手') + (h.over || h.lag === null || h.lag < .05 ? '' : '　先頭と ' + h.lag.toFixed(1) + ' 秒'); Snd.ride({ v: h.v, legs, left: h.left }); } });
-    Snd.ride(null); $('race').classList.remove('film'); cruising = ''; redraw();
+    const legs = r.legs.ace;
+    await scene.play({ field: 80, ...o, env: r.env || 'clear', rival: foe, se: k => Snd.se(k), rivalName: name, aceName: o.ace ? call(o.ace) : '', meName: me, say: x => { $('say').textContent = x; },
+      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k, who = k === 'H' ? o.hero : k === 'A' ? o.ace : foe === 'kiryu' && 'rival'; if (on) { e.querySelector('img')?.remove(); if (who) e.append(img(who === 'rival' ? 'rival.jpg' : CUT(who))); e.querySelector('i').textContent = k === 'H' ? me : k === 'R' ? name : call(o.ace); e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
+      hud: h => { $('left').textContent = h.left === null ? r.ti : h.over ? 'ゴール' : '残り ' + Math.round(h.left * 50) * 10 + ' m'; $('gap').textContent = (h.who === 5 ? call(o.ace) + ' ' : '') + (h.over ? h.place + '位' : h.place + '番手') + (h.over || h.lag === null || h.lag < .05 ? '' : '　先頭と ' + h.lag.toFixed(1) + ' 秒'); Snd.ride({ v: h.v, legs, left: h.left }); } });
+    Snd.ride(null); $('race').classList.remove('film'); redraw();
   }
   const ENV = { rain: '空は低い。ゴールまで、雨が降り続くらしい。', fog: '峠の上は霧で、20メートル先が見えない。', high: '標高が高い。いつもより、息が浅くなる。', sunset: 'ゴールは夕方。最後の峠は、西日に染まる。' };
   async function runRace(id) {
@@ -711,22 +689,22 @@
   /* ---------- 題名から ---------- */
   function title(saved) {
     return new Promise(res => {
-      show('title'); const fresh = button(saved ? 'はじめから' : meta.n ? 'もう1度、最後のレースから' : 'はじめる', saved ? 'sub2' : 'go', () => { if (!saved || fresh.dataset.ok) return res(false); fresh.dataset.ok = 1; fresh.textContent = 'いまの記録を消して、はじめから始める'; });
-      $('start').replaceChildren(...(saved ? [button('続きから（' + saved.s.name + '監督・' + (saved.s.spec ? when(Math.min(23, saved.s.t)) : '最後のレース') + '）', 'go', () => res(true))] : []), fresh, sounds()); Snd.bgm('month');
+      show('title'); const fresh = button(saved ? 'はじめから' : meta.n ? 'もう1度、はじめから' : 'はじめる', saved ? 'sub2' : 'go', () => { if (!saved || fresh.dataset.ok) return res(false); fresh.dataset.ok = 1; fresh.textContent = 'いまの記録を消して、はじめから始める'; });
+      $('start').replaceChildren(...(saved ? [button('続きから（' + saved.s.name + '監督・' + when(Math.min(23, saved.s.t)) + '）', 'go', () => res(true))] : []), fresh, sounds()); Snd.bgm('month');
     });
   }
   (async () => {
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.Way.start(sight);
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; }, get r() { return r; } }; // 点検用
-    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, saw: saved.meta.saw }); if (saved && (saved.v !== VER || !saved.s)) saved = null; } catch (e) { console.error(e); saved = null; } // 版が違えば、設定だけ引き継ぐ
+    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, saw: saved.meta.saw }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 版が違えば、設定だけ引き継ぐ
     Snd.set(meta);
     for (;;) {
       if (await title(saved)) { s = saved.s; seed = saved.seed; base = { seed, s: JSON.stringify(s) }; picks = saved.picks; at = 0; }
-      else { const name = await setup(); seed = 1 + Math.floor(Math.random() * 2147483645); s = C.newGame(name, null, rng); checkpoint(); }
+      else { const [name, spec] = await setup(); seed = 1 + Math.floor(Math.random() * 2147483645); s = C.newGame(name, spec, rng); checkpoint(); }
       saved = null;
       for (let end = false; !end;) {
-        try { if (!s.spec) await lastRace(); else if (s.t < 24) await turn(); else { await finale(); end = true; } }
+        try { if (s.t < 24) await turn(); else { await finale(); end = true; } }
         catch (e) { // 保存した選択をたどれなかったときだけ、札を使う前からやり直す
           console.error(e); if (!picks.length) throw e;
           s = JSON.parse(base.s); seed = base.seed; race = r = null; picks = []; at = 0; keep(); continue;
