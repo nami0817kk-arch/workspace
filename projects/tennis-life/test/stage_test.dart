@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,10 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tennis_life/cast.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/pass_view.dart';
 import 'package:tennis_life/match_screen.dart';
 import 'package:tennis_life/ui.dart';
+import 'package:tennis_life/year_view.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -149,6 +152,39 @@ void main() {
     final colors = [for (final i in tester.widgetList<Image>(find.descendant(of: find.byType(Figure), matching: find.byType(Image)))) ?i.color];
     expect(colors, [for (final c in [Shirt.clay.color, Shirt.clay.shorts, Shirt.clay.trim, Frame.blue.color]) Color(0xff000000 | c)]);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('主人公の姿が、調子・大会・年齢で替わり、その絵が全部ある', (tester) async {
+    tester.view
+      ..physicalSize = const Size(402, 874)
+      ..devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.reset();
+      herTour = false;
+      heroAge = 1;
+    });
+    Future<String> pose(double age, String pose, String mood, {bool eve = false}) async {
+      dressAs(Season(heroes.first).me, age);
+      await tester.pumpWidget(MaterialApp(home: Stack(children: heroAt({'kind': 'home', 'venue': {'eve': eve}, 'pose': pose, 'mood': mood}, const SizedBox()))));
+      final name = (tester.widget<Image>(find.descendant(of: find.byType(Figure), matching: find.byType(Image)).first).image as AssetImage).assetName;
+      return name.split('/').last.replaceAll(RegExp('cut_|w_|.webp'), '');
+    }
+
+    expect(await pose(20, 'stand', 'focus'), 'home');
+    expect(await pose(20, 'carry', 'joy'), 'good');
+    expect(await pose(24, 'carry', 'focus', eve: true), 'calm2');
+    expect(await pose(33, 'fist', 'joy'), 'cup3');
+    expect(await pose(33, 'fist', 'focus', eve: true), 'cup3');
+    expect(await pose(35, 'tired', 'focus', eve: true), 'slump');
+    await tester.pumpWidget(const SizedBox());
+    for (herTour in [false, true]) {
+      for (heroAge in [1, 2, 3]) {
+        expect(heroNow, hasLength(heroAge == 1 ? 16 : 22));
+        for (final n in heroNow) {
+          expect(File(artPath(n)).existsSync(), isTrue, reason: n);
+        }
+      }
+    }
   });
 
   testWidgets('絵の無い人との話は、せりふごとの身ぶりを 3D に送る', (tester) async {

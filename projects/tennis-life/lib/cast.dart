@@ -16,6 +16,37 @@ const _faces = <String, Rect>{
   'w_home': Rect.fromLTRB(0.4220, 0.2902, 0.5714, 0.3497),
 };
 
+/// 主人公の、時期ごとの姿とまぶたの場所。数字は tool/cast/pose.py が出す。大会の前（calm）は目を閉じている。
+const _lids = <String, Rect>{
+  'good': Rect.fromLTRB(0.4193, 0.3125, 0.5780, 0.3571),
+  'cup': Rect.fromLTRB(0.4193, 0.2857, 0.5780, 0.3318),
+  'w_good': Rect.fromLTRB(0.4140, 0.2805, 0.5820, 0.3244),
+  'w_cup': Rect.fromLTRB(0.4193, 0.2448, 0.5913, 0.2865),
+  'home2': Rect.fromLTRB(0.4272, 0.2879, 0.5780, 0.3318),
+  'good2': Rect.fromLTRB(0.4193, 0.2991, 0.5780, 0.3423),
+  'cup2': Rect.fromLTRB(0.4101, 0.2805, 0.5714, 0.3244),
+  'w_home2': Rect.fromLTRB(0.4193, 0.2693, 0.5913, 0.3147),
+  'w_good2': Rect.fromLTRB(0.4299, 0.2842, 0.5952, 0.3296),
+  'w_cup2': Rect.fromLTRB(0.4193, 0.2455, 0.5886, 0.2902),
+  'home3': Rect.fromLTRB(0.4233, 0.2917, 0.5780, 0.3348),
+  'good3': Rect.fromLTRB(0.4193, 0.2991, 0.5780, 0.3423),
+  'cup3': Rect.fromLTRB(0.4127, 0.2619, 0.5714, 0.3073),
+  'w_home3': Rect.fromLTRB(0.4167, 0.2530, 0.5913, 0.2961),
+  'w_good3': Rect.fromLTRB(0.4140, 0.2708, 0.5794, 0.3147),
+  'w_cup3': Rect.fromLTRB(0.4140, 0.2448, 0.5913, 0.2872),
+};
+const _calmEyes = {'calm': .353, 'calm2': .320, 'calm3': .325, 'w_calm': .305, 'w_calm2': .3125, 'w_calm3': .301};
+
+/// 立ち姿 [pose] の、いまの性別と年ごろの絵。沈んだ姿は年ごろで分けていない。
+String heroFile(String pose) => '${herTour ? 'w_' : ''}$pose${heroAge > 1 && pose != 'slump' ? heroAge : ''}';
+const heroPoses = ['home', 'good', 'calm', 'cup'];
+final heroCuts = [..._lids.keys, ..._calmEyes.keys];
+List<String> _heroFiles(String n) => ['cut_$n', if (_lids.containsKey(n)) 'cut_${n}_shut', ...kitNames(n)];
+final heroArt = [for (final n in heroCuts) ..._heroFiles(n)];
+
+/// いまの主人公の姿だけ。全部を起動のときに読むと重い。
+List<String> get heroNow => [for (final p in heroPoses) if (heroCuts.contains(heroFile(p))) ..._heroFiles(heroFile(p))];
+
 /// 重ねる表情。`shut` はまばたき。
 const _moods = ['warm', 'focus', 'worry', 'surprise', 'joy'];
 
@@ -35,12 +66,19 @@ String _moodOf(String mood) => switch (mood) { 'shout' => 'joy', 'regret' => 'wo
 /// 主人公が立つ場面の後ろ。景色だけを 3D で映し、人は絵で手前に立てる。
 List<Widget> heroAt(Map<String, Object> scene, Widget still) => kidLook
     ? [Backdrop(scene, still: still)]
-    : scene['pose'] == 'fist'
-        ? [Push(art('fist', alignment: const Alignment(0, -.6)))]
-        : [
-            Backdrop({...scene, 'bare': true}, still: art('court')),
-            Figure.hero(down: scene['pose'] == 'tired' || scene['pose'] == 'slump', mood: '${scene['mood']}'),
-          ];
+    : [
+        Backdrop({...scene, 'bare': true}, still: art('court')),
+        Figure.hero(_poseOf(scene), mood: '${scene['mood']}'),
+      ];
+
+/// 3D の姿の名前を、絵の立ち姿に替える。4大大会の前（`eve`）は、疲れても沈んでもいなければ目を閉じて集中する。
+String _poseOf(Map<String, Object> scene) => switch (scene['pose']) {
+      'fist' => 'cup',
+      'tired' || 'slump' => 'slump',
+      _ when scene['mood'] == 'focus' && (scene['venue'] as Map)['eve'] == true => 'calm',
+      'carry' when scene['mood'] == 'joy' => 'good',
+      _ => 'home',
+    };
 
 /// 全面の絵へ、ゆっくり寄っていく。
 class Push extends StatelessWidget {
@@ -62,10 +100,12 @@ class Push extends StatelessWidget {
 
 /// 絵の人。息をして、まばたきをする。[near] で顔が近づく。
 class Figure extends StatefulWidget {
-  const Figure(this.who, {super.key, this.mood = 'warm', this.near = false}) : hero = false, down = false;
-  const Figure.hero({super.key, this.down = false, this.mood = 'focus'}) : who = 'home', hero = true, near = false;
+  const Figure(this.who, {super.key, this.mood = 'warm', this.near = false}) : hero = false;
+
+  /// 主人公。[who] は立ち姿（[heroPoses] と slump）。
+  const Figure.hero(this.who, {super.key, this.mood = 'focus'}) : hero = true, near = false;
   final String who, mood;
-  final bool near, hero, down;
+  final bool near, hero;
 
   @override
   State<Figure> createState() => _FigureState();
@@ -90,15 +130,15 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final name = widget.hero ? '${herTour ? 'w_' : ''}${widget.down ? 'slump' : 'home'}' : _file(widget.who);
+    final name = widget.hero ? heroFile(widget.who) : _file(widget.who);
     return IgnorePointer(
       child: LayoutBuilder(builder: (context, box) {
         final w = box.maxWidth, h = box.maxHeight;
         // 主人公は腰から上が、話す人は胸から上が、字の上に来る
         final Rect at;
         if (widget.hero) {
-          final tall = h * (widget.down ? 1.0 : 1.12), wide = tall * 756 / 1344;
-          final head = switch (name) { 'home' => .315, 'w_home' => .2, _ => .09 };
+          final tall = h * (widget.who == 'slump' ? 1.0 : 1.12), wide = tall * 756 / 1344;
+          final head = switch (name) { 'home' => .315, 'w_home' => .2, _ => widget.who == 'slump' ? .09 : (_lids[name]?.center.dy ?? _calmEyes[name]!) - (herTour ? .107 : .09) };
           at = Rect.fromLTWH((w - wide) / 2, h * .34 - tall * head, wide, tall);
         } else {
           final side = min(w * 1.36, h * .64);
@@ -129,7 +169,7 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
   }
 
   Widget _whole(String name, Size size) {
-    final face = _faces[name], mood = _moodOf(widget.mood);
+    final face = _faces[name] ?? _lids[name], mood = _moodOf(widget.mood);
     return Stack(fit: StackFit.expand, children: [
       _image('cut_$name'),
       if (widget.hero) ...kitOn(name),
@@ -140,7 +180,7 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
           width: face.width * size.width,
           height: face.height * size.height,
           child: Stack(fit: StackFit.expand, children: [
-            AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: SizedBox.expand(key: ValueKey(mood), child: _image('cut_${name}_${_moods.contains(mood) ? mood : 'warm'}'))),
+            if (_faces.containsKey(name)) AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: SizedBox.expand(key: ValueKey(mood), child: _image('cut_${name}_${_moods.contains(mood) ? mood : 'warm'}'))),
             AnimatedBuilder(
               animation: _life,
               builder: (_, child) => Opacity(opacity: const [.13, .37, .395, .71].any((t) => _life.value > t && _life.value < t + .008) ? 1 : 0, child: child),

@@ -49,3 +49,16 @@ def cut(n,p):
         l=cv2.cvtColor(im,cv2.COLOR_RGB2GRAY);d=cv2.medianBlur(l,31).astype(float)-l
         s=np.where((g>0)&(a==0),np.maximum(s,np.clip((d-6)/45,0,1)),s)
     return im,s
+def ink(f,pts,w,Z,c=(52,40,38)):
+    k=4;b=cv2.resize(f,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC);n=len(pts)
+    for i,(x,y) in enumerate(pts):
+        t=i/(n-1);cv2.circle(b,(int(x*Z*k),int(y*Z*k)),max(1,int(w*(.45+.55*np.sin(np.pi*min(1,t*1.15)))*Z*k/2)),c,-1,cv2.LINE_AA)
+    return cv2.resize(b,(f.shape[1],f.shape[0]),interpolation=cv2.INTER_AREA)
+def skin(f,ells,Z,at):                                     # 近くの頬の色で埋める
+    k=np.zeros(f.shape[:2],np.uint8)
+    p=np.zeros(f.shape,np.float32)
+    for (x,y,w,h),(ax,ay) in zip(ells,at):
+        e=np.zeros_like(k);cv2.ellipse(e,(int(x*Z),int(y*Z)),(int(w*Z),int(h*Z)),0,0,360,255,-1);k|=e
+        t=int(2*Z);c=np.median(f[int(ay*Z)-t:int(ay*Z)+t,int(ax*Z)-t:int(ax*Z)+t].reshape(-1,3),0);p[cv2.dilate(e,np.ones((int(9*Z)|1,)*2))>0]=c
+    g=cv2.GaussianBlur(k,(0,0),1.5*Z)[...,None]/255
+    return (p*g+f*(1-g)).astype(np.uint8)
