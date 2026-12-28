@@ -3,18 +3,18 @@
 自転車部の監督になって、廃部寸前の母校を何年もかけて強くするゲーム。iOS のみ・縦画面。中身の決定は企画書（メモリ cycling-life-game の URL）が正。
 選手の一生を遊ぶ版（0.9.0+10 まで）は 0.10.0 で監督編に置き換えた。コードと絵は git の履歴（PR #1691）にある。
 
-**いまあるのは1段目**：最後のレース → 監督1年目（12か月＋大会6つ）→ 3月の結末。次は ②何年も続く部（新入生集め・自動の部員）③全国の学校を動かす ④人と学校（部費）⑤日本一まで。
+**いまあるのは1段目**：名前と得意分野を選ぶ `setup()` → 監督1年目（12か月＋大会6つ）→ 3月の結末。次は ②何年も続く部（新入生集め・自動の部員）③全国の学校を動かす ④人と学校（部費）⑤日本一まで。
 
 | 場所 | 中身 |
 |---|---|
 | `assets/game/core.js` | 決まりと数字（練習・信頼・出来事の選び方・布陣・道の上の集団・指示・順位）。画面を持たない |
 | `assets/game/skills.js` | 走り方30種 `STYLE`、コツ8つ `KNACK`、悪いくせ5つ `HABIT`、特訓に失敗した時と目覚めた時の言葉 `SAY`（印の意味は下の「育つ仕組み」） |
 | `assets/game/races.js` | 大会7つと相手の強さ、途中の場面 `BEATS`、残り5km `FINAL`、相手の様子 `SIGNS`、ジャージの色 `COLOR`（印の意味はファイルの中） |
-| `assets/game/story.js` | 部員8人の初期値と性格、最後のレース `LAST`、就任、決まった時期の話 `MAIN`、いつでも起きる話 `SMALL`、8人の話 `TALK`、卒業の日 `GRAD` `GIVEN`、結末 |
+| `assets/game/story.js` | 部員8人の初期値と性格、就任、決まった時期の話 `MAIN`、いつでも起きる話 `SMALL`、8人の話 `TALK`、卒業の日 `GRAD` `GIVEN`、結末 |
 | `assets/game/ui.js` `index.html` | 画面と進行。月の初めに個人練習 `plan()` → 札 `choose()` で進む → 結果（主役1人） → 半月の終わりなら出来事か大会（`turn()` が札1枚ぶん）。タブは練習・部員・記録 |
 | `assets/game/*.webp` `*.jpg` | `X.jpg` 丸い顔、`cut_X.webp` 会話で立つ人（部員8人は `cut_X_smile` `_sad` `_fire` の表情つき。いつもの顔と位置をそろえてある）、`ride_X.webp` こぐ絵、`up_X` 立ちこぎ、`low_X` 伏せる、`out_X` 脚が尽きた顔（どれも10こま。3Dから `tool/race3d/sprite.mjs` で作り、姿勢と表情は `sprite.js` の `sheet()`。小さく出すので頭と目・眉・口を大きくしてある。会話の絵の顔を貼るのは不可＝体から浮いて不評だった） |
 | `assets/game/way.js` `w_*.webp` | 大会で指示を選ぶ間の、横から見る道（走る間は3Dの抜き合い）。`#way`（空・山・道ばた・道・ほかの学校）と `#near`（草・雨・幕）を canvas で描き、間に部員 `#pack` を置く。様子は `ui.js` の `sight()` が毎コマ渡す。景色は `KIND`、区間との組み合わせは `ui.js` の `LAND`。絵は `tool/way_art.py` で作る（元の絵はリポジトリ外）。`file://` では絵の点を読めないので、色は重ね方だけで塗る |
-| `assets/game/scene.js` | 3D。**`tool/race3d/` から作る。手で直さない**。`play({type, hero, ace, from, to, rank, env, …})`。`hero` は主役にする部員。`cruise({hero, ace, mate, near, foe, env})` は最後のレースで指示を選ぶ間に流す絵。部の大会で使うのは、走る間の `chase()` とゴールの `self`。`rise` `hold` `crack` `wind` `follow` はいま使っていない。`self`（`rank` で分かれる。`lead` もあるが、残り1kmでエースが1人になる流れと合わないので使っていない）。`pro: true` は青い服（最後のレース） |
+| `assets/game/scene.js` | 3D。**`tool/race3d/` から作る。手で直さない**。`play({type, hero, ace, from, to, rank, env, …})`。`hero` は主役にする部員。部の大会で使うのは、走る間の `chase()` とゴールの `self`。`rise` `hold` `crack` `wind` `follow` `cruise()` `pro: true`（青い服）はいま使っていない（選手として走る「最後のレース」は 0.20.0 で外した。ユーザー指示。戻さない）。`self`（`rank` で分かれる。`lead` もあるが、残り1kmでエースが1人になる流れと合わないので使っていない） |
 | `tool/race3d/` | 3Dの元（three 0.170）。`main.js` 場面とカメラと人の見た目 `LOOKS`、`rider.js` `bike.js`、`chase.js` 走っている間の抜き合い（「行け！」を押した時で結果が変わる。`scene.chase()` `scene.go()`。景色は `world.js` の `PLACE`）、`world.js`、`look.js`。組み立ては `build.mjs`、人の形は `rider.py`（元の .vrm はリポジトリに入れない）、背景の絵は `art.py` |
 | `assets/game/sound.js` | 曲4つと効果音。その場で合成する |
 | `lib/main.dart` | 上を全画面の WebView で開く。途中保存の文字列をアプリ側に残す |
