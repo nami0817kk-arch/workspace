@@ -6,7 +6,6 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
-import 'package:tennis_life/game/talk.dart';
 import 'package:tennis_life/l10n.dart';
 
 import 'career_test.dart' show live;
