@@ -123,6 +123,10 @@ test('集団のレース：相手も脚を使う。ほかの学校が追って�
 test('集団のレース：読みがいちばん高い部員が伝え、言った学校は必ずその通りに動く', () => {
   for (let i = 1; i <= 200; i++) { const [, r] = race(i), rep = Q.report(r); assert.equal(rep.k, Object.keys(r.men).reduce((a, k) => r.A(k, 'read') > r.A(a, 'read') ? k : a)); for (const n of rep.l) assert(['attack', 'pull', 'chase'].includes(r.plan[n])); }
 });
+test('集団のレース：選ぶ前に見せる脚の減りは、実際と大きくずれない', () => {
+  let d = 0, n = 0, bad = 0; for (let i = 1; i <= 300; i++) { const [, r] = race(i), l = Q.options(r).filter(o => ['pull', 'send', 'chase', 'ally'].includes(o.k)), o = l[i % l.length]; if (!o) continue; const t = Q.toll(r, o), a = r.men[o.who].legs; assert(t > 0 && t < 100); Q.run(r, o); const x = a - r.men[o.who].legs; d += t - x; n++; bad += Math.abs(t - x) > 8; }
+  assert(n > 200); assert(Math.abs(d / n) < 3, 'ずれの平均 ' + d / n); assert(bad / n < .2, '大きいずれ ' + bad / n);
+});
 test('集団のレース：引いた人の脚がいちばん減る。合う機材と受け継いだ技が効く', () => {
   const [s, r] = race(4); r.beats[0] = R.BEATS.find(b => b.ab === 'climb'); r.plan = Object.fromEntries(Object.keys(r.sch).map(n => [n, 'sit'])); const o = Q.options(r).find(x => x.k === 'pull'); r.gear = 'aero'; const a = r.A(o.who, 'climb', 'pull'); r.gear = 'light'; assert(r.A(o.who, 'climb', 'pull') > a); for (const k in r.men) r.men[k].legs = 90; Q.run(r, o); assert(r.work[o.who].spent > Object.values(r.work).filter(w => w.id !== o.who).reduce((a, w) => a + w.spent, 0) / 4);
   const h = r.line.ace, x = r.A('kijima', 'climb', 'final'); assert(h); r.slot.kijima ??= 'brk'; C.inherit(s, 'ace', 'kijima'); assert(r.A('kijima', 'climb', 'final') > x);
