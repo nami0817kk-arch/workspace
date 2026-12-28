@@ -55,6 +55,10 @@ test('考えて導けば部は残り、でたらめだと残りにくい', () =>
   const a = rate(run('smart'), s => s.f.keep), b = rate(run('rough'), s => s.f.keep); assert(a > .75 && a < .97, '考える ' + a); assert(b < .3, 'でたらめ ' + b);
 });
 test('1年目の全国行きと春の優勝は、上手な人にも難しい', () => { const l = run('smart'), n = rate(l, s => s.f.nat), w = rate(l, s => best(s, 'spring') === 1); assert(n > .2 && n < .65, '全国 ' + n); assert(w > .02 && w < .35, '優勝 ' + w); });
+test('個人練習は2か月目がいちばん伸び、3か月目から鈍る。休むと元に戻る', () => {
+  const s = C.newGame('青木', 'climb'), m = s.team[0], all = k => Object.fromEntries(s.team.map(x => [x.id, k])), sum = () => Object.values(C.outlook(s, m, 'flat', 'mid').gain).reduce((a, b) => a + b, 0), say = () => { m.base = { ...b0 }; m.mood = 50; m.fatigue = 10; return sum(); }, b0 = { ...m.base };
+  const a = say(), next = k => { C.assign(s, all(k), 'mid'); s.set = 0; return say(); }, b = next('flat'), c = next('flat'); assert(Math.abs(b / a - 1.3) < .01 && Math.abs(c / a - .8) < .01, [b / a, c / a].join()); assert.equal(next('rest'), a);
+});
 test('監督の得意分野で、有利不利が大きくない', () => { const l = Object.keys(C.SPEC).map(k => rate(run('smart', k), s => s.f.keep)); assert(Math.max(...l) - Math.min(...l) < .15, l.join()); });
 test('数字が壊れない。人数が足りなくても走れる', () => {
   for (const how of ['smart', 'rough']) for (let i = 1; i <= 200; i++) year(i, how, 'read', s => { for (const m of s.team) for (const v of [m.trust, m.mood, m.fatigue, m.hurt, ...Object.values(m.base)]) assert(Number.isFinite(v) && v >= 0 && v <= 100, m.id + ' ' + v); });
