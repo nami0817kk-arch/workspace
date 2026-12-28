@@ -522,6 +522,8 @@ class _Bench extends StatelessWidget {
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
         if (m.known.contains(Habit.shallowBack))
           '${cureOf(Habit.shallowBack)}'
+        else if (m.coach == Coach.mira)
+          tr('${m.rumor.label}が弱い。まず間違いない', 'The ${'${m.rumor.label}'.toLowerCase()} is weak. Almost certain')
         else
           tr('${m.rumor.label}が弱いらしい。うわさは外れることもある', 'Word is the ${'${m.rumor.label}'.toLowerCase()} is weak. Rumors can be wrong'),
         '${const [Say('サーブはゆるい', 'A soft serve'), Say('サーブの速さはふつう', 'An average serve'), Say('サーブが速い', 'A fast serve')][m.opponent.pace]}',
@@ -534,7 +536,7 @@ class _Bench extends StatelessWidget {
             ],
           Coach.yuna || Coach.elder => [
               if (m.advice case final s?)
-                tr('おまえなら「${s.label}」でいける', 'For you, ${s.label} should work')
+                tr('あなたなら「${s.label}」でいける', 'For you, ${s.label} should work')
               else
                 tr('この相手に強い手は、まだ覚えていない', 'You have not learned a plan that beats them yet'),
             ],
@@ -601,7 +603,7 @@ class _Bench extends StatelessWidget {
             Text('${s.label}', style: bold(16, _softColor)),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(tr('練習「${Practice.values.lastWhere((p) => p.scheme == s).label}」で覚える', 'Learn it: ${Practice.values.lastWhere((p) => p.scheme == s).label}'),
+              child: Text(tr('練習：${Practice.values.lastWhere((p) => p.scheme == s).label}', 'Learn it: ${Practice.values.lastWhere((p) => p.scheme == s).label}'),
                   textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
             ),
           ]),

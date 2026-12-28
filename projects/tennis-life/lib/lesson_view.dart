@@ -98,7 +98,7 @@ class _LessonViewState extends State<LessonView> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(l.mastered ? tr('組み立てが得意になった', 'Game plan mastered') : tr('新しい組み立てを覚えた', 'New game plan'), style: bold(14)),
                       Text('${s.label}', style: bold(23).copyWith(height: 1.3)),
-                      Text(l.mastered ? tr('使うと、点を取りやすくなる', 'You win more points with it') : tr('${s.beats.map((b) => '「${b.label}」').join()}の相手に強い。試合で選べる', 'Beats ${s.beats.map((b) => '${b.label}').join(' and ')}. Pick it on the bench'),
+                      Text(l.mastered ? tr('使うと、点を取りやすくなる', 'You win more points with it') : tr('${s.beats.map((b) => '「${b.label}」').join()}に強い。試合で選べる', 'Beats ${s.beats.map((b) => '${b.label}').join(' and ')}. Pick it on the bench'),
                           style: const TextStyle(fontSize: 14, color: inkColor)),
                     ]),
                   ),

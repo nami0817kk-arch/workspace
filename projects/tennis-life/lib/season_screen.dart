@@ -1267,7 +1267,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         // 見せるのは次の1つだけ
         if (growing.where((a) => s.targetOf(a) != null).firstOrNull case final a?)
           Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, sunColor).copyWith(height: 1.45)),
-        if (p.scheme case final c?)
+        if (s.schemeOf(p) case final c?)
           Text(
               s.polished(c)
                   ? tr('試合の手「${c.label}」は、もう得意', 'Game plan: ${c.label} (mastered)')

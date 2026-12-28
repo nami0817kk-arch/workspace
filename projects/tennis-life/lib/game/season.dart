@@ -1561,7 +1561,7 @@ class Season {
       if (hidden != null) known[Roster.rivalId] = {...seen, hidden};
     }
     if (p.style case final s?) _leanTo(s, 3);
-    if (p.scheme case final s?) _craft(s, effort, l!);
+    if (schemeOf(p) case final s?) _craft(s, 2 + effort.gain, l);
     _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * (junior ? effort.tiring : effort.strain));
     if (p != Practice.flaw) return;
     final a = flaw!;
@@ -1723,6 +1723,10 @@ class Season {
   /// 自分で戦った試合の結果を入れる。
   void play(TennisMatch m) {
     if (m.winner == null || run == null || run!.over) throw StateError('終わっていない試合');
+    // 使った組み立ては、試合の中でも磨かれる
+    for (final s in m.leaned.toSet()) {
+      _craft(s, 1);
+    }
     for (final s in m.leaned) {
       _leanTo(s.style, 1);
       for (final a in s.uses) {
@@ -2855,7 +2859,7 @@ class Season {
 
   /// 組み立てごとの、積んだ練習。[schemeAt] で試合に使え、[polishAt] で得意になる。始めの値は、全部使えるところから。
   final Map<Scheme, int> craft = {for (final s in Scheme.values) s: schemeAt};
-  static const schemeAt = 6, polishAt = 36;
+  static const schemeAt = 4, polishAt = 60;
   bool knows(Scheme s) => craft[s]! >= schemeAt;
   bool polished(Scheme s) => craft[s]! >= polishAt;
   List<Scheme> get _open => [for (final s in Scheme.values) if (knows(s)) s];
@@ -2863,13 +2867,17 @@ class Season {
   /// 覚えるまで、または磨き上がるまでの近さ。0〜1。
   double craftNear(Scheme s) => knows(s) ? min(1, (craft[s]! - schemeAt) / (polishAt - schemeAt)) : craft[s]! / schemeAt;
 
-  void _craft(Scheme s, Effort effort, Lesson l) {
+  /// その練習で身につく組み立て。課題の練習は、直す能力しだい。
+  Scheme? schemeOf(Practice p) => p == Practice.flaw && flaw != null ? Practice.values.firstWhere((q) => q.abilities.contains(flaw)).scheme : p.scheme;
+
+  void _craft(Scheme s, int by, [Lesson? l]) {
     final knew = knows(s), shone = polished(s);
-    craft[s] = min(polishAt, craft[s]! + 2 + effort.gain);
+    craft[s] = min(polishAt, craft[s]! + by);
     if (knows(s) == knew && polished(s) == shone) return;
     l
-      ..scheme = s
+      ?..scheme = s
       ..mastered = knew;
+    if (l == null) news.add(Say('組み立て「${s.label.ja}」が得意になった。', 'You have mastered a game plan: ${s.label.en}.'));
     timeline.add((_stamp, knew ? Say('組み立て「${s.label.ja}」が得意になった', 'Mastered a game plan: ${s.label.en}') : Say('組み立て「${s.label.ja}」を覚えた', 'Learned a game plan: ${s.label.en}')));
   }
 
