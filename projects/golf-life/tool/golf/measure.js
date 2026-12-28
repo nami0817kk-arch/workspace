@@ -27,7 +27,7 @@ const av = a => (total(a) / a.length).toFixed(1), pct = (a, f) => round(a.filter
 for (const [key, all] of Object.entries(cups)) {
   const [who, year, age] = key.split(' '); if (ages.length && !ages.includes(year)) continue;
   const list = all.slice(0, N), sd = HANDS[who], day = [0, 0, 0]; let ults = 0;
-  const play = (c, side) => { LEAN = c.lean; setWeather(c.sky); const me = { gauge: c.gauge, ults: 0, day: [0, 0, 0] }, p = { ...c[side], wind: c.wind, ...(side === 'foe' ? { sdFoe: 1 } : {}) }, r = c.holes.map((h, k) => hole(h, p, side === 'foe' ? p.sd : sd, me, k === 2)); if (side === 'me') { me.day.forEach((v, k) => day[k] += v / N); ults += me.ults / N; } return r; };
+  const play = (c, side) => { setTees(c.tees); LEAN = c.lean; setWeather(c.sky); const me = { gauge: c.gauge, ults: 0, day: [0, 0, 0] }, p = { ...c[side], wind: c.wind, ...(side === 'foe' ? { sdFoe: 1 } : {}) }, r = c.holes.map((h, k) => hole(h, p, side === 'foe' ? p.sd : sd, me, k === 2)); if (side === 'me') { me.day.forEach((v, k) => day[k] += v / N); ults += me.ults / N; } return r; };
   const [mine, foes] = keep(key, () => [list.map(c => play(c, 'me')), list.map(c => play(c, 'foe'))]), out = [];
   for (const c of all) for (let i = 0; i < 40; i++) { const m = mine[Math.random() * mine.length | 0], f = foes[Math.random() * foes.length | 0], r = playField(c.rivals, c.holes), base = c.par ?? [];
     if (c.cut != null) out.push({ cut: 1, pass: c.par[0] + total(m) <= c.cut }); else { const v = verdict(m, f, r, base) ?? { champ: +(Math.random() < .5), place: 1 }; out.push({ ...v, gap: base.length ? base[0] - min(...base.slice(1)) : 0 }); } }

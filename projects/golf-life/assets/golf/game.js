@@ -34,7 +34,7 @@ setUp(0); placeFlag();
 const cp = V(1.2, height(0, 0) + 3.2, -7), cl = V(-10, 2, 160);
 
 function play(c) {
-  cfg = c; LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult || cfg.caddie ? '164px' : '104px');
+  cfg = c; setTees(c.tees); LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult || cfg.caddie ? '164px' : '104px');
   if (c.quiet !== undefined) { quiet = c.quiet; drawMute(); } for (const n of ['crowd', ...players.map(bodyOf)]) grab('voice_' + n);
   setWeather(c.sky ?? 'noon'); setMood(c.sky ?? 'noon'); said.clear(); tense = null;
   cup = { i: c.card.length, order: [...c.holes], sum: [...c.start ?? [0, 0]], base: c.start ? [...c.start, ...c.rivals.map(r => r.start)] : [], card: c.card, on: true, field: c.field?.length ? c.field : playField(c.rivals ?? [], c.holes) };
@@ -283,7 +283,7 @@ function hud() {
   $('wind').style.visibility = club === PUTT ? 'hidden' : '';
   if (drill) { $('no').textContent = min(5, drill.length + 1); $('lie').textContent = `5球の${min(5, drill.length + 1)}球目`; $('score').innerHTML = `<tr><td>ここまでの合計<td>${total(drill).toFixed(1)}</tr>${cfg.best?.drill == null ? '' : `<tr><td>自己ベスト<td>${cfg.best.drill.toFixed(1)}</tr>`}`; }
   lieUI(); if (!turn && mode === 'aim') ultUI(); $('bar').hidden = mode !== 'aim' || !!turn; $('spin').hidden = club === PUTT;
-  $('club').innerHTML = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">${HEADS[groupOf(club)]}</svg><b>${CLUBS[club].name}</b><span>${club === PUTT ? '引く長さで強さが決まる' : `いっぱいで${round(reach(club))}ヤード`}</span>`;
+  $('club').innerHTML = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">${HEADS[groupOf(club)]}</svg><b>${CLUBS[club].name}</b><span>${club === PUTT ? '引く長さで強さが決まる' : `着地まで${round(reach(club))}ヤード`}</span>`;
   for (const [id, k] of [['prev', -1], ['next', 1]]) { let i = club + k; while (CLUBS[i] && !can(i)) i += k; $(id).disabled = !CLUBS[i]; $(id).onclick = () => { snd('tap'); club = i; hud(); }; }
 }
 function ultUI() {

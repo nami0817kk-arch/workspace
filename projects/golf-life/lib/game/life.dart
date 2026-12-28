@@ -138,8 +138,8 @@ const _days = {6: 2, 7: 3, 8: 3};
 /// 大会に出る、自分と相手のほかの人数。
 const crowd = 98;
 
-/// 2代目からの30歳と38歳のコースは、1代目より少し難しい。その分、ほかの選手を弱くする。
-const heirField = {11: .3, 12: .3};
+/// 2代目からは、1代目とコースの難しさがちがう分を、ほかの選手の強さで合わせる（正で弱く、負で強く）。
+const heirField = {8: -.3, 9: -.12, 11: .2, 12: .3};
 
 /// 2代目からの、1代目とちがうコース（年 → コースの番号）。偶数の代と奇数の代で入れ替わる。無い年は `years` のまま。
 /// 偶数：県予選 五重の塔、夏の全国 ラベンダー、最終テスト 滝の谷、日本一 火山、世界 古城、最終戦 氷河。
@@ -388,12 +388,17 @@ class Life {
   /// 段。F（40未満）から、10ごとに E・D・C・B・A、90からが S。
   static int gradeOf(int score) => (score ~/ 10 - 3).clamp(0, 6);
 
-  /// 1打目で飛ぶ目安（ヤード）。
+  /// 女子の飛ぶ割合と、女子の大会のコースの長さ。
+  static const herFar = .9, herTees = .92;
+
+  /// 1打目で進む目安（ヤード）。落ちてから転がる分も入れる。
   int get drive => driveAt(grown[0]);
-  int driveAt(int n) => (214 * farOf(_power(n) * ((_mods(0)['d'] as double?) ?? 1) + (n >= skillAt ? 10 / 214 : 0))).round();
+  int driveAt(int n) => (214 * farOf(_power(n) * ((_mods(0)['d'] as double?) ?? 1)) * (female ? herFar : 1) + (n >= skillAt ? 10 : 0) + _run).round();
+
+  static const _run = 15;
 
   /// 飛ぶ倍率の頭打ち（phys.js の farOf と同じ式）。
-  static double farOf(double k) => k < 1.2 ? k : 1.4 - .2 * exp((1.2 - k) / .2);
+  static double farOf(double k) => k < 1.2 ? k : 1.36 - .16 * exp((1.2 - k) / .16);
 
   /// 輪の合う間が、伸ばす前の何倍か。
   static double tightAt(int n) => 1 + growth[1] * n / unit;
@@ -619,6 +624,7 @@ class Life {
   /// 立体の試合に渡す設定。
   Map<String, Object?> match() => {
         'holes': holes,
+        if (female) 'tees': herTees,
         // 風の強さの上限（m/秒）と、足元の傾きの効き方。最初の年は弱い。measure.js も同じ式で測る
         'wind': 2 + .6 * min(year, _hardest),
         'lean': .3 + .09 * min(year, _hardest),
@@ -637,6 +643,7 @@ class Life {
         'task': taskTexts[task],
         'me': {
           'pow': power,
+          if (female) 'far': herFar,
           'tight': tightAt(grown[1]),
           'wild': wildAt(grown[1]),
           'read': growth[2] * grown[1] / unit,
@@ -654,6 +661,7 @@ class Life {
         'foe': {
           'name': foeName,
           'pow': now.foePow * (counter == Power.pow ? 1.03 : 1),
+          if (now.foe == 0 ? mother : female) 'far': herFar,
           'tight': 1,
           'spin': counter == Power.spin ? 1.2 : 1,
           if (counter == Power.spin) 'touch': .2,
