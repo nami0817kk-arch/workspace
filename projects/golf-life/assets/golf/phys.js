@@ -203,12 +203,14 @@ function speedFor(th, S, d, thin) {
   if (!q) speeds.set(key, q = Array.from({ length: 46 }, (_, i) => { const v = i * 3, s = { vx: 0, vf: v * cos(th), vy: v * sin(th), w: S * v, tilt: 0, thin, wind: [0, 0] }; let y = 0, f = 0; while (i) { const a = s.vf, b = s.vy; air(s, 1 / 60, y); const dy = (b + s.vy) / 120; if (y + dy < 0) { f += (a + s.vf) / 120 * y / -dy; break; } y += dy; f += (a + s.vf) / 120; } return f; }));
   let i = 1; while (i < q.length - 1 && q[i] < d) i++; return 3 * (i - 1 + clamp((d - q[i - 1]) / (q[i] - q[i - 1]), 0, 1));
 }
+// 回転は、クラブ本来の量の MORE 倍ぶんまでしか増えない。力・打つ所・クラブの効き目が重なっても、球は数ヤードしか戻らない
+const MORE = .6, spinCap = (S, own) => S > own ? own * (1 + MORE * (1 - Math.exp((1 - S / own) / MORE))) : S;
 // a は向き（右が正）、p は強さ、k は飛ぶ割合、side は曲げ、back は球を打つ所（正が下：高く上がって逆回転、負が上：低く出て転がる）
 function launch(b, a, club, p, k, side, back, wind, lie = 'tee', high = 0, lean = LEAN, bite = lieAt(lie, 'bite', b.sink)) {
   const c = CLUBS[club], th0 = max(c.th, high), S0 = max(c.S, high && .2) * bite, thin = high ? .5 : 1, v = speedFor(th0, S0, max(1, c.d * k * p), thin);
   // 足元。のぼりは高く、くだりは低く。つま先上がりは左、つま先下がりは右
   const [nx, nf] = lie === 'tee' || !lean ? [0, 0] : slope(b.x, b.f), rise = nx * sin(a) + nf * cos(a), toe = nx * cos(a) - nf * sin(a), e = clamp(back, -1, 1);
-  const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean, 5 * deg, 62 * deg), S = S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), vh = v * cos(th);
+  const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean, 5 * deg, 62 * deg), S = spinCap(S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), max(c.S, high && .2)), vh = v * cos(th);
   return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(th), w: S * v, tilt: clamp(side * .2 - toe * lean * .9, -.6, .6), thin, wind, hd: [sin(a), cos(a)], hops: 0, air: true, t: 0, v0: v, th, top: 0 };
 }
 const roll = (b, a, dist) => { const v = sqrt(2 * FRICTION.green * dist); return { x: b.x, y: b.y, f: b.f, vx: sin(a) * v, vf: cos(a) * v, vy: 0, putt: true, air: false, w: 0, hops: 0, t: 0 }; };
