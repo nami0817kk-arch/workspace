@@ -1,6 +1,6 @@
 // 画面を目で確かめるための絵を build/shots に撮る。
 // flutter test tool/shots.dart --update-goldens
-// GIRL=1 で女子、LOSE=1 で負けたとき。立体の試合は映らない（assets/golf/index.html をブラウザで開いて見る）。
+// GIRL=1 で女子、LOSE=1 で負けたとき、SMALL=1 で小さい iPhone（build/shots_small）。立体の試合は映らない（assets/golf/index.html をブラウザで開いて見る）。
 import 'dart:io';
 import 'dart:math';
 
@@ -16,7 +16,7 @@ import 'package:golf_life/shelf_screen.dart';
 import 'package:golf_life/text.dart';
 
 void main() {
-  final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1';
+  final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1', small = Platform.environment['SMALL'] == '1';
 
   setUpAll(() async {
     for (final (name, path) in [
@@ -30,7 +30,7 @@ void main() {
 
   testWidgets('画面', (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(402, 874);
+    tester.view.physicalSize = small ? const Size(375, 667) : const Size(402, 874);
     addTearDown(tester.view.reset);
     var n = 0;
     Future<void> shot(String name, Widget home, {double down = 0}) async {
@@ -45,7 +45,7 @@ void main() {
       });
       if (down > 0) await tester.drag(find.byType(Scrollable).first, Offset(0, -down));
       await tester.pumpAndSettle();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${'${n++}'.padLeft(2, '0')}_$name.png'));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots${small ? '_small' : ''}/${'${n++}'.padLeft(2, '0')}_$name.png'));
     }
 
     await shot('title', const TitleScreen());

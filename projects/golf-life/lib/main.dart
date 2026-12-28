@@ -71,7 +71,7 @@ class TitleScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           // 親子が「はじめる」のボタンに隠れないように、絵を上へ寄せる。空いた下は、紙の色に溶ける
-          FractionallySizedBox(alignment: Alignment.topCenter, heightFactor: .86, child: Image.asset(artPath('title'), fit: BoxFit.cover, excludeFromSemantics: true)),
+          FractionallySizedBox(alignment: Alignment.topCenter, heightFactor: .86, child: Image.asset(artPath('title'), fit: BoxFit.cover, alignment: Alignment.bottomCenter, excludeFromSemantics: true)),
           const DecoratedBox(
             decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, .3, .78, .93], colors: [Color(0x66fffdf4), Color(0x00fffdf4), Color(0x00faf6ea), Color(0xe0faf6ea)])),
           ),
