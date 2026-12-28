@@ -85,6 +85,12 @@ sections:
     background: {image: paintings/sekigahara_osaka_castle_trim.jpg, credit: "《大坂夏の陣図屏風》大坂城天守の部分（17世紀前半）"}
     year: 1614
     lines:
+      # fact: hidek-04, hidek-22
+      - 語り: "数えで二十二歳の豊臣秀頼に、三つの道が示されました。"
+      - 人物: "「どれか一つを、お選びくださいませ。」"
+        who: 且元想像
+        imagined: true
+        tone: 重い
       # fact: hidek-04, hidek-05, hidek-06
       - 語り: "母を、江戸へ差し出すか。"
         tone: 重い
@@ -94,8 +100,6 @@ sections:
       # fact: hidek-04, hidek-05, hidek-06, hidek-41
       - 語り: "それとも、父の残した城を、捨てるか。"
         tone: 重い
-      # fact: hidek-04, hidek-22
-      - 語り: "数えで二十二歳の豊臣秀頼に、三つの道が示されました。"
       # fact: hidek-22
       - 語り: "翌年、大坂城は落ち、秀頼は二十三歳で世を去ります。"
         tone: しみじみ
@@ -121,10 +125,6 @@ sections:
       - 語り: "九月十八日。その且元が、大坂へ戻ってきました。"
       # fact: hidek-04
       - 語り: "秀頼に伝えたのは、三つの道でした。"
-        tone: 重い
-      - 人物: "「どれか一つを、お選びくださいませ。」"
-        who: 且元想像
-        imagined: true
         tone: 重い
       # fact: hidek-04, hidek-05, hidek-06
       - 語り: "一つ。秀頼が、江戸に住む。"
