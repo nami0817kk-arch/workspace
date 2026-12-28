@@ -13,7 +13,7 @@ const _faces = <String, Rect>{
   'w_rival': Rect.fromLTRB(0.2892, 0.3795, 0.6185, 0.6426),
   'yuna': Rect.fromLTRB(0.2711, 0.3715, 0.6024, 0.6566),
   'home': Rect.fromLTRB(0.4325, 0.3891, 0.5648, 0.4464),
-  'w_home': Rect.fromLTRB(0.4220, 0.2902, 0.5714, 0.3497),
+  'w_home': Rect.fromLTRB(0.4220, 0.2917, 0.5714, 0.3497),
 };
 
 /// 主人公の、時期ごとの姿とまぶたの場所。数字は tool/cast/pose.py が出す。大会の前（calm）は目を閉じている。
@@ -31,7 +31,7 @@ const _lids = <String, Rect>{
   'home3': Rect.fromLTRB(0.4233, 0.2917, 0.5780, 0.3348),
   'good3': Rect.fromLTRB(0.4193, 0.2991, 0.5780, 0.3423),
   'cup3': Rect.fromLTRB(0.4127, 0.2619, 0.5714, 0.3073),
-  'w_home3': Rect.fromLTRB(0.4167, 0.2530, 0.5913, 0.2961),
+  'w_home3': Rect.fromLTRB(0.4193, 0.2708, 0.5847, 0.3147),
   'w_good3': Rect.fromLTRB(0.4140, 0.2708, 0.5794, 0.3147),
   'w_cup3': Rect.fromLTRB(0.4140, 0.2448, 0.5913, 0.2872),
 };
@@ -71,12 +71,12 @@ List<Widget> heroAt(Map<String, Object> scene, Widget still) => kidLook
         Figure.hero(_poseOf(scene), mood: '${scene['mood']}'),
       ];
 
-/// 3D の姿の名前を、絵の立ち姿に替える。4大大会の前（`eve`）は、疲れても沈んでもいなければ目を閉じて集中する。
+/// 3D の姿の名前を、絵の立ち姿に替える。自分が出る4大大会の前（`calm`）は、疲れても沈んでもいなければ目を閉じて集中する。
 String _poseOf(Map<String, Object> scene) => switch (scene['pose']) {
       'fist' => 'cup',
       'tired' || 'slump' => 'slump',
-      _ when scene['mood'] == 'focus' && (scene['venue'] as Map)['eve'] == true => 'calm',
-      'carry' when scene['mood'] == 'joy' => 'good',
+      _ when scene['calm'] == true => 'calm',
+      'carry' when scene['mood'] != 'smile' => 'good',
       _ => 'home',
     };
 

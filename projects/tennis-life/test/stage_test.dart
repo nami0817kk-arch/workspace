@@ -163,19 +163,19 @@ void main() {
       herTour = false;
       heroAge = 1;
     });
-    Future<String> pose(double age, String pose, String mood, {bool eve = false}) async {
+    Future<String> pose(double age, String pose, String mood, {bool calm = false}) async {
       dressAs(Season(heroes.first).me, age);
-      await tester.pumpWidget(MaterialApp(home: Stack(children: heroAt({'kind': 'home', 'venue': {'eve': eve}, 'pose': pose, 'mood': mood}, const SizedBox()))));
+      await tester.pumpWidget(MaterialApp(home: Stack(children: heroAt({'kind': 'home', 'pose': pose, 'mood': mood, 'calm': calm}, const SizedBox()))));
       final name = (tester.widget<Image>(find.descendant(of: find.byType(Figure), matching: find.byType(Image)).first).image as AssetImage).assetName;
       return name.split('/').last.replaceAll(RegExp('cut_|w_|.webp'), '');
     }
 
     expect(await pose(20, 'stand', 'focus'), 'home');
     expect(await pose(20, 'carry', 'joy'), 'good');
-    expect(await pose(24, 'carry', 'focus', eve: true), 'calm2');
+    expect(await pose(24, 'carry', 'focus', calm: true), 'calm2');
     expect(await pose(33, 'fist', 'joy'), 'cup3');
-    expect(await pose(33, 'fist', 'focus', eve: true), 'cup3');
-    expect(await pose(35, 'tired', 'focus', eve: true), 'slump');
+    expect(await pose(33, 'fist', 'focus', calm: true), 'cup3');
+    expect(await pose(35, 'tired', 'focus', calm: true), 'slump');
     await tester.pumpWidget(const SizedBox());
     for (herTour in [false, true]) {
       for (heroAge in [1, 2, 3]) {

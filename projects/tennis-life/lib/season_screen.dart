@@ -997,7 +997,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     ? ('carry', 'joy')
                     : ('stand', s.gains.isEmpty ? 'focus' : 'smile');
     // 4大大会の前は、顔も空も張りつめる
-    return {'kind': 'home', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month, eve: s.eve), 'pose': pose, 'mood': s.eve ? 'focus' : mood};
+    return {'kind': 'home', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month, eve: s.eve), 'pose': pose, 'mood': s.eve ? 'focus' : mood, 'calm': !s.junior && _picks(s).lastOrNull?.event.tier == Tier.slam};
   }
 
   Widget _homeView(Season s) {
