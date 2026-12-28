@@ -87,38 +87,21 @@ List<Stroke> _hitting(Shot shot, bool won, Random rng) {
   }
 }
 
-/// 勝負どころ以外の、ふつうの1点。必ずサーブから始まる。文は出さない。
-List<Stroke> pointOf(bool won, bool server, Random rng) {
+/// ふつうの1点。必ずサーブから始まる。[length] が大きいほど長く続く。文は出さない。
+List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, int length = 1}) {
   const none = Say('', '');
   Stroke serve([End end = End.on]) => Stroke(none, mine: server, end: end, serve: true);
   End miss() => rng.nextBool() ? End.net : End.long;
-  final r = rng.nextDouble();
-  if (won == server && r < .1) return [serve(End.into)];
-  if (won == server && r < .35) return [serve(), Stroke(none, mine: !server, end: miss())];
-  if (won != server && r < .08) return [serve(miss()), serve(miss())];
+  if (ace) return [serve(End.into)];
+  if (fault) return [serve(miss()), serve(miss())];
   final list = [if (rng.nextDouble() < .15) serve(miss()), serve()];
   // 決めた側が打つか、負けた側が外すか。その人の番で終わるまで続ける
-  final winner = rng.nextBool(), last = winner ? won : !won, extra = rng.nextInt(3);
+  final winner = rng.nextBool(), last = winner ? won : !won, extra = min(3, rng.nextInt(2) + length ~/ 2);
   var turn = !server;
   for (var i = 0; i < extra || turn != last; i++, turn = !turn) {
     list.add(Stroke(none, mine: turn));
   }
   return list..add(Stroke(none, mine: last, end: winner ? End.into : miss()));
-}
-
-/// ふつうの1点が終わったあとのひとこと。
-Say callOf(List<Stroke> s) {
-  final e = s.last;
-  return switch ((e.serve, e.end == End.into, e.mine)) {
-    (true, true, true) => const Say('エース！', 'Ace!'),
-    (true, true, false) => const Say('エースを取られた。', 'They serve an ace.'),
-    (true, false, true) => const Say('ダブルフォルト……', 'Double fault…'),
-    (true, false, false) => const Say('相手のダブルフォルト。', 'They double-fault.'),
-    (false, true, true) => const Say('打ち抜いた。', 'You hit through them.'),
-    (false, true, false) => const Say('打ち抜かれた。', 'They hit a winner.'),
-    (false, false, true) => const Say('先にミスが出た。', 'You miss first.'),
-    (false, false, false) => const Say('相手がミスをした。', 'They miss.'),
-  };
 }
 
 Say _opening(Shot s) => switch (s) {

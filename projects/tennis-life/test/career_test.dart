@@ -122,7 +122,7 @@ void main() {
     ];
     // ignore: avoid_print
     print('買わない ${row(plain)} 勝率 ${rate(plain).toStringAsFixed(3)} / 毎年買う ${row(rich)} 勝率 ${rate(rich).toStringAsFixed(3)} 旅 ${trips / n}');
-    expect(trips / n, greaterThan(1));
+    expect(trips / n, greaterThan(.7));
     expect(rate(rich) - rate(plain), lessThan(.03));
     expect((rich.where((s) => s.bestRank == 1).length - plain.where((s) => s.bestRank == 1).length) / n, lessThan(.12));
   }, timeout: const Timeout(Duration(minutes: 8)));

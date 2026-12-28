@@ -23,6 +23,8 @@ let me = { woman: false, side: 1, size: 1, age: 18 }; const HERO = {};
 // 試合の速さ。1 が実際の時間
 const PACE = 1.3;
 let T = 0, scale = PACE, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
+// 早回しの倍率と、ふつうの1点での動き方（前へ出る打数・相手の下がり）
+let rate = 1, ways = {};
 let toss = null, target = null, at = null, now = null, rival = false, ground = '#3f8fcb', surface = 'hard', orbit = 0, held = false, lift = 0, still = null, odd = false, bare = false;
 
 async function init() {
@@ -60,7 +62,7 @@ function formFor(p, kind, c, when) { if (kind === 'serve') return kind; if (kind
 const footing = (p, kind, c, form = kind) => { const { o } = offset(form, c.y, p.tall), s = (p.face ? -1 : 1) * p.root.scale.z * p.size; return V(c.x - s * p.hand * o.x, 0, c.z - s * o.z); };
 // 球に合う場所へ走り、当たる時刻に合わせて振る
 function strike(p, kind, c, when, form = formFor(p, kind, c, when)) { p.goal = footing(p, kind, c, form); p.gt = when - (kind === 'serve' ? 2 : form === 'run' || form === 'lunge' ? .1 : .2); p.hit = { kind, when, form, dy: offset(form, c.y, p.tall).dy }; }
-function home(p, x = p.pos.x * .3) { p.goal = V(x, 0, p === H ? -12.6 : 12.6); p.gt = T + 1.3; }
+function home(p, x = p.pos.x * .3) { p.goal = V(x, 0, p === H ? -12.6 : 12.6 + (ways.deep ?? 0)); p.gt = T + 1.3; }
 function move(p, dt) {
   if (p.hit && T >= p.hit.when + STROKE[p.hit.form][0][0]) { p.swing(p.hit.kind, p.hit.when - T, p.hit.form, p.hit.dy); p.hit = null; }
   const d = p.goal.clone().sub(p.pos).setY(0), left = Math.max(p.gt - T, .05), far = d.length();
@@ -132,7 +134,7 @@ const CAM = {
 
 function frame(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); if (still && !still.full && (odd = !odd)) return; last = ms; if (running && !held) { step(dt); if (bare) H.root.visible = R.root.visible = false; renderer.render(scene, cam); } }
 function step(dt) {
-  real += dt; orbit = Math.min(orbit + dt, 4); const d = dt * scale; T += d;
+  real += dt; orbit = Math.min(orbit + dt, 4); const d = dt * scale * rate; T += d;
   for (const w of waits.filter(w => (w.real ? real : T) >= w.t)) { waits.splice(waits.indexOf(w), 1); w.go(); }
   if (toss) {
     const u = Math.min(1, (T - toss.t0) / (toss.t1 - toss.t0)), c = toss.c, p = toss.s > 0 ? H : R;
@@ -200,7 +202,7 @@ function unstow() { for (const m of stowed) m.visible = true; stowed = []; away.
 let folded = null;
 function wearOff(look) { folded ??= [H, { ...H.look, build: undefined }]; H.paint(look); }
 function fold() { if (!folded) return; const [p, l] = folded; folded = null; p.paint({ ...l, build: p.look.build }); }
-function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (bare) { bare = false; H.root.visible = R.root.visible = true; Object.assign($('three').style, { filter: '', transform: '' }); } if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (bare) { bare = false; H.root.visible = R.root.visible = true; Object.assign($('three').style, { filter: '', transform: '' }); } if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; rate = 1; ways = {}; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']), SERVES = new Set(['bigServe', 'spinServe', 'serveVolley', 'untouchable', 'deepBreath']);
@@ -278,7 +280,7 @@ async function exchange(strokes, { ad, live, from = null, key = -1, act, net, so
     if (i === key) { const a = await act(); if (!live()) return t; ({ tgt, thru } = a); }
     else { if (s.serve && !(i === 0 && c)) { if (habit && i === 0 && p === H) { await settle(habit, live, 1.6); if (!live()) return t; scale = PACE; } c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; }
     if (s.end !== 'on') { await last1(s, c, live, { tgt, thru, soft: soft && i === key, plain, fault: !end, box: -court1(p, ad) }); if (!live() || end) return t; c = null; if (key >= 0) view = 'rally'; scale = PACE; continue; }
-    let to = goals[i];
+    let to = goals[i] ? goals[i].clone() : undefined; const up = q === H ? ways.rush !== undefined && i >= ways.rush : ways.foeRush !== undefined && i >= ways.foeRush; if (up && !s.serve && !tgt) { to ??= V(-sign(q.pos.x) * rand(.7, 1.5), 0, 0); to.y = rand(.95, 1.25); to.z = q === H ? -4.4 : 4.4; }
     if (tgt) {
       to = beyond(c, tgt.b, s.serve); const u = (tgt.b.z - c.z) / (to.z - c.z), d = Math.max(tgt.d / u, R.pos.distanceTo(to) / 6.2);
       t = T + d; ball.fly(T, c, tgt.b, T + d * u, to, t, clear(c, tgt.b, tgt.h), .55);
@@ -289,7 +291,7 @@ async function exchange(strokes, { ad, live, from = null, key = -1, act, net, so
       t = pass(c, to, { d: Math.max(1.3, q.pos.distanceTo(to) / 5.6), h: 1.1 });
     }
     strike(q, kindFor(q, to), to, t); if (thru) { await thru('rally'); if (!live()) return t; }
-    if (p === H && net && ours) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else if (end && stay) { p.goal = stay; p.gt = T + 1; } else home(p);
+    if (p === H && net && ours) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else if (end && stay) { p.goal = stay; p.gt = T + 1; } else if (p === H ? ways.rush !== undefined && i + 1 >= ways.rush : ways.foeRush !== undefined && i + 1 >= ways.foeRush) { p.goal = V(p.pos.x * .4, 0, p === H ? -5.6 : 5.6); p.gt = t; } else home(p);
     // 次が選ぶ打、選んだ打なら、振り抜く前で止める
     const hold = (end && pause) || i + 1 === key; await until(hold ? t - .36 : t); if (!live()) return t; c = to;
     if (hold) now = { c, hit: t, kind: q.hit?.kind ?? q.kind };
@@ -536,9 +538,13 @@ const stage = window.stage = {
   },
 
   // ふつうの1点。サーブから決着まで、寄らずに見せて done を返す
-  async point({ server, ad, strokes }) {
+  async point({ server, ad, strokes, aim = 0, rush, foeRush, deep = 0 }) {
+    const goals = {};
+    // aim は相手のどちら側へ集めるか（相手から見て利き手側が +1）
+    if (aim) strokes.forEach((s, i) => { if (s.mine && !s.serve && s.end === 'on' && Math.random() < .8) goals[i] = V(aim * rand(1.9, 3.1), rand(.7, 1.3), 11.8 + deep); });
     const live = begin('idle'), p = server === 'me' ? H : R, spot = footing(p, 'serve', tossAt(p, ad)), other = V(-court1(p, ad) * 3.2, 0, p === H ? 12.8 : -12.8);
-    now = target = null; place(p === H ? spot : other, p === H ? other : spot); await exchange(strokes, { ad, live, plain: true }); if (live()) post('done');
+    rate = 1.25; ways = { rush, foeRush, deep };
+    now = target = null; place(p === H ? spot : other, p === H ? other : spot); await exchange(strokes, { ad, live, plain: true, goals }); if (live()) { const w = strokes.at(-1), won = w.mine === (w.end === 'into'); H.mood = won ? 'joy' : 'regret'; R.mood = won ? 'regret' : 'joy'; post('done'); }
   },
 
   // 勝負どころ。サーブから始め、選ぶ直前まで見せて ask を返す。me・foe は [右が+, 手前が+] の m

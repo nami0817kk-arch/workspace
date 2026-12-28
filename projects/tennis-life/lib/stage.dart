@@ -148,6 +148,9 @@ class Stage {
   /// 選んだ打ち方を、決着まで見せる。
   Future<void> hit(Map<String, Object> m) => _play('hit(${jsonEncode(m)})', 'done');
 
+  /// ふつうの1点を、決着まで見ずに先へ進める。
+  void skip() => _drop();
+
   /// 飛ばされた場面を、待たせたままにしない。
   void _drop() {
     _playing?.complete();

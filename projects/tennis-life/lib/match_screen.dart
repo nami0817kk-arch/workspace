@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'game/data.dart';
 import 'game/match.dart';
 import 'game/people.dart';
+import 'game/tactic.dart';
 import 'game/tour.dart';
 import 'l10n.dart';
 import 'stage.dart';
@@ -15,8 +16,8 @@ import 'year_view.dart';
 const _softColor = Color(0xffd5e2ec), _winColor = Color(0xff8fe0ff), _loseColor = Color(0xffffa58c);
 const _boardColor = Color(0xe6091e32);
 
-/// [loading] コートの用意、[run] 自動で進む、[lead] 勝負どころの前ぶれ、[ask] 打ち方を選ぶ、[play] 打ち合い、[result] 決着。
-enum _Phase { loading, run, lead, ask, play, result }
+/// [loading] コートの用意、[bench] 作戦を決める、[run] 自動で進む、[lead] 大事な1点の前ぶれ、[ask] 勝負をかけるか、[play] その1点、[result] 決着。
+enum _Phase { loading, bench, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer, this.ritual});
@@ -41,18 +42,30 @@ class MatchScreen extends StatefulWidget {
 class _MatchScreenState extends State<MatchScreen> {
   TennisMatch get _m => widget.match;
   final _stage = Stage.instance;
-  Timer? _timer;
   var _phase = _Phase.loading;
   bool _opened = false, _reported = false, _cheered = false;
 
-  /// 選びかけの打ち方と、選んだあとの結果。
-  Choice? _choice;
-  Decision? _result;
-  bool _gameEnded = false;
+  /// 進め方が替わるたびに増やす。古い待ちは、戻ってきても何もしない。
+  int _turn = 0;
+  Timer? _timer;
 
-  /// いま映している、ふつうの1点。
+  /// いま映している1点。まだ得点に入っていない。
   Point? _point;
-  Set<Habit> _before = {};
+
+  /// 大事な1点の結果。
+  Point? _result;
+
+  /// 流れてきた文。新しいものが先。
+  final List<_Line> _log = [];
+
+  /// 前のベンチから後に分かったこと。
+  final List<Say> _news = [];
+
+  /// 決めかけの作戦。
+  late Tactic _draft = _start();
+  int _quick = 9;
+
+  Tactic _start() => _m.my.copy(scheme: Scheme.values.reduce((a, b) => _m.fitOf(b) > _m.fitOf(a) ? b : a), aim: _m.rumor);
 
   @override
   void didChangeDependencies() {
@@ -72,116 +85,171 @@ class _MatchScreenState extends State<MatchScreen> {
       'top': top,
       'ritual': ?widget.ritual,
     });
-    if (mounted) _run();
+    if (mounted) _bench();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _turn++;
     _stage.stop(this);
     super.dispose();
   }
 
-  /// サーブから決着まで1点を見せ、残りのゲームは得点だけで早く進める。
-  Future<void> _run() async {
+  void _bench() {
+    _turn++;
     _timer?.cancel();
-    final p = _m.drawPoint();
+    _stage.idle();
     setState(() {
-      _phase = _Phase.run;
-      _point = p;
+      if (_m.count.isNotEmpty) _draft = _m.my;
+      _phase = _Phase.bench;
     });
-    if (p != null) {
-      await _stage.point({'server': p.server.name, 'ad': p.advantage, 'strokes': [for (final s in p.strokes) s.json]});
-      // 飛ばされていたら、もう得点に入っている
-      if (!mounted || _point != p) return;
-      setState(_settlePoint);
+  }
+
+  void _sit() {
+    if (_m.count.isNotEmpty && !_draft.same(_m.my)) {
+      _log.insert(0, _Line(Say('${_draft.scheme.label.ja}・${_draft.aim.label.ja}ねらいでいく', '${_draft.scheme.label.en}, aiming at the ${_draft.aim.label.en.toLowerCase()}')));
+      _quick = 9;
+    }
+    _m.sit(_draft);
+    _news.clear();
+    // 大事な1点の前に手を替えたときは、そこへ戻る
+    _m.moment != null ? _lead(_m.moment!) : _run();
+  }
+
+  /// 手を替えた直後と、2ゲームに1度は、1点をサーブから決着まで見せる。残りは文と得点で早く進める。
+  Future<void> _run() async {
+    final turn = ++_turn;
+    _timer?.cancel();
+    setState(() => _phase = _Phase.run);
+    while (_m.winner == null && !_m.bench) {
+      final p = _m.drawPoint();
+      if (p == null) break;
+      final show = _stage.ready.value && _quick >= 9;
+      _quick = show ? 0 : _quick + 1;
+      setState(() => _point = p);
+      if (show) {
+        final fault = p.strokes.first.serve && p.strokes.length > 1 && p.strokes[1].serve ? 1 : 0, serving = p.server == Side.me;
+        await _stage.point({
+          'server': p.server.name,
+          'ad': p.advantage,
+          'strokes': [for (final s in p.strokes) s.json],
+          'aim': const {Target.fore: 1, Target.back: -1, Target.body: 0}[_m.my.aim]!,
+          if (_m.my.scheme == Scheme.net) 'rush': fault + (serving ? 2 : 3),
+          if (_m.foePlan == Scheme.net) 'foeRush': fault + (serving ? 3 : 2),
+          if (_m.foePlan == Scheme.grind) 'deep': 1.6,
+        });
+      } else {
+        final c = Completer<void>();
+        _timer = Timer(const Duration(milliseconds: 420), c.complete);
+        await c.future;
+      }
+      if (!mounted || turn != _turn) return;
+      setState(_settle);
+      if (show) _stage.idle();
     }
     _check();
-    if (_m.moment != null || _m.winner != null) return;
-    _stage.idle();
-    _timer = Timer.periodic(const Duration(milliseconds: 1100), (_) => _step());
   }
 
-  void _settlePoint() {
-    if (_point case final p?) _m.settlePoint(p);
+  void _settle() {
+    final p = _point;
+    if (p == null) return;
     _point = null;
+    _take(p);
   }
 
-  void _step() {
-    setState(_m.playGame);
-    _check();
+  void _take(Point p) {
+    final games = _m.myGames + _m.foeGames, sets = _m.sets.length, news = _m.settle(p);
+    final ended = _m.sets.length > sets || _m.myGames + _m.foeGames > games;
+    _log.insert(0, _Line(p.text, won: p.won, score: ended ? '' : _m.pointText));
+    for (final n in news) {
+      _log.insert(0, _Line(n));
+    }
+    _news.insertAll(0, news.reversed);
+    if (ended) _log.insert(0, _Line(_m.lastCall, score: _m.winner != null || _m.sets.length > sets ? '' : '${_m.myGames}-${_m.foeGames}'));
+    if (_log.length > 12) _log.removeRange(12, _log.length);
   }
 
+  /// 次に決めることがある所まで飛ばす。
   void _skip() {
+    _turn++;
+    _timer?.cancel();
     setState(() {
-      _settlePoint();
-      while (_m.moment == null && _m.winner == null) {
-        _m.playGame();
+      _settle();
+      for (var p = _m.drawPoint(); p != null; p = _m.drawPoint()) {
+        _take(p);
       }
     });
     _check();
   }
 
-  void _check() {
-    if (_m.moment == null && _m.winner == null) return;
+  /// 進んでいる途中で手を替える。
+  void _change() {
+    _turn++;
     _timer?.cancel();
-    if (_m.winner != null && !_reported) {
-      _reported = true;
-      widget.onFinished();
+    setState(_settle);
+    _m.winner == null ? _bench() : _check();
+  }
+
+  void _check() {
+    if (_m.winner != null) {
+      if (!_reported) {
+        _reported = true;
+        widget.onFinished();
+      }
+      if (mounted) setState(() {});
+    } else if (_m.bench) {
+      _bench();
+    } else if (_m.moment case final m?) {
+      _lead(m);
     }
-    if (_m.moment case final m?) _lead(m);
   }
 
   Future<void> _lead(Moment m) async {
+    final turn = ++_turn, serving = _m.server == Side.me;
     setState(() => _phase = _Phase.lead);
     await _stage.moment({
       'title': '${m.title}',
       'score': '${_m.scoreText} (${_m.pointText})',
-      'turn': m.scene.turn.name,
+      'turn': serving ? 'serving' : 'receiving',
       'server': _m.server.name,
       'ad': _m.advantage,
-      'second': m.scene.second,
-      'long': m.scene.long,
-      'me': [m.scene.me.$1, m.scene.me.$2],
-      'foe': [m.scene.foe.$1, m.scene.foe.$2],
+      'second': false,
+      'long': false,
+      'me': serving ? const [1.0, 12.2] : [3.0, _m.my.ret == 2 ? 11.0 : 12.6],
+      'foe': serving ? [3.2, const [-14.2, -12.4, -10.8][_m.foeStand]] : const [1.0, -12.2],
     });
-    if (!mounted) return;
-    _phase = _Phase.ask;
-    _pick(m.choices.first);
+    if (!mounted || turn != _turn) return;
+    setState(() => _phase = _Phase.ask);
+    _stage.aim((m.shot ?? _m.plainShot).name);
   }
 
-  void _pick(Choice c) {
-    setState(() => _choice = c);
-    _stage.aim(c.shot.name);
-  }
-
-  Future<void> _hit() async {
-    final c = _choice!, d = _m.draw(c);
+  Future<void> _hit(bool go) async {
+    final shot = go ? _m.moment!.shot! : _m.plainShot, p = _m.drawKey(go: go);
     setState(() {
-      _before = {..._m.known};
-      _result = d;
+      _result = p;
       _phase = _Phase.play;
     });
     await _stage.hit({
-      'shot': c.shot.name,
-      'name': '${c.label}',
-      'hot': c.special,
-      'won': d.won,
-      'strokes': [for (final s in d.rally) s.json],
+      'shot': shot.name,
+      'name': '${go ? shot.label : _m.my.scheme.label}',
+      'hot': go,
+      'won': p.won,
+      'strokes': [for (final s in p.strokes) s.json],
     });
     if (!mounted) return;
     setState(() {
-      _m.settle(d);
-      _gameEnded = _m.myPoints + _m.foePoints == 0;
+      _take(p);
+      _quick = 0;
       _phase = _Phase.result;
     });
-    _check();
+    if (_m.winner != null) _check();
   }
 
   void _continue() {
     setState(() => _result = null);
     if (_m.winner != null) return;
-    _run();
+    _m.bench ? _bench() : _run();
   }
 
   @override
@@ -200,7 +268,7 @@ class _MatchScreenState extends State<MatchScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: deepColor,
-        body: Stack(children: [
+        body: _phase == _Phase.bench ? _Bench(_m, _draft, _news, onPick: (t) => setState(() => _draft = t), onDone: _sit) : Stack(children: [
           Positioned.fill(
             child: _stage.view(Stack(fit: StackFit.expand, children: [
               art(courtArt(_m.surface, _m.trait)),
@@ -214,7 +282,7 @@ class _MatchScreenState extends State<MatchScreen> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: _phase != _Phase.play,
-                onTap: _phase == _Phase.play ? () => _stage.finish(_result!.won) : () {},
+                onTap: _phase == _Phase.play ? () => _stage.finish(_result!.won) : _phase == _Phase.run && _point != null ? _stage.skip : () {},
               ),
             ),
           ),
@@ -292,103 +360,248 @@ class _MatchScreenState extends State<MatchScreen> {
       );
 
   List<Widget> _askPanel(Moment m) => [
-        Text('${m.title}', style: bold(24, sunColor).copyWith(height: 1.2)),
-        Text('${m.scene.text}', style: const TextStyle(fontSize: 15, height: 1.45)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${m.title}', style: bold(26, Colors.white).copyWith(height: 1.2))),
         const SizedBox(height: 4),
-        Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [HabitLine(_m.opponent.habits, _m.known), _Flow(_m)]),
-        const SizedBox(height: 8),
-        for (var i = 0; i < m.choices.length; i += 2)
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final c in m.choices.skip(i).take(2)) ...[
-                if (c != m.choices[i]) const SizedBox(width: 8),
-                Expanded(child: _ChoiceTile(c, selected: c == _choice, onTap: () => _pick(c))),
-              ],
-            ]),
-          ),
-        NextButton('${_choice!.label}', _hit),
+        Text(
+            m.shot == null
+                ? tr('決め技は、もう使い切った。', 'Your signature shots are spent.')
+                : tr('勝負をかけると取りやすくなるが、体力を使う。この試合であと${_m.goLeft}回。', 'Going for it helps, but costs energy. ${_m.goLeft} left this match.'),
+            style: const TextStyle(fontSize: 15, height: 1.45)),
+        const SizedBox(height: 10),
+        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: true),
+        _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
+        SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),
       ];
 
-  List<Widget> _resultPanel(Decision d) => [
-        Text(d.won ? tr('決まった！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
-            style: bold(english ? 32 : 42, d.won ? sunColor : _loseColor).copyWith(height: 1.2)),
-        Text('${d.rally.last.text}', style: const TextStyle(fontSize: 16, height: 1.45)),
-        if (d.choice.habit case final h?)
-          if (!_before.contains(h))
-            Text(tr('癖を見抜いた：${h.label}', 'Habit spotted: ${h.label}'), style: bold(15, _winColor))
-          else if (d.won)
-            Text(tr('癖を突いて、流れが大きく来た。', 'You hit their weak spot. Momentum surges.'), style: bold(15, _winColor)),
-        if (_gameEnded) Text('${_m.lastCall}', style: bold(16, Colors.white)),
+  Widget _askTile(String title, String note, Odds odds, VoidCallback onTap, {bool hot = false}) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: hot ? sunColor : const Color(0xff1f4a72),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: bold(18, hot ? inkColor : Colors.white).copyWith(height: 1.25)),
+                    Text(note, style: TextStyle(fontSize: 14, height: 1.35, color: hot ? inkColor : _softColor)),
+                  ]),
+                ),
+                const SizedBox(width: 10),
+                Text('${odds.label}', style: bold(17, hot ? inkColor : Colors.white)),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  List<Widget> _resultPanel(Point p) => [
+        Text(p.won ? tr('取った！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
+            style: bold(english ? 32 : 42, p.won ? sunColor : _loseColor).copyWith(height: 1.2)),
+        Text('${p.strokes.last.text}', style: const TextStyle(fontSize: 16, height: 1.45)),
+        if (p.why != Why.go) Text('${p.text}', style: bold(15, p.won ? _winColor : _loseColor)),
+        if (_m.myPoints + _m.foePoints == 0) Text('${_m.lastCall}', style: bold(16, Colors.white)),
         const SizedBox(height: 14),
         NextButton(tr('続ける', 'Continue'), _continue),
       ];
 
   List<Widget> _runPanel() => [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Align(alignment: Alignment.bottomLeft, child: Text(
-                  switch (_point?.server) {
-                    Side.me => tr('あなたのサーブ。', 'Your serve.'),
-                    Side.foe => tr('相手のサーブ。', 'Their serve.'),
-                    null => '${_m.lastCall}',
-                  },
-                  style: bold(23, Colors.white).copyWith(height: 1.3))),
+        SizedBox(
+          height: 178,
+          // 古い行は下へ消えていく
+          child: ClipRect(child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.75, 1], colors: [Colors.white, Color(0x00ffffff)]).createShader(r),
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (_log.isEmpty) Text(_m.server == Side.me ? tr('あなたのサーブで始まる。', 'You serve first.') : tr('相手のサーブで始まる。', 'They serve first.'), style: bold(19, Colors.white)),
+                for (final (i, l) in _log.take(7).indexed) _LogRow(l, first: i == 0),
+              ]),
+            ),
+          )),
         ),
-        const SizedBox(height: 6),
-        Text('${tr('${_m.foe.style.label}の型。', '${_m.foe.style.label} style. ')}${_m.opponent.intro}',
-            style: const TextStyle(fontSize: 14, height: 1.45, color: _softColor)),
-        const SizedBox(height: 6),
-        Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          HabitLine(_m.opponent.habits, _m.known),
-          _Flow(_m),
-          Text('${tr('体', 'Body')} ${Load.of(_m.fatigue - 8).label}', style: const TextStyle(fontSize: 14, color: _softColor)),
+        const SizedBox(height: 8),
+        Text(_tacticText(_m.my), style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
+          Expanded(child: SideButton(tr('決めどころへ', 'Next decision'), _skip, color: sunColor)),
         ]),
-        SideButton(tr('勝負どころまで進める', 'Skip to the next big point'), _skip, color: sunColor),
       ];
 }
 
-class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile(this.c, {required this.selected, required this.onTap});
-  final Choice c;
-  final bool selected;
-  final VoidCallback onTap;
+String _tacticText(Tactic t) => tr(
+    ['${t.scheme.label}・${t.aim.label}ねらい', if (t.serve != 1) 'サーブは${serveNames[t.serve]}', if (t.ret != 1) 'リターンは${returnNames[t.ret]}'].join('／'),
+    ['${t.scheme.label}, ${t.aim.label}', if (t.serve != 1) 'Serve: ${serveNames[t.serve]}', if (t.ret != 1) 'Return: ${returnNames[t.ret]}'].join(' / '));
+
+/// 流れてくる1行。[won] が無いものは、点ではない知らせ。
+class _Line {
+  const _Line(this.text, {this.won, this.score = ''});
+  final Say text;
+  final bool? won;
+  final String score;
+}
+
+class _LogRow extends StatelessWidget {
+  const _LogRow(this.line, {required this.first});
+  final _Line line;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
-    final note = [
-      '${c.shot.mine.label}',
-      if (c.habit != null && !c.hidden) tr('癖を突く', 'Exploits their habit'),
-      if (c.skill != null) tr('身につけた一打', 'Learned in practice'),
-      if (c.special) tr('1試合に1回', 'Once per match'),
-      if (c.read) tr('読まれている', 'They have seen it'),
-      if (c.shot.fatigue > 1) tr('疲れる', 'Tiring'),
-      if (c.shot.swing == 2) tr('流れが大きく動く', 'Big swing'),
-    ].join(tr('・', ' · '));
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        child: Material(
-          color: selected ? const Color(0xff17456d) : const Color(0x24ffffff),
-          shape: Border.all(color: selected ? sunColor : Colors.transparent, width: 2.5),
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(11, 8, 10, 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${c.label}', style: bold(15, c.special ? sunColor : Colors.white).copyWith(height: 1.3)),
-                const SizedBox(height: 2),
-                Text('${c.odds.label}',
-                    style: bold(14, switch (c.odds) { Odds.good => _winColor, Odds.even => Colors.white, Odds.bad => _loseColor }).copyWith(height: 1.25)),
-                Text(note, style: const TextStyle(fontSize: 13, height: 1.35, color: _softColor)),
-              ]),
+    final color = line.won == null ? _winColor : Colors.white;
+    return Opacity(
+      opacity: first || line.won == null ? 1 : .68,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (line.won case final won?)
+            Padding(
+              padding: EdgeInsets.only(top: first ? 5 : 3, right: 8),
+              child: Icon(won ? Icons.circle : Icons.close, size: 13, color: won ? _winColor : _loseColor, semanticLabel: won ? tr('取った', 'Won') : tr('落とした', 'Lost')),
             ),
-          ),
-        ),
+          Expanded(child: Text('${line.text}', style: first ? bold(17, color).copyWith(height: 1.3) : TextStyle(fontSize: 14, height: 1.35, color: color))),
+          if (line.score.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 8), child: Text(line.score, style: digits(first ? 17 : 14, _softColor))),
+        ]),
       ),
     );
   }
+}
+
+/// 作戦を決める画面。試合の前・ベンチ・手を替えるときに出る。
+class _Bench extends StatelessWidget {
+  const _Bench(this.m, this.draft, this.news, {required this.onPick, required this.onDone});
+  final TennisMatch m;
+  final Tactic draft;
+  final List<Say> news;
+  final ValueChanged<Tactic> onPick;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final first = m.count.isEmpty;
+    return SafeArea(
+      child: narrow(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(first ? tr('最初の作戦', 'Opening plan') : m.bench ? tr('ベンチ', 'On the bench') : tr('手を替える', 'Change tactics'), style: bold(24, Colors.white).copyWith(height: 1.2)),
+            Text(first ? tr('${m.foe.name}と3セット。相手に強い手を当てる', 'Best of three against ${m.foe.name}. Pick what beats them') : '${tr('対 ', 'vs ')}${m.foe.name}　${m.scoreText}${m.bench ? '' : '（${m.pointText}）'}',
+                style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
+          ]),
+        ),
+        Expanded(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
+            _head(first ? tr('コーチの話', 'Scouting report') : tr('見えたこと', 'What you see')),
+            for (final (i, l) in (first ? _heard() : _seen()).indexed) _dot(l, strong: i == 0),
+            _head(tr('組み立て', 'Game plan')),
+            for (final s in Scheme.values) _scheme(s),
+            _head(tr('ねらう所', 'Aim')),
+            _row([for (final t in Target.values) _cell('${t.label}', draft.aim == t, t, () => onPick(draft.copy(aim: t)))]),
+            _head(tr('自分のサーブ', 'Your serve')),
+            _row([for (final (i, n) in serveNames.indexed) _cell('$n', draft.serve == i, ('serve', i), () => onPick(draft.copy(serve: i)))]),
+            _head(tr('リターン', 'Your return')),
+            _row([for (final (i, n) in returnNames.indexed) _cell('$n', draft.ret == i, ('ret', i), () => onPick(draft.copy(ret: i)))]),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+          child: NextButton(first ? tr('試合を始める', 'Start the match') : tr('コートへ戻る', 'Back on court'), onDone),
+        ),
+      ])),
+    );
+  }
+
+  List<String> _heard() => [
+        tr('ふだんは「${m.opponent.usual.label}」で来る', 'Usually plays: ${m.opponent.usual.label}'),
+        if (m.known.contains(Habit.shallowBack))
+          '${cureOf(Habit.shallowBack)}'
+        else
+          tr('${m.rumor.label}が弱いらしい。うわさは外れることもある', 'Word is the ${'${m.rumor.label}'.toLowerCase()} is weak. Rumors can be wrong'),
+        '${const [Say('サーブはゆるい', 'A soft serve'), Say('サーブの速さはふつう', 'An average serve'), Say('サーブが速い', 'A fast serve')][m.opponent.pace]}',
+        ..._habits(),
+      ];
+
+  List<String> _seen() => [
+        if (m.read case final s?) tr('相手は${s.seen}（${s.label}）', '${s.seen} (${s.label})') else tr('相手が動きを変えた。まだ読めない', 'They changed something. Hard to read yet'),
+        '${const [Say('リターンは後ろで構えている', 'They return from deep'), Say('リターンはふつうの位置', 'They return from a normal spot'), Say('リターンは前で構えている', 'They stand in to return')][m.foeStand]}',
+        if (m.cover case final c?) tr('${c.label}側で待ち始めた', 'They are guarding the ${'${c.label}'.toLowerCase()}'),
+        ..._habits(),
+        tr('足は、あなたが${Load.of(m.fatigue - 8).label}、相手は${Load.of(m.foeFatigue - 8).label}', 'Legs: you ${'${Load.of(m.fatigue - 8).label}'.toLowerCase()}, them ${'${Load.of(m.foeFatigue - 8).label}'.toLowerCase()}'),
+      ];
+
+  List<String> _habits() => [for (final h in m.opponent.habits) if (m.known.contains(h)) tr('癖：${h.label}。${cureOf(h)}', 'Habit: ${h.label}. ${cureOf(h)}')];
+
+  Widget _head(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 6), child: Text(t, style: bold(16, Colors.white)));
+
+  Widget _dot(String t, {bool strong = false}) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(padding: EdgeInsets.only(top: 8, right: 9), child: ColoredBox(color: _winColor, child: SizedBox.square(dimension: 7))),
+          Expanded(child: Text(t, style: strong ? bold(15, Colors.white) : const TextStyle(fontSize: 15, height: 1.45, color: Colors.white))),
+        ]),
+      );
+
+  Widget _tally(Object key, {TextAlign align = TextAlign.right}) {
+    final c = m.count[key];
+    if (c == null) return const SizedBox.shrink();
+    final rate = c.$2 / c.$1, color = c.$1 < 5 ? _softColor : rate >= .55 ? _winColor : rate <= .43 ? _loseColor : _softColor;
+    return Text(tr('${c.$1}本中${c.$2}点', '${c.$2} of ${c.$1}'), textAlign: align, style: TextStyle(fontSize: 13, height: 1.35, color: color, fontWeight: FontWeight.w700));
+  }
+
+  Widget _pick(bool on, VoidCallback onTap, Widget child) => Semantics(
+        button: true,
+        selected: on,
+        child: Material(
+          color: on ? const Color(0xff25567f) : const Color(0xff163c5e),
+          shape: Border.all(color: on ? sunColor : Colors.transparent, width: 2.5),
+          child: InkWell(onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), child: child)),
+        ),
+      );
+
+  Widget _scheme(Scheme s) {
+    final fit = m.fitOf(s), mark = fit > .012 ? tr('得意', 'Strong') : fit < -.012 ? tr('苦手', 'Weak') : null;
+    return Padding(
+      key: ValueKey(s),
+      padding: const EdgeInsets.only(bottom: 6),
+      child: _pick(
+        draft.scheme == s,
+        () => onPick(draft.copy(scheme: s)),
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text.rich(TextSpan(children: [
+                TextSpan(text: '${s.label}', style: bold(17, Colors.white).copyWith(height: 1.3)),
+                if (mark != null) TextSpan(text: '  $mark', style: bold(13, fit > 0 ? _winColor : _loseColor)),
+              ])),
+              Text(tr('${s.beats.map((b) => '「${b.label}」').join()}に強い', 'Beats ${s.beats.map((b) => '${b.label}').join(' and ')}'), style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
+            ]),
+          ),
+          _tally(s),
+        ]),
+      ),
+    );
+  }
+
+  Widget _row(List<Widget> cells) => IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, c) in cells.indexed) ...[if (i > 0) const SizedBox(width: 6), Expanded(child: c)],
+        ]),
+      );
+
+  Widget _cell(String name, bool on, Object key, VoidCallback onTap) => _pick(
+      on,
+      onTap,
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 34),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(name, textAlign: TextAlign.center, style: bold(15, Colors.white).copyWith(height: 1.3)),
+          _tally(key, align: TextAlign.center),
+        ]),
+      ));
 }
 
 class _Scoreboard extends StatelessWidget {
@@ -439,26 +652,6 @@ class _Scoreboard extends StatelessWidget {
   }
 }
 
-/// 試合の流れが、どちらに来ているか。
-class _Flow extends StatelessWidget {
-  const _Flow(this.m);
-  final TennisMatch m;
-
-  @override
-  Widget build(BuildContext context) {
-    final flow = m.momentum > 2
-        ? tr('大きくこちら', 'All yours')
-        : m.momentum > .6
-            ? tr('こちら', 'With you')
-            : m.momentum < -2
-                ? tr('大きく相手', 'All theirs')
-                : m.momentum < -.6
-                    ? tr('相手', 'Against you')
-                    : tr('互角', 'Level');
-    return Text('${tr('流れ：', 'Momentum: ')}$flow', style: bold(14, m.momentum < -.6 ? _loseColor : m.momentum > .6 ? _winColor : _softColor));
-  }
-}
-
 Widget _summary(BuildContext context, TennisMatch m) {
   final won = m.winner == Side.me;
   return page(
@@ -471,23 +664,28 @@ Widget _summary(BuildContext context, TennisMatch m) {
     children: [
       Text(m.scoreText, style: digits(44, won ? blueColor : redColor)),
       const SizedBox(height: 18),
-      Text(tr('勝負どころ', 'Big points'), style: bold(19)),
-      for (final d in m.decisions)
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(d.won ? Icons.check_circle : Icons.cancel,
-                color: d.won ? blueColor : redColor, semanticLabel: d.won ? tr('取った', 'Won') : tr('落とした', 'Lost')),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${d.choice.label}${tr('（', ' (')}${d.choice.odds.label}${tr('）', ')')}', style: bold(16)),
-                Text('${d.title}  ${d.score}', style: const TextStyle(fontSize: 13, color: subColor)),
-              ]),
-            ),
-          ]),
-        ),
+      Text(tr('答え合わせ', 'The answers'), style: bold(19)),
+      const SizedBox(height: 4),
+      for (final t in [
+        tr('弱かったのは${m.opponent.weak.label}${m.rumor == m.opponent.weak ? '' : '（うわさは外れ）'}', 'The weak side was the ${'${m.opponent.weak.label}'.toLowerCase()}${m.rumor == m.opponent.weak ? '' : ' (the rumor was wrong)'}'),
+        tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),
+      ])
+        Text(t, style: const TextStyle(fontSize: 15, height: 1.5)),
+      const SizedBox(height: 16),
+      Text(tr('手ごとの点', 'Points by tactic'), style: bold(19)),
+      for (final (key, name) in [
+        for (final s in Scheme.values) (s, '${s.label}'),
+        for (final t in Target.values) (t, tr('${t.label}ねらい', 'Aim: ${t.label}')),
+      ])
+        if (m.count[key] case (final n, final w))
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
+            child: Row(children: [
+              Expanded(child: Text(name, style: bold(16))),
+              Text(tr('$n本中$w点', '$w of $n'), style: digits(17)),
+            ]),
+          ),
     ],
   );
 }

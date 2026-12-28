@@ -1213,7 +1213,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Practice.net => tr('前に出て、早く決める', 'Come forward and finish early'),
         Practice.running => tr('振られても追いつく足に', 'Legs that reach every ball'),
         Practice.sparring => tr('競った場面に強くなる', 'Get used to tight matches'),
-        Practice.prepare => tr('この大会のあいだ、勝負どころが有利になる', 'Better odds on big points at this event'),
+        Practice.prepare => tr('この大会のあいだ、点を取りやすくなる', 'Points come easier at this event'),
         Practice.rest => s.schooled ? tr('疲れを抜く。学校のことも、少し片づく', 'Recover, and catch up on schoolwork') : s.junior ? tr('疲れを抜く。食堂で、ゆっくり食べる', 'Recover, with a long meal at the canteen') : tr('疲れを抜く。合間の大会にも出ない', 'Recover. You also skip the events in between'),
         Practice.flaw => '${flawOf(s.flaw!)}',
       };

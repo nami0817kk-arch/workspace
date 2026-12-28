@@ -87,7 +87,7 @@ class _LessonViewState extends State<LessonView> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr('できるようになった', 'You can now do this'), style: bold(14)),
                       Text('$t', style: bold(23).copyWith(height: 1.3)),
-                      Text(tr('試合の勝負どころで選べる', 'Available on big points'), style: const TextStyle(fontSize: 14, color: inkColor)),
+                      Text(tr('試合で、合う作戦のときに出る', 'Shows up when your tactics suit it'), style: const TextStyle(fontSize: 14, color: inkColor)),
                     ]),
                   ),
                 const SizedBox(height: 16),

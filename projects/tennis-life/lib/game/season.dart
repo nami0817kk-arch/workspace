@@ -1697,9 +1697,11 @@ class Season {
   /// 自分で戦った試合の結果を入れる。
   void play(TennisMatch m) {
     if (m.winner == null || run == null || run!.over) throw StateError('終わっていない試合');
-    for (final d in m.decisions) {
-      _leanTo(d.choice.shot.style, 1);
-      insight[d.choice.shot.mine.index]++;
+    for (final s in m.leaned) {
+      _leanTo(s.style, 1);
+      for (final a in s.uses) {
+        insight[a.index]++;
+      }
     }
     byHand++;
     _record(m, auto: false);
@@ -1832,10 +1834,10 @@ class Season {
     if (learned.add(r)) rules.add(r);
   }
 
-  /// 負けた試合の、落とした勝負どころから課題を決める。
+  /// 負けた試合の、点を多く落とした所から課題を決める。
   void _setFlaw(TennisMatch m) {
     if (flaw != null) return;
-    final lost = [for (final d in m.decisions) if (!d.won) d.choice.shot.mine].where((a) => a != lastFlaw);
+    final lost = m.lostOn.where((a) => a != lastFlaw);
     flaw = lost.isNotEmpty
         ? lost.reduce((a, b) => abilities[a.index] <= abilities[b.index] ? a : b)
         : switch (m.foe.style) {

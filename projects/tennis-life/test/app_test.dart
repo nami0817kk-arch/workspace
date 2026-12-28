@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
@@ -14,9 +15,8 @@ import 'package:tennis_life/talk_view.dart';
 import 'package:tennis_life/year_view.dart';
 import 'package:tennis_life/ui.dart';
 
-/// 練習の小さなボタンと、試合の打ち方の札。
+/// 練習の小さなボタン。
 Finder chip(String label) => find.widgetWithText(InkWell, label);
-final choices = find.byWidgetPredicate((w) => w is Material && w.shape is Border);
 
 final _kana = RegExp('[ぁ-んァ-ヶ一-龠（）「」：・、。]');
 
@@ -58,15 +58,15 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (true, true));
   var matches = 0, asked = 0, offs = 0, passed = 0;
-  for (var i = 0; i < 1500 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
+  for (var i = 0; i < 3000 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
-      final skip = t('勝負どころまで進める', 'Skip to the next big point');
-      final over = t('勝負どころ', 'Big points').evaluate().isNotEmpty;
-      final next = over ? back : [go, skip].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
-      // 選びかけを変えてから打つ
-      if (choices.evaluate().isNotEmpty) await tap(choices.last);
+      final skip = t('決めどころへ', 'Next decision'), dare = t('勝負をかける', 'Go for it'), stay = t('このままいく', 'Stay the course');
+      final next = [back, go, skip, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
+      // 作戦を替えてからコートへ
+      final plan = find.byKey(ValueKey(Scheme.values[i % 5]));
+      if (plan.evaluate().isNotEmpty) await tap(plan);
       if (next == back) {
         matches++;
         expect(s.run!.played, isNotEmpty);
