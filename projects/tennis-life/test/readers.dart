@@ -6,8 +6,11 @@ typedef Reader = Tactic Function(TennisMatch);
 
 /// 見えたものを全部使う。相手の動きに勝つ組み立ての中から、合うものを選ぶ。
 Tactic best(TennisMatch m) {
-  final foe = m.read ?? (m.count.isEmpty ? m.opponent.usual : null);
-  final fit = foe == null ? [m.my.scheme] : [for (final s in Scheme.values) if (s.beats.contains(foe)) s];
+  final foe = m.read ?? (m.count.isEmpty ? m.tip : null);
+  final wins = [for (final s in m.open) if (foe != null && s.beats.contains(foe)) s];
+  // 強い手をまだ覚えていなければ、せめて弱くない手
+  final even = [for (final s in m.open) if (foe != null && !foe.beats.contains(s)) s];
+  final fit = wins.isNotEmpty ? wins : even.isNotEmpty ? even : [m.my.scheme];
   double rate(Target t) => ((m.count[t]?.$2 ?? 0) + 2 + (t == m.rumor ? .8 : 0)) / ((m.count[t]?.$1 ?? 0) + 4);
   return Tactic(
     scheme: fit.reduce((a, b) => m.fitOf(b) > m.fitOf(a) ? b : a),
@@ -19,7 +22,7 @@ Tactic best(TennisMatch m) {
 /// 適当な手。
 Tactic loose(TennisMatch m) {
   final n = m.sets.length * 7 + m.myGames * 5 + m.foeGames * 3 + m.opponent.player.name.en.length;
-  return Tactic(scheme: Scheme.values[n % 5], aim: Target.values[n % 3], serve: n ~/ 2 % 3, ret: n ~/ 3 % 3);
+  return Tactic(scheme: m.open[n % m.open.length], aim: Target.values[n % 3], serve: n ~/ 2 % 3, ret: n ~/ 3 % 3);
 }
 
 /// 初めに決めたまま、一度も替えない。

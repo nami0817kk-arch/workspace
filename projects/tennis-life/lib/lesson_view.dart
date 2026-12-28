@@ -90,6 +90,18 @@ class _LessonViewState extends State<LessonView> {
                       Text(tr('試合で、合う作戦のときに出る', 'Shows up when your tactics suit it'), style: const TextStyle(fontSize: 14, color: inkColor)),
                     ]),
                   ),
+                if (l.scheme case final s?)
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.fromLTRB(26, 10, 26, 12),
+                    decoration: const ShapeDecoration(color: sunColor, shape: Slant(14)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(l.mastered ? tr('組み立てが得意になった', 'Game plan mastered') : tr('新しい組み立てを覚えた', 'New game plan'), style: bold(14)),
+                      Text('${s.label}', style: bold(23).copyWith(height: 1.3)),
+                      Text(l.mastered ? tr('使うと、点を取りやすくなる', 'You win more points with it') : tr('${s.beats.map((b) => '「${b.label}」').join()}の相手に強い。試合で選べる', 'Beats ${s.beats.map((b) => '${b.label}').join(' and ')}. Pick it on the bench'),
+                          style: const TextStyle(fontSize: 14, color: inkColor)),
+                    ]),
+                  ),
                 const SizedBox(height: 16),
                 NextButton(tr('練習を終える', 'Finish practice'), widget.onDone),
               ]

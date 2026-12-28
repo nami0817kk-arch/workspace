@@ -26,6 +26,14 @@ enum Scheme {
         mix => const [counter, net],
       };
 
+  /// 12歳の始めから使える2つ。残りは練習で覚える。
+  static List<Scheme> first(Style s) => switch (s) {
+        Style.power => const [attack, counter],
+        Style.grinder => const [grind, counter],
+        Style.net => const [net, mix],
+        Style.allRound => const [counter, mix],
+      };
+
   /// 相手がこれをしているときの見え方。
   Say get seen => switch (this) {
         attack => const Say('強打で攻めてきている', 'They are swinging hard'),
