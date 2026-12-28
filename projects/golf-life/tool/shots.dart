@@ -12,6 +12,7 @@ import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/shelf_screen.dart';
+import 'package:golf_life/text.dart';
 
 void main() {
   final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1';
@@ -50,7 +51,14 @@ void main() {
     await shot('name', const NameScreen());
     final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3]);
     while (l.step != Step.end) {
-      Future<void> now() => shot('${l.age}_${l.step.name}', LifeScreen(l));
+      Future<void> now() async {
+        await shot('${l.age}_${l.step.name}', LifeScreen(l));
+        // 会話は、1つずつ全部撮る
+        final text = switch (l.step) { Step.between => betweenOf(l)!.$3, Step.scene => sceneText(l), Step.result => afterOf(l, Life.championOf(l.results.last)), _ => '' };
+        for (var i = 1; isTalk(text) && i < beatsOf(text).length + (l.step == Step.result ? 1 : 0); i++) {
+          await shot('${l.age}_${l.step.name}_$i', LifeScreen(l, beat: i));
+        }
+      }
       await now();
       if (l.step == Step.between) {
         l.leaveBetween();

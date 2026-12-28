@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart' hide Step;
 
 import 'game/life.dart';
@@ -11,8 +13,11 @@ import 'theme.dart';
 
 /// 1年ずつ進む画面。場面 → 大会の前 → 結果 → クラブ → 力。
 class LifeScreen extends StatefulWidget {
-  const LifeScreen(this.life, {super.key});
+  const LifeScreen(this.life, {super.key, this.beat = 0});
   final Life life;
+
+  /// 会話の何番目から見せるか（画面の絵を撮るとき用）。
+  final int beat;
 
   @override
   State<LifeScreen> createState() => _LifeScreenState();
@@ -21,8 +26,14 @@ class LifeScreen extends StatefulWidget {
 class _LifeScreenState extends State<LifeScreen> {
   Life get life => widget.life;
 
+  /// 会話の何番目か。次の場面へ進むと、はじめに戻る。
+  late int _beat = widget.beat;
+
   void _do(VoidCallback act) {
-    setState(act);
+    setState(() {
+      act();
+      _beat = 0;
+    });
     Save.update(life);
   }
 
@@ -105,8 +116,47 @@ class _LifeScreenState extends State<LifeScreen> {
         ]),
       );
 
+  /// 会話。1つずつ、話す人の顔と一緒に出す。[last] は、最後まで読んだあとに押すもの。
+  Widget _talk(String art, String head, String text, List<Widget> last, {int from = 0}) {
+    final beats = beatsOf(text), i = min(_beat - from, beats.length - 1);
+    final (who, line) = beats[i];
+    return _page(art, height: .2, [
+      Text(head, style: title(24)),
+      const Rule(),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: ConstrainedBox(
+          key: ValueKey(i),
+          constraints: const BoxConstraints(minHeight: 146),
+          child: who == null
+              ? Align(alignment: Alignment.topLeft, child: Text(line, style: const TextStyle(fontSize: 17, color: ink, height: 1.6)))
+              : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(artPath(artOf(faces[who]!, life.female)), width: 112, height: 112, excludeFromSemantics: true)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(who == faces.keys.first ? life.given : who, style: bold(14, turf)),
+                      const SizedBox(height: 2),
+                      Text(line, style: bold(19)),
+                    ]),
+                  ),
+                ]),
+        ),
+      ),
+    ], [
+      if (i == beats.length - 1)
+        ...last
+      else
+        Row(spacing: 8, children: [
+          TextButton(onPressed: () => setState(() => _beat = from + beats.length - 1), child: Text(skipLabel, style: bold(15, turf))),
+          Expanded(child: FilledButton(onPressed: () => setState(() => _beat++), child: const Text(continueLabel))),
+        ]),
+    ]);
+  }
+
   Widget _between() {
     final (head, art, text) = betweenOf(life)!;
+    if (isTalk(text)) return _talk(art, head, text, [FilledButton(onPressed: () => _do(life.leaveBetween), child: const Text(continueLabel))]);
     return _page(art, [
       Text(head, style: title(28)),
       const Rule(),
@@ -164,12 +214,8 @@ class _LifeScreenState extends State<LifeScreen> {
   String _style() => styleTexts[life.style?.index ?? 3];
 
   Widget _scene() {
-    final s = life.scene;
-    return _page(life.now.art, [
-      Text(s.title, style: title(28)),
-      const Rule(),
-      Text(sceneText(life)),
-    ], [
+    final s = life.scene, text = sceneText(life);
+    final choices = [
       for (final (i, c) in s.choices.indexed)
         Panel(
           onTap: () => _do(() => life.choose(i)),
@@ -185,7 +231,13 @@ class _LifeScreenState extends State<LifeScreen> {
             const Icon(Icons.chevron_right, color: turf),
           ]),
         ),
-    ]);
+    ];
+    if (isTalk(text)) return _talk(life.now.art, s.title, text, choices);
+    return _page(life.now.art, [
+      Text(s.title, style: title(28)),
+      const Rule(),
+      Text(text),
+    ], choices);
   }
 
   Widget _powers() => Panel(
@@ -421,7 +473,10 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   Widget _result() {
-    final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now;
+    final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now, after = afterOf(life, champion), talk = isTalk(after);
+    final leave = FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel));
+    // 成績を見てから、会話へ
+    if (talk && _beat > 0) return _talk(y.art, cupNames[life.year], after, [leave], from: 1);
     return _page(won ? y.after.$1 : y.after.$2, height: .2, [
       Row(children: [
         if (won || Life.placeOf(r) == 2) ...[
@@ -439,11 +494,10 @@ class _LifeScreenState extends State<LifeScreen> {
       Text(life.start.isEmpty ? scoreLine(r[0], r[1], life.foeName) : totalLine(r[0], r[1], life.foeName), style: bold(17)),
       if (champion > 1) Text(championLabel(life.rivals[champion - 2]), style: small),
       const SizedBox(height: 8),
-      Text(afterOf(life, champion)),
-      const SizedBox(height: 10),
+      if (!talk) ...[Text(after), const SizedBox(height: 10)],
       _review(),
     ], [
-      FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel)),
+      talk ? FilledButton(onPressed: () => setState(() => _beat = 1), child: const Text(continueLabel)) : leave,
     ]);
   }
 

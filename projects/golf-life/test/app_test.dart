@@ -25,6 +25,13 @@ Future<void> go(WidgetTester tester, [int plan = 0]) async {
   await tap(tester, find.text(Save.read()!.cut == null ? goLast : goCutHoles));
 }
 
+/// 会話を、1つずつ最後まで読む。
+Future<void> read(WidgetTester tester) async {
+  while (find.text(skipLabel).evaluate().isNotEmpty) {
+    await tap(tester, find.text(continueLabel));
+  }
+}
+
 Future<void> tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
   await tester.pump();
@@ -114,7 +121,9 @@ void main() {
             await tap(tester, find.text(continueLabel));
           }
           expect(Save.read()!.step, Step.between);
-          expect(find.text(betweenOf(Save.read()!)!.$3), findsOneWidget);
+          final text = betweenOf(Save.read()!)!.$3;
+          expect(find.text(isTalk(text) ? beatsOf(text).first.$2 : text), findsOneWidget);
+          await read(tester);
           await tap(tester, find.text(continueLabel));
           for (var i = 0; i < 3; i++) {
             final at = Save.read()!;
@@ -129,6 +138,7 @@ void main() {
         }
         final life = Save.read()!;
         expect((life.year, life.step, life.female), (y, Step.scene, female));
+        await read(tester);
         // 選ぶものは、流さなくても見えている
         for (final c in scenes[y]!.choices) {
           expect(tester.getRect(find.text(say(c.say, life))).bottom, lessThan(size.height));
@@ -149,6 +159,12 @@ void main() {
         }
         expect(find.text(wonHeadline(y)), won ? findsOneWidget : findsNothing);
         await tap(tester, find.text(continueLabel));
+        if (Save.read()!.step == Step.result) {
+          // 第1章は、成績のあとに会話がある
+          expect(y, lessThan(9));
+          await read(tester);
+          await tap(tester, find.text(continueLabel));
+        }
         if (find.text(giftTitle).evaluate().isNotEmpty) await tap(tester, find.byType(Panel).first);
         if (y == route.last) break;
         // その日いちばん良かったことに合う力が伸びる。いっぱいなら、ほかの力
@@ -217,7 +233,8 @@ void main() {
     await go(tester);
     expect(find.text(placeLabel(4)), findsOneWidget);
     expect(find.text(championLabel(rivalsOf(6)[1])), findsOneWidget);
-    expect(find.text(cupOther[6]!), findsOneWidget);
+    await tap(tester, find.text(continueLabel));
+    expect(find.text(beatsOf(cupOther[6]!).first.$2), findsOneWidget);
     expect(Save.read()!.field, isEmpty);
   });
 

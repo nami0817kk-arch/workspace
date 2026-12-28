@@ -58,7 +58,7 @@ void main() {
     for (final s in [...scenes.values, ...heirScenes.values, for (final d in dailies) d.$3]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
-    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2, for (final d in dailies) d.$2};
+    final arts = {...foeArts, ...faces.values, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2, for (final d in dailies) d.$2};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
@@ -121,6 +121,20 @@ void main() {
     // 1代目と同じ話は、2代目には出ない
     for (final y in route) {
       expect(told[(2, y, true, 0)], isNot(told[(1, y, true, 0)]));
+    }
+  });
+
+  test('第1章は、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
+    final names = RegExp(r'^([^「」、。\n]{1,6})：');
+    for (final (i, m) in [scenes[0]!.text, scenes[6]!.text, scenes[7]!.text, scenes[8]!.text, for (final y in [0, 6, 7, 8]) ...[cupAfter[y]!.$1, cupAfter[y]!.$2, if (y > 0) cupOther[y]!], for (final y in [6, 7, 8]) between[y]!.$3(Life(family: 'a', given: 'b', female: false))].indexed) {
+      expect(isTalk(m), isTrue, reason: '$i');
+      for (final p in m.split('\n')) {
+        if (names.firstMatch(p) case final n?) expect(faces.keys, contains(n[1]), reason: p);
+      }
+      // 1つずつが、短い
+      for (final (_, line) in beatsOf(m)) {
+        expect(line.length, lessThan(90), reason: line);
+      }
     }
   });
 
