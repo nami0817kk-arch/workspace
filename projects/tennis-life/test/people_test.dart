@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/game/talk.dart';
 import 'package:tennis_life/l10n.dart';
 
 import 'career_test.dart' show live;
@@ -14,6 +15,26 @@ import 'season_test.dart' show careful;
 const _three = [Coach.mira, Coach.dante, Coach.yuna];
 
 void main() {
+  test('本拠地のひとことは、同じ文ばかりにならず、どんな仲でも必ず1つある', () {
+    for (final coach in _three) {
+      for (final love in [null, Who.aki, Who.claire, Who.frida]) {
+        for (final bond in [-3, 0, 5]) {
+          final s = Season(heroes.first, coach: coach, random: Random(1))..love = love;
+          s.bonds.fillRange(0, s.bonds.length, bond);
+          final said = <String, int>{};
+          for (s.year = 1; s.year < 15; s.year++) {
+            for (s.slot = 0; s.slot < 9; s.slot++) {
+              final w = wordToday(s);
+              expect(w.far, bond == -3);
+              said[w.say.ja] = (said[w.say.ja] ?? 0) + 1;
+            }
+          }
+          expect(said.values.reduce(max), lessThan(bond == -3 ? 22 : 16), reason: '${coach.name} ${love?.name} $bond $said');
+        }
+      }
+    }
+  });
+
   test('コーチの物語が順に、年に1つまで進む', () {
     final counts = <int, int>{}, facts = <int>[];
     var letterCount = 0;
