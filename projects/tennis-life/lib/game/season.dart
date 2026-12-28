@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'drill.dart';
 import 'fame.dart';
 import 'heart.dart';
 import 'house.dart';
@@ -1567,7 +1568,7 @@ class Season {
     if (day == Day.through) {
       moments.add(Photo(Snap.through, age, slot, null, Say('噛み合わなかった「${p.label.ja}」が、急に音を変えた日。', 'The day it finally clicked: ${p.label.en}.'), base: ground));
     }
-    final l = lesson = p == Practice.rest ? null : Lesson(p, worked.firstOrNull, day, wordOf(coach, day));
+    final l = lesson = p == Practice.rest ? null : Lesson(p, worked.firstOrNull, day, wordOf(coach, day, p, now, worked.firstOrNull));
     gains = [
       for (final (i, a) in p.abilities.indexed)
         if (gainOf(a, second: i > 0, effort: effort) + day.gain case final g when g > 0) Gain(a, g),
