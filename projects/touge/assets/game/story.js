@@ -13,7 +13,7 @@
     kijima: { name: '木島 大地', call: '木島', nature: 'あきらめない', text: '1年生。初心者で、いちばん遅い。いちばん最後まで残っている', hear: .18, gift: ['stam', 'mind', 'power'], late: 7, likes: ['stam', 'climb'], trait: { name: 'あと1回', text: '粘りの勝負で、脚の残りより長くもつ', on: { ab: ['stam'] }, add: 5 }, last: '「まだ、あと1回…いけます！　行ってください！」', duo: 'あと1回', solo: ['木島は指示を聞き違えて、反対のことをした。…それが、うまくいった。', '「はいっ！」。返事は完ぺきだった。やったことは、反対だった。'], win: '「おれ、いま、チームの一員って感じでした！」', lose: '「すみません！　もう1回、お願いします！」' },
     ashida: { name: '芦田 陽太', call: '芦田', nature: '目立ちたがり', text: '1年生。おしゃべりで、前に出るのが大好き。すぐ飛び出す', hear: -.15, gift: ['speed', 'stam'], likes: ['sprint', 'tech'], trait: { name: '晴れ舞台', text: '逃げ役で走ると、力が出る', on: { slot: ['brk'] }, add: 4 }, last: '「見ててくださいよ、おれの見せ場！」', duo: '晴れ舞台ゆずり', solo: ['「監督、ここっしょ！」。芦田が勝手に飛び出した。会場が、どっとわいた。', '「ここっしょ！」。芦田が飛び出して、30秒で集団に戻ってきた。'], win: '「写真！　だれか写真！　いまのおれ、写真！」', lose: '「…見せ場は、作ったっすよね？」' },
     mori: { name: '森下 灯', call: '森下' }, coach: { name: '久保寺先生', call: '久保寺先生' }, agent: { name: '教頭先生', call: '教頭' }, mizuno: { name: '水野 咲', call: '水野' },
-    rival: { name: '桐生 蓮', call: '桐生' }, kamishiro: { name: '神代 透', call: '神代' },
+    rival: { name: '桐生 蓮', call: '桐生' },
   };
   const M = (id, grade, aim, trust, mood, a) => ({ id, grade, aim, trust, mood, base: Object.fromEntries(['speed', 'power', 'stam', 'tech', 'judge', 'mind'].map((k, i) => [k, a[i]])) });
   const TEAM = [M('ace', 3, 'climb', 46, 60, [46, 53, 51, 45, 54, 52]), M('iguchi', 3, 'flat', 40, 42, [43, 42, 49, 40, 46, 36]), M('hayase', 2, 'sprint', 34, 58, [53, 50, 36, 38, 32, 42]), M('togawa', 2, 'tech', 36, 50, [38, 36, 40, 55, 46, 34]),

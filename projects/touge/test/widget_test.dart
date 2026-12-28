@@ -19,7 +19,7 @@ void main() {
       ..addAll(team.expand((f) => ['cut_${f}_smile.webp', 'cut_${f}_sad.webp', 'cut_${f}_fire.webp']))
       ..addAll(['mori', 'coach', 'agent', 'mizuno'].map((f) => 'cut_$f.webp'))
       ..addAll(['paddy', 'paddy_a', 'river', 'alps', 'town', 'crowd0', 'crowd1', 'grass', 'cedar0', 'cedar1', 'bush', 'oak', 'oak_a', 'oak_s', ...[0, 1, 2, 3, 4, 5].expand((i) => ['foe${i}u', 'foe${i}l', 'foe${i}u_m', 'foe${i}l_m'])].map((f) => 'w_$f.webp'))
-      ..addAll(['rival.jpg', 'me_calm_p.webp'])
+      ..addAll(['rival.jpg', 'me_calm_p.webp', ...['seo', 'kai', 'toba', 'izumi', 'kamishiro', 'oba', 'miyoshi', 'shirai'].map((f) => 'foe_$f.jpg')])
       ..addAll(['room', 'school', 'pass', 'camp', 'spring', 'autumn', 'winter'].map((f) => 'bg_$f.jpg'));
     expect(used, containsAll(['core.js', 'scene.js', 'ui.js']));
     for (final f in used) {
