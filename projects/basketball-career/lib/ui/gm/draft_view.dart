@@ -13,6 +13,8 @@ import 'common.dart';
 import 'draft_show_screen.dart';
 import 'gm_table.dart';
 import 'motion.dart';
+import 'player_face.dart';
+import 'rookie_screen.dart';
 import 'style.dart';
 
 /// 幅の「〜」。
@@ -64,6 +66,46 @@ class _DraftViewState extends State<DraftView> {
     if (!nav.mounted) return;
     await showPickReveal(nav, c, p, since.skip(1).toList());
     await _summaryIfOver(nav);
+  }
+
+  /// 自分で作った選手を指名する(見せ方は、ほかの候補の指名と同じ)。
+  Future<void> _pickRookie() async {
+    final nav = Navigator.of(context);
+    final car = c.career!;
+    final before = car.draftLog.length;
+    c.pickRookie();
+    final since = picksSince(car, before);
+    if (since.isEmpty) return;
+    await showPickIntro(nav, since.first);
+    if (!nav.mounted) return;
+    await showPickReveal(nav, c, since.first, since.skip(1).toList());
+    await _summaryIfOver(nav);
+  }
+
+  /// 指名を待っている、自分で作った選手の行。
+  Widget _rookieRow(Career car) {
+    final r = car.rookieNext!;
+    return Padding(
+      key: const Key('draft-rookie'),
+      padding: const EdgeInsets.only(top: 3),
+      child: Row(children: [
+        PlayerFace(p: r.toPlayer(0), team: car.mine, size: 24),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            car.rookieMustPick && car.draftProblem == null
+                ? tr('最後の指名権。作った選手 ${r.name.trim()}(${r.pos.short})を指名する', 'Your last pick goes to your rookie, ${r.name.trim()} (${r.pos.short})')
+                : tr('作った選手 ${r.name.trim()}(${r.pos.short}): 自分の番で指名できる。指名しなければ、最後にドラフト外で入る', 'Your rookie ${r.name.trim()} (${r.pos.short}): pick him on your turn, or he joins undrafted at the end'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.gold),
+          ),
+        ),
+        miniButton(tr('直す', 'Edit'), c.busy ? null : () => openRookie(context, c)),
+        const SizedBox(width: 4),
+        miniButton(tr('この選手を指名', 'Pick him'), car.canDraftPick && !c.busy ? _pickRookie : null, filled: true),
+      ]),
+    );
   }
 
   Future<void> _pass() async {
@@ -236,7 +278,8 @@ class _DraftViewState extends State<DraftView> {
                   ),
               ],
             ),
-            Text(
+            Row(children: [
+              Expanded(child: Text(
               [
                 if (myPicks.isNotEmpty) tr('欲しい選手の「指名」を押す(迷ったら予想順位が高い選手)', 'Tap "Pick" on the player you want (if unsure, the top mock rank)'),
                 if (before != null && before > 0) tr('次の指名までに$before人取られる(予想順位が赤い選手)', '${plural(before, 'player')} go before your pick (red mock ranks)'),
@@ -246,7 +289,11 @@ class _DraftViewState extends State<DraftView> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: GmColors.sub, height: 1.4),
-            ),
+            )),
+              if (c.money != null && !car.rookieInDraft)
+                KeyedSubtree(key: const Key('draft-create'), child: miniButton(tr('新人選手を作る', 'Create a rookie'), c.busy ? null : () => openRookie(context, c))),
+            ]),
+            if (car.rookieInDraft) _rookieRow(car),
             ..._rumorLine(car),
             if (car.myTurn && car.draftProblem != null)
               Padding(
@@ -286,7 +333,7 @@ class _DraftViewState extends State<DraftView> {
 
   /// 候補の表。行を押すと右の欄に詳しく出る。☆は自分のボード。
   Widget _table(Career car, List<Prospect> open, int total, Map<Prospect, int> ranks, int? before, Prospect? sel, bool wide) {
-    final canPick = car.canDraftPick && !c.busy;
+    final canPick = car.canDraftPick && !car.rookieMustPick && !c.busy;
     GmCol sortCol(String label, _Sort s, {double? width, int flex = 1, TextAlign align = TextAlign.center}) =>
         GmCol(label, width: width, flex: flex, align: align, sorted: _sort == s, onTap: () => setState(() => _sort = s));
     return ListView(
@@ -566,8 +613,8 @@ class _ProspectPanel extends StatelessWidget {
                     line(tr('性格', 'Personality'), personalityOf(pl).line, color: GmColors.gold),
                     Text(
                       tr(
-                        '${personalityOf(pl).value.text}。${personalityOf(pl).traits.map((t) => t.text).join('。')}。',
-                        '${personalityOf(pl).value.text}. ${personalityOf(pl).traits.map((t) => t.text).join('. ')}.',
+                        '${[personalityOf(pl).value.text, for (final t in personalityOf(pl).traits) t.text].join('。')}。',
+                        '${[personalityOf(pl).value.text, for (final t in personalityOf(pl).traits) t.text].join('. ')}.',
                       ),
                       style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4),
                     ),
@@ -637,7 +684,7 @@ class _ProspectPanel extends StatelessWidget {
             const SizedBox(height: 6),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(34)),
-              onPressed: car.canDraftPick && !c.busy ? () => onPick(p) : null,
+              onPressed: car.canDraftPick && !car.rookieMustPick && !c.busy ? () => onPick(p) : null,
               child: Text(tr('指名する', 'Draft him'), style: TextStyle(fontSize: 14)),
             ),
           ],

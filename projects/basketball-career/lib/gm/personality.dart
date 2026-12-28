@@ -38,24 +38,26 @@ class Personality {
   final Value value;
   final List<Trait> traits;
 
-  String get line => tr('${value.label}・${traits.map((t) => t.label).join('・')}', '${value.label}, ${traits.map((t) => t.label).join(', ')}');
+  String get line => [value.label, for (final t in traits) t.label].join(tr('・', ', '));
 }
 
 Personality personalityOf(Player p) {
   final h = (p.id * 2654435761 + 12345) & 0x7fffffff;
   final value = Value.values[h % Value.values.length];
+  final made = p.made;
+  if (made != null) return Personality(value, made.traits);
   // 「遅咲き」は伸び方の型([GrowthType])に移したので、特性には付けない(付く選手は次の特性に)
   var first = Trait.values[(h ~/ 3) % Trait.values.length];
   if (first == Trait.lateBloomer) first = Trait.values[((h ~/ 3) + 1) % Trait.values.length];
   final traits = [first];
   if ((h ~/ 101) % 10 < 4) {
     final second = Trait.values[(h ~/ 37) % Trait.values.length];
-    if (second != first && second != Trait.lateBloomer && !_conflict(first, second)) traits.add(second);
+    if (second != first && second != Trait.lateBloomer && !traitConflict(first, second)) traits.add(second);
   }
   return Personality(value, traits);
 }
 
-bool _conflict(Trait a, Trait b) =>
+bool traitConflict(Trait a, Trait b) =>
     {a, b}.containsAll([Trait.steady, Trait.streaky]) || {a, b}.containsAll([Trait.leader, Trait.troublemaker]);
 
 /// 性格が見えているか。同じチームに2年以上いると見えてくる。ドラフトの前にスカウトした選手は、はじめから見える。
@@ -154,6 +156,8 @@ enum GrowthType {
 }
 
 GrowthType growthTypeOf(Player p) {
+  final made = p.made;
+  if (made != null) return made.growth;
   final h = ((p.id * 2246822519 + 3266489917) & 0x7fffffff) % 100;
   return h < 50
       ? GrowthType.normal

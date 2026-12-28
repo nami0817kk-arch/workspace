@@ -162,13 +162,13 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('${pl.pos.short}・${pl.age}歳 ${revealOf(mine)}', '${pl.pos.short}, age ${pl.age} / ${revealOf(mine)}'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(pl.made != null ? tr('${pl.pos.short}・${pl.age}歳', '${pl.pos.short}, age ${pl.age}') : tr('${pl.pos.short}・${pl.age}歳 ${revealOf(mine)}', '${pl.pos.short}, age ${pl.age} / ${revealOf(mine)}'), style: const TextStyle(fontWeight: FontWeight.bold)),
                   Text(
-                    tr('本当の力 OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}(見えていた幅 ${shown(mine.ovrLo)}〜${shown(mine.ovrHi)}・${shown(mine.potLo)}〜${shown(mine.potHi)})',
+                    pl.made != null ? 'OVR ${shown(pl.ovr)} / POT ${shown(pl.pot)}' : tr('本当の力 OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}(見えていた幅 ${shown(mine.ovrLo)}〜${shown(mine.ovrHi)}・${shown(mine.potLo)}〜${shown(mine.potHi)})',
                         'True ratings: OVR ${shown(pl.ovr)}, POT ${shown(pl.pot)} (shown range ${shown(mine.ovrLo)}-${shown(mine.ovrHi)}, ${shown(mine.potLo)}-${shown(mine.potHi)})'),
                     style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.4),
                   ),
-                  Text(tr('評価: ${g.label}(今年の候補の中で力は${trueRankOf(car.prospects, mine)}番目)', 'Grade: ${g.label} (#${trueRankOf(car.prospects, mine)} by true talent this year)'), style: const TextStyle(fontSize: 12, height: 1.4)),
+                  Text(pl.made != null ? g.label : tr('評価: ${g.label}(今年の候補の中で力は${trueRankOf(car.prospects, mine)}番目)', 'Grade: ${g.label} (#${trueRankOf(car.prospects, mine)} by true talent this year)'), style: const TextStyle(fontSize: 12, height: 1.4)),
                 ]),
               ),
             ]),
@@ -223,7 +223,7 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
 Widget _gradeBadge(String g) {
   final color = g.startsWith('A')
       ? GmColors.good
-      : g == 'B'
+      : g == 'B' || g == '★'
           ? GmColors.gold
           : GmColors.bad;
   return Container(
@@ -269,7 +269,7 @@ class DraftSummaryScreen extends StatelessWidget {
           if (grade) ...[
             Text(g.label, style: const TextStyle(fontSize: 12, color: GmColors.sub)),
             const SizedBox(width: 8),
-            Text(g.grade, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: g.grade.startsWith('A') ? GmColors.good : g.grade == 'B' ? GmColors.gold : GmColors.bad)),
+            Text(g.grade, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: g.grade.startsWith('A') ? GmColors.good : g.grade == 'B' || pl.made != null ? GmColors.gold : GmColors.bad)),
           ],
         ]),
       );
@@ -284,6 +284,12 @@ class DraftSummaryScreen extends StatelessWidget {
               SceneStrip('assets/art/event_draft.jpg', tr('ドラフトの夜', 'Draft night'), height: 84),
               const SizedBox(height: 4),
               SectionTitle(tr('自分の指名(${s.mine.length}人)', 'Your picks (${s.mine.length})')),
+              for (final p in car.me.roster)
+                if (p.made != null && p.exp == 0 && !s.mine.any((x) => x.player == p))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Text(tr('${p.name}(${p.pos.short})がドラフト外で入団した', '${p.name} (${p.pos.short}) joined as an undrafted rookie'), style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.gold)),
+                  ),
               if (s.mine.isEmpty)
                 Text(tr('今年は指名しなかった。', 'You made no picks this year.'), style: const TextStyle(color: GmColors.sub))
               else

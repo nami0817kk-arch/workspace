@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../l10n/lang.dart';
 import 'names.dart';
 import 'rng.dart';
+import 'rookie.dart';
 
 /// ポジション。ガード(PG・SG)、ウイング(SF)、ビッグ(PF・C)。
 enum Pos {
@@ -35,8 +36,8 @@ enum Attr {
   String get label => _label.t;
 }
 
-/// 背番号(0〜99。選手の id から決まる)。
-int jerseyOf(Player p) => jerseyOfId(p.id);
+/// 背番号(0〜99。選手の id から決まる。作った選手は決めた番号)。
+int jerseyOf(Player p) => p.made?.jersey ?? jerseyOfId(p.id);
 int jerseyOfId(int id) => (id * 37 + 11) % 100;
 
 /// けがの部位。
@@ -271,6 +272,7 @@ class Player {
     List<List<int>>? career,
     this.focus,
     this.traitsKnown = false,
+    this.made,
   })  : nameJa = name,
         career = career ?? [],
         attrs = attrs ?? makeAttrs(pos, _idNoise(id)),
@@ -380,6 +382,9 @@ class Player {
   /// 性格をスカウトで調べてあるか(ドラフトの前に。同じチームに2年いなくても見える)。
   bool traitsKnown;
 
+  /// 自分で作った選手の決めごと(ふつうの選手は null)。背番号・顔・体格・性格・伸び方は、id よりこちらが先。
+  final RookiePlan? made;
+
   /// このリーグでの年ごとの成績([シーズン, チーム, 試合, 得点, リバウンド, アシスト]、古い順)。
   final List<List<int>> career;
 
@@ -455,6 +460,7 @@ class Player {
         if (career.isNotEmpty) 'cr': career,
         if (focus != null) 'fo': focus!.index,
         if (traitsKnown) 'tk': 1,
+        if (made != null) 'mk': made!.toJson(),
       };
 
   static Player fromJson(Map<String, dynamic> j) => Player(
@@ -488,6 +494,7 @@ class Player {
         raise: ((j['rz'] as int?) ?? 0).clamp(0, 8),
         focus: j['fo'] is int && (j['fo'] as int) >= 0 && (j['fo'] as int) < Attr.values.length ? Attr.values[j['fo'] as int] : null,
         traitsKnown: j['tk'] == 1,
+        made: RookiePlan.fromJson(j['mk']),
         career: [
           for (final r in (j['cr'] as List? ?? const []))
             if (r is List && (r.length == 6 || r.length == 7)) [for (final x in r) x as int],
@@ -699,7 +706,7 @@ final subRatingByLabel = {for (final s in subRatings) s.en: s};
 (int, int, int) physicalOf(Player p) {
   const base = {Pos.pg: 187, Pos.sg: 193, Pos.sf: 201, Pos.pf: 206, Pos.c: 211};
   final x = (p.id * 2246822519) & 0xFFFFFFFF;
-  final h = base[p.pos]! + (x % 9) - 3;
+  final h = p.made?.height ?? base[p.pos]! + (x % 9) - 3;
   final w = (h - 100) + ((x >> 8) % 14) - 4;
   final span = h + ((x >> 16) % 13) - 2;
   return (h, w, span);

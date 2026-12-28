@@ -92,9 +92,10 @@ int _pick(List<int> weights, int r) {
 bool isJapaneseName(String name) => !name.contains('\u30fb') && name.contains(' ');
 
 FaceSpec faceOf(Player p) {
+  final made = p.made;
   // 日本人の名前(「姓 名」の形で「・」が無い)には、アジア系の顔を付ける
-  final type = isJapaneseName(p.nameJa) ? faceTypes.firstWhere((t) => t.name == 'asian') : faceTypes[_pick([for (final t in faceTypes) t.weight], _h(p, 1))];
-  final hair = _pick(type.black ? _hairWeightsBlack : _hairWeightsOther, _h(p, 2)) - 1;
+  final type = made != null ? faceTypes[made.face.clamp(0, faceTypes.length - 1)] : isJapaneseName(p.nameJa) ? faceTypes.firstWhere((t) => t.name == 'asian') : faceTypes[_pick([for (final t in faceTypes) t.weight], _h(p, 1))];
+  final hair = made != null ? made.hair.clamp(-1, faceHairCount - 1) : _pick(type.black ? _hairWeightsBlack : _hairWeightsOther, _h(p, 2)) - 1;
   // 白髪は33歳から。年ごとに見込みが上がり、同じ選手は一度白髪になったら戻らない
   final gray = hair >= 0 && _h(p, 3) % 100 < (p.age - 32) * 12;
   // ひげ: 22歳未満はなし。年とともに増える
@@ -105,9 +106,9 @@ FaceSpec faceOf(Player p) {
   }
   return FaceSpec(
     type: type,
-    eyes: _h(p, 6) % type.eyes,
+    eyes: (made?.eyes ?? _h(p, 6)) % type.eyes,
     beard: beard,
-    tone: type.tones[_h(p, 7) % type.tones.length],
+    tone: made != null && type.tones.contains(made.tone) ? made.tone : type.tones[_h(p, 7) % type.tones.length],
     hair: hair,
     gray: gray,
   );

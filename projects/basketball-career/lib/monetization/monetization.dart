@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_service.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// 動画を見て元気になれるかの答え。
 enum RecoverGate {
@@ -25,11 +26,21 @@ enum RecoverGate {
 /// - 動画広告: ドラフトのスカウトを増やす・解任されたらオーナーを説得する(どちらも押したときだけ)。読み込めていなければ何もしない。
 /// - 広告を消す: 全画面広告が出なくなり、スカウトの追加とオーナーの説得も動画なしで使える(回数は同じ)。
 /// - 動画を見た直後([rewardedCooldown] の間)は全画面広告を重ねない(番は次の操作に回す)。
+/// - 新人選手チケット(消耗型。2026-12-27 ユーザー決定): 自分で作った新人を1人、次のドラフトで必ず迎える。残りの枚数は [tickets]。
+///   即戦力や運で中身が変わる形では売らない。入口はドラフトの画面と選手一覧だけで、こちらからは勧めない。
 /// - 「広告を消す」を勧める案内は出さない(2026-11-23 ユーザー指示「案内はいらない」)。買うのは設定画面から。
 class Monetization extends ChangeNotifier {
   Monetization(this._prefs, {AdService? ads, PurchaseService? store})
       : ads = ads ?? NoOpAdService(),
-        store = store ?? NoOpPurchaseService();
+        store = store ?? NoOpPurchaseService(),
+        tickets = Tickets(_prefs, key: ticketKey) {
+    tickets.addListener(notifyListeners);
+  }
+
+  static const ticketKey = 'rookieTickets';
+
+  /// 新人選手チケットの残り。
+  final Tickets tickets;
 
   /// 自分の試合を何試合終えるごとに全画面広告を出すか(2026-11-22 ユーザー指示: 30試合に1度)。
   static const interstitialEvery = 30;
@@ -40,7 +51,14 @@ class Monetization extends ChangeNotifier {
 
   bool get adFree => _prefs.getBool('adFree') ?? false;
 
-  Future<void> start() async {
+  /// [ticketSaved] は、使いかけのチケットの印がセーブに残っているか。使っている途中で落ちた1枚を、購読より先に片付ける。
+  Future<void> start({Future<bool> Function(String token)? ticketSaved}) async {
+    if (ticketSaved != null) await tickets.settle(ticketSaved);
+    store.onTicket = (n, id, {required revoked}) async {
+      if (!revoked) return tickets.grant(n, id);
+      await tickets.revoke(n, id);
+      return true;
+    };
     store.onDelivered = (id) async {
       if (id != PurchaseService.removeAdsId) return;
       _deliveries++;

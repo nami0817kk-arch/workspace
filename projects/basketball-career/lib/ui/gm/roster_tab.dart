@@ -16,6 +16,7 @@ import 'minutes_screen.dart';
 import 'negotiate_dialog.dart';
 import 'player_card.dart';
 import 'policy_screen.dart';
+import 'rookie_screen.dart';
 import 'rotation_screen.dart';
 import 'stats_screen.dart';
 import 'style.dart';
@@ -113,6 +114,8 @@ class _RosterTabState extends State<RosterTab> {
       _tile(Icons.groups_rounded, tr('チームの相性', 'Chemistry'), tr('${me.chem}(強さ ${me.chemEffect >= 0 ? '+' : ''}${me.chemEffect.toStringAsFixed(1)})', '${me.chem} (power ${me.chemEffect >= 0 ? '+' : ''}${me.chemEffect.toStringAsFixed(1)})'), () => _chemSheet(context, car)),
       _tile(Icons.tune_rounded, tr('チームの方針', 'Philosophy'), me.policy.every((x) => x == 1) ? tr('いまは全部ふつう', 'All normal') : tr('強さ ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(1)}', 'Power ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(1)}'), () => go(PolicyScreen(c: c))),
       _tile(Icons.table_chart_rounded, tr('チームの成績', 'Team stats'), tr('シュート・スティールなど', 'Splits'), () => go(StatsScreen(c: c))),
+      if (c.money != null && car.phase != Phase.over)
+        _tile(Icons.person_add_alt_1_rounded, tr('新人を作る', 'New rookie'), car.rookieNext != null ? tr('ドラフトに出る', 'In the draft') : tr('チケット${c.money!.tickets.count}枚', plural(c.money!.tickets.count, 'ticket')), () => openRookie(context, c)),
     ]);
     final lineup = _sort == RosterSort.lineup;
     final starters = lineup ? bySlot(order.take(5).toList()) : <(Pos, Player)>[];

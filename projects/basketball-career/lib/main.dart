@@ -32,9 +32,10 @@ Future<void> main() async {
   Sfx.backend = AudioplayersBackend();
   final money = Monetization(prefs,
       ads: createAdService(), store: createPurchaseService());
+  final controller = GmController(money: money, prefs: prefs, review: ReviewPrompt(prefs));
   // 広告SDKの準備は待たずに画面を出す(読み込みは裏で続く)
-  unawaited(money.start());
+  unawaited(money.start(ticketSaved: controller.rookieSaved));
   // 長く裏にいた後は手元の広告が期限切れになっている。戻ったら読み直す
   AppLifecycleListener(onResume: money.refreshAds);
-  runApp(BasketballCareerApp(controller: GmController(money: money, prefs: prefs, review: ReviewPrompt(prefs))));
+  runApp(BasketballCareerApp(controller: controller));
 }

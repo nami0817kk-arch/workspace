@@ -15,8 +15,8 @@ import 'team_pick_screen.dart';
 /// アプリの名前(ホーム画面とタイトル)。
 String get appTitle => tr('バスケGM', 'Basuke GM');
 
-/// ストアの名前("バスケGM：球団を勝たせろ")。
-String get appFullName => tr('バスケGM：球団を勝たせろ', 'Basuke GM: Win It All');
+/// ストアの名前(STORE_LISTING.md と同じ)。
+String get appFullName => tr('バスケGM：バスケットボール球団の経営ゲーム', 'Basuke GM: Basketball Manager');
 
 /// タイトルの画面(横画面)。左に絵と「続きから」「GMに就任する」、右に記録・実績・遊び方・設定。
 class GmHomeScreen extends StatelessWidget {
