@@ -437,7 +437,7 @@ class _MatchScreenState extends State<MatchScreen> {
         const SizedBox(height: 4),
         Row(children: [
           if (_m.cover == _m.my.aim)
-            Expanded(child: SideButton(tr('${_m.my.aim.other.label}へ替える', 'Go to the ${'${_m.my.aim.other.label}'.toLowerCase()}'), _flip, color: _winColor))
+            Expanded(child: SideButton(tr('${_m.my.aim.other.label}へ替える', 'Aim ${'${_m.my.aim.other.label}'.toLowerCase()}'), _flip, color: _winColor))
           else
             Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
           Expanded(child: SideButton(tr('決めどころへ', 'Next decision'), _skip, color: sunColor)),
