@@ -33,7 +33,7 @@ bool isExternalLink(String url) => url.startsWith('https://') || url.startsWith(
 const pauseJs = 'window.__pause ? window.__pause() : (window.__saveNow && window.__saveNow())';
 
 /// ゲームが保存する値の名前。
-const storeKeys = ['heishi-2', 'heishi-rec', 'heishi-hard', 'heishi-blood'];
+const storeKeys = ['heishi-2', 'heishi-rec', 'heishi-hard', 'heishi-blood', 'heishi-music'];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
