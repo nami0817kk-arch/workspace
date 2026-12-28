@@ -367,19 +367,34 @@ const cheerVoices = [
   (Say('客席の老人', 'An old man in the crowd'), Say('50年見てきた。……今日のは、3番目だな。', 'Fifty years I have been watching. ...Today was the third best.')),
   (Say('ボール拾いの子', 'A ball kid'), Say('最後の球、返さなくてもいいですか。', 'Would it be all right if I kept the last ball?')),
   (Say('花屋', 'The florist'), Say('1本も残ってない。みんな、コートに投げちまった。', 'Not a stem left. They threw every one onto the court.')),
+  (Say('駅前のパン屋', 'The baker by the station'), Say('今朝だけ、ボールの形に焼いたよ。もう無い。', 'I baked them round like tennis balls this morning. All gone.')),
+  (Say('会場の音響係', 'The sound engineer'), Say('あなたの名前、3回も言えた。いい日だ。', 'I got to say your name three times. A good day.')),
+  (Say('客席の親子', 'A parent in the stands'), Say('この子、帰り道でずっと素振りしてたの。傘で。', 'My kid practiced swings all the way home. With an umbrella.')),
+  (Say('線審だった人', 'A retired line judge'), Say('線の上だったよ。あの1球は、まちがいなく。', 'It was on the line. That one ball, no question.')),
+  (Say('写真屋', 'The photographer'), Say('いい顔が撮れすぎて、選べない。', 'Too many good faces. I cannot pick one.')),
+  (Say('となりの町の人', 'Someone from the next town'), Say('うちの町にも来てくれよ。コートは、これから作る。', 'Come to our town, too. We will build a court.')),
 ];
 const sighVoices = [
   (Say('客席の人', 'Someone in the crowd'), Say('次の決勝も、切符を買うよ。もちろん、あなたを見に。', 'I will buy a ticket for the next final. To see you, of course.')),
   (Say('そうじの人', 'The cleaner'), Say('あなたの席のタオル、たたんであったよ。負けたのにね。', 'You had folded your towel. After losing, too.')),
   (Say('前の席の子ども', 'A child in the front row'), Say('負けた人も、かっこいいんだね。', 'So the one who loses can be cool too.')),
+  (Say('会場の係の人', 'A court attendant'), Say('明かりは、ゆっくり消すよ。急がなくていい。', 'I will turn the lights off slowly. Take your time.')),
+  (Say('売店の人', 'The drinks seller'), Say('これ、持っていきな。お代は、次に勝ったときで。', 'Take this one. Pay me when you win the next.')),
+  (Say('ボール拾いの子', 'A ball kid'), Say('あの長い1点、ぼくたち全員、息を止めてました。', 'That long point. All of us ball kids held our breath.')),
+  (Say('客席の老人', 'An old man in the crowd'), Say('負けた決勝のほうが、長く覚えているものだよ。', 'It is the finals you lose that stay with you.')),
+  (Say('帰りのバスの運転手', 'The bus driver'), Say('今日は遠回りするよ。外でも見てな。', 'I will take the long way tonight. Watch the window.')),
 ];
 const escapeVoices = [
   (Say('客席の老人', 'An old man in the crowd'), Say('バスを1本逃したよ。……まあ、いいか。次も逃すかもしれんな。', 'I missed my bus. ...Ah, well. I may miss the next one too.')),
   (Say('最後まで残った客', 'Someone who stayed'), Say('席を立たなくてよかった。となりの人は、今ごろ駅で悔しがってるよ。', 'Glad I kept my seat. The person beside me is at the station now, kicking themselves.')),
+  (Say('会場の係の人', 'A court attendant'), Say('勝った人の名札、まちがえて外すところだったよ。', 'I nearly took down the wrong name card.')),
+  (Say('客席の子ども', 'A child in the crowd'), Say('まだ終わってないって、ぼくだけ言ってたんだ。', 'I was the only one saying it was not over.')),
 ];
 const upsetVoices = [
   (Say('記者の1人', 'One of the reporters'), Say('王者の記事を、もう書いてきたんだ。……全部、書き直しだ。', 'I had already written up the champion. ...Now I start again.')),
   (Say('王者の荷物持ち', 'The champion\'s bag carrier'), Say('帰りの便を、まだ取っていなかったんだよ。', 'We had not booked the flight home yet.')),
+  (Say('売店の人', 'The drinks seller'), Say('途中から、だれも買いに来なくなった。席を立てなかったんだな。', 'Nobody came to buy after a while. They could not leave their seats.')),
+  (Say('客席の人', 'Someone in the crowd'), Say('隣の人に、名前を聞かれたよ。もう覚えたってさ。', 'The person next to me asked your name. They know it now.')),
 ];
 
 /// 何度も当たる顔なじみ。番号は 110 から。名前と並びは保存に使うので変えない。
