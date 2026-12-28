@@ -10,6 +10,7 @@ import 'legacy.dart';
 import 'match.dart';
 import 'off.dart';
 import 'people.dart';
+import 'tactic.dart';
 import 'tale.dart';
 import 'talk.dart';
 import 'things.dart';
@@ -59,6 +60,16 @@ enum Practice {
 
   /// 伸びる能力。2つあるときは前のほうがよく伸びる。
   final List<Ability> abilities;
+
+  /// 重ねると、試合で使えるようになる組み立て。
+  Scheme? get scheme => switch (this) {
+        serve || forehand => Scheme.attack,
+        backhand => Scheme.counter,
+        net => Scheme.net,
+        running => Scheme.grind,
+        sparring => Scheme.mix,
+        _ => null,
+      };
 }
 
 /// 直前の練習の中身。見せたら消す。保存しない。
@@ -73,6 +84,10 @@ class Lesson {
 
   /// できるようになったこと。
   final List<Say> learned = [];
+
+  /// 試合で使えるようになった組み立て。[mastered] なら、得意になったもの。
+  Scheme? scheme;
+  bool mastered = false;
 
   /// この回の週の並び。
   List<Week> weeks = const [];
@@ -248,6 +263,9 @@ class Season {
         abilities = [...child.abilities] {
     year = -6;
     lean[child.style] = 6;
+    for (final s in Scheme.values) {
+      craft[s] = Scheme.first(child.style).contains(s) ? schemeAt : 0;
+    }
     signatures = [Shot.specialOf(child.style)];
     roster = Roster(_rng.nextInt(1 << 30), born);
     talents = _bornWith(child.style);
@@ -316,6 +334,9 @@ class Season {
     comingBack = j['comingBack'] as bool;
     champion = j['champion'] as bool? ?? false;
     skills = {for (final n in j['skills'] as List? ?? const []) Skill.values.byName(n as String)};
+    for (final (i, v) in _ints(j['craft'] ?? const []).indexed) {
+      craft[Scheme.values[i]] = v;
+    }
     reach = [for (final v in j['reach'] as List? ?? reach) (v as num).toDouble()];
     stuck = _by(Practice.values, j['stuck']);
     hitWall = j['wall'] as bool? ?? false;
@@ -494,6 +515,7 @@ class Season {
         'champion': champion,
         'skills': [for (final k in skills) k.name],
         'reach': reach,
+        'craft': [for (final s in Scheme.values) craft[s]],
         'stuck': stuck?.name,
         'wall': hitWall,
         'fatigue': fatigue,
@@ -1539,6 +1561,7 @@ class Season {
       if (hidden != null) known[Roster.rivalId] = {...seen, hidden};
     }
     if (p.style case final s?) _leanTo(s, 3);
+    if (schemeOf(p) case final s?) _craft(s, 2 + effort.gain, l);
     _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * (junior ? effort.tiring : effort.strain));
     if (p != Practice.flaw) return;
     final a = flaw!;
@@ -1684,6 +1707,9 @@ class Season {
       known: known,
       signatures: signatures,
       skills: skills,
+      coach: junior ? null : coach,
+      open: _open,
+      polished: {for (final s in Scheme.values) if (polished(s)) s},
     );
   }
 
@@ -1697,6 +1723,10 @@ class Season {
   /// 自分で戦った試合の結果を入れる。
   void play(TennisMatch m) {
     if (m.winner == null || run == null || run!.over) throw StateError('終わっていない試合');
+    // 使った組み立ては、試合の中でも磨かれる
+    for (final s in m.leaned.toSet()) {
+      _craft(s, 1);
+    }
     for (final s in m.leaned) {
       _leanTo(s.style, 1);
       for (final a in s.uses) {
@@ -2125,7 +2155,7 @@ class Season {
     return p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
   }
 
-  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {});
+  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s});
 
   /// 引退試合の結果。勝敗の数や順位には入れない。
   void endSendoff(TennisMatch m) {
@@ -2825,6 +2855,30 @@ class Season {
     if (junior) return;
     money += by;
     earned += by;
+  }
+
+  /// 組み立てごとの、積んだ練習。[schemeAt] で試合に使え、[polishAt] で得意になる。始めの値は、全部使えるところから。
+  final Map<Scheme, int> craft = {for (final s in Scheme.values) s: schemeAt};
+  static const schemeAt = 4, polishAt = 60;
+  bool knows(Scheme s) => craft[s]! >= schemeAt;
+  bool polished(Scheme s) => craft[s]! >= polishAt;
+  List<Scheme> get _open => [for (final s in Scheme.values) if (knows(s)) s];
+
+  /// 覚えるまで、または磨き上がるまでの近さ。0〜1。
+  double craftNear(Scheme s) => knows(s) ? min(1, (craft[s]! - schemeAt) / (polishAt - schemeAt)) : craft[s]! / schemeAt;
+
+  /// その練習で身につく組み立て。課題の練習は、直す能力しだい。
+  Scheme? schemeOf(Practice p) => p == Practice.flaw && flaw != null ? Practice.values.firstWhere((q) => q.abilities.contains(flaw)).scheme : p.scheme;
+
+  void _craft(Scheme s, int by, [Lesson? l]) {
+    final knew = knows(s), shone = polished(s);
+    craft[s] = min(polishAt, craft[s]! + by);
+    if (knows(s) == knew && polished(s) == shone) return;
+    l
+      ?..scheme = s
+      ..mastered = knew;
+    if (l == null) news.add(Say('組み立て「${s.label.ja}」が得意になった。', 'You have mastered a game plan: ${s.label.en}.'));
+    timeline.add((_stamp, knew ? Say('組み立て「${s.label.ja}」が得意になった', 'Mastered a game plan: ${s.label.en}') : Say('組み立て「${s.label.ja}」を覚えた', 'Learned a game plan: ${s.label.en}')));
   }
 
   void _leanTo(Style s, int by) {

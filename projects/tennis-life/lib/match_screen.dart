@@ -5,9 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'game/data.dart';
 import 'game/match.dart';
-import 'game/people.dart';
+import 'game/season.dart';
 import 'game/tactic.dart';
-import 'game/tour.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
@@ -65,7 +64,7 @@ class _MatchScreenState extends State<MatchScreen> {
   late Tactic _draft = _start();
   int _quick = 9;
 
-  Tactic _start() => _m.my.copy(scheme: Scheme.values.reduce((a, b) => _m.fitOf(b) > _m.fitOf(a) ? b : a), aim: _m.rumor);
+  Tactic _start() => _m.my.copy(scheme: _m.open.reduce((a, b) => _m.fitOf(b) > _m.fitOf(a) ? b : a), aim: _m.rumor);
 
   @override
   void didChangeDependencies() {
@@ -368,7 +367,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 : tr('勝負をかけると取りやすくなるが、体力を使う。この試合であと${_m.goLeft}回。', 'Going for it helps, but costs energy. ${_m.goLeft} left this match.'),
             style: const TextStyle(fontSize: 15, height: 1.45)),
         const SizedBox(height: 10),
-        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: true),
+        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: true),
         _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
         SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),
       ];
@@ -495,10 +494,11 @@ class _Bench extends StatelessWidget {
         ),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
-            _head(first ? tr('コーチの話', 'Scouting report') : tr('見えたこと', 'What you see')),
+            _head(first ? _teller() : tr('見えたこと', 'What you see')),
             for (final (i, l) in (first ? _heard() : _seen()).indexed) _dot(l, strong: i == 0),
             _head(tr('組み立て', 'Game plan')),
-            for (final s in Scheme.values) _scheme(s),
+            for (final s in m.open) _scheme(s),
+            for (final s in Scheme.values) if (!m.open.contains(s)) _locked(s),
             _head(tr('ねらう所', 'Aim')),
             _row([for (final t in Target.values) _cell('${t.label}', draft.aim == t, t, () => onPick(draft.copy(aim: t)))]),
             _head(tr('自分のサーブ', 'Your serve')),
@@ -516,18 +516,46 @@ class _Bench extends StatelessWidget {
   }
 
   List<String> _heard() => [
-        tr('ふだんは「${m.opponent.usual.label}」で来る', 'Usually plays: ${m.opponent.usual.label}'),
+        if (m.tip case final s?)
+          tr('ふだんは「${s.label}」で来る', 'Usually plays: ${s.label}')
+        else
+          tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
         if (m.known.contains(Habit.shallowBack))
           '${cureOf(Habit.shallowBack)}'
+        else if (m.coach == Coach.mira)
+          tr('${m.rumor.label}が弱い。まず間違いない', 'The ${'${m.rumor.label}'.toLowerCase()} is weak. Almost certain')
         else
           tr('${m.rumor.label}が弱いらしい。うわさは外れることもある', 'Word is the ${'${m.rumor.label}'.toLowerCase()} is weak. Rumors can be wrong'),
         '${const [Say('サーブはゆるい', 'A soft serve'), Say('サーブの速さはふつう', 'An average serve'), Say('サーブが速い', 'A fast serve')][m.opponent.pace]}',
+        ...switch (m.coach) {
+          Coach.mira => ['${_stand()}'],
+          Coach.dante => [
+              m.foe[Ability.stamina] < m.foe.overall - 4
+                  ? tr('体力が無い。「粘る」で走らせれば、足が止まる', 'Poor stamina. Grind, and their legs will go')
+                  : tr('体力はある。長引いても落ちない', 'Good stamina. Long matches will not break them'),
+            ],
+          Coach.yuna || Coach.elder => [
+              if (m.advice case final s?)
+                tr('あなたなら「${s.label}」でいける', 'For you, ${s.label} should work')
+              else
+                tr('この相手に強い手は、まだ覚えていない', 'You have not learned a plan that beats them yet'),
+            ],
+          _ => const <String>[],
+        },
         ..._habits(),
       ];
 
+  String _teller() => switch (m.coach) {
+        null => tr('先生の話', 'Your teacher says'),
+        Coach.alone => tr('自分で調べたこと', 'What you found out'),
+        final c => tr('${c.label}の話', '${c.label} says'),
+      };
+
+  Say _stand() => const [Say('リターンは後ろで構えている', 'They return from deep'), Say('リターンはふつうの位置', 'They return from a normal spot'), Say('リターンは前で構えている', 'They stand in to return')][m.foeStand];
+
   List<String> _seen() => [
         if (m.read case final s?) tr('相手は${s.seen}（${s.label}）', '${s.seen} (${s.label})') else tr('相手が動きを変えた。まだ読めない', 'They changed something. Hard to read yet'),
-        '${const [Say('リターンは後ろで構えている', 'They return from deep'), Say('リターンはふつうの位置', 'They return from a normal spot'), Say('リターンは前で構えている', 'They stand in to return')][m.foeStand]}',
+        '${_stand()}',
         if (m.cover case final c?) tr('${c.label}側で待ち始めた', 'They are guarding the ${'${c.label}'.toLowerCase()}'),
         ..._habits(),
         tr('足は、あなたが${Load.of(m.fatigue - 8).label}、相手は${Load.of(m.foeFatigue - 8).label}', 'Legs: you ${'${Load.of(m.fatigue - 8).label}'.toLowerCase()}, them ${'${Load.of(m.foeFatigue - 8).label}'.toLowerCase()}'),
@@ -562,8 +590,28 @@ class _Bench extends StatelessWidget {
         ),
       );
 
+  /// まだ覚えていない組み立て。どの練習で覚えるかを見せる。
+  Widget _locked(Scheme s) => Padding(
+        key: ValueKey(s),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(border: Border.all(color: const Color(0xff2b5478))),
+          child: Row(children: [
+            const Icon(Icons.lock_outline, size: 18, color: _softColor),
+            const SizedBox(width: 8),
+            Text('${s.label}', style: bold(16, _softColor)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(tr('練習：${Practice.values.lastWhere((p) => p.scheme == s).label}', 'Learn it: ${Practice.values.lastWhere((p) => p.scheme == s).label}'),
+                  textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
+            ),
+          ]),
+        ),
+      );
+
   Widget _scheme(Scheme s) {
-    final fit = m.fitOf(s), mark = fit > .012 ? tr('得意', 'Strong') : fit < -.012 ? tr('苦手', 'Weak') : null;
+    final fit = m.fitOf(s), mark = m.polished.contains(s) || fit > .012 ? tr('得意', 'Strong') : fit < -.012 ? tr('苦手', 'Weak') : null;
     return Padding(
       key: ValueKey(s),
       padding: const EdgeInsets.only(bottom: 6),
@@ -575,7 +623,7 @@ class _Bench extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(TextSpan(children: [
                 TextSpan(text: '${s.label}', style: bold(17, Colors.white).copyWith(height: 1.3)),
-                if (mark != null) TextSpan(text: '  $mark', style: bold(13, fit > 0 ? _winColor : _loseColor)),
+                if (mark != null) TextSpan(text: '  $mark', style: bold(13, mark == tr('得意', 'Strong') ? _winColor : _loseColor)),
               ])),
               Text(tr('${s.beats.map((b) => '「${b.label}」').join()}に強い', 'Beats ${s.beats.map((b) => '${b.label}').join(' and ')}'), style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
             ]),

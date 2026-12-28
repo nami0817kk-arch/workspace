@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'people.dart';
 import 'rally.dart';
 import 'tactic.dart';
 
@@ -74,15 +75,22 @@ class TennisMatch {
     Set<Habit> known = const {},
     List<Shot>? signatures,
     this.skills = const {},
+    this.coach,
+    List<Scheme>? open,
+    this.polished = const {},
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
+        open = open ?? Scheme.values,
         _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
     if (trait == Trait.home) momentum = 1;
     foePlan = _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values);
     foeStand = opponent.habits.contains(Habit.standsBack) ? 0 : _rng.nextInt(3);
-    rumor = _rng.nextInt(3) == 0 ? opponent.weak.other : opponent.weak;
+    // うわさの外れやすさ。20回のうち
+    final miss = switch (coach) { Coach.mira => 1, Coach.elder => 4, Coach.alone => 10, _ => 6 };
+    rumor = _rng.nextInt(20) < miss ? opponent.weak.other : opponent.weak;
+    my = Tactic(scheme: this.open.first);
   }
 
   final Trait? trait;
@@ -107,6 +115,13 @@ class TennisMatch {
   final Set<Habit> known;
   final List<Shot> signatures;
   final Set<Skill> skills;
+
+  /// 試合の前に話をしてくれる人。子どもの頃は町や学校の先生で、null。
+  final Coach? coach;
+
+  /// 覚えた組み立てと、その中で磨き上げたもの。
+  final List<Scheme> open;
+  final Set<Scheme> polished;
 
   final Player hero;
   final Opponent opponent;
@@ -136,7 +151,16 @@ class TennisMatch {
   late Scheme foePlan;
   late int foeStand;
 
-  /// コーチが聞いてきた弱い側。3回に1回は外れている。
+  /// 相手がふだんする組み立て。一人で回っていると、誰も教えてくれない。
+  Scheme? get tip => coach == Coach.alone ? null : opponent.usual;
+
+  /// 相手のふだんの組み立てに勝てて、いちばん自分に合う手。まだ覚えていなければ null。
+  Scheme? get advice => open.where((s) => s.beats.contains(opponent.usual)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
+
+  /// 前の1点で使った決め技。
+  Shot? _spent;
+
+  /// 聞いてきた弱い側。外れていることもあり、外れやすさはコーチで違う。
   late final Target rumor;
 
   /// 相手が待っている側。同じ側をねらい続けると待たれる。
@@ -262,7 +286,7 @@ class TennisMatch {
   /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
     final able = (hero[s.uses[0]] * 2 + hero[s.uses[1]]) / 3 - hero.overall;
-    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03);
+    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03) + (polished.contains(s) ? .005 : 0);
   }
 
   /// 次の1点を取る割合。
@@ -271,7 +295,18 @@ class TennisMatch {
     return (_base() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0)).clamp(.1, .9);
   }
 
-  double _goGain(Shot s) => .16 + (hero[s.mine] - foe[s.theirs]).clamp(-20, 20) * .003;
+  /// いまの組み立てから自然に出る決め技か。
+  bool suits(Shot s) => my.scheme.uses.contains(s.mine);
+
+  /// 大事な1点で打つ決め技。組み立てに合うものが先で、同じものは続けない。
+  Shot? _shotNow() {
+    if (goLeft == 0) return null;
+    final turn = server == Side.me ? Turn.serving : Turn.receiving, fit = signatures.where((s) => s.fits(turn)).toList();
+    final fresh = fit.where((s) => s != _spent);
+    return fresh.where(suits).firstOrNull ?? fresh.firstOrNull ?? fit.firstOrNull;
+  }
+
+  double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs]).clamp(-20, 20) * .003;
 
   /// 大事な1点の見込み。数字では見せない。
   Odds oddsOf({required bool go}) => Odds.of(_chance(go: go) * 100);
@@ -288,16 +323,17 @@ class TennisMatch {
 
   /// 作戦を決めて、コートへ戻る。
   void sit(Tactic t) {
+    if (!open.contains(t.scheme)) throw StateError('まだ覚えていない組み立て: ${t.scheme}');
     my = t;
     bench = false;
+    if (moment case final k?) moment = Moment(k.title, _shotNow());
   }
 
   /// 次の1点を決める。スコアは [settle] まで動かない。ベンチか大事な1点で止まっていれば null。
   Point? drawPoint() {
     if (winner != null || bench || moment != null) return null;
     if (_momentNow() case final title?) {
-      final turn = server == Side.me ? Turn.serving : Turn.receiving, fit = signatures.where((s) => s.fits(turn)).toList();
-      moment = Moment(title, goLeft == 0 || fit.isEmpty ? null : goLeft == 2 ? fit.first : fit.last);
+      moment = Moment(title, _shotNow());
       return null;
     }
     final serving = server == Side.me, won = _rng.nextDouble() < _chance(), r = _rng.nextDouble();
@@ -384,6 +420,7 @@ class TennisMatch {
       momentum = (p.won ? 1.0 : -1.0) * (p.went ? 1.6 : 1) + (p.won && trait == Trait.home ? .4 : 0);
       if (p.went) {
         goLeft--;
+        _spent = moment?.shot;
         tire(Side.me, 3);
       }
       moment = null;

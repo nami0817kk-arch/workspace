@@ -16,11 +16,11 @@ enum Talent {
 /// コーチ。年の始めに1人選ぶ。[salary] は1回ごと。
 enum Coach {
   alone(Say('一人で回る', 'Go it alone'), Say('給料はかからない。自分の目だけが頼り', 'No salary. You trust your own eyes'), 0, []),
-  mira(Say('ミラ・オルソン', 'Mira Olsonne'), Say('相手の癖を見抜くのが早い。返球とメンタルに強い', 'Reads rivals fast. Strong on returns and nerves'), 350,
+  mira(Say('ミラ・オルソン', 'Mira Olsonne'), Say('相手の癖を見抜くのが早く、試合前のうわさも外さない。返球とメンタルに強い', 'Reads rivals fast, and the scouting is rarely wrong. Strong on returns and nerves'), 350,
       [Ability.returning, Ability.mental]),
-  dante(Say('ダンテ・リーヴォ', 'Dante Rievo'), Say('課題を早く直す。足腰を鍛える', 'Fixes flaws quickly. Builds legs and lungs'), 300,
+  dante(Say('ダンテ・リーヴォ', 'Dante Rievo'), Say('課題を早く直す。相手の体力を見抜く。足腰を鍛える', 'Fixes flaws quickly and spots tired legs. Builds legs and lungs'), 300,
       [Ability.footwork, Ability.stamina]),
-  yuna(Say('ユナ・セリグ', 'Yuna Selig'), Say('才能を見抜くのが早い。サーブとフォアを伸ばす', 'Spots talent early. Sharpens serve and forehand'), 400,
+  yuna(Say('ユナ・セリグ', 'Yuna Selig'), Say('才能を見抜くのが早い。相手に合う手をすすめる。サーブとフォアを伸ばす', 'Spots talent early and suggests a game plan. Sharpens serve and forehand'), 400,
       [Ability.serve, Ability.forehand]),
 
   /// 前の主人公。コーチの道を選んだ人生の次だけ。教えるのが得意な能力は、その人しだい（[Season.focusOf]）。

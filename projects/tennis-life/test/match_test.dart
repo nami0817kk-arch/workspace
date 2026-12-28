@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/match.dart';
+import 'package:tennis_life/game/people.dart';
 import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/game/tour.dart';
 import 'package:tennis_life/l10n.dart';
@@ -82,6 +83,32 @@ void main() {
     expect(above, inInclusiveRange(.3, .52), reason: '格上には、読めても半分は負ける');
     expect(hard, greaterThan(.02));
     expect(rates(-8).$3, lessThan(.9), reason: '格下でも、替えなければ落とすことがある');
+  });
+
+  test('うわさの当たりやすさはコーチで違い、一人だと相手のふだんの手も分からない', () {
+    double miss(Coach? c) => [for (var i = 0; i < 2000; i++) TennisMatch(heroes.first, opponents.first, random: Random(i), coach: c)].where((m) => m.rumor != m.opponent.weak).length / 2000;
+    expect(miss(Coach.mira), lessThan(miss(Coach.dante) - .1));
+    expect(miss(Coach.dante), lessThan(miss(Coach.alone) - .1));
+    expect(TennisMatch(heroes.first, opponents.first, coach: Coach.alone).tip, isNull);
+    expect(TennisMatch(heroes.first, opponents.first, coach: Coach.yuna).tip, opponents.first.usual);
+  });
+
+  test('決め技は、組み立てに合うものが先に出て、同じものは続けない', () {
+    for (var i = 0; i < 60; i++) {
+      final m = TennisMatch(heroes.first, opponents.first, random: Random(i), signatures: [Shot.runningWinner, Shot.fingertip, Shot.twentyBalls]);
+      final used = <Shot>[];
+      while (m.winner == null) {
+        if (m.bench) m.sit(const Tactic(scheme: Scheme.net));
+        if (m.drawPoint() case final p?) {
+          m.settle(p);
+        } else if (m.moment case final k?) {
+          if (k.shot case final s?) used.add(s);
+          m.settle(m.drawKey(go: k.shot != null));
+        }
+      }
+      expect(used.firstOrNull, anyOf(isNull, Shot.fingertip));
+      expect(used.toSet().length, used.length);
+    }
   });
 
   test('相手の組み立ては6点見るまで分からず、同じ側をねらい続けると待たれる', () {

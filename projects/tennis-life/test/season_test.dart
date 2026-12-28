@@ -3,7 +3,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/game/tactic.dart';
 
 import 'readers.dart';
@@ -267,6 +269,35 @@ void main() {
 
     expect(learn(Coach.dante), {Skill.forehandBold, Skill.forehandBold2});
     expect(learn(Coach.mira), {Skill.forehandClever, Skill.forehandClever2});
+  });
+
+  test('組み立ては2つから始まり、練習で覚えて得意になる。覚えていない手は試合で使えない', () {
+    final s = Season.child(const Me(), heroes.first, random: Random(1))..talk = null;
+    expect([for (final x in Scheme.values) if (s.knows(x)) x], Scheme.first(heroes.first.style));
+    s.plan(Practice.running, null);
+    final m = TennisMatch(heroes.first, Season(heroes.first).roster.rival(0).on(Surface.hard, const Say('', ''), 0), open: Scheme.first(Style.power));
+    expect(() => m.sit(const Tactic(scheme: Scheme.grind)), throwsStateError);
+    m.sit(const Tactic(scheme: Scheme.counter));
+
+    final pro = Season(heroes.first, random: Random(1));
+    expect(Scheme.values.every(pro.knows), isTrue);
+    pro.craft[Scheme.net] = 0;
+    var learned = 0, mastered = 0;
+    for (var i = 0; i < 40 && !pro.polished(Scheme.net); i++) {
+      while (pro.talk != null) {
+        pro.reply(pro.talk!.replies.first);
+      }
+      if (pro.finished) break;
+      if (pro.story != null || pro.needsCare || pro.out > 0 || pro.seeking) break;
+      pro.fatigue = 0;
+      pro.plan(Practice.net, null, effort: Effort.hard);
+      if (pro.lesson?.scheme == Scheme.net) pro.lesson!.mastered ? mastered++ : learned++;
+    }
+    expect(learned, 1);
+    expect(mastered, lessThanOrEqualTo(1));
+    final old = pro.toJson()..remove('craft');
+    expect(Scheme.values.every(Season.fromJson(old).knows), isTrue, reason: '前の保存では、全部使えるまま');
+    expect(Season.fromJson(pro.toJson()).craft, pro.craft);
   });
 
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
