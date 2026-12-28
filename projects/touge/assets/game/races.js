@@ -5,19 +5,19 @@
   const FOES = a => ['北稜', '港南', '霧ヶ峰', '鳴瀬川', '東岬', '石花', '大根田', '桂木', '日吉原', '南天', '沢渡'].map((n, i) => [n, a[i]]);
   const RACES = {
     rec: { name: '春の記録会', km: 24, goal: 6, dif: 0, fame: 2, fit: { flat: .5, sprint: .5 }, env: ['clear'], foes: FOES([66, 62, 57, 54, 52, 49, 47, 44, 41, 38, 35]), prof: [.1, .14, .1, .12, .2, .16, .1, .12, .14, .1], text: '川沿いの、平らな小さな大会', course: '平地とスプリント' },
-    pref: { name: '県予選　夏の全国をかけて', big: 1, keep: 1, km: 72, goal: 4, dif: 10, fame: 8, fit: { climb: .7, stam: .3 }, env: ['clear', 'clear', 'rain'], at: { own: '北の峠道', sprint: '港の周回路', flat: '川ぞいの街道', tech: '谷の旧道' }, foes: FOES([79, 75, 72, 70, 67, 63, 59, 55, 51, 46, 41]), prof: [.1, .12, .1, .16, .3, .48, .4, .2, .16, .2, .18, .3, .5, .72, 1], text: '最後の長い登りで決まる', course: '登りと粘り' },
-    nat: { name: '夏の全国', big: 1, km: 98, goal: 16, dif: 6.5, ease: { sprint: 2.5, flat: 2.5, tech: 1 }, /* 道の型でならす難しさ */ fame: 12, fit: { climb: .7, stam: .3 }, env: ['clear', 'high', 'sunset'], at: { own: '三つの峠', sprint: '城下町の大通り', flat: '海ぞいの長い道', tech: '火山のふもと' }, prof: [.1, .2, .36, .3, .18, .3, .5, .6, .42, .3, .4, .55, .7, .85, 1], text: '山が続く。全国から24校', course: '登りと粘り',
+    pref: { name: '県予選　夏の全国をかけて', big: 1, keep: 1, km: 72, goal: 4, dif: 11.5, fame: 8, fit: { climb: .7, stam: .3 }, env: ['clear', 'clear', 'rain'], at: { own: '北の峠道', sprint: '港の周回路', flat: '川ぞいの街道', tech: '谷の旧道' }, foes: FOES([79, 75, 72, 70, 67, 63, 59, 55, 51, 46, 41]), prof: [.1, .12, .1, .16, .3, .48, .4, .2, .16, .2, .18, .3, .5, .72, 1], text: '最後の長い登りで決まる', course: '登りとスタミナ' },
+    nat: { name: '夏の全国', big: 1, km: 98, goal: 16, dif: 6.5, ease: { sprint: 2.5, flat: 2.5, tech: 1 }, /* 道の型でならす難しさ */ fame: 12, fit: { climb: .7, stam: .3 }, env: ['clear', 'high', 'sunset'], at: { own: '三つの峠', sprint: '城下町の大通り', flat: '海ぞいの長い道', tech: '火山のふもと' }, prof: [.1, .2, .36, .3, .18, .3, .5, .6, .42, .3, .4, .55, .7, .85, 1], text: '山が続く。全国から24校', course: '登りとスタミナ',
       foes: ['白嶺', '浜名原', '讃岐路', '大雪', '八雲台', '伊那谷', '北稜', '港南', '日向灘', '湖東', '磐梯', '赤城山', '丹沢', '越前浜', '安芸灘', '筑後川', '最上川', '陸奥湾', '房総台', '木曽路', '熊野', '土佐浜', '佐渡島'].map((n, i) => [n, 86 - i * 1.7]) },
     last: { name: '夏の町内ロード', km: 40, goal: 3, dif: 0, fame: 1, fit: { flat: .5, climb: .5 }, env: ['clear'], foes: FOES([62, 60, 57, 53, 50, 48, 46, 43, 41, 38, 35]), prof: [.1, .2, .35, .5, .35, .2, .3, .45, .3, .15], text: '小さな大会。3年生の、最後のレース', course: '平地と登り' },
-    rookie: { name: '秋の新人戦', big: 1, keep: 1, young: 1, km: 60, goal: 4, dif: 5, fame: 6, fit: { climb: .5, sprint: .5 }, env: ['clear', 'fog', 'sunset'], at: { own: '丘の道', sprint: '駅前の通り', flat: '田んぼの一本道', tech: 'みかん山' }, foes: FOES([81, 78, 76, 74, 72, 68, 62, 57, 51, 46, 42]), prof: [.1, .2, .4, .3, .2, .42, .6, .44, .3, .25, .4, .62, .7, .74, .8], text: '丘をいくつも越える。1・2年生だけ', course: '登りとスプリント' },
+    rookie: { name: '秋の新人戦', big: 1, keep: 1, young: 1, km: 60, goal: 4, dif: 8, fame: 6, fit: { climb: .5, sprint: .5 }, env: ['clear', 'fog', 'sunset'], at: { own: '丘の道', sprint: '駅前の通り', flat: '田んぼの一本道', tech: 'みかん山' }, foes: FOES([81, 78, 76, 74, 72, 68, 62, 57, 51, 46, 42]), prof: [.1, .2, .4, .3, .2, .42, .6, .44, .3, .25, .4, .62, .7, .74, .8], text: '丘をいくつも越える。1・2年生だけ', course: '登りとスプリント' },
     winter: { name: '冬の周回レース', km: 30, goal: 5, dif: 0, fame: 2, fit: { sprint: .6, tech: .4 }, env: ['clear'], foes: FOES([70, 67, 63, 60, 58, 56, 53, 50, 47, 44, 40]), prof: [.1, .1, .16, .1, .1, .16, .1, .1, .16, .1], text: '町なかの曲がり角と、短い直線', course: 'スプリントと下り' },
-    spring: { name: '春の県選手権', big: 1, keep: 1, km: 80, goal: 4, dif: 8, fame: 8, fit: { climb: .6, stam: .2, sprint: .2 }, env: ['clear', 'rain', 'fog'], at: { own: '天狗峠', sprint: '飛行場の横', flat: '湖のまわり', tech: '石切り場の道' }, foes: FOES([85, 82, 80, 78, 76, 72, 66, 61, 55, 50, 45]), prof: [.1, .16, .3, .22, .16, .3, .45, .36, .2, .26, .4, .5, .66, .82, 1], text: '1年の締めくくり。最後は長い登り', course: '登りと粘り' },
+    spring: { name: '春の県選手権', big: 1, keep: 1, km: 80, goal: 4, dif: 10, fame: 8, fit: { climb: .6, stam: .2, sprint: .2 }, env: ['clear', 'rain', 'fog'], at: { own: '天狗峠', sprint: '飛行場の横', flat: '湖のまわり', tech: '石切り場の道' }, foes: FOES([85, 82, 80, 78, 76, 72, 66, 61, 55, 50, 45]), prof: [.1, .16, .3, .22, .16, .3, .45, .36, .2, .26, .4, .5, .66, .82, 1], text: '1年の締めくくり。最後は長い登り', course: '登りとスタミナ' },
   };
   /* 2年目から、部の大会のコースは年ごとに替わる。own=1年目と同じ道（上の表のまま） end=残り5kmで要る力 like=出やすい場面 */
   const WAY = {
     own: { tag: '登り', end: 'climb' },
     sprint: { tag: '直線', end: 'sprint', like: ['sprint', 'flat'], fit: { sprint: .7, flat: .3 }, prof: [.1, .14, .1, .2, .28, .16, .1, .14, .22, .14, .1, .12, .1, .1], text: '平らな道。最後は、500メートルの直線', course: 'スプリントと平地' },
-    flat: { tag: '風', end: 'flat', like: ['flat', 'stam'], fit: { flat: .7, stam: .3 }, prof: [.1, .1, .12, .1, .16, .2, .14, .1, .1, .12, .1, .14, .16, .14], text: 'さえぎる物のない道。最後まで、向かい風', course: '平地と粘り' },
+    flat: { tag: '風', end: 'flat', like: ['flat', 'stam'], fit: { flat: .7, stam: .3 }, prof: [.1, .1, .12, .1, .16, .2, .14, .1, .1, .12, .1, .14, .16, .14], text: 'さえぎる物のない道。最後まで、向かい風', course: '平地とスタミナ' },
     tech: { tag: '下り', end: 'climb', like: ['tech', 'climb'], fit: { climb: .5, tech: .5 }, prof: [.1, .4, .62, .3, .12, .44, .7, .36, .14, .4, .6, .3, .2, .5, .72], text: '登っては下りる。曲がり角ばかりの道', course: '登りと下り' },
   };
   /* 相手のエース。県も全国も、1人が2年続ける（1年の秋→3年の夏）。win=相手が前 lose=うちが前 bye=[相手が勝ちこした うちが勝ちこした] look=3Dの見た目 */
@@ -44,15 +44,15 @@
     { ti: '早い逃げ', at: [0], ab: 'stam', say: ['まだ序盤なのに、前が速い。どの学校も、顔を見合わせている。'] },
     { ti: '濡れた市街地', at: [0, 1], env: 'rain', ab: 'tech', say: ['雨の町なかに入った。白線も、マンホールのふたも、氷のように光る。'] },
     { ti: '1つ目の峠', at: [1], ab: 'climb', say: ['1つ目の峠。勾配が増えて、集団から話し声が消えた。'] },
-    { ti: '砂の浮いた下り', at: [1, 2], ab: 'tech', say: ['曲がりくねった下り。森下から連絡が入った。「3つ目の角、砂が出てます！」'] },
+    { ti: '砂の浮いた下り', rough: 1, at: [1, 2], ab: 'tech', say: ['曲がりくねった下り。森下から連絡が入った。「3つ目の角、砂が出てます！」'] },
     { ti: '水が足りない', at: [1, 2], ab: 'flat', say: ['気温が上がってきた。{E}のボトルが、もう空だ。補給の車は、ずっと後ろにいる。'] },
     { ti: 'にらみ合い', at: [2], ab: 'sprint', say: ['急に、まわりの速さが落ちた。強い学校どうしが、相手の顔を見て動かない。'] },
     { ti: '向かい風の直線', wind: 1, at: [2], ab: 'flat', say: ['田んぼの中を、まっすぐな道がのびている。前から、強い風がぶつかってきた。'] },
-    { ti: '石だたみの坂', at: [0], ab: 'climb', say: ['スタートしてすぐ、石だたみの坂。短いが、車輪がはねて前に進まない。'] },
-    { ti: '細くなる道', at: [0, 1], ab: 'sprint', say: ['森下「この先、道が半分の幅になります！」。どの学校も、先に入ろうと速くなった。'] },
+    { ti: '石だたみの坂', rough: 1, at: [0], ab: 'climb', say: ['スタートしてすぐ、石だたみの坂。短いが、車輪がはねて前に進まない。'] },
+    { ti: '細くなる道', rough: 1, at: [0, 1], ab: 'sprint', say: ['森下「この先、道が半分の幅になります！」。どの学校も、先に入ろうと速くなった。'] },
     { ti: '海ぞいの長い道', at: [0, 1], ab: 'flat', say: ['海ぞいの、まっすぐな道。だれも曲がらない。だれも、休めない。'] },
     { ti: 'つづら折りの下り', at: [0, 1], ab: 'tech', say: ['曲がり角が、7つ続く下り。前の学校が、1つ目で大きくふくらんだ。'] },
-    { ti: 'パンクの音', at: [1, 2], ab: 'stam', say: ['後ろで、パンという音。{E}の車輪だ。取りかえる間に、集団が遠くなった。'] },
+    { ti: 'パンクの音', rough: 1, at: [1, 2], ab: 'stam', say: ['後ろで、パンという音。{E}の車輪だ。取りかえる間に、集団が遠くなった。'] },
     { ti: '2つ目の峠', at: [2], ab: 'climb', say: ['2つ目の峠。1つ目より短い。でも、脚は1つ目より重い。'] },
     { ti: '終わらない一本道', at: [2], ab: 'stam', say: ['田んぼの中の一本道が、地平線まで続いている。話し声が、とっくに消えていた。'] },
     { ti: '最後の直線の手前', at: [3], end: 'sprint', ab: 'sprint', say: ['ゴールの町に入った。角を2つ曲がれば、最後の直線。前の場所を、全員がほしがっている。'] },
@@ -66,8 +66,8 @@
   const HUE = { 北稜: '紫', 港南: '水色', 霧ヶ峰: '赤', 東岬: '紺', 白嶺: '水色', 浜名原: 'オレンジ', 讃岐路: '黄色', 大雪: '白' };
   /* 主役の6校。県は FOES、全国は nat の、はじめの6つ。性格 style ごとの、狙いの出し方は race.js の WANT と HUNT */
   const SCHOOL = { 北稜: 'climb', 港南: 'sit', 霧ヶ峰: 'grind', 鳴瀬川: 'down', 東岬: 'away', 石花: 'tail', 大雪: 'climb', 讃岐路: 'sit', 白嶺: 'grind', 八雲台: 'down', 浜名原: 'away', 伊那谷: 'tail' };
-  const STYLE = { climb: { n: '登りで仕掛ける', climb: 15, flat: -2, sprint: -10, stam: 3, tech: -11, read: 0 }, sit: { n: '直線まで待つ', climb: -10, flat: 4, sprint: 19, stam: -4, tech: -2, read: 4 }, grind: { n: '速く引いて削る', climb: 5, flat: 10, sprint: -15, stam: 9, tech: -11, read: -4 },
-    away: { n: '早くから逃げる', climb: -8, flat: 10, sprint: -5, stam: 4, tech: 0, read: 3 }, down: { n: '下りで差をつける', climb: -2, flat: -9, sprint: -4, stam: -4, tech: 16, read: 0 }, tail: { n: '強い学校の後ろ', climb: 2, flat: 0, sprint: 5, stam: 0, tech: -2, read: 6 } };
+  const STYLE = { climb: { n: '登りで仕掛ける', climb: 15, flat: -2, sprint: -10, stam: 3, rec: 0, tech: -11, read: 0 }, sit: { n: '直線まで待つ', climb: -10, flat: 4, sprint: 19, stam: -4, rec: 3, tech: -2, read: 4 }, grind: { n: '速く引いて削る', climb: 5, flat: 10, sprint: -15, stam: 9, rec: 3, tech: -11, read: -4 },
+    away: { n: '早くから逃げる', climb: -8, flat: 10, sprint: -5, stam: 4, rec: 2, tech: 0, read: 3 }, down: { n: '下りで差をつける', climb: -2, flat: -9, sprint: -4, stam: -4, rec: 0, tech: 16, read: 0 }, tail: { n: '強い学校の後ろ', climb: 2, flat: 0, sprint: 5, stam: 0, rec: 4, tech: -2, read: 6 } };
   /* 宿題の2つ目。上から順に、できていなかったもの1つ。o=大会の結果 h=宿題 */
   const TASK = {
     four: { t: () => '4人以上で、最後の5kmに入る', ok: o => o.end.n > 3, now: o => o.end.n + '人だった' },
