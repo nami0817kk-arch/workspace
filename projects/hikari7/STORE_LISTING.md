@@ -68,6 +68,9 @@
 【デビュー、そして10年後まで】
 最後に選んだメンバーで、グループ名（自分で付けることもできます）・色・デビュー曲・リーダーを決め、デビュー後の4週間の活動まで見届けます。評価は、曲の反響・グループのまとまり・ファンの広がり・視聴率で決まります。最後には、グループの10年をたどるエンドロール。相性の合わないメンバーがいれば、卒業という別れが来ることも。評価が低ければ、早すぎる解散が待っています。
 
+【推しの練習生を、自分で作る】
+名前も顔も性格も、歌やダンスの力も、自分で決めた練習生が必ず応募してきます（「推しの練習生チケット」を使います。購入は任意で、買わなくても最後まで遊べます）。
+
 ・男性グループ・女性グループをシーズンの始めに選べます
 ・難しさは「やさしい」「ふつう」「きびしい」、そして隠された「伝説」
 ・日替わりの「今日のオーディション」で、同じ顔ぶれに挑戦
@@ -86,6 +89,21 @@
 ## 宣伝文（170字まで・審査なしで差し替えられる）
 
 視聴者投票ではなく、あなたが選ぶ。40人の練習生から、デビューするメンバーを一人ずつ見極めるオーディション番組プロデューサーゲーム。
+
+## 1.1.0 の新機能
+
+「推しの練習生」を作れるようになりました。
+・名前、顔、担当、性格、特性、5つの力、伸びしろを自分で決めた練習生が、必ず応募してきます
+・見本から直して作ることもできます
+・作るのは無料。応募させるときに「推しの練習生チケット」を1枚使います（1シーズンに1人まで）
+・途中でやめたシーズンや、書類審査で選ばなかったシーズンでは、チケットは減りません
+
+## 1.1.0 の審査メモ（英語）
+
+New in 1.1.0: a consumable in-app purchase, "Oshi Trainee Ticket" (hikari7_oshi_ticket_1 and hikari7_oshi_ticket_3).
+Where to find it: Title screen, tap the new season button (新しいシーズン), then "推しの練習生を作る" (Create your own trainee). Designing a trainee is free. Tap "チケットを買う" (Buy tickets) near the bottom of that screen to see both products.
+What it does: one ticket lets one trainee, exactly as designed by the player, apply in one season. There is no randomness in what is purchased. The ticket is used up when that trainee is selected and the season reaches the final results. Otherwise it can be used again in the next season.
+Purchases are optional and the whole game can be played without them. No sign-in is required.
 
 ## カテゴリ
 
