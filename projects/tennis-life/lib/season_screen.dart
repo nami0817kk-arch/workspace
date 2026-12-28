@@ -1774,8 +1774,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
           Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
         const SizedBox(height: 6),
         HabitLine(foe.habits, s.knownHabits),
+        if (s.notes[foe.id] case final n?)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(noteText(foe, n), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.45))),
         const SizedBox(height: 14),
-        NextButton(tr('試合をする', 'Play the match'), () => _openMatch(s)),
+        NextButton(s.live != null && s.live!.$2.isNotEmpty ? tr('試合のつづきから', 'Resume the match') : tr('試合をする', 'Play the match'), () => _openMatch(s)),
         SideButton(tr('この試合は結果だけ見る', 'Just show the result'), () => _do(s.skip), color: Colors.white),
       ],
     );
@@ -1796,7 +1798,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       ];
 
   void _openMatch(Season s) {
-    final m = s.newMatch(), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
+    final m = s.newMatch()..onMove = () => widget.save(s), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
     // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
     final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
     final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));

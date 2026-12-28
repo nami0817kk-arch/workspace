@@ -78,6 +78,8 @@ class TennisMatch {
     this.coach,
     List<Scheme>? open,
     this.polished = const {},
+    this.note,
+    this.studied,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -85,11 +87,14 @@ class TennisMatch {
         _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
     if (trait == Trait.home) momentum = 1;
-    foePlan = _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values);
+    foePlan = switch (studied) {
+      final s? when _rng.nextDouble() < .8 => _any(s.beaters),
+      _ => _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values),
+    };
     foeStand = opponent.habits.contains(Habit.standsBack) ? 0 : _rng.nextInt(3);
     // うわさの外れやすさ。20回のうち
     final miss = switch (coach) { Coach.mira => 1, Coach.elder => 4, Coach.alone => 10, _ => 6 };
-    rumor = _rng.nextInt(20) < miss ? opponent.weak.other : opponent.weak;
+    rumor = _rng.nextInt(20) < miss && note == null ? opponent.weak.other : opponent.weak;
     my = Tactic(scheme: this.open.first);
   }
 
@@ -123,6 +128,40 @@ class TennisMatch {
   final List<Scheme> open;
   final Set<Scheme> polished;
 
+  /// 前に自分で戦ったときの記録。
+  final Note? note;
+
+  /// 相手が覚えて備えてきた、こちらの組み立て。
+  final Scheme? studied;
+
+  /// 決めたことの記録（[種類, それまでの点の数, 中身…]）。同じ種の乱数で [replay] すると、同じ試合になる。
+  List<List<int>> moves = [];
+
+  /// 決めるたびに呼ぶ。ここで保存する。
+  void Function()? onMove;
+
+  void _note(List<int> v) {
+    moves.add(v);
+    onMove?.call();
+  }
+
+  /// 途中まで進めた試合を、最後に決めた所まで戻す。合わない記録なら StateError。
+  void replay(List<List<int>> log) {
+    for (final v in log) {
+      while (_points < v[1]) {
+        final p = drawPoint();
+        if (p == null) throw StateError('記録と合わない');
+        settle(p);
+      }
+      if (v[0] == 0) {
+        sit(Tactic(scheme: Scheme.values[v[2]], aim: Target.values[v[3]], serve: v[4], ret: v[5]));
+      } else {
+        if (moment == null) drawPoint();
+        settle(drawKey(go: v[2] == 1));
+      }
+    }
+  }
+
   final Player hero;
   final Opponent opponent;
   final Random _rng;
@@ -152,10 +191,10 @@ class TennisMatch {
   late int foeStand;
 
   /// 相手がふだんする組み立て。一人で回っていると、誰も教えてくれない。
-  Scheme? get tip => coach == Coach.alone ? null : opponent.usual;
+  Scheme? get tip => studied != null || coach == Coach.alone && note == null ? null : opponent.usual;
 
-  /// 相手のふだんの組み立てに勝てて、いちばん自分に合う手。まだ覚えていなければ null。
-  Scheme? get advice => open.where((s) => s.beats.contains(opponent.usual)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
+  /// 相手が始めに出しそうな手の全部に勝てて、いちばん自分に合う手。まだ覚えていなければ null。
+  Scheme? get advice => open.where((s) => (studied?.beaters ?? [opponent.usual]).every(s.beats.contains)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
 
   /// 前の1点で使った決め技。
   Shot? _spent;
@@ -172,6 +211,15 @@ class TennisMatch {
 
   /// 手ごとの、打った数と取った点。
   final Map<Object, (int, int)> count = {};
+
+  /// この試合で半分より多く使った組み立て。
+  Scheme? get main => Scheme.values.where((s) => (count[s]?.$1 ?? 0) * 2 > _points).firstOrNull;
+
+  /// 手帳に残すこと。よく使った中で、いちばん点を取れた組み立て。
+  Note? get lesson {
+    final tried = [for (final s in Scheme.values) if (count[s] case (final n, final w) when n >= 8) (s, n, w)];
+    return tried.isEmpty ? null : tried.reduce((a, b) => b.$3 / b.$2 > a.$3 / a.$2 ? b : a);
+  }
 
   /// 組み立ての読みで取った点と、外して失った点。
   int readWon = 0, readLost = 0;
@@ -327,6 +375,7 @@ class TennisMatch {
     my = t;
     bench = false;
     if (moment case final k?) moment = Moment(k.title, _shotNow());
+    _note([0, _points, t.scheme.index, t.aim.index, t.serve, t.ret]);
   }
 
   /// 次の1点を決める。スコアは [settle] まで動かない。ベンチか大事な1点で止まっていれば null。
@@ -350,6 +399,7 @@ class TennisMatch {
   Point drawKey({required bool go}) {
     final m = moment;
     if (m == null || go && m.shot == null) throw StateError('大事な1点ではない');
+    _note([1, _points, go ? 1 : 0]);
     final won = _rng.nextDouble() < _chance(go: go), serving = server == Side.me;
     final cause = go ? (Why.go, 0.0, null) : _cause(won);
     return Point(server, advantage, won, cause.$1, _textOf(cause, won),
@@ -374,8 +424,17 @@ class TennisMatch {
     return best;
   }
 
-  Say _textOf((Why, double, Object?) c, bool won) => reasonOf(c.$1, won,
-      serving: server == Side.me, my: my, foe: foePlan, habit: c.$1 == Why.habit ? c.$3! as Habit : null, skill: c.$1 == Why.skill ? c.$3! as Skill : null, turn: _points);
+  /// 直前までの4点と同じ言い方は、なるべく避ける。
+  final List<String> _said = [];
+  Say _textOf((Why, double, Object?) c, bool won) {
+    Say at(int turn) => reasonOf(c.$1, won,
+        serving: server == Side.me, my: my, foe: foePlan, habit: c.$1 == Why.habit ? c.$3! as Habit : null, skill: c.$1 == Why.skill ? c.$3! as Skill : null, turn: turn);
+    final from = _rng.nextInt(12), all = [for (var i = 0; i < 4; i++) at(from + i)];
+    final text = all.reduce((a, b) => _said.lastIndexOf(b.ja) < _said.lastIndexOf(a.ja) ? b : a);
+    _said.add(text.ja);
+    if (_said.length > 4) _said.removeAt(0);
+    return text;
+  }
 
   /// 見せ終えた1点を得点に入れ、相手の動きの変化などを返す。
   List<Say> settle(Point p) {
@@ -461,8 +520,8 @@ class TennisMatch {
     moment = null;
     bench = false;
     // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
-    final own = skills.fold(0, (a, k) => a + k.step) * .0002 +
-        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .003, Style.allRound => .003 };
+    final own = skills.fold(0, (a, k) => a + k.step) * .00005 +
+        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .0045, Style.allRound => .0045 };
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
@@ -477,7 +536,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .021;
+  static const _par = .0208;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
@@ -536,11 +595,14 @@ class TennisMatch {
                     Say('サーブが決まり、危なげなく取った。', 'The serve clicks. An easy hold.'),
                     Say('先に攻めて、サービスゲームを守った。', 'You strike first and hold serve.'),
                     Say('相手のリターンが浅い。落ち着いて取った。', 'Their returns land short. You hold calmly.'),
+                    Say('ほとんど走らずに、取りきった。', 'You hold, and barely had to run.'),
+                    Say('大事な所で、1本目が入った。', 'The first serve lands when it matters. You hold.'),
                   ]
             : const [
                 Say('ブレーク。相手の足が止まった。', 'You break. Their legs stopped.'),
                 Say('ブレーク成功。客席がわいた。', 'You break serve and the crowd roars.'),
                 Say('深いリターンで押し込み、ブレーク。', 'Deep returns pin them back. You break.'),
+                Say('ブレーク。相手がラケットを見つめている。', 'You break. They stare at their racket.'),
               ]
         : held
             ? long
@@ -549,10 +611,13 @@ class TennisMatch {
                     Say('相手のサーブが速い。手が出なかった。', 'Their serve is too quick this time.'),
                     Say('相手がすんなり取った。', 'They hold with ease.'),
                     Say('打ち合いで先にミスが出た。', 'You blink first in the rallies.'),
+                    Say('追いかけたが、届かなかった。', 'You chase the game but never catch it.'),
+                    Say('ここは相手がうまかった。', 'Too good this time.'),
                   ]
             : const [
                 Say('ブレークされた。二本目のサーブを狙われた。', 'Broken. They jumped on your second serve.'),
                 Say('ミスが続き、サービスゲームを落とした。', 'Errors pile up and you drop serve.'),
+                Say('ブレークされた。切り替えるしかない。', 'Broken. Nothing to do but reset.'),
               ];
     return pool[_rng.nextInt(pool.length)];
   }

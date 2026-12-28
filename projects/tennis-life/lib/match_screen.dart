@@ -84,7 +84,7 @@ class _MatchScreenState extends State<MatchScreen> {
       'top': top,
       'ritual': ?widget.ritual,
     });
-    if (mounted) _bench();
+    if (mounted) _m.bench ? _bench() : _run();
   }
 
   @override
@@ -188,6 +188,16 @@ class _MatchScreenState extends State<MatchScreen> {
     _timer?.cancel();
     setState(_settle);
     _m.winner == null ? _bench() : _check();
+  }
+
+  /// 待たれている側の逆へ、ひと押しで替える。
+  void _flip() {
+    _turn++;
+    _timer?.cancel();
+    setState(_settle);
+    if (_m.winner != null || _m.bench || _m.moment != null) return _check();
+    _draft = _m.my.copy(aim: _m.my.aim.other);
+    _sit();
   }
 
   void _check() {
@@ -426,7 +436,10 @@ class _MatchScreenState extends State<MatchScreen> {
         Text(_tacticText(_m.my), style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
         const SizedBox(height: 4),
         Row(children: [
-          Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
+          if (_m.cover == _m.my.aim)
+            Expanded(child: SideButton(tr('${_m.my.aim.other.label}へ替える', 'Go to the ${'${_m.my.aim.other.label}'.toLowerCase()}'), _flip, color: _winColor))
+          else
+            Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
           Expanded(child: SideButton(tr('決めどころへ', 'Next decision'), _skip, color: sunColor)),
         ]),
       ];
@@ -516,16 +529,21 @@ class _Bench extends StatelessWidget {
   }
 
   List<String> _heard() => [
-        if (m.tip case final s?)
+        if (m.studied case final s?)
+          tr('あなたの「${s.label}」を覚えて、備えてきた。「${s.beaters[0].label}」か「${s.beaters[1].label}」で来そうだ', 'They have studied your ${s.label}. Expect ${s.beaters[0].label} or ${s.beaters[1].label}')
+        else if (m.tip case final s?)
           tr('ふだんは「${s.label}」で来る', 'Usually plays: ${s.label}')
         else
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
         if (m.known.contains(Habit.shallowBack))
           '${cureOf(Habit.shallowBack)}'
+        else if (m.note != null)
+          tr('${m.rumor.label}が弱い。前に戦って確かめた', 'The ${'${m.rumor.label}'.toLowerCase()} is weak. You have seen it yourself')
         else if (m.coach == Coach.mira)
           tr('${m.rumor.label}が弱い。まず間違いない', 'The ${'${m.rumor.label}'.toLowerCase()} is weak. Almost certain')
         else
           tr('${m.rumor.label}が弱いらしい。うわさは外れることもある', 'Word is the ${'${m.rumor.label}'.toLowerCase()} is weak. Rumors can be wrong'),
+        if (m.note case (final s, final n, final w)?) tr('前は「${s.label}」で$n本中$w点', 'Last time, ${s.label} won $w of $n'),
         '${const [Say('サーブはゆるい', 'A soft serve'), Say('サーブの速さはふつう', 'An average serve'), Say('サーブが速い', 'A fast serve')][m.opponent.pace]}',
         ...switch (m.coach) {
           Coach.mira => ['${_stand()}'],
@@ -716,6 +734,8 @@ Widget _summary(BuildContext context, TennisMatch m) {
       const SizedBox(height: 4),
       for (final t in [
         tr('弱かったのは${m.opponent.weak.label}${m.rumor == m.opponent.weak ? '' : '（うわさは外れ）'}', 'The weak side was the ${'${m.opponent.weak.label}'.toLowerCase()}${m.rumor == m.opponent.weak ? '' : ' (the rumor was wrong)'}'),
+        if (m.opponent.id == Roster.rivalId)
+          if (m.main case final s?) tr('ノアは、あなたの「${s.label}」を覚えた。次は備えてくる', 'Noa has learned your ${s.label} and will be ready for it next time'),
         tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),
       ])
         Text(t, style: const TextStyle(fontSize: 15, height: 1.5)),

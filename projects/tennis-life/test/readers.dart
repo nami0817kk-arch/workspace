@@ -10,6 +10,7 @@ Tactic best(TennisMatch m) {
   final wins = [for (final s in m.open) if (foe != null && s.beats.contains(foe)) s];
   // 強い手をまだ覚えていなければ、せめて弱くない手
   final even = [for (final s in m.open) if (foe != null && !foe.beats.contains(s)) s];
+  if (m.count.isEmpty && m.studied != null && m.advice != null) wins..clear()..add(m.advice!);
   final fit = wins.isNotEmpty ? wins : even.isNotEmpty ? even : [m.my.scheme];
   double rate(Target t) => ((m.count[t]?.$2 ?? 0) + 2 + (t == m.rumor ? .8 : 0)) / ((m.count[t]?.$1 ?? 0) + 4);
   return Tactic(
