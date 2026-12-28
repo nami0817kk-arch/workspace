@@ -48,12 +48,18 @@ void main() {
 
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
-    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl);
+    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3]);
     while (l.step != Step.end) {
       Future<void> now() => shot('${l.age}_${l.step.name}', LifeScreen(l));
       await now();
       if (l.step == Step.between) {
         l.leaveBetween();
+        while (l.step == Step.daily) {
+          await now();
+          l.answer(0);
+          if (l.asked == 2) await now();
+          l.leaveDaily();
+        }
         await now();
       }
       l.choose(l.year < 7 ? 0 : 1);
@@ -80,7 +86,7 @@ void main() {
     for (final y in route.skip(1)) {
       final k = Life.heirOf(l, given: '光', female: !girl)..year = y;
       await shot('heir_${k.age}_between', LifeScreen(k..step = Step.between));
-      await shot('heir_${k.age}_scene', LifeScreen(k..leaveBetween()));
+      await shot('heir_${k.age}_scene', LifeScreen(k..step = Step.scene));
       await shot('heir_${k.age}_home', LifeScreen(k..choose(2)));
     }
     Save.update(kid);

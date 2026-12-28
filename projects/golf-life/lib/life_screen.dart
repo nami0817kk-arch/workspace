@@ -36,7 +36,7 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
             // 間の場面は大会より前の話なので、歳と月を出さない
-            [if (life.step != Step.between) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
+            [if (life.step != Step.between && life.step != Step.daily) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
             walked: life.walked,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
@@ -48,9 +48,10 @@ class _LifeScreenState extends State<LifeScreen> {
                 child: SlideTransition(position: Tween(begin: const Offset(0, .025), end: Offset.zero).animate(CurvedAnimation(parent: t, curve: Curves.easeOut)), child: child),
               ),
               child: KeyedSubtree(
-                key: ValueKey((life.year, life.step)),
+                key: ValueKey((life.year, life.step, life.asked, life.told)),
                 child: switch (life.step) {
                   Step.between => _between(),
+                  Step.daily => _daily(),
                   Step.scene => _scene(),
                   Step.home => _home(),
                   Step.result => _result(),
@@ -112,6 +113,53 @@ class _LifeScreenState extends State<LifeScreen> {
     ]);
   }
 
+  /// 日々の出来事。どの力に効いたかは、選んだあとに見せる。
+  Widget _daily() {
+    final d = life.daily, told = life.told;
+    final head = [
+      Text('$dailyHeading　${dailyCount(life.asked + 1, life.asks.length)}', style: bold(14, turf)),
+      Text(d.title, style: title(28)),
+      const Rule(),
+    ];
+    final art = dailies[life.asks[life.asked]].$2;
+    if (told == null) {
+      return _page(art, [...head, Text(say(d.text, life))], [
+        for (final (i, c) in d.choices.indexed)
+          Panel(
+            onTap: () => _do(() => life.answer(i)),
+            child: Row(children: [
+              Expanded(child: Text(say(c.say, life), style: bold(16, navy))),
+              const Icon(Icons.chevron_right, color: turf),
+            ]),
+          ),
+      ]);
+    }
+    final c = d.choices[told];
+    return _page(art, [
+      ...head,
+      Text(say(c.after, life)),
+      const SizedBox(height: 14),
+      Text(easeUp(powerTexts[c.power.index].$1), style: bold(17, gold)),
+      const SizedBox(height: 8),
+      _eases(),
+    ], [
+      FilledButton(onPressed: () => _do(life.leaveDaily), child: const Text(continueLabel)),
+    ]);
+  }
+
+  /// 3つの力の伸びやすさと、いまの選手の型。
+  Widget _eases() => Panel(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('$easeHeading　${_style()}', style: small),
+          const SizedBox(height: 4),
+          Row(children: [
+            for (final p in Power.values) Expanded(child: Text('${powerTexts[p.index].$1} ${easeMarks[life.easeOf(p)]}', style: bold(17, life.easeOf(p) == 0 ? gold : ink))),
+          ]),
+        ]),
+      );
+
+  String _style() => styleTexts[life.style?.index ?? 3];
+
   Widget _scene() {
     final s = life.scene;
     return _page(life.now.art, [
@@ -139,7 +187,10 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _powers() => Panel(
         padding: const EdgeInsets.fromLTRB(12, 9, 12, 11),
-        child: Row(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text([_style(), if (life.trait case final t?) traitLine(t.name)].join('　'), style: bold(14, turf)),
+        const SizedBox(height: 6),
+        Row(children: [
         for (final p in Power.values) ...[
           if (p.index > 0) const SizedBox(width: 14),
           Expanded(
@@ -156,6 +207,7 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
         ],
         ]),
+        ]),
       );
 
   /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
@@ -164,7 +216,7 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.of(life, life.grew!).isNotEmpty ? .1 : .24, [
+    return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.of(life, life.grew!).isNotEmpty ? .1 : .17, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       const Rule(),
@@ -179,6 +231,7 @@ class _LifeScreenState extends State<LifeScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('$foeHeading　${life.foeName}', style: bold(17)),
             Text(duelLabel(won, lost), style: small),
+            if (life.heat > 1) Text(foeHot, style: bold(13, clay)),
           ]),
         ),
       ]),
@@ -318,6 +371,7 @@ class _LifeScreenState extends State<LifeScreen> {
         if (q != p && life.ups[q.index] > 0) Padding(padding: const EdgeInsets.only(bottom: 6), child: GrewLine(life, q)),
       for (final q in Power.values)
         for (final c in Learned.of(life, q)) Learned(q, c),
+      const Text(growEase, style: small),
       const SizedBox(height: 10),
       Text(full ? growRest : growText, style: small),
       for (final q in Power.values)

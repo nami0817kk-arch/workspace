@@ -40,10 +40,15 @@ void main() {
     }
     expect(foeArts.length, foeNames.length);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
-    for (final s in [...scenes.values, ...heirScenes.values]) {
+    expect(traitTexts.keys, [for (final t in traits) t.id]);
+    for (final stage in [0, 1, 2]) {
+      // 1つの人生で要る数より多い
+      expect(dailies.where((d) => d.$1 == stage).length, greaterThanOrEqualTo(3 * route.skip(1).where((y) => stageOf(y) == stage).length));
+    }
+    for (final s in [...scenes.values, ...heirScenes.values, for (final d in dailies) d.$3]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
-    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2};
+    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2, for (final d in dailies) d.$2};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
@@ -60,6 +65,10 @@ void main() {
       while (l.step != Step.end) {
         see(l);
         if (l.step == Step.between) l.leaveBetween();
+        while (l.step == Step.daily) {
+          l.answer(said);
+          l.leaveDaily();
+        }
         l.choose(said);
         see(l);
         l.hole({'card': [[3, 4], [4, 4], [won ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});

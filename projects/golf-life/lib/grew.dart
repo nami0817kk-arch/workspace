@@ -22,7 +22,7 @@ class GrewLine extends StatelessWidget {
         ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('${powerTexts[power.index].$1}　', style: bold(17)),
+        Text('${powerTexts[power.index].$1} ${easeMarks[life.easeOf(power)]}　', style: bold(17)),
         ...at(was, ink),
         const Icon(Icons.arrow_right_alt, color: gold),
         ...at(n, gold),
@@ -144,7 +144,7 @@ class _Painter extends CustomPainter {
     const x0 = 26.0;
     if (power == Power.pow) {
       // 落ちる所だけを大きく映す。球は左の外から来る
-      double at(num yards) => 40 + (s.width - 80) * (yards - was + 14) / (now - was + 18);
+      double at(num yards) => 40 + (s.width - 80) * ((yards - was) / max(1, now - was) + 1.5) / 3.5;
       final u = Curves.easeOut.transform(t);
       mark(at(was), old, '$was');
       if (t == 1) mark(at(now), gold, '$now');
@@ -152,7 +152,7 @@ class _Painter extends CustomPainter {
       return;
     }
     // 落ちて弾み、旗の方へ戻る
-    final drop = s.width * .8, was0 = drop - 14.0 * (n - by), end = drop - 14.0 * n, u = min(1.0, t / .6), v = Curves.easeOut.transform(max(0, (t - .6) / .4));
+    final drop = s.width * .8, was0 = drop - 14.0 * (n - by) / Life.unit, end = drop - 14.0 * n / Life.unit, u = min(1.0, t / .6), v = Curves.easeOut.transform(max(0, (t - .6) / .4));
     mark(was0, old);
     if (t == 1) mark(end, gold);
     ball(u < 1 ? Offset(x0 + (drop - x0) * u, ground - 7 - 4 * 88 * u * (1 - u)) : Offset(drop + (end - drop) * v, ground - 7));
