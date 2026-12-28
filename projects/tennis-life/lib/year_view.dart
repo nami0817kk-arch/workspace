@@ -24,6 +24,7 @@ void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain =
   elderName = elder?.name ?? const Say('', '');
   grandma = elder?.kin == Kin.child && elder!.me.woman;
   kidLook = age < 15 && !cover;
+  final colors = kitLook = kit ?? kitOf(Shirt.white, Frame.red);
   townClub = me.nation != Nation.japan;
   final peers = .84 + .16 * ((age - 12) / 5).clamp(0, 1);
   Stage.instance.me({
@@ -31,7 +32,7 @@ void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain =
     'side': me.lefty ? -1 : 1,
     'size': me.heightAt(age) / (me.woman ? 170 : 180),
     'age': age.floor(),
-    'kit': kit ?? kitOf(Shirt.white, Frame.red),
+    'kit': colors,
     if (plain) 'plain': true,
     if (grandma) 'gran': true,
     if (elder case final e?) 'elder': e.me.woman,
