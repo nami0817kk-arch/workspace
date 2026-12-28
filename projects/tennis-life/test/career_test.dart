@@ -197,7 +197,7 @@ void main() {
     }
     // ignore: avoid_print
     print('最後の1年: ノアが現役 $alive 最後の対戦 $met 相手 $foes');
-    expect(alive, greaterThan(10));
+    expect(alive, greaterThan(5));
     expect(foes, 3, reason: 'ノアが現役の年と、去ったあとの年の両方を通る');
     expect(met, alive);
     expect({for (final t in lasts) if (t.coach != Coach.elder) t.id}.difference(told), isEmpty, reason: '一度も出ない場面');

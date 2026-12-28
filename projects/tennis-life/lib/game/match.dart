@@ -520,8 +520,8 @@ class TennisMatch {
     moment = null;
     bench = false;
     // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
-    final own = skills.fold(0, (a, k) => a + k.step) * .0002 +
-        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .0045, Style.allRound => .003 };
+    final own = skills.fold(0, (a, k) => a + k.step) * .00005 +
+        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .0045, Style.allRound => .0045 };
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
@@ -536,7 +536,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0197;
+  static const _par = .0208;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
