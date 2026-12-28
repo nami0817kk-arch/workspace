@@ -298,7 +298,16 @@ class _LifeScreenState extends State<LifeScreen> {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
     final learned = life.grew != null && Learned.of(life, life.grew!).isNotEmpty;
-    return _page(placeArts[life.course], height: life.ult != null || life.have.length > 3 || learned ? .1 : .17, [
+    // 背の低い iPhone では、クラブの札が相手と力の表を押し出すので、文と一緒に動かす
+    final short = MediaQuery.sizeOf(context).height < 740;
+    final clubs = [
+      if (life.have.length > 3 && life.ult == null) const Text(clubsHint, style: small),
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (var slot = 0; slot < 3; slot++) Expanded(child: _club(slot))]),
+      ),
+      if (life.ult case final u?) _ult(u),
+    ];
+    return _page(placeArts[life.course], height: short || life.ult != null || life.have.length > 3 || learned ? .1 : .17, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.course]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       if (life.year > 0) Text(cupLength(life.dayCount), style: bold(14, turf)),
@@ -324,12 +333,9 @@ class _LifeScreenState extends State<LifeScreen> {
       if (!learned) _powers(),
       const SizedBox(height: 4),
       if (life.grew != Power.pow && life.ult == null) Text(driveLabel(life.drive), style: small),
+      if (short) for (final c in clubs) Padding(padding: const EdgeInsets.only(top: 8), child: c),
     ], [
-      if (life.have.length > 3 && life.ult == null) const Text(clubsHint, style: small),
-      IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (var slot = 0; slot < 3; slot++) Expanded(child: _club(slot))]),
-      ),
-      if (life.ult case final u?) _ult(u),
+      if (!short) ...clubs,
       Row(spacing: 8, children: [
         TextButton(
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PracticeScreen(life))),
