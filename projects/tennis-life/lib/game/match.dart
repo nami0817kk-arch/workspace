@@ -158,7 +158,7 @@ class TennisMatch {
 
   /// 点を落とした所。課題はここから見つかる。
   final Map<Ability, int> _lostOn = {};
-  List<Ability> get lostOn => (_lostOn.keys.toList()..sort((a, b) => _lostOn[b]! - _lostOn[a]!)).take(3).toList();
+  List<Ability> get lostOn => (_lostOn.keys.toList()..sort((a, b) => _lostOn[b]! - _lostOn[a]!)).take(2).toList();
 
   int _momentsInSet = 0, _gamesSinceMoment = 1, _lostInRow = 0;
 
@@ -427,8 +427,9 @@ class TennisMatch {
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _par + hits * .0002).clamp(.15, .85) ? Side.me : Side.foe);
     }
-    for (var i = 0; i < 3; i++) {
-      final a = _any(Shot.values).mine;
+    final shots = [for (final s in Shot.values) if (!s.signature) s.mine];
+    for (var i = 0; i < 2; i++) {
+      final a = _any(shots);
       _lostOn[a] = (_lostOn[a] ?? 0) + 1;
     }
     for (final h in opponent.habits) {
