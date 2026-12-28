@@ -258,6 +258,16 @@ void main() {
         await tester.pump();
       }
 
+      // ひとことは契約の期限から始まり、押すと次へ進んで、最後に目標、その次は始めに戻る
+      final deal = find.textContaining(tr('契約：', 'Sponsor: '), findRichText: true), goal = find.textContaining(tr('目標：', 'Goal: '), findRichText: true);
+      expect(deal, findsOneWidget);
+      final pages = int.parse((tester.widget<Text>(find.textContaining(RegExp(r'^1/\d$'))).data!).split('/').last);
+      for (var i = 1; i < pages; i++) {
+        await press(find.text('$i/$pages'));
+      }
+      expect(goal, findsOneWidget);
+      await press(find.text('$pages/$pages'));
+      expect(deal, findsOneWidget);
       await press(find.text(tr('練習', 'Practice')));
       await press(chip('${Practice.prepare.label}'));
       await press(find.byType(NextButton));

@@ -33,14 +33,13 @@ bool painted(String who) => !kidLook && _faces.containsKey(_file(who));
 String _moodOf(String mood) => switch (mood) { 'shout' => 'joy', 'regret' => 'worry', 'smile' => 'warm', 'grit' => 'focus', _ => mood };
 
 /// 主人公が立つ場面の後ろ。景色だけを 3D で映し、人は絵で手前に立てる。
-/// [high] は、低い画面の本拠地で、顔を順位と札のあいだへ上げる。
-List<Widget> heroAt(Map<String, Object> scene, Widget still, {bool high = false}) => kidLook
+List<Widget> heroAt(Map<String, Object> scene, Widget still) => kidLook
     ? [Backdrop(scene, still: still)]
     : scene['pose'] == 'fist'
         ? [Push(art('fist', alignment: const Alignment(0, -.6)))]
         : [
             Backdrop({...scene, 'bare': true}, still: art('court')),
-            Figure.hero(down: scene['pose'] == 'tired' || scene['pose'] == 'slump', mood: '${scene['mood']}', high: high),
+            Figure.hero(down: scene['pose'] == 'tired' || scene['pose'] == 'slump', mood: '${scene['mood']}'),
           ];
 
 /// 全面の絵へ、ゆっくり寄っていく。
@@ -63,10 +62,10 @@ class Push extends StatelessWidget {
 
 /// 絵の人。息をして、まばたきをする。[near] で顔が近づく。
 class Figure extends StatefulWidget {
-  const Figure(this.who, {super.key, this.mood = 'warm', this.near = false}) : hero = false, down = false, high = false;
-  const Figure.hero({super.key, this.down = false, this.high = false, this.mood = 'focus'}) : who = 'home', hero = true, near = false;
+  const Figure(this.who, {super.key, this.mood = 'warm', this.near = false}) : hero = false, down = false;
+  const Figure.hero({super.key, this.down = false, this.mood = 'focus'}) : who = 'home', hero = true, near = false;
   final String who, mood;
-  final bool near, hero, down, high;
+  final bool near, hero, down;
 
   @override
   State<Figure> createState() => _FigureState();
@@ -98,9 +97,9 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
         // 主人公は腰から上が、話す人は胸から上が、字の上に来る
         final Rect at;
         if (widget.hero) {
-          final tall = h * (widget.high ? .86 : widget.down ? 1.0 : 1.12), wide = tall * 756 / 1344;
+          final tall = h * (widget.down ? 1.0 : 1.12), wide = tall * 756 / 1344;
           final head = switch (name) { 'home' => .315, 'w_home' => .2, _ => .09 };
-          at = Rect.fromLTWH((w - wide) / 2 + (widget.high ? w * .05 : 0), h * (widget.high ? .14 : .34) - tall * head, wide, tall);
+          at = Rect.fromLTWH((w - wide) / 2, h * .34 - tall * head, wide, tall);
         } else {
           final side = min(w * 1.36, h * .64);
           at = Rect.fromLTWH((w - side) / 2, h * .73 - side, side, side);
