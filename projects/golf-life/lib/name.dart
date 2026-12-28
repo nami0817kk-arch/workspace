@@ -21,11 +21,18 @@ class NameScreen extends StatefulWidget {
 class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
   bool _female = false;
+  late Trait _trait = _someTrait();
   late String? _club = widget.parent?.heirlooms.lastOrNull;
   late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
   late final _family = TextEditingController(text: widget.parent?.family ?? _families.first), _given = TextEditingController(text: _givens.first);
 
   List<String> _some(List<String> all) => ([...all]..shuffle(_rng)).take(6).toList();
+
+  /// 子は、2回に1回、親と同じ特性で生まれる。
+  Trait _someTrait([Trait? but]) {
+    final all = traits.where((t) => t != but).toList(), own = widget.parent?.trait;
+    return own != null && own != but && _rng.nextBool() ? own : all[_rng.nextInt(all.length)];
+  }
 
   void _gender(bool female) => setState(() {
         _female = female;
@@ -35,7 +42,7 @@ class _NameScreenState extends State<NameScreen> {
 
   void _begin() {
     final given = _given.text.trim(), parent = widget.parent;
-    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female) : Life.heirOf(parent, given: given, female: _female, club: _club);
+    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female, trait: _trait) : Life.heirOf(parent, given: given, female: _female, club: _club, trait: _trait);
     Save.update(life);
     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)), (r) => r.isFirst);
   }
@@ -102,6 +109,18 @@ class _NameScreenState extends State<NameScreen> {
                     ),
                   ],
                 ]),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Text(traitLabel, style: title(17)),
+                  const Spacer(),
+                  TextButton(onPressed: () => setState(() => _trait = _someTrait(_trait)), child: Text(traitOther, style: bold(13.5, turf))),
+                ]),
+                Panel(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Text(_trait.name, style: title(20, navy)),
+                    Text(_trait.note, style: small),
+                  ]),
+                ),
                 const SizedBox(height: 14),
                 if (parent == null) _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
                 _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),
