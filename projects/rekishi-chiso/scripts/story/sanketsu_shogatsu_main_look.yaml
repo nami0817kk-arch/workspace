@@ -6,6 +6,7 @@
 #     shogatsu_hiroi_letter.jpg＝『豊太閤真蹟集』のお拾への手紙／shogatsu_shinchoko_1581.jpg＝『信長公記』の南蛮笠の頁／shogatsu_tamonin_1581.jpg＝『多聞院日記』の「増は減の基」の頁
 #     shogatsu_utaizome_chikanobu_1897.jpg＝楊洲周延《千代田之御表 御謡初》（明治30年）の右の1枚。江戸城の謡い初めで肩衣を脱ぐ場面（99〜103行にそのまま合う。縦長なので part か frame で。右上の題の札は隠すか切る）
 script: scripts/sanketsu-shogatsu-story.yaml
+prebuilt: true   # 12-28 本番の動画は dev/output の film-kit/trial-shogatsu で作った。この look の絵・章・字幕は使わない（describe・upload は out/ の概要欄と字幕をそのまま使う）
 out: sanketsu_shogatsu_story_main
 art_dir: out/story/sanketsu_shogatsu/main
 main_art_dir: out/story/sanketsu_shogatsu/main
