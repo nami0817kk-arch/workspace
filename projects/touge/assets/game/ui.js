@@ -585,7 +585,7 @@
     {
       const Q = C.Q, told = new Set(), scenery = b => { land = { ti: b.ti, ab: b.ab, kind: LAND[b.ti] || 'paddy', env: b.env || r.env, sand: b.ti === '砂の浮いた下り', wind: b.wind }; if (!replay()) { showRace(); $('race').dataset.ab = b.ab; redraw(); } }; zone = 0; shown3 = {}; land = {};
       const fin = s.team.filter(m => C.ending(s, m)), top = fin.find(m => m.id === s.capt) || fin[0]; if (top) await say(id === 'nat' ? 'camp' : season(C.month(s.t)), top.id, (T.LASTRUN[top.id]?.pre || T.LASTRUN.any.pre)[id]);
-      await say(id === 'nat' ? 'camp' : season(C.month(s.t)), 'mori', [ENV[r.env] || '空は晴れ。風は、少しだけ。', ...(s.results.length ? [] : ['「全部の学校が、1つの集団で走ります。前へ出せるのは、2人まで。遅れた人も、脚があれば戻ってこられます」', '「ずっと前で引くと、最後に勝負する脚が残りません。どの学校に働かせるか、です」']), '「無線、つながってます。…監督、みんなを、お願いします」']);
+      await say(id === 'nat' ? 'camp' : season(C.month(s.t)), 'mori', [ENV[r.env] || '空は晴れ。風は、少しだけ。', ...(s.results.length || s.y > 1 ? [] : ['「全部の学校が、1つの集団で走ります。前へ出せるのは、2人まで。遅れた人も、脚があれば戻ってこられます」', '「ずっと前で引くと、最後に勝負する脚が残りません。どの学校に働かせるか、です」']), ['「無線、つながってます。…監督、みんなを、お願いします」', '「無線、よし。補給、よし。…わたしの心臓だけ、よくないです」', '「みんな、こっちを見てます。監督、何か言ってあげてください」', '「記録帳、新しいページを開きました。いい字で書けますように」'][(s.y + s.results.length + 3) % 4]]);
       while (!r.step) {
         zone = r.i; const b = r.beats[zone]; scenery(b); cap(fill(b.say[0])); const w = C.stir(s, r, rng); if (w) { quiet(); await awake(w); } let o;
         while (!o) { // 指示とは別に使う必殺は、使ったあとで、もう1度選ぶ
@@ -644,7 +644,7 @@
   const verdict = o => o.rank === 1 ? '緑のジャージが、いちばん高い所に立った。' : o.id === 'pref' ? (o.rank <= 3 ? '3位以内。夏の全国への切符をつかんだ！' : o.good ? '4位。全国には1つ足りなかった。' + (s.ch ? 'この1つが、遠い。' : 'でも、部を残す条件は満たした。') : '3位以内には届かなかった。3年生の全国は、ここで終わった。') : o.id === 'nat' ? (o.good ? '全国の舞台で、最後まで戦った。山あいの学校の名前が、場内に流れた。' : '全国は遠かった。それでも、全員がゴールまで走りきった。') : R.RACES[o.id].keep ? (o.good ? '県で' + o.rank + '位。もう、弱い学校とは呼ばれない。' : '4位以内には届かなかった。何が足りないかは、もう分かっている。') : o.id === 'last' ? (o.good ? '3年生の最後のゴールに、緑のジャージが間に合った。' : '小さな大会の、大きな区切り。3年生が、最後のゴールを越えた。') : o.good ? '小さな大会の、小さな手ごたえ。' : '思ったようには、走れなかった。';
   async function after(o) {
     const nth = (s.y + s.results.length) % 3, bg = season(C.month(s.t)), F = R.RACES[o.id].big && o.foe, v = F && s.vs[F.id]; if (F) await say(bg, F, [F[o.won ? 'lose' : 'win'][(o.won ? v.l + v.w : v.l) % 2], ...(F.grade > 2 && o.id !== 'spring' ? [F.call + 'たち3年生は、この夏で引退する。' + (v.w + v.l > 1 ? 'うちとは、' + v.w + '勝' + v.l + '敗だった。' : ''), F.bye[+(v.w >= v.l)]] : [])]);
-    const kn = o.tips.filter(t => !t.done); if (kn.length) await say(bg, 'mori', ['「大会で、コツをつかんだ人がいます。3つたまると、特性になります」', kn.reduce((d, t) => { const r = el('div', 'kn'); r.append(el('b', '', call(t.id)), el('span', '', K.TRAIT[t.k].n), el('i', '', '●'.repeat(t.n) + '○'.repeat(3 - t.n))); if (t.n > 2) r.append(el('small', '', 'あとは大会で：' + K.TRAIT[t.k].do)); d.append(r); return d; }, el('div'))]); for (const t of o.tips) if (t.done) await tipped(t);
+    const kn = o.tips.filter(t => !t.done); if (kn.length) await say(bg, 'mori', [s.y < 2 && s.results.length < 2 ? '「大会で、コツをつかんだ人がいます。3つたまると、特性になります」' : ['「記録帳から、いい所だけ抜き出しました」', '「今日、コツをつかんだのは、この人たちです」', '「走りながら、覚えたこともあるみたいです」'][nth], kn.reduce((d, t) => { const r = el('div', 'kn'); r.append(el('b', '', call(t.id)), el('span', '', K.TRAIT[t.k].n), el('i', '', '●'.repeat(t.n) + '○'.repeat(3 - t.n))); if (t.n > 2) r.append(el('small', '', 'あとは大会で：' + K.TRAIT[t.k].do)); d.append(r); return d; }, el('div'))]); for (const t of o.tips) if (t.done) await tipped(t);
     if (o.broke) await big(o.broke.id, 'ok', '壁をこえた！', T.CARD[o.broke.id].done.up, what('「' + C.AB[o.broke.k] + '」の限界が上がった', 'まだ、伸びる')); if (o.turned) await big(o.turned.id, 'ok', '乗りこえた！', T.CARD[o.turned.id].done.up, what('「' + K.BLUE[o.turned.k].n + '」', '赤い特性「' + K.RED[o.turned.red].n + '」が、青に変わった。' + K.BLUE[o.turned.k].t)); if (o.slip) await slipped(o.slip);
     if (o.ace && C.by(s, o.ace) && !C.ending(s, C.by(s, o.ace))) await say(bg, o.ace, [(o.good ? '@smile' : '@sad') + P[o.ace][o.good ? 'win' : 'lose'][nth]]);
     const said = new Set(); for (const m of s.team.filter(m => C.ending(s, m)).sort((a, b) => (b.id === s.capt) - (a.id === s.capt))) { const L = T.LASTRUN[m.id] || T.LASTRUN.any, l = o.line.includes(m.id) ? L.rode[+!o.good] : L.sat; if (!said.has(l)) await say(bg, m.id, l); said.add(l); }
@@ -683,7 +683,7 @@
   }
   /* 10月：引退した3年生が、進路の話に来る */
   async function career(x) {
-    const l = C.careers(s, x, rng), o = await say('autumn', x.id, ['夏に引退した{P}が、部室の前で待っていた。進路の話だ。', T.JOB[x.wish].want, '「監督は、どう思いますか」'], l.map(k => ({ t: '「' + T.JOB[k].n + '」をすすめる' + (k === x.wish ? '（本人の希望）' : ''), k, up: '来年から、道で会うと：' + T.JOB[k].t[0] + (k === x.wish ? '。1年早く一人前になる' : '') }))); C.hire(s, x, o.k);
+    const l = C.careers(s, x, rng), o = await say('autumn', x.id, ['夏に引退した{P}が、部室の前で待っていた。進路の話だ。', T.JOB[x.wish].want, ['「監督は、どう思いますか」', '「まだ、だれにも言ってないんです」', '「反対されたら、考え直します。…少しだけ」'][s.left.indexOf(x) % 3]], l.map(k => ({ t: '「' + T.JOB[k].n + '」をすすめる' + (k === x.wish ? '（本人の希望）' : ''), k, up: '来年から、道で会うと：' + T.JOB[k].t[0] + (k === x.wish ? '。1年早く一人前になる' : '') }))); C.hire(s, x, o.k);
     if (!replay()) Snd.se('good'); await say('autumn', x.id, ['@smile' + (o.k === x.wish ? '「…はい。監督に、そう言ってほしかったんです」' : '{P}は、しばらく窓の外を見て、うなずいた。「…考えてなかった。でも、やってみたいです」'), stamp(undefined, call(x.id) + 'は、春から「' + T.JOB[o.k].n + '」になる。')]);
   }
   /* 夏と冬の合宿。3日とも、練習と組む2人の札を1枚ずつ選ぶ */
