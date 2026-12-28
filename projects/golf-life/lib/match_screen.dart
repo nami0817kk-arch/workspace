@@ -27,7 +27,7 @@ class MatchScreen extends StatefulWidget {
 
 class _MatchScreenState extends State<MatchScreen> {
   WebViewController? _web;
-  bool _ready = false, _failed = false;
+  bool _ready = false, _failed = false, _over = false;
   Timer? _limit;
 
   @override
@@ -60,8 +60,10 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   void _hear(Map<String, dynamic> m) {
-    if (!mounted) return;
+    if (!mounted || _over) return;
     final life = widget.life;
+    // 画面が閉じるまでの間に、もう一度押されても受け取らない（成績が二重に入り、1年の画面まで閉じる）
+    _over = m['kind'] == 'done' || m['kind'] == 'quit';
     switch (m['kind']) {
       case 'ready':
         _limit?.cancel();
