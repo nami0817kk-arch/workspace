@@ -259,10 +259,10 @@ class TennisMatch {
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分。
   static const _weight = .52, _lift = .002;
 
-  /// その組み立てが、自分の力とこのコートに合っているか。
+  /// その組み立てが、自分の力とこのコートに合っているか。万能型は、どれもそつなくこなす。
   double fitOf(Scheme s) {
     final able = (hero[s.uses[0]] * 2 + hero[s.uses[1]]) / 3 - hero.overall;
-    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03);
+    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0) + (hero.style == Style.allRound ? .012 : 0)).clamp(-.03, .03);
   }
 
   /// 次の1点を取る割合。
