@@ -24,7 +24,7 @@
 - `lib/game/youth.dart` … 15〜17歳の場面とひとこと。場面には必ず `way` を付ける（付け忘れると、もう一方の道の人が話す）
 - `lib/game/people.dart` … コーチ・目標・才能・痛み・出来事・課題・「初めて」の文
 - `lib/game/drill.dart` … 練習のあとのひとこと（`wordOf`）。コーチ×出来が3つずつと、ふつうの日はコーチ×練習が2つずつ。回で順に替える
-- `lib/game/talk.dart` … 4人（コーチ・ノア・母・トレーナー）と話す場面と、本拠地のひとこと（`wordToday`。起きたこと `hot` が先、すれ違っている間は `far` だけ、ほかは順に替わる。どの人にも `far` を1つは置く）。場面の `id` は保存に使うので変えない
+- `lib/game/talk.dart` … 4人（コーチ・ノア・母・トレーナー）と話す場面と、本拠地のひとこと（`wordToday`。起きたこと `hot` が先、すれ違っている間は `far` だけ、ほかは順に替わる。どの人にも `far` を1つは置く。17歳までの `kidWords`・`youthWords` も `hot` が先で、ほかは順）。場面の `id` は保存に使うので変えない
 - `lib/game/heart.dart` … 大切な人になりうる3人（`Who.aki` 幼なじみ・`claire` 旅先の通訳・`frida` 絵描き）との場面（`hearts`。上にあるものほど先）・25歳の冬の行き先（`visits`）・勝った瞬間（`cheers`）・子（`Child`）。文の中の `{n}` は話している人、`{kid}` は子の名前（`Season.voice`）。**場面の `id` は保存に使うので変えない**
 - `lib/game/house.dart` … 住まい。家6つ（`House`。最後の `hers` は相手の家で、無料）・家具の置き場所8つ（`Spot`）・暮らしの一瞬（`lives`・約40）。**名前・`goods` の並び・一瞬の `id` は保存と 3D に使うので変えない（足すのは後ろへ）**
 - `lib/game/off.dart` … オフの過ごし方6つ（`Off`）と場面（`offScenes`・56。上にあるものほど先）。選び方と効き目は `season.dart` の `offers`・`spend`・`off`、画面は `year_view.dart` の `OffView`、3D は `main.js` の kind `off` と `away.js`。札の絵 `assets/art/off_*.webp` は 3D の場面を小さく写したもの。**名前と場面の `id` は保存に使うので変えない**

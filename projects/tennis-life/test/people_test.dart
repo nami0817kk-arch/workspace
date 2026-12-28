@@ -34,6 +34,21 @@ void main() {
     }
   });
 
+  test('17歳までのひとことも、同じ文ばかりにならない', () {
+    for (final way in [null, ...Way.values]) {
+      final s = Season.child(const Me(), heroes.first, random: Random(1))..way = way;
+      s.firsts.add(First.meet);
+      final said = <String, int>{}, slots = way == null ? 4 : 6;
+      for (s.year = way == null ? -6 : -3; s.year < (way == null ? -3 : 0); s.year++) {
+        for (s.slot = 0; s.slot < slots; s.slot++) {
+          final w = wordToday(s);
+          said[w.say.ja] = (said[w.say.ja] ?? 0) + 1;
+        }
+      }
+      expect(said.values.reduce(max), lessThanOrEqualTo(3), reason: '${way?.name} $said');
+    }
+  });
+
   test('コーチの物語が順に、年に1つまで進む', () {
     final counts = <int, int>{}, facts = <int>[];
     var letterCount = 0;

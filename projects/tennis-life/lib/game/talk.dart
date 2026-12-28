@@ -1035,12 +1035,12 @@ Word wordToday(Season s) {
   // 2周目からは、4回に1回、前の主人公が顔を出す。離れた人は、見に来ない
   if (s.elder case final e? when s.slot % 4 == 3 && e.after != After.away && (s.junior || s.coach != Coach.elder)) return heirWords.firstWhere((w) => w.when(s));
   if (s.way case final way? when s.junior) {
-    final people = [Who.coach, if (way == Way.school || s.year < -1) Who.trainer, Who.mother, if (way == Way.academy) Who.noa], who = people[s.slot % people.length];
-    return youthWords.firstWhere((w) => w.who == who && w.way == way && w.when(s));
+    final people = [Who.coach, if (way == Way.school || s.year < -1) Who.trainer, Who.mother, if (way == Way.academy) Who.noa], who = people[(s.slot + s.year) % people.length];
+    return _turn([for (final w in youthWords) if (w.who == who && w.way == way && w.when(s)) w], s.slot + s.year * 6, people.length);
   }
   if (s.junior) {
-    final who = [Who.coach, Who.mother, if (s.firsts.contains(First.meet)) Who.noa][s.slot % (s.firsts.contains(First.meet) ? 3 : 2)];
-    return kidWords.firstWhere((w) => w.who == who && w.when(s));
+    final people = [Who.coach, Who.mother, if (s.firsts.contains(First.meet)) Who.noa], who = people[(s.slot + s.year) % people.length];
+    return _turn([for (final w in kidWords) if (w.who == who && w.when(s)) w], s.slot + s.year * 4, people.length);
   }
   final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, ?s.love, Who.mother, if (s.noaPlays) Who.noa];
   // 年ごとに1つずらす。ずらさないと、毎年の同じ月に同じ人が話す
@@ -1048,9 +1048,11 @@ Word wordToday(Season s) {
   List<Word> of(List<Word> from) => [for (final w in from) if (w.who == who && w.far == cold && (w.coach == null || w.coach == s.coach) && w.when(s)) w];
   // 大切な人には、4大大会だけの文が無い
   final eve = s.eve ? of(eves) : const <Word>[], all = eve.isNotEmpty ? eve : of([...words, ...heartWords]);
-  if (all.where((w) => w.hot).firstOrNull case final w?) return w;
-  return all[s.now ~/ people.length % all.length];
+  return _turn(all, s.now, people.length);
 }
+
+/// 起きたことがあればそれを、無ければ [at] 回目の文を順に。
+Word _turn(List<Word> all, int at, int people) => all.where((w) => w.hot).firstOrNull ?? all[at ~/ people % all.length];
 
 // ---- 12〜14歳 ----
 
@@ -1275,15 +1277,26 @@ final requests = <Talk>[
 
 /// 12〜14歳の、本拠地でのひとこと。
 final kidWords = <Word>[
-  Word(Who.coach, (s) => s.champion, const Say('カップ、見せてみろ。……うん、いい重さだ。', 'Let me see the cup. ...Yes, a good weight.')),
-  Word(Who.coach, (s) => s.growing, const Say('また伸びたな。今は、軽くでいい。', 'You grew again. Light is enough for now.')),
+  Word(Who.coach, (s) => s.champion, const Say('カップ、見せてみろ。……うん、いい重さだ。', 'Let me see the cup. ...Yes, a good weight.'), hot: true),
+  Word(Who.coach, (s) => s.growing, const Say('また伸びたな。今は、軽くでいい。', 'You grew again. Light is enough for now.'), hot: true),
   Word(Who.coach, (s) => s.flaw != null, const Say('いやな球から、先に打て。', 'Start with the ball you hate.')),
   Word(Who.coach, (s) => true, const Say('球を見ろ。それだけで、半分は勝てる。', 'Watch the ball. That alone wins you half of them.')),
-  Word(Who.mother, (s) => s.grounded > 0, const Say('今日は、机のほう。約束よ。', 'Desk today. You promised.')),
+  Word(Who.mother, (s) => s.grounded > 0, const Say('今日は、机のほう。約束よ。', 'Desk today. You promised.'), hot: true),
   Word(Who.mother, (s) => s.grade < 45, const Say('宿題、先にやってからね。', 'Homework first.')),
-  Word(Who.mother, (s) => s.champion, const Say('カップ、まだ片手で持って歩いてるの？', 'Are you still carrying that cup around?')),
+  Word(Who.mother, (s) => s.champion, const Say('カップ、まだ片手で持って歩いてるの？', 'Are you still carrying that cup around?'), hot: true),
   Word(Who.mother, (s) => true, const Say('お弁当、玄関に置いてあるよ。', 'Your lunch is by the front door.')),
-  Word(Who.noa, (s) => s.rivalJust > 0, const Say('……もう1回。', '...Again.')),
+  Word(Who.noa, (s) => s.rivalJust > 0, const Say('……もう1回。', '...Again.'), hot: true),
   Word(Who.noa, (s) => s.bondOf(Who.noa) >= 4, const Say('……おそい。先に打ってた。', '...You are late. I started without you.')),
   Word(Who.noa, (s) => true, const Say('……右のコート、空いてるぞ。', '...The court on the right is free.')),
+  Word(Who.coach, (s) => true, const Say('構えが早いやつは、足が遅くても間に合う。', 'Get ready early and slow feet still get there.')),
+  Word(Who.coach, (s) => true, const Say('ネットの高さは、まん中が一番低い。覚えておけ。', 'The net is lowest in the middle. Remember that.')),
+  Word(Who.coach, (s) => true, const Say('わしのラケットか？　おまえの倍は生きとる。', 'My racket? It has lived twice as long as you.')),
+  Word(Who.coach, (s) => true, const Say('外したら、笑え。次の球は、もう来とる。', 'Miss one, laugh. The next ball is already coming.')),
+  Word(Who.mother, (s) => true, const Say('靴ひも、ちゃんと結んだ？', 'Did you tie your laces properly?')),
+  Word(Who.mother, (s) => true, const Say('洗濯機から、また球が出てきたわ。', 'I found another ball in the washing machine.')),
+  Word(Who.mother, (s) => true, const Say('今日は何が楽しかったか、帰ったら教えて。', 'Tell me what was fun today when you get home.')),
+  Word(Who.mother, (s) => true, const Say('水筒、2本持っていきなさい。', 'Take two water bottles.')),
+  Word(Who.noa, (s) => true, const Say('……球、10個。先に外したほうが拾う。', '...Ten balls. Whoever misses first picks them up.')),
+  Word(Who.noa, (s) => true, const Say('……その球、もう1回打って。', '...Hit that one again.')),
+  Word(Who.noa, (s) => true, const Say('……壁より、まし。', '...You are better than the wall.')),
 ];
