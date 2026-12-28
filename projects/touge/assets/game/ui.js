@@ -59,12 +59,13 @@
 
   /* ---------- 会話 ---------- */
   /* lines は文字か、部品（change・stamp が返すもの） */
-  const MARKS = /^(?:@(\w+) ?)?([~!]?)([\s\S]*)$/, MOOD = new Set(); let stopAt = null; // MOOD=絵のある表情
+  const MARKS = /^(?:@(\w+) ?)?([~!]?)([\s\S]*)$/, MOOD = new Set(['ace', 'iguchi', 'hayase', 'togawa', 'kusunoki', 'asahina', 'kijima', 'ashida'].flatMap(k => ['smile', 'sad', 'fire'].map(m => k + '_' + m))); let stopAt = null; // MOOD=絵のある表情
   async function say(bg, who, lines, opts, name) {
     if (replay()) return opts ? must(opts, await input()) : undefined;
     show('story'); $('story').style.backgroundImage = `url(bg_${bg}.jpg)`; $('opts').replaceChildren(); $('when').textContent = s.spec ? stopAt == null ? when(s.t) : C.month(s.t) + '月　' + (C.DAY[stopAt].name === 'ふつう' ? 'いつもの日' : C.DAY[stopAt].name + 'の日').replace('前の日', '前') : '最後のレースの日'; if (stopAt != null) $('when').prepend(icon(stopAt));
     $('who').hidden = !who; const f = $('face'), mine = who && who !== 'rival' ? CUT(who) : who ? 'rival.jpg' : '', look = (src, turn) => { if (f.dataset.k === src) return; f.dataset.k = src; f.style.backgroundImage = src ? `url(${src})` : 'none'; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = turn ? 'kawaru .18s ease-out' : ''; }; look(mine);
     f.className = who === 'rival' ? 'full' : ''; if (who) { $('who').textContent = P[who].name; const m = s.spec && C.by(s, who); if (m) $('who').append(gr(m)); } $('who').className = who === 'rival' ? 'r' : '';
+    for (const m of ['smile', 'sad', 'fire']) if (MOOD.has(who + '_' + m)) new Image().src = cut(who, m); // 先に読んでおく。替わる瞬間に顔が消えないように
     const face1 = m => look(m ? cut(who, m) : mine, 1);
     /* 行の頭の印どおりに、顔を変え、間をおき、揺らす */
     async function tell(l) {
@@ -295,7 +296,7 @@
     if (replay()) return;
     return new Promise(res => {
       const box = $('train'), h1 = el('b', 'head'), back = el('div', 'bg'), cd = el('div', 'card'), low = el('div', 'low'); back.style.backgroundImage = `url(bg_${season(C.month(s.t))}.jpg)`; cd.append(...rows, el('span', 'tap', 'タップで次へ')); low.append(el('p', 'said', said), cd);
-      box.className = 'scr star ' + cls; box.replaceChildren(back, el('div', 'rays'), img(CUT(id), 'hero'), h1, low); h1.append(head); $('train').hidden = true; show('train'); Snd.se(cls === 'hurt' ? 'bad' : 'good'); setTimeout(() => { box.onclick = () => { box.onclick = null; res(); }; }, 350);
+      box.className = 'scr star ' + cls; box.replaceChildren(back, el('div', 'rays'), img(cut(id, cls === 'hurt' ? 'sad' : 'smile'), 'hero'), h1, low); h1.append(head); $('train').hidden = true; show('train'); Snd.se(cls === 'hurt' ? 'bad' : 'good'); setTimeout(() => { box.onclick = () => { box.onclick = null; res(); }; }, 350);
     });
   }
   const what = (n, t) => { const p = el('p', 'what'); p.append(typeof n === 'string' ? el('b', '', n) : n, el('span', '', t)); return p; };
@@ -325,7 +326,7 @@
         t.up.forEach(u => { if (u.id === x.id && u.b) sum[u.b] = (sum[u.b] || 0) + u.n; });
         put(C.AB[x.k], ...(a === b ? [letter(x.to), Math.round(x.to - x.from) > 0 ? '＋' + Math.round(x.to - x.from) : ''] : [letter(x.from), ' → ', letter(x.to)])); if (x.type === 'hurt') put('休む', '1か月'); else if (x.type === 'rank') { const m = C.by(s, x.id); g.replaceChildren(); g.className = 'got w1'; put(skill(C.styleOf(m)), starsOf(m)); } else if (x.type === 'duo') put('仲', Math.round(C.bond(s, x.id, x.with))); else Object.keys(sum).sort((p, q) => sum[q] - sum[p]).slice(0, 2).forEach(k => put(C.BASE[k], '＋' + sum[k]));
         cd.append(g, mini(t, x.id), el('span', 'tap', days ? '大会まで続けた分のまとめ　タップで次へ' : 'タップで次へ')); const low = el('div', 'low'); low.append(say, cd);
-        box.className = 'scr star ' + x.type; box.replaceChildren(back, el('div', 'rays'), img(CUT(x.id), 'hero'), t1, low); show('train'); Snd.se(x.type === 'hurt' ? 'bad' : x.type === 'rank' ? 'good' : 'grow'); return next();
+        box.className = 'scr star ' + x.type; box.replaceChildren(back, el('div', 'rays'), img(cut(x.id, x.type === 'hurt' ? 'sad' : 'smile'), 'hero'), t1, low); show('train'); Snd.se(x.type === 'hurt' ? 'bad' : x.type === 'rank' ? 'good' : 'grow'); return next();
       }
       const pack = el('div', 'pack'), who = s.team.filter(m => C.work(m) !== 'rest').slice(0, 4).map(m => m.id), top = who.length ? s.day.k : '', parts = [back];
       if (top) {
