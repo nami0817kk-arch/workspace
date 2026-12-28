@@ -61,12 +61,13 @@
   const goalOf = s => T.CHAPTER[s.ch], room = s => FULL - s.team.filter(m => m.grade < 3).length, calls = s => Math.min([2, 2, 3, 3, 3][tier(s)], room(s));
   const fresh = (rng, all, used) => { const l = all.filter(x => !used.includes(x)); return pickOf(rng, l.length ? l : all); };
   /* 中学生1人。q=0並 1良い 2すごい。顔と性格は、入ってくる時に決まる */
-  function kid(s, rng, q, used) {
-    const type = pickOf(rng, Object.keys(T.TYPE)), call = fresh(rng, T.SEI, used); used.push(call); return { call, name: call + ' ' + pickOf(rng, T.MEI), type, tr: Math.floor(rng() * T.TYPE[type].trait.length), q, town: pickOf(rng, T.TOWNS), lv: 36 + tier(s) * 2 + q * 5 + rng() * 6 - 3 };
+  function kid(s, rng, q, used, faces) { // faces=もう使っている顔
+    const type = pickOf(rng, Object.keys(T.TYPE)), call = fresh(rng, T.SEI, used); const face = fresh(rng, T.FACES, faces); used.push(call); faces.push(face); return { face, call, name: call + ' ' + pickOf(rng, T.MEI), type, tr: Math.floor(rng() * T.TYPE[type].trait.length), q, town: pickOf(rng, T.TOWNS), lv: 36 + tier(s) * 2 + q * 5 + rng() * 6 - 3 };
   }
+  const facesOf = s => s.team.map(m => m.grade < 3 && s.folk[m.id]?.face).filter(Boolean); // 春に残る人の顔
   const calledSo = s => Object.values(s.folk).map(f => f.call);
   /* 12月：走りを見てきた5人。評判が高いほど、良い子が見つかる */
-  function scouts(s, rng) { const used = calledSo(s), n = tier(s); s.cand = Array.from({ length: 5 }, () => { const x = rng(); return kid(s, rng, x < .05 + n * .08 ? 2 : x < .45 + n * .13 ? 1 : 0, used); }); return s.cand; }
+  function scouts(s, rng) { const used = calledSo(s), faces = facesOf(s), epi = [], n = tier(s); s.cand = Array.from({ length: 5 }, () => { const x = rng(), c = kid(s, rng, x < .05 + n * .08 ? 2 : x < .45 + n * .13 ? 1 : 0, used, faces); c.epi = fresh(rng, T.EPI, epi); epi.push(c.epi); return c; }); return s.cand; }
   /* 来てくれる見込み。m=いっしょに行く部員（同じ走りの先輩なら、話が合う） */
   const comes = (s, c, m) => clamp(.34 + tier(s) * .08 - c.q * .15 + (m ? .06 + (m.aim === c.type ? .22 : 0) + m.trust * .0015 : 0), .05, .95), hope = p => p >= .6 ? '来そう' : p >= .38 ? '五分五分' : 'むずかしい';
   /* l=[[何人目, いっしょに行く部員]]。返すのは、その場の返事に使う性格 */
@@ -79,7 +80,7 @@
   /* 4月。学年が上がり、新入生が入る。返り値 came=声をかけて来た人 not=来なかった人 own=自分から来た人 */
   function nextYear(s, rng) {
     const out = { came: [], not: [], own: [] }, y = ++s.y, put = (c, list) => {
-      const on = s.team.map(m => s.folk[m.id]).filter(Boolean), id = 'y' + y + 'abcdefgh'[out.came.length + out.own.length], f = { call: c.call, name: c.name, type: c.type, tr: c.tr, nat: c.nat || fresh(rng, Object.keys(T.NATURE), on.map(f => f.nat)), face: fresh(rng, T.FACES, on.map(f => f.face)), town: c.town, y }, Y = T.TYPE[c.type];
+      const on = s.team.map(m => s.folk[m.id]).filter(Boolean), id = 'y' + y + 'abcdefgh'[out.came.length + out.own.length], f = { call: c.call, name: c.name, type: c.type, tr: c.tr, nat: c.nat || fresh(rng, Object.keys(T.NATURE), on.map(f => f.nat)), face: on.some(f => f.face === c.face) ? fresh(rng, T.FACES, on.map(f => f.face)) : c.face, town: c.town, y }, Y = T.TYPE[c.type];
       s.folk[id] = f; const used = s.team.map(m => m.style), rare = rng() < .125, free = Object.keys(K.STYLE).filter(k => !used.includes(k)), kind = free.filter(k => !!K.STYLE[k].rare === rare), style = pickOf(rng, kind.length ? kind : free), aim = c.type;
       s.team.push({ id, style, known: 0, knacks: [], miss: {}, habit: null, perk: null, habitN: 0, eager: 0, grade: 1, base: Object.fromEntries(Object.keys(BASE).map((b, i) => [b, clamp(c.lv + Y.a[i] + rng() * 6 - 3, 15, 80)])), trust: c.by ? 44 : 34, mood: 62, fatigue: 10, hurt: 0, aim, did: {}, found: [], menu: AIM[aim].plan[0], out: 0 }); if (c.by && by(s, c.by)) s.bond[pair(id, c.by)] = 45; list.push(id);
     };
@@ -87,7 +88,7 @@
     Object.assign(s, { t: 0, p: 0, set: 0, skip: 0, day: null, cards: [], hand: [], road: [], drillAt: null, hw: null, results: [], power: 'mid', log: [{ t: -1, x: '監督' + y + '年目が始まる' }], f: { woke: s.f.woke } }); if (s.pair && !s.pair.every(id => by(s, id))) s.pair = null; if (!by(s, s.capt)) s.capt = s.team.reduce((a, m) => m.grade > a.grade || (m.grade === a.grade && m.trust > a.trust) ? m : a, s.team[0])?.id;
     for (const k in s.said || {}) s.said[k][1] = -1; s.done = s.done.filter(id => !id.startsWith('quit-') && !T.SMALL.some(e => e.id === id && !e.need)); // 部員に結びつかない小さな話は、毎年また起きる
     const seats = FULL - s.team.length; for (const c of s.asked || []) if (rng() < c.p && out.came.length < seats) put(c, out.came); else out.not.push(c.call);
-    const names = [...calledSo(s), ...out.not]; while (s.team.length < FULL) put(kid(s, rng, rng() < .15 + tier(s) * .05 ? 1 : 0, names), out.own); s.asked = null; load(s); return out;
+    const names = [...calledSo(s), ...out.not]; while (s.team.length < FULL) put(kid(s, rng, rng() < .15 + tier(s) * .05 ? 1 : 0, names, s.team.map(m => s.folk[m.id]?.face)), out.own); s.asked = null; load(s); return out;
   }
 
   /* 評判は、高いほど上がりにくい */
@@ -264,7 +265,7 @@
   function yearly(s, rng) {
     const of = f => { const l = s.team.filter(m => !m.hurt && f(m)); return l.length ? pickOf(rng, l) : null; }, cap = by(s, s.capt);
     if (s.t === T.CAPT.t && cap?.grade > 2) return { ...T.CAPT, id: T.CAPT.id + s.y, who: cap.id, opts: s.team.filter(m => m.grade < 3).sort((a, b) => b.grade - a.grade || b.trust - a.trust).slice(0, 3).map(m => ({ t: T.PEOPLE[m.id].call + 'に任せる', fx: { capt: m.id, t: { [m.id]: 12 }, m: { [m.id]: 6 }, x: { [m.id]: { judge: 3, mind: 3 } }, all: [1, 1] }, r: T.PEOPLE[m.id].call + 'は、腕章を両手で受け取った。部室が、少しだけしずかになった。' })) };
-    const e = T.YEARLY.find(e => e.t === s.t && !s.done.includes(e.id + s.y)), m = e && { new: () => of(m => m.grade < 2), mid: () => of(m => m.grade === 2), old: () => of(m => m.grade > 2), capt: () => cap, low: () => s.team.reduce((a, m) => !a || m.trust < a.trust ? m : a, null) }[e.who](); return m ? { ...e, id: e.id + s.y, who: m.id } : null;
+    const l = T.YEARLY.filter(e => e.t === s.t), e = l.length && !s.done.includes(l[s.y % l.length].id + s.y) ? l[s.y % l.length] : null, m = e && { new: () => of(m => m.grade < 2), mid: () => of(m => m.grade === 2), old: () => of(m => m.grade > 2), capt: () => cap, low: () => s.team.reduce((a, m) => !a || m.trust < a.trust ? m : a, null) }[e.who](); return m ? { ...e, id: e.id + s.y, who: m.id } : null;
   }
   /* 止まった日に、部員1人が出る短い話（1年に1度ずつ）。前に声をかけた時の選び方を、本人が口にすることもある（ECHO）。半月の終わりは、大会か出来事があるので出さない */
   function stopOf(s, rng) {
@@ -272,6 +273,7 @@
     for (const id in T.ECHO) T.ECHO[id].forEach((two, n) => { const a = s.said?.[id + n], e = a && two[a[0]]; if (e && s.t > a[1] && !(e.now && s.talk[id] > n + 1)) echo.push({ ...e, id: 'e-' + id + n, bg: 'school', who: id, need: [id, ...(e.need || [])], fx: { t: { [id]: 3 }, m: { [id]: 3 } } }); });
     const mine = []; for (const m of s.team) (T.PEOPLE[m.id].stops || []).forEach(([d, lines], i) => mine.push({ id: 'n-' + m.id + i, d, bg: 'pass', who: m.id, lines, fx: { t: { [m.id]: 4 }, m: { [m.id]: 5 } } }));
     if (s.day.d === 'coach') for (const x of s.left) if (x.why === '引退' && x.y < s.y && !s.done.includes('v-' + x.id + s.y) && T.PEOPLE[x.id].visit) mine.push({ id: 'v-' + x.id + s.y, d: 'coach', bg: 'pass', who: x.id, lines: T.PEOPLE[x.id].visit, fx: { all: [2, 3] } }); // 卒業した先輩が来た日
+    const old = mine.filter(e => e.id.startsWith('v-') && ok(e)); if (old.length) return pickOf(rng, old);
     const l = echo.filter(ok), c = [...T.STOPS, ...mine].filter(e => e.d === s.day.d && ok(e)); return l.length && (!c.length || rng() < .5) ? pickOf(rng, l) : c.length ? pickOf(rng, c) : null;
   }
   /* 選んだものの結果。hard があれば、相手の信頼がその値に届くかで分かれる */

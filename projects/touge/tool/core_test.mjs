@@ -262,7 +262,7 @@ test('章：目標に届くと進み、届かなければ同じ目標のまま�
 test('新入生の言葉：性格9つ×走り5つの全部がそろい、名前の印が残らない', () => {
   assert.equal(Object.keys(T.NATURE).length, 9); let n = 0;
   for (const nat in T.NATURE) for (const type in T.TYPE) T.TYPE[type].trait.forEach((_, tr) => { const id = 'q' + n++; T.enroll({ [id]: { call: '泉', name: '泉 蒼', nat, type, tr, face: 'n1' } }, K.SAY); const all = [T.PEOPLE, T.CARD, T.RIDE, T.HUM, T.HEIR, T.GIVEN, T.LEGACY, T.GRAD, K.SAY, T.TALK].map(x => { assert(x[id], nat); const v = JSON.stringify(x[id]); delete x[id]; return v; }).join(''); assert(!all.includes('{P}') && !all.includes('undefined')); assert.equal((all.match(/"(ask|drill|hurt|mood|pair|ok|care|up|back|save|keep|go|knack|gone|bench|did|one)":/g) || []).length >= 20, true); });
-  for (const m of C.newGame('青木', 'climb').team) for (const k of ['LEGACY', 'GRAD', 'GIVEN', 'HEIR']) assert(T[k][m.id], k + m.id); for (const m of C.newGame('青木', 'climb').team) assert(T.PEOPLE[m.id].visit, m.id);
+  for (const m of C.newGame('青木', 'climb').team) for (const k of m.grade > 2 ? ['LEGACY', 'GRAD'] : ['LEGACY', 'GRAD', 'GIVEN', 'HEIR']) assert(T[k][m.id], k + m.id); for (const m of C.newGame('青木', 'climb').team) assert(T.PEOPLE[m.id].visit, m.id);
 });
 test('何年も続けた成績：2年目は目標に半分ほど届き、日本一は3年目より前に取りにくい。でたらめは県の壁を越えない', () => {
   const N = 40, Y = Array.from({ length: N }, (_, i) => years(i + 1, 'smart', 4)[0]), r = (y, f) => Y.filter(l => f(l[y])).length / N, Z = Array.from({ length: 20 }, (_, i) => years(i + 1, 'rough', 4)[0]);
