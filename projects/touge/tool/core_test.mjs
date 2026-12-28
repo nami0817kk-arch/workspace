@@ -21,16 +21,18 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
   const chat = () => { const q = how === 'rough' ? [...C.talkers(s), null] : C.talkers(s).sort((a, b) => (s.talk[b.id] || 0) - (s.talk[a.id] || 0)), w = how === 'rough' ? any(q) : q[0]; if (w) C.talk(s, w.id, any(T.TALK[w.id].steps[s.talk[w.id] || 0].opts)); }; // 話しかけた子を、続けて最後まで聞く
   while (s.t < 24) {
     if (!s.set) {
+      for (const x of C.seniors(s)) { const l = C.careers(s, x, g); C.hire(s, x, how === 'smart' ? l[0] : any(l)); }
       if (s.t === C.SCOUT && s.sent !== s.y) { const l = C.scouts(s, g), n = C.calls(s), best = c => s.team.reduce((a, m) => C.comes(s, c, m) > C.comes(s, c, a) ? m : a), v = l.map((c, i) => [i, best(c), c]); if (how === 'smart') v.sort((a, b) => C.comes(s, b[2], b[1]) * (6 + b[2].q * 5) - C.comes(s, a[2], a[1]) * (6 + a[2].q * 5)); C.invite(s, off === 'scout' ? [] : v.slice(0, n).map(([i, m]) => [i, m.id]), g); }
       const f = C.funds(s); if (f) C.buy(s, how === 'smart' ? (off === 'tool' ? [] : C.sale(s).slice(0, f)) : [...C.sale(s)].sort(() => g() - .5).slice(0, f)); C.open(s, g); if (how === 'smart' && off !== 'duo') { const e = C.lineup(s, s.t < 10 ? 'pref' : 'rookie').ace, l = s.team.filter(m => m.id !== e && !m.hurt && C.bond(s, e, m.id) < 70); s.pair = e && l.length ? [e, l.reduce((a, m) => C.bond(s, e, m.id) > C.bond(s, e, a.id) ? m : a).id] : null; }
       const near = [0, 1].some(i => C.raceAt(s.t + i, s) && C.raceAt(s.t + i, s) !== 'last'), p = how === 'smart' ? (off === 'power' ? 'mid' : near ? 'low' : 'high') : how === 'lazy' ? 'low' : any(Object.keys(C.POWER));
       C.assign(s, how === 'rough' ? Object.fromEntries(s.team.map(m => [m.id, any(Object.keys(C.MENU))])) : how === 'smart' ? C.answer(s, C.auto(s, p)) : C.auto(s, p), p); see(s);
     }
-    C.deal(s, g); C.play(s, how === 'smart' && off !== 'card' ? C.autoCard(s) : Math.floor(g() * 4)); C.run(s, g);
-    if (s.day.d === 'drill') { const l = C.drills(s, g), o = how === 'smart' ? l.reduce((a, x) => x.p > a.p ? x : a, l[0]) : any(l); if (o) { const v = C.drill(s, o, g); if (v.full && how === 'smart') C.learn(s, o.id, o.k, C.by(s, o.id).knacks[0]); } }
+    C.deal(s, g); C.play(s, how === 'smart' && off !== 'card' ? C.autoCard(s) : Math.floor(g() * s.hand.length) + (off === 'card' || g() < .5 ? 0 : 10)); C.run(s, g);
+    if (s.day.who) assert(T.PEOPLE[s.day.who] && C.stopOf(s, g).lines.every(Boolean)); if (s.day.d === 'drill' || s.day.pro) { const l = C.drills(s, g, s.day.pro), o = how === 'smart' ? l.reduce((a, x) => x.p > a.p ? x : a, l[0]) : any(l); if (o) { const v = C.drill(s, o, g); if (v.full && how === 'smart') C.learn(s, o.id, o.k, C.by(s, o.id).knacks[0]); } }
     else { const e = C.stopOf(s, g); if (e) C.settle(s, e, e.opts ? any(e.opts) : e); }
     const c = C.worry(s, g); if (c) { if (how === 'rough' && g() < .5) C.tend(s, c.id, false); else C.sitOut(s, c.id); } see(s); if (!C.due(s)) continue;
     const id = C.raceAt(s.t, s);
+    if (C.campAt(s) && off !== 'camp') { const p = []; while (p.length < 3) { const l = C.campHand(s, p, g), tired = s.team.reduce((a, m) => a + m.fatigue, 0) / s.team.length > 62, c = how === 'smart' ? l[tired ? 3 : 0] : any(l); C.campDay(s, c); p.push(c.k); } C.campOver(s, p); }
     if (!id) { const e = C.eventOf(s, g); if (e) { const w = o => o.hard ? (C.sure(s, e, o) ? 9 : -9) : 0, l = C.choices(s, e); C.settle(s, e, how === 'smart' ? l.reduce((a, o) => w(o) > w(a) ? o : a) : any(l)); } }
     else {
       const ids = C.riders(s, id).map(m => m.id).sort(() => g() - .5), line = how === 'rough' ? Object.fromEntries(Object.keys(C.SLOT).map((k, i) => [k, ids[i] || null])) : C.lineup(s, id), pre = C.survey(s, id, g), seen = pre.beats.filter((b, i) => pre.known[i]), hit = k => seen.filter(b => C.GEAR[k].ab.includes(b.ab)).length + (k === 'aero' ? .1 : 0), G = Object.keys(C.GEAR), r = C.start(s, id, line, g, pre, how === 'rough' || off === 'gear' ? any(G) : G.reduce((a, k) => hit(k) > hit(a) ? k : a));
@@ -44,13 +46,27 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
 /* 何年も続ける。返すのは年ごとの結果 */
 function years(seed, how, n, see) {
   const g = gen(seed); let s = C.newGame('青木', 'climb', g); const out = [];
-  for (let i = 0; i < n; i++) { year(seed, how, 'climb', see, undefined, g, s); const l = C.grads(s), to = [...s.team]; for (const id of l) if (to.length) C.give(s, id, to.shift().id); const o = { ...s.f, spring: best(s, 'spring'), pref: best(s, 'pref'), rookie: best(s, 'rookie'), all: s.team.reduce((a, m) => a + C.overall(m), 0) / s.team.length, fame: s.fame, n: s.team.length }; out.push({ ...o, ...C.close(s) }); s = C.load(JSON.parse(JSON.stringify(s))); C.nextYear(s, g); }
+  for (let i = 0; i < n; i++) { year(seed, how, 'climb', see, undefined, g, s); for (const h of s.hall.slice(-1)) { const r = C.hillRun(s, h, C.hillPlan(s, h), g); (s.hill ??= []).push(r.n); } const l = C.grads(s), to = [...s.team]; for (const id of l) if (to.length) C.give(s, id, to.shift().id); const o = { ...s.f, spring: best(s, 'spring'), pref: best(s, 'pref'), rookie: best(s, 'rookie'), all: s.team.reduce((a, m) => a + C.overall(m), 0) / s.team.length, fame: s.fame, n: s.team.length }; out.push({ ...o, ...C.close(s) }); s = C.load(JSON.parse(JSON.stringify(s))); C.nextYear(s, g); }
   return [out, s];
 }
 /* 工夫を1つずつやめたときの成績を測る（BAL=1）。card=日程の札 power=練習の強さ duo=2人組 voice=監督の声 gear=機材 heir=受け継ぎ */
 let off = '';
 const N = 400, run = (how, spec, race) => Array.from({ length: N }, (_, i) => year(i + 1, how, spec, undefined, race)), rate = (l, f) => l.filter(f).length / l.length;
 const best = (s, id) => s.results.find(r => r.id === id)?.rank;
+test('卒業生・合宿・分かれ道・記録板', () => {
+  const g = gen(3), s = C.newGame('x', 'climb'), T2 = globalThis.T || T;
+  // 分かれ道：川の道（+10）を選ぶと、その3日が道になる
+  s.p = 0; s.t = 2; s.drillAt = []; s.road = { 2: ['', '', ''], 3: ['', '', ''] }; s.host = { 2: [], 3: [] }; s.fork = { 2: [{ d: ['rain', 'rain', 'rain'], h: [] }, { d: ['bath', 'gift', 'camp'], h: [] }] }; s.hand = [{ n: 2, k: 'climb' }];
+  C.play(s, 10); assert(s.day.d === 'gift' && s.road[2][2] === 'camp' && !s.fork[2]);
+  // 合宿：同じ練習を重ねるとコツ、ばらばらなら仲だけ
+  assert.equal(C.campEnd(s, ['climb', 'climb']).ids.length, 1); assert.equal(C.campEnd(s, ['climb', 'climb', 'climb']).ids.length, 2); assert(C.campEnd(s, ['climb', 'flat', 'read']).all);
+  // 仕事：1つ目は本人の希望。希望の道なら2年目で一人前
+  const x = { id: 'iguchi', why: '引退', t: 9, y: 1 }; s.left.push(x); const l = C.careers(s, x, g); assert(l[0] === x.wish && new Set(l).size === 3 && l.every(k => T2.JOB[k])); C.hire(s, x, x.wish); s.y = 2; const a = C.jobLv(s, x); s.y = 3; assert(a === 1 && C.jobLv(s, x) === 2);
+  // 記録板：すすめの並びは、並び順のままより見込みが高い
+  const h = { y: 1, five: s.team.slice(0, 5).map(m => ({ id: m.id, ab: Object.fromEntries(Object.keys(C.AB).map(k => [k, C.ab(m, k)])) })) }, sum = line => C.holders(h).reduce((p, x, i) => p + C.beatOdds(s, x, line[i]), 0);
+  assert(new Set(C.holders(h).map(x => x.id)).size === 5 && sum(C.hillPlan(s, h)) >= sum(s.team.slice(0, 5).map(m => m.id)));
+});
+
 if (process.env.BAL) for (off of ['', 'card', 'power', 'duo', 'voice', 'gear', 'heir', 'own', 'tool']) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
 if (process.env.BAL) { for (hit of [-1, .3, .55, .8, 1]) { const l = run('smart'); console.log('行け！', hit < 0 ? '押さない' : hit, '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), '春優勝', rate(l, s => best(s, 'spring') === 1).toFixed(2)); } hit = .55; }
 if (process.env.BAL) for (const [how, spec, race] of [...Object.keys(C.SPEC).map(k => ['smart', k]), ...['read', 'keep', 'go', 'save', 'rough'].map(x => ['smart', 'climb', x]), ['lazy', 'climb'], ['rough', 'climb']]) {
@@ -111,8 +127,8 @@ test('大会：前を引かなかった人は水を運び、仲がいい2人は�
   s.bond['ace-kusunoki'] = 20; r.line = { ace: 'ace', w1: 'kusunoki' }; r.legs = { ace: 60, w1: 60 }; const a = C.lookEnd(s, r, 'w1', false).d; assert(!C.duo(s, r, 'w1')); s.bond['ace-kusunoki'] = 60; assert(C.duo(s, r, 'w1') && C.lookEnd(s, r, 'w1', false).d < a - 4); assert(C.lookEnd(s, r, null, false).d > a);
 });
 const days = (i, f) => { const s = C.newGame('青木', 'read', gen(i)), g = gen(i); while (s.t < 24) { if (!s.set) { C.open(s, g); C.assign(s, C.auto(s), 'mid'); } C.deal(s, g); f(s, g); if (C.due(s)) C.next(s); } return s; };
-test('日程の札：1か月は6日。大会の日と月の終わりは通り過ぎない。手札はいつも4枚', () => {
-  for (let i = 1; i <= 60; i++) { const race = []; days(i, s => { const m = s.t >> 1, p = s.p, c = s.hand[0]; assert(s.hand.length === 4 && s.road[s.t].length === 3 && new Set(s.hand.map(c => c.n)).size > 1); const at = C.land(s, c), d = C.play(s, 0); assert(s.p === at.to && d.d === at.d && d.k === c.k && d.n === s.p - p && d.n >= 1 && d.n <= c.n && s.p <= 6 && s.hand.length === 3 && s.t >> 1 === m); if (C.due(s) && C.raceAt(s.t, s)) { race.push(s.t); assert(at.race && s.p % 3 === 0); } }); assert.deepEqual(race, [3, 5, 8, 13, 16, 22]); }
+test('日程の札：1か月は6日。大会の日と月の終わりは通り過ぎない。手札の枚数は評判で決まる', () => {
+  for (let i = 1; i <= 60; i++) { const race = []; days(i, s => { const m = s.t >> 1, p = s.p, c = s.hand[0]; assert(s.hand.length === C.hands(s) && s.road[s.t].length === 3 && new Set(s.hand.map(c => c.n)).size > 1); const at = C.land(s, c), d = C.play(s, 0); assert(s.p === at.to && d.d === at.d && d.k === c.k && d.n === s.p - p && d.n >= 1 && d.n <= c.n && s.p <= 6 && s.hand.length === C.hands(s) - 1 && s.t >> 1 === m); if (C.due(s) && C.raceAt(s.t, s)) { race.push(s.t); assert(at.race && s.p % 3 === 0); } }); assert.deepEqual(race, [3, 5, 8, 13, 16, 22]); }
 });
 test('練習：個人練習とチーム練習が、進んだ日数ぶん効く。チーム練習は休んでいる人に効かない。日のことで伸びが変わる', () => {
   const go = (menu, day, f = () => {}) => { const s = C.newGame('青木', 'read'), m = s.team[1], b = { ...m.base }; f(m); m.menu = menu; s.p = 1; s.day = { n: 1, k: 'tech', d: '', ...day }; C.run(s, gen(1)); return Object.fromEntries(Object.keys(b).map(k => [k, m.base[k] - b[k]])); };
