@@ -84,6 +84,7 @@ class TennisMatch {
     this.knacks = const {},
     this.last = false,
     this.grand = false,
+    this.traits = true,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -207,6 +208,10 @@ class TennisMatch {
   final Set<Knack> knacks;
   final bool last, grand;
 
+  /// 特性が効く試合か。17歳までは効かない。
+  final bool traits;
+  Set<Knack> get foeKnacks => traits ? opponent.knacks : const {};
+
   /// 特性が、いまの場面で効く分。
   double _knack(Set<Knack> k, Side s) {
     final mine = _setsOf(s), theirs = _setsOf(s.other), early = sets.isEmpty && myGames + foeGames < 3;
@@ -229,7 +234,7 @@ class TennisMatch {
   /// いまの場面で効いている特性（自分のものと、相手のもの）。
   List<(Knack, bool)> get live => [
         for (final x in knacks) if (_knack({x}, Side.me) != 0) (x, true),
-        for (final x in opponent.knacks) if (_knack({x}, Side.foe) != 0) (x, false),
+        for (final x in foeKnacks) if (_knack({x}, Side.foe) != 0) (x, false),
       ];
 
   /// 前の1点で使った決め技。
@@ -417,7 +422,7 @@ class TennisMatch {
         (server == Side.me ? serveEdge : -serveEdge) +
         momentum * .03 +
         _knack(knacks, Side.me) -
-        _knack(opponent.knacks, Side.foe);
+        _knack(foeKnacks, Side.foe);
   }
 
   /// 作戦を決めて、コートへ戻る。

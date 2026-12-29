@@ -550,7 +550,7 @@ class _Bench extends StatelessWidget {
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
         if (!m.novice) ..._edges(),
         if (!m.novice)
-          for (final k in m.opponent.knacks)
+          for (final k in m.foeKnacks)
             tr(
                 '特性「${k.label.ja}」。${switch (k) {
                   Knack.slowStart => '最初の3ゲームが狙い目',

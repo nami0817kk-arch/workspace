@@ -1818,6 +1818,7 @@ class Season {
       polished: {for (final s in Scheme.values) if (polished(s)) s},
       note: notes[foe.id],
       knacks: knacks,
+      traits: !junior,
       last: r != null && r.round == r.rounds - 1,
       grand: r?.event.tier.grand ?? false,
       studied: foe.id == Roster.rivalId ? noaSaw : null,
@@ -1860,6 +1861,7 @@ class Season {
   Map<String, int> streak = {};
 
   void _learn(TennisMatch m, Run r) {
+    if (junior) return;
     final won = m.winner == Side.me, first = m.sets.first.$1 > m.sets.first.$2;
     void run(String key, bool good) => streak[key] = good ? max(1, (streak[key] ?? 0) + 1) : min(-1, (streak[key] ?? 0) - 1);
     void sum(String key) => streak[key] = (streak[key] ?? 0) + 1;
