@@ -334,7 +334,7 @@
   /* 2年目からの、毎年ある話。話す人は、その時の部員から選ぶ */
   function yearly(s, rng) {
     const of = f => { const l = s.team.filter(m => !m.hurt && f(m)); return l.length ? pickOf(rng, l) : null; }, cap = by(s, s.capt);
-    if (s.t === T.CAPT.t && cap?.grade > 2) return { ...T.CAPT, id: T.CAPT.id + s.y, who: cap.id, opts: s.team.filter(m => m.grade < 3).sort((a, b) => b.grade - a.grade || b.trust - a.trust).slice(0, 3).map(m => ({ t: T.PEOPLE[m.id].call + 'に任せる', fx: { capt: m.id, t: { [m.id]: 12 }, m: { [m.id]: 6 }, x: { [m.id]: { read: 3, rec: 3 } }, all: [1, 1] }, r: T.PEOPLE[m.id].call + 'は、腕章を両手で受け取った。部室が、少しだけしずかになった。' })) };
+    if (s.t === T.CAPT.t && cap?.grade > 2) return { ...T.CAPT, lines: T.CAPT.lines[s.y % 3], id: T.CAPT.id + s.y, who: cap.id, opts: s.team.filter(m => m.grade < 3).sort((a, b) => b.grade - a.grade || b.trust - a.trust).slice(0, 3).map(m => ({ t: T.PEOPLE[m.id].call + 'に任せる', fx: { capt: m.id, t: { [m.id]: 12 }, m: { [m.id]: 6 }, x: { [m.id]: { read: 3, rec: 3 } }, all: [1, 1] }, r: T.PEOPLE[m.id].call + T.CAPT.done[s.y % 3] })) };
     const l = T.YEARLY.filter(e => e.t === s.t), e = l.length && !s.done.includes(l[s.y % l.length].id + s.y) ? l[s.y % l.length] : null, m = e && { new: () => of(m => m.grade < 2), mid: () => of(m => m.grade === 2), old: () => of(m => m.grade > 2), capt: () => cap, low: () => s.team.reduce((a, m) => !a || m.trust < a.trust ? m : a, null) }[e.who](); return m ? { ...e, id: e.id + s.y, who: m.id } : null;
   }
   /* 止まった日に、部員1人が出る短い話（1年に1度ずつ）。前に話を聞いた時の選び方を、本人が口にすることもある（ECHO）。半月の終わりは、大会か出来事があるので出さない */
