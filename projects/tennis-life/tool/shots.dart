@@ -395,6 +395,7 @@ void main() {
       ]) {
         tester.view.physicalSize = Size(w * 2, h * 2);
         tester.view.padding = tester.view.viewPadding = h < 600 ? const FakeViewPadding(top: 40) : const FakeViewPadding(top: 118, bottom: 68);
+        s.live = null; // 前の大きさで打った試合の続きにしない
         final m = foe == null ? s.newMatch() : TennisMatch(heroes.first, foe, random: Random(2));
         await tester.pumpWidget(MaterialApp(
           key: UniqueKey(),
