@@ -6,7 +6,7 @@
   let s = null, scene = null, wake = null, race = null, r = null;
 
   /* ---------- 乱数と途中保存 ---------- */
-  const VER = 29; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
+  const VER = 30; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
@@ -526,9 +526,9 @@
   async function tell(e) {
     const k = e.who; if (replay()) return;
     if (e.t === 'spell') { await cutin(k, skill(K.SPELL[e.id]), call(k) + K.SPELL[e.id].say, { cls: 'spell', p: land.ab === 'climb' ? 'up' : 'low' }); if (e.to || e.l || e.ok === false) await log(e.text + '。'); return; }
-    if (e.t === 'back' && roomy('back')) return cutin(k, '追いついた！', call(k) + (K.BACK[k] || K.BACK.any)); if (e.t === 'send' && roomy('send')) return cutin(k, '飛び出した！', call(k) + T.RIDE[k].go, { p: 'low' });
+    if (e.t === 'back' && roomy('back')) return cutin(k, '追いついた！', call(k) + (K.BACK[k] || K.BACK.any)); if (e.t === 'fetch' && e.k === 'wheel' && roomy('back')) return cutin(k, '連れ戻した！', call(k) + 'が風よけになり、' + call(e.to) + 'を集団まで引き上げた。'); if (e.t === 'send' && roomy('send')) return cutin(k, '飛び出した！', call(k) + T.RIDE[k].go, { p: 'low' });
     if (e.t === 'fell' && !e.last && roomy('fell')) return cutin(k, '離れていく', '集団の背中が、遠くなる。' + call(k) + 'は、まだペダルを止めていない。', { cls: 'dim', p: 'tired', look: 'sad' });
-    Snd.se(['back', 'shed', 'got', 'thin'].includes(e.t) ? 'good' : ['fell', 'caught', 'deaf', 'attack'].includes(e.t) ? 'bad' : 'tap'); await log(e.text + (/[！。]$/.test(e.text) ? '' : '。'));
+    Snd.se(['back', 'fetch', 'shed', 'got', 'thin'].includes(e.t) ? 'good' : ['fell', 'dry', 'caught', 'deaf', 'attack'].includes(e.t) ? 'bad' : 'tap'); await log(e.text + (/[！。]$/.test(e.text) ? '' : '。'));
   }
   /* 必殺が目覚めた時 */
   async function awake(id) { if (replay()) return; const D = C.styleOf(C.by(s, id)); await cutin(id, skill(D), call(id) + K.SAY[id][1], { cls: 'spell' }); redraw(); await log(call(id) + 'の必殺「' + D.n + '」が目覚めた。' + D.t + '。'); }
@@ -544,7 +544,7 @@
         picks3(box, l.map((o, i) => { const u = el('u'), n = Math.round(Q.toll(r, { ...o, who: who[i] })); u.append(o.who ? call(who[i]) : '全員', el('i', n ? '' : 'g', n ? '脚 約−' + n : o.k === 'home' ? '休む' : '脚 ＋')); if (o.who && !r.lock) u.append(hear(C.hears(s, r, who[i]))); return { n: o.n, t: o.t, side: u }; }), on, i => { on = i; use = ''; draw(); });
         if (sp.length) { const row = el('div', 'sps'); row.append(...sp.map(x => { const b = button(K.SPELL[x.id].n, 'sp', () => { use = x.who; on = -1; draw(); }); b.append(el('small', '', call(x.who) + 'の必殺・あと' + r.left + '回')); b.setAttribute('aria-pressed', use === x.who); return b; })); box.append(row); }
         if (D) crew(use, D.t + '。ただし、' + D.w); else crew(rep.k, '「' + rep.text + '」'); squad(o ? o.men : [], S ? use : o ? who[on] : '', k => { who[on] = k; draw(); });
-        const go = button(D ? '必殺を使う' : !o ? '指示を選ぶ' : o.who ? call(who[on]) + (o.k === 'home' ? 'を戻す' : 'に行かせる') : 'これで行く', 'go', () => { clearTimeout(hide); quiet(); res(D ? ['s', use] : [on, who[on]]); }); go.disabled = !D && !o; box.append(go);
+        const go = button(D ? '必殺を使う' : !o ? '指示を選ぶ' : o.who ? call(who[on]) + (o.k === 'home' ? 'を戻す' : o.k === 'fetch' ? 'を下げる' : 'に行かせる') : 'これで行く', 'go', () => { clearTimeout(hide); quiet(); res(D ? ['s', use] : [on, who[on]]); }); go.disabled = !D && !o; box.append(go);
       };
       draw();
     });
@@ -587,7 +587,7 @@
       const fin = s.team.filter(m => C.ending(s, m)), top = fin.find(m => m.id === s.capt) || fin[0]; if (top) await say(id === 'nat' ? 'camp' : season(C.month(s.t)), top.id, (T.LASTRUN[top.id]?.pre || T.LASTRUN.any[s.y % 3].pre)[id]);
       await say(id === 'nat' ? 'camp' : season(C.month(s.t)), 'mori', [ENV[r.env] || ['空は晴れ。風は、少しだけ。', '雲が、ゆっくり流れている。走るには、いい日だ。', 'よく晴れた。ゴールの旗が、小さくゆれている。'][(s.y + s.results.length) % 3], ...(s.results.length || s.y > 1 ? [] : ['「全部の学校が、1つの集団で走ります。前へ出せるのは、2人まで。遅れた人も、脚があれば戻ってこられます」', '「ずっと前で引くと、最後に勝負する脚が残りません。どの学校に働かせるか、です」']), ['「無線、つながってます。…監督、みんなを、お願いします」', '「無線、よし。補給、よし。…わたしの心臓だけ、よくないです」', '「みんな、こっちを見てます。監督、何か言ってあげてください」', '「記録帳、新しいページを開きました。いい字で書けますように」'][(s.y + s.results.length + 3) % 4]]);
       while (!r.step) {
-        zone = r.i; const b = r.beats[zone]; scenery(b); cap(fill(b.say[0])); const w = C.stir(s, r, rng); if (w) { quiet(); await awake(w); } let o;
+        zone = r.i; const b = r.beats[zone]; const w = C.stir(s, r, rng); scenery(b); cap(b.hap && !r.hap.who ? '' : fill(b.say[0]).replace('{H}', () => call(r.hap.who))); if (w) { quiet(); await awake(w); } let o;
         while (!o) { // 指示とは別に使う必殺は、使ったあとで、もう1度選ぶ
           const v = await input(order); if (v[0] === 's') { const x = must(Q.spells(r).filter(x => x.who === v[1]), 0); if (K.SPELL[x.id].cmd) o = { spell: x.id, who: x.who }; else { await tell(Q.cast(r, x.who)); if (!replay()) redraw(); } }
           else { const q = must(Q.options(r), v[0]); if (q.who && !q.men.includes(v[1])) must([], 0); o = { ...q, who: v[1] }; }
@@ -617,7 +617,7 @@
     return u;
   }
   /* 1人ずつの働き */
-  const ACT = { pull: '集団を引いた', chase: '前を追った', ally: '組んで引いた', send: '前へ飛び出した' };
+  const ACT = { pull: '集団を引いた', chase: '前を追った', ally: '組んで引いた', send: '前へ飛び出した', fetch: '下がって、仲間を助けた' };
   function did(o, w) {
     const x = w.acts.map(a => '「' + a.ti + '」で' + ACT[a.k]); if (w.ahead > 1) x.push(w.ahead + '区間、前を走った'); if (w.back) x.push('1人で追って、集団に戻った'); else if (w.fell) x.push('途中で、集団から離れた'); if (w.gave) x.push('残りの脚を、' + call(o.ace) + 'に渡した'); if (w.id === o.ace) x.push('最後の5kmを、勝負した'); return x.join('。') || '集団の中で、風を分け合った';
   }
