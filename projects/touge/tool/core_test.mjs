@@ -309,3 +309,8 @@ test('パンクと水切れは本当に起きる。1人下げると助けられ�
     assert(o && l.length === 3 && !o.men.includes(a) && o.to === a); assert.equal(r.men[a].x < 0, k === 'wheel'); const n = r.men[o.who].legs; Q.run(r, help ? o : l.find(x => x.k === 'wait')); return { x: r.men[a].x, legs: r.men[a].legs, spent: n - r.men[o.who].legs }; };
     const y = go(1), n = go(0); assert.equal(y.x, 0); assert(y.spent > 5 && y.spent > n.spent); if (k === 'wheel') assert(n.x <= 0); else assert(n.legs < y.legs - 10); }
 });
+test('前で逃げていた人が先に着いたら、そのことが記録に残る。脚を渡した相手は、勝負に出た人のまま', () => {
+  let n = 0; for (let i = 1; i <= 200; i++) { const [, r] = race(i); r.i = 5; const [a, b, c] = Object.keys(r.men); r.men[a].x = 30; r.men[a].legs = 60; r.step = 1; Q.final(r, { k: 'who', who: b }); Q.final(r, { k: 'hold' }); Q.final(r, { k: 'kick' });
+    assert.equal(r.work[c].gave, b); assert(r.work[b].duel); if (r.held) { n++; assert(r.held === b && r.hero === a && r.work[a].held && r.log.at(-1)[1].includes('先に来た')); } else assert.equal(r.hero, b); }
+  assert(n > 20);
+});

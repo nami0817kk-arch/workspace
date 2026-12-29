@@ -206,7 +206,7 @@
   const mates = (id, k) => s.team.filter(m => m.id !== id && !m.hurt && draft[m.id] === k).length, inPair = id => !!s.pair?.includes(id) && C.paired(s, draft), view = m => C.outlook(s, m, draft[m.id], power, mates(m.id, draft[m.id]), inPair(m.id));
   const BADGE = ['hurt', 'mood'], menuName = k => C.MENU[k].name, speak = (t, c) => t.replace('{k}', c.k ? menuName(c.k) : '').replace('{o}', c.with ? call(c.with) : '');
   /* 札の中身を、監督に分かる言葉で */
-  const about = c => c.type === 'ask' ? menuName(c.k) + 'をやりたい' : c.type === 'pair' ? call(c.with) + 'と同じ練習がしたい' : c.type === 'hurt' ? (c.n > 1 ? '次は、けがをする' : '痛めかけ。休ませたい') : c.n > 1 ? '次は、辞めると言いだす' : '元気がない';
+  const about = c => c.type === 'ask' ? menuName(c.k) + 'をやりたい' : c.type === 'pair' ? call(c.with) + 'と練習したい' : c.type === 'hurt' ? (c.n > 1 ? '次は、けがをする' : '痛めかけ。休ませたい') : c.n > 1 ? '次は、辞めると言いだす' : '元気がない';
   function hint(nx) {
     if (word) return word; const name = l => l.map(call).slice(0, 3).join('と'), bad = s.cards.filter(c => BADGE.includes(c.type) && !C.answers(s, c, draft)), last = bad.filter(c => c.n > 1), hot = s.team.filter(m => view(m).risk > .03);
     if (last.length) return '「' + name(last.map(c => c.id)) + '、前からです。今月も見逃したら、もう…」';
@@ -602,7 +602,7 @@
         const c = must(l, await input(() => lastOrder(l))), v = C.last(s, r, c), h = r.hero; if (replay()) continue; $('race').classList.add('run'); pack();
         if (i === 1) { const pal = v.gave.reduce((a, k) => !a || C.bond(s, k, h) > C.bond(s, a, h) ? k : a, ''), duo = pal && h === line.ace && C.bond(s, pal, h) >= C.DUO; await cutin(duo ? pal : h, duo ? P[pal].duo : pal ? '託された' : '1人で行く', duo ? call(pal) + P[pal].last : pal ? v.gave.map(call).join('・') + 'が、残りの脚を全部、' + call(h) + 'の前で使った。' : call(h) + T.RIDE[h].one); }
         if (i === 2) { const t = c.k === 'tail' ? call(h) + 'は、後ろから離れない。' : c.k === 'go' ? call(h) + 'が、出た！' : call(h) + 'は、まだ待つ。'; if (v.said && v.said === F.school) await cutin(F.key, '先に動いた！', r.S(v.said) + 'が、腰を上げた。' + t, { pic: F.pic, color: dot(v.said) }); else await log((v.said ? v.said + 'が、先に動いた。' : '') + t); }
-        if (i === 3) { if (c.k === 'bolt') await cutin(h, skill(K.SPELL.bolt), call(h) + K.SPELL.bolt.say, { cls: 'spell', p: 'low' }); else if (!scene) await cutin(h, { kick: '踏み切った！', side: '並んだ！', jump: '差しにいく！' }[c.k], 'ゴールの線が見える。もう、だれも声を出していない。'); }
+        if (i === 3) { if (c.k === 'bolt') await cutin(h, skill(K.SPELL.bolt), call(h) + K.SPELL.bolt.say, { cls: 'spell', p: 'low' }); else if (!scene) await cutin(h, { kick: '踏み切った！', side: '並んだ！', jump: '差しにいく！' }[c.k], 'ゴールの線が見える。もう、だれも声を出していない。'); if (r.held) await cutin(r.hero, '前のまま、来た！', '前で逃げていた' + call(r.hero) + 'が、' + call(r.held) + 'より先に、最後の直線へ入ってきた。', { p: 'low' }); }
         $('race').classList.remove('run'); cap(''); redraw();
       }
     }
@@ -619,7 +619,7 @@
   /* 1人ずつの働き */
   const ACT = { pull: '集団を引いた', chase: '前を追った', ally: '組んで引いた', send: '前へ飛び出した', fetch: '下がって、仲間を助けた' };
   function did(o, w) {
-    const x = w.acts.map(a => '「' + a.ti + '」で' + ACT[a.k]); if (w.ahead > 1) x.push(w.ahead + '区間、前を走った'); if (w.back) x.push('1人で追って、集団に戻った'); else if (w.fell) x.push('途中で、集団から離れた'); if (w.gave) x.push('残りの脚を、' + call(o.ace) + 'に渡した'); if (w.id === o.ace) x.push('最後の5kmを、勝負した'); return x.join('。') || '集団の中で、風を分け合った';
+    const x = w.acts.map(a => '「' + a.ti + '」で' + ACT[a.k]); if (w.ahead > 1) x.push(w.ahead + '区間、前を走った'); if (w.back) x.push('1人で追って、集団に戻った'); else if (w.fell) x.push('途中で、集団から離れた'); if (w.gave) x.push('残りの脚を、' + call(w.gave) + 'に渡した'); if (w.duel) x.push('最後の5kmを、勝負した'); if (w.held) x.push('前で逃げ続けて、うちで最初にゴールした'); return x.join('。') || '集団の中で、風を分け合った';
   }
   /* 区間ごとの、集団の速さに足りなかった力。いちばん苦しかった所と、その理由 */
   function losses(o) {
