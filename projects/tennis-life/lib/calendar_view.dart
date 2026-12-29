@@ -55,7 +55,7 @@ class WeekStrip extends StatelessWidget {
 /// コートの色。帯に使う。
 Color surfaceColor(Surface s) => switch (s) { Surface.hard => const Color(0xff2470ba), Surface.clay => const Color(0xffb4532a), Surface.grass => const Color(0xff2f7d43) };
 
-/// 大会の土地の絵（`cal_*`。3D の会場を写したもの）。
+/// 大会の土地の絵（`cal_*`。場所の絵を横長に切り出したもの）。
 String fairArt(Event e) => e.trait == Trait.indoor
     ? 'cal_indoor'
     : e.tier.grand || e.tier == Tier.slamJr

@@ -53,3 +53,13 @@ for i,n in enumerate(['ball','cup','plate','gift']):
     al=np.clip(1-(o-g-40)/90,0,1);k,_=nd.label(al>.5);al*=nd.binary_dilation(k==np.bincount(k.ravel())[1:].argmax()+1,iterations=3)
     ys,xs=np.where(al>.5);m=Image.fromarray(np.dstack([np.minimum(r,g+60),g,np.minimum(b,g+60),al*255]).astype('uint8')).crop((xs.min()-4,ys.min()-4,xs.max()+5,ys.max()+5))
     m.thumbnail((260,260),Image.LANCZOS);save(m,'i_'+n)
+# 予定の画面の土地（cal_*・横長）とオフの札（off_*）。場所の絵から切り出す。値は（元, 縦の中心）
+def band(m,w,h,cy):
+    r=min(m.width/w,m.height/h);cw,ch=int(w*r),int(h*r);y=int(min(max(m.height*cy-ch/2,0),m.height-ch));x=(m.width-cw)//2
+    return m.crop((x,y,x+cw,y+ch)).resize((w,h),Image.LANCZOS)
+src=lambda v:cell(21,v) if isinstance(v,int) else Image.open(os.path.join(os.path.dirname(__file__),f'../../assets/art/b_{v}.webp'))
+for n,(v,cy) in dict(home=('town',.4),indoor=('indoor',.45),city_hard=('city_hard',.45),city_clay=('city_clay',.45),city_grass=('city_grass',.45),tour_hard=('tour_hard',.45),tour_clay=('tour_clay',.45),tour_grass=('tour_grass',.45),
+        field_clay=('field_clay',.45),field_hard=('academy',.45),field_grass=(3,.45),altitude=(0,.4),heat=(1,.42),wind=(2,.45)).items():
+    save(band(src(v).convert('RGB'),1000,600,cy),'cal_'+n)
+for n,(v,cy) in dict(rest=('room',.5),trip=('south',.45),back=('town',.42),clay=('city_clay',.5),grass=('city_grass',.5),camp=('winter',.5),hobby=('atelier',.5)).items():
+    save(band(src(v).convert('RGB'),260,300,cy),'off_'+n)

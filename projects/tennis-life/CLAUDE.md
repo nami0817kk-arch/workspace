@@ -27,7 +27,7 @@
 - `lib/game/talk.dart` … 4人（コーチ・ノア・母・トレーナー）と話す場面と、本拠地のひとこと（`wordToday`。起きたこと `hot` が先、すれ違っている間は `far` だけ、ほかは順に替わる。どの人にも `far` を1つは置く。17歳までの `kidWords`・`youthWords` も `hot` が先で、ほかは順）。場面の `id` は保存に使うので変えない
 - `lib/game/heart.dart` … 大切な人になりうる3人（`Who.aki` 幼なじみ・`claire` 旅先の通訳・`frida` 絵描き）との場面（`hearts`。上にあるものほど先）・25歳の冬の行き先（`visits`）・勝った瞬間（`cheers`）・子（`Child`）。文の中の `{n}` は話している人、`{kid}` は子の名前（`Season.voice`）。**場面の `id` は保存に使うので変えない**
 - `lib/game/house.dart` … 住まい。家6つ（`House`。最後の `hers` は相手の家で、無料）・家具の置き場所8つ（`Spot`）・暮らしの一瞬（`lives`・約40）。**名前・`goods` の並び・一瞬の `id` は保存と 3D に使うので変えない（足すのは後ろへ）**
-- `lib/game/off.dart` … オフの過ごし方6つ（`Off`）と場面（`offScenes`・56。上にあるものほど先）。選び方と効き目は `season.dart` の `offers`・`spend`・`off`、画面は `year_view.dart` の `OffView`、3D は `main.js` の kind `off` と `away.js`。札の絵 `assets/art/off_*.webp` は 3D の場面を小さく写したもの。**名前と場面の `id` は保存に使うので変えない**
+- `lib/game/off.dart` … オフの過ごし方6つ（`Off`）と場面（`offScenes`・56。上にあるものほど先）。選び方と効き目は `season.dart` の `offers`・`spend`・`off`、画面は `year_view.dart` の `OffView`、3D は `main.js` の kind `off` と `away.js`。札の絵 `assets/art/off_*.webp` は場所の絵を切り出したもの（`illust.py`。`w_off_*` は前の保存の女子用で 3D を写したまま）。**名前と場面の `id` は保存に使うので変えない**
 - `lib/game/things.dart` … 車（`Car`）・思い出の棚の物（`Keep`）・贈り物の場面（`gifts`）・記念館（`Museum`）・特訓の旅の名選手（`masters`）。**名前と場面の `id` は保存と 3D に使うので変えない**
 - `lib/game/deeds.dart` … 成し遂げたこと21種（`Deed`。異名・付いた理由・本の1章・本棚での姿）、世の中のひとこと、顔なじみ8人（`Face`・番号110〜117）の文。**名前と `Face` の並びは保存に使うので変えない（足すのは後ろへ。ただし `Deed` は下ほど大きい）**
 - `lib/game/fame.dart` … 記録の数え方と異名（`Fame`。`Season.fame`）、記者の本（`Book.of`）。本は名前の置き換え（`l10n.dart` の `settled`）まで済ませた文を殿堂の `Legend.book` に残し、出すときは `tr` を通さず `Say.plain`。画面は `lib/book_view.dart`
@@ -35,7 +35,7 @@
 - `lib/game/notebook.dart` … 人の手帳（`entries`）。書いてあることは `told`・年齢・`met` から計算し、保存しない。場面を足したら、ここにも1行足すか考える
 - `lib/game/town.dart` … 育った町の5つの姿（`townOf`。3D は `town.js`）・サーブ前のしぐさ（`Ritual`）・服とラケット（`Shirt`・`Frame`）。**名前は保存に使うので変えない**。画面は手帳・町・手紙とも `lib/people_view.dart`、服は家の中（`house_view.dart`）
 - `lib/pass_view.dart` … 練習のあと、大会の週まで1週ずつ進む2〜3秒（押すと飛ばせる。動きを減らす設定では出さない）
-- `assets/art/cal_*.webp` … 予定の画面の土地の絵。3D の会場を高い所から写したもの（選ぶのは `calendar_view.dart` の `fairArt`）
+- `assets/art/cal_*.webp` … 予定の画面の土地の絵。場所の絵 `b_*` と土地の絵（gem21）を横長に切り出したもの（`illust.py`。選ぶのは `calendar_view.dart` の `fairArt`）
 - `lib/house_view.dart` … 家の画面。3D は `tool/match3d/house.js`（家の形は `SHELL`・家ごとの物は `DECOR`・手に持つ物は `HELD`）
 - `lib/game/year.dart` … 1年の流れ。季節（`Phase`）・家で見る4大大会・写真（`Snap`・`Photo`）・来年の目標（`Aim`）。写真の種類の名前は保存と 3D に使うので変えない
 - `lib/year_view.dart` … テレビの場面と年末の写真の画面、会場と本拠地の姿（`venueOf`・`homeOf`）
