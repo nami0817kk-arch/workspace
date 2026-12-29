@@ -537,8 +537,7 @@ class _Bench extends StatelessWidget {
     Scheme on(Facet f) => Scheme.values[Facet.tested.indexOf(f) ~/ 2];
     final hit = on(o.soft), wall = on(o.strong);
     return [
-      tr('弱い所は「${o.soft.label}」。「${hit.label}」が通りやすい', 'Weak spot: ${o.soft.label}. ${hit.label} gets through'),
-      tr('強い所は「${o.strong.label}」。「${wall.label}」は通りにくい', 'Strength: ${o.strong.label}. ${wall.label} is harder'),
+      tr('弱い所は「${o.soft.label}」＝「${hit.label}」が通る。強い所は「${o.strong.label}」＝「${wall.label}」は通りにくい', 'Weak: ${o.soft.label}, so ${hit.label} gets through. Strong: ${o.strong.label}, so ${wall.label} is harder'),
     ];
   }
 

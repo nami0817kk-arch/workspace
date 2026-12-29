@@ -211,18 +211,18 @@ class TennisMatch {
   double _knack(Set<Knack> k, Side s) {
     final mine = _setsOf(s), theirs = _setsOf(s.other), early = sets.isEmpty && myGames + foeGames < 3;
     return k.fold(0.0, (v, x) => v + switch (x) {
-          Knack.tiebreak => tiebreak ? .03 : 0,
-          Knack.comeback => mine < theirs ? .012 : 0,
-          Knack.clay => surface == Surface.clay ? .005 : 0,
-          Knack.grass => surface == Surface.grass ? .005 : 0,
-          Knack.hard => surface == Surface.hard ? .005 : 0,
-          Knack.finals => last ? .008 : 0,
-          Knack.fastStart => early ? .02 : 0,
-          Knack.slowStart => early ? -.02 : 0,
-          Knack.closer => sets.length == 2 ? .012 : 0,
-          Knack.fade => sets.length == 2 ? -.012 : 0,
-          Knack.tight => mine > theirs ? -.012 : 0,
-          Knack.stageFright => grand ? -.008 : 0,
+          Knack.tiebreak => tiebreak ? .015 : 0,
+          Knack.comeback => mine < theirs ? .006 : 0,
+          Knack.clay => surface == Surface.clay ? .002 : 0,
+          Knack.grass => surface == Surface.grass ? .002 : 0,
+          Knack.hard => surface == Surface.hard ? .002 : 0,
+          Knack.finals => last ? .004 : 0,
+          Knack.fastStart => early ? .01 : 0,
+          Knack.slowStart => early ? -.01 : 0,
+          Knack.closer => sets.length == 2 ? .006 : 0,
+          Knack.fade => sets.length == 2 ? -.006 : 0,
+          Knack.tight => mine > theirs ? -.006 : 0,
+          Knack.stageFright => grand ? -.004 : 0,
         });
   }
 

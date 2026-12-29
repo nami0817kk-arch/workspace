@@ -1876,6 +1876,9 @@ class Season {
     int of(String key) => streak[key] ?? 0;
     void set(Knack k, bool gain, bool lose) {
       if (gain && knacks.add(k)) {
+        // 青い札は2枚まで。3枚目が付くと、一番古い1枚が外れる
+        final blue = knacks.where((x) => x.good).toList();
+        if (blue.length > 2) knacks.remove(blue.first);
         news.add(Say('特性「${k.label.ja}」が付いた。${k.note.ja.split('。').first}。', 'New trait: ${k.label.en}. ${k.note.en.split('. ').first}.'));
       } else if (lose && knacks.remove(k)) {
         news.add(Say('特性「${k.label.ja}」が消えた。', 'Trait gone: ${k.label.en}.'));
