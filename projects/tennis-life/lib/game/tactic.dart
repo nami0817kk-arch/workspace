@@ -26,13 +26,7 @@ enum Scheme {
         counter => const [Facet.backSteady, Facet.returnBlock],
         mix => const [Facet.backSlice, Facet.foreAngle],
       };
-  List<Facet> get tests => switch (this) {
-        attack => const [Facet.footReach, Facet.returnBlock],
-        grind => const [Facet.mindFocus, Facet.bodyPower],
-        net => const [Facet.returnReact, Facet.backPower],
-        counter => const [Facet.netApproach, Facet.servePlace],
-        mix => const [Facet.footBalance, Facet.mindReset],
-      };
+  List<Facet> get tests => Facet.tested.sublist(index * 2, index * 2 + 2);
 
   List<Scheme> get beats => switch (this) {
         attack => const [grind, mix],

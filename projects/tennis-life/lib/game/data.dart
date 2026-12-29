@@ -45,6 +45,9 @@ enum Facet {
   const Facet(this.label);
   final Say label;
   Ability get of => Ability.values[index ~/ 3];
+
+  /// 組み立て（`Scheme` の順）ごとに、相手が試される2つ。
+  static const tested = [footReach, returnBlock, mindFocus, bodyPower, returnReact, backPower, netApproach, servePlace, footBalance, mindReset];
   static List<Facet> inside(Ability a) => values.sublist(a.index * 3, a.index * 3 + 3);
 }
 
@@ -146,8 +149,10 @@ class Opponent {
   int get _n => id < 0 ? player.name.en.length : id;
 
   /// 強い所と弱い所。何度当たっても同じ。
-  Facet get strong => Facet.values[(_n * 7 + 3) % 24];
-  Facet get soft => Facet.values[(strong.index + 5 + _n % 13) % 24];
+  ///
+  /// どちらも、どれかの組み立てが試す所（[Facet.tested]）から、別々の組み立てのものを選ぶ。読めば必ず手が決まる。
+  Facet get soft => Facet.tested[_n % 5 * 2 + _n ~/ 5 % 2];
+  Facet get strong => Facet.tested[(_n % 5 + 1 + _n % 4) % 5 * 2 + _n ~/ 3 % 2];
   int tiltOf(Facet f) => f == strong ? 6 : f == soft ? -6 : 0;
 
   /// 弱い側。何度当たっても同じ。

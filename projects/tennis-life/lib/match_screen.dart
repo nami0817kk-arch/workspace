@@ -534,11 +534,11 @@ class _Bench extends StatelessWidget {
   /// 相手の強い所・弱い所と、それが効く組み立て。
   List<String> _edges() {
     final o = m.opponent;
-    Scheme? on(Facet f) => Scheme.values.where((s) => s.tests.contains(f)).firstOrNull;
+    Scheme on(Facet f) => Scheme.values[Facet.tested.indexOf(f) ~/ 2];
     final hit = on(o.soft), wall = on(o.strong);
     return [
-      tr('弱い所は「${o.soft.label}」${hit == null ? '' : '。「${hit.label}」が通りやすい'}', 'Weak spot: ${o.soft.label}${hit == null ? '' : '. ${hit.label} gets through'}'),
-      tr('強い所は「${o.strong.label}」${wall == null ? '' : '。「${wall.label}」は通りにくい'}', 'Strength: ${o.strong.label}${wall == null ? '' : '. ${wall.label} is harder'}'),
+      tr('弱い所は「${o.soft.label}」。「${hit.label}」が通りやすい', 'Weak spot: ${o.soft.label}. ${hit.label} gets through'),
+      tr('強い所は「${o.strong.label}」。「${wall.label}」は通りにくい', 'Strength: ${o.strong.label}. ${wall.label} is harder'),
     ];
   }
 
