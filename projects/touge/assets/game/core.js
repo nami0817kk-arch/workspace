@@ -354,6 +354,9 @@
   }
   const sure = (s, e, o) => !o.hard || (by(s, o.hard[0] === '*' ? e.who : o.hard[0])?.trust ?? 0) >= o.hard[1];
   const choices = (s, e) => e.opts.filter(o => !o.only || by(s, o.only));
+  /* 選ばせるのは特別な出来事だけ：退部・転校・エースのけが・主将決めと、特性が付く話の最後。ほかは監督が自分で動く（信頼が足りずに失敗する手は選ばない） */
+  const asks = e => ['knee', 'exam', 'capt', 'shusho', 'poach'].includes(e.id) || e.id.startsWith('quit-') || !!e.opts?.some(o => o.get);
+  const flow = (s, e, rng) => e.opts ? pickOf(rng, choices(s, e).filter(o => sure(s, e, o))) : e;
   /* 夏の終わり。3年生がいなくなる */
   const retire = s => { s.team.filter(m => m.grade > 2).forEach(m => leave(s, m.id, '引退')); if (!by(s, s.capt) && s.team.length) s.capt = s.team.reduce((a, m) => m.trust > a.trust ? m : a).id; };
   function apply(s, fx, self) {
@@ -513,5 +516,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { Q, house, order, stir, last, may, nextSpell, lacks, wakeBy, course, held, stopOf, recall, K, styleOf, perks, has, owns, aimOf, redOf, goldOf, upOf, tip, gain, walls, shown, drills, drill, GEAR, DAY, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, ending, due, autoCard, paired, together, survey, suits, AB, ZONE, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, DUO, start, rank, hears, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
+  return { Q, house, order, stir, last, may, nextSpell, lacks, wakeBy, course, held, stopOf, recall, K, styleOf, perks, has, owns, aimOf, redOf, goldOf, upOf, tip, gain, walls, shown, drills, drill, GEAR, DAY, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, ending, due, autoCard, paired, together, survey, suits, AB, ZONE, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, asks, flow, retire, raceAt, nextRace, fit, riders, lineup, beside, link, DUO, start, rank, hears, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
 });

@@ -6,7 +6,7 @@
   let s = null, scene = null, wake = null, race = null, r = null;
 
   /* ---------- 乱数と途中保存 ---------- */
-  const VER = 34; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
+  const VER = 35; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
@@ -101,15 +101,16 @@
     return out.childElementCount ? out : null;
   }
   const stamp = (ok, text) => { const d = el('div'); if (ok !== undefined) d.append(el('b', 'ban' + (ok ? '' : ' x'), ok ? '届いた！' : '届かない…')); d.append(el('span', 'r', text)); return d; };
+  const acted = o => o.t ? [/^「[^」]*」$/.test(o.t) ? '監督' + o.t : o.t] : []; // 選ばせない話で、監督がした事
   /* 止まった日の短い話 */
   async function stop(e) {
-    stopAt = s.day.d; const b = copy(), bg = e.bg === 'pass' ? season(C.month(s.t)) : e.bg, o = await say(bg, e.who, e.lines, e.opts) || e, v = C.settle(s, e, o);
-    const c = change(b); await say(bg, e.who, [...(o.r ? [stamp(undefined, fill(o.r, e.who) + (e.talk === undefined ? '' : '（' + call(e.who) + 'の話　' + (e.talk + 1) + '／' + T.TALK[e.who].steps.length + '）'))] : []), ...(c ? [c] : [])]); if (v?.tip) await tipped(v.tip); stopAt = null;
+    stopAt = s.day.d; const b = copy(), bg = e.bg === 'pass' ? season(C.month(s.t)) : e.bg, ask = C.asks(e), o = ask ? await say(bg, e.who, e.lines, e.opts) : C.flow(s, e, rng), v = C.settle(s, e, o);
+    const c = change(b); await say(bg, e.who, [...(ask ? [] : [...e.lines, ...acted(o)]), ...(o.r ? [stamp(undefined, fill(o.r, e.who) + (e.talk === undefined ? '' : '（' + call(e.who) + 'の話　' + (e.talk + 1) + '／' + T.TALK[e.who].steps.length + '）'))] : []), ...(c ? [c] : [])]); if (v?.tip) await tipped(v.tip); stopAt = null;
   }
   async function event(e) {
-    const b = copy(), quit = e.id.startsWith('quit-'), bg = ['pass', 'spring', 'autumn', 'winter'].includes(e.bg) ? season(C.month(s.t)) : e.bg, o = await say(bg, e.who, e.lines, C.choices(s, e)), v = C.settle(s, e, o);
-    if (v.ok !== undefined && !replay()) Snd.se(v.ok ? 'good' : 'bad');
-    await say(bg, e.who, [stamp(v.ok, fill(v.r, e.who)), change(b)].filter(Boolean)); if (quit && !C.by(s, e.who)) await say('school', 'mori', ['森下が、記録帳のページを、そっと閉じた。「…残りは、' + s.team.length + '人です」']);
+    const b = copy(), quit = e.id.startsWith('quit-'), bg = ['pass', 'spring', 'autumn', 'winter'].includes(e.bg) ? season(C.month(s.t)) : e.bg, ask = C.asks(e), o = ask ? await say(bg, e.who, e.lines, C.choices(s, e)) : C.flow(s, e, rng), v = C.settle(s, e, o), won = ask ? v.ok : undefined;
+    if (won !== undefined && !replay()) Snd.se(won ? 'good' : 'bad');
+    await say(bg, e.who, [...(ask ? [] : [...e.lines, ...acted(o)]), stamp(won, fill(v.r, e.who)), change(b)].filter(Boolean)); if (quit && !C.by(s, e.who)) await say('school', 'mori', ['森下が、記録帳のページを、そっと閉じた。「…残りは、' + s.team.length + '人です」']);
   }
 
   /* ---------- 名前と、得意分野 ---------- */

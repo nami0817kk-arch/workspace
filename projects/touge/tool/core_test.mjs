@@ -27,6 +27,7 @@ function ride(s, r, how, g, see = () => {}) {
   return log;
 }
 /* 1年を通す。smart=考える人（おまかせ＋札に応える＋見込みの高い指示＋信頼の届く返事） lazy=軽い練習だけ rough=全部でたらめ */
+const ASKS = []; // 起きた話ごとに、選ばせたか
 function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' ? 'wise' : 'rough', g = gen(seed), s = C.newGame('青木', spec, g)) {
   const any = a => a[Math.floor(g() * a.length)];
   while (s.t < 24) {
@@ -39,11 +40,11 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
     }
     C.deal(s, g); C.play(s, how === 'smart' && off !== 'card' ? C.autoCard(s) : Math.floor(g() * s.hand.length) + (off === 'card' || g() < .5 ? 0 : 10)); C.run(s, g);
     if (s.day.who) assert(T.PEOPLE[s.day.who] && C.stopOf(s, g).lines.every(Boolean)); if (s.day.d === 'drill' || s.day.pro) { const l = C.drills(s, g, s.day.pro), o = how === 'smart' ? l.reduce((a, x) => x.p > a.p ? x : a, l[0]) : any(l); if (o) { C.drill(s, o, g); } }
-    else { const e = C.stopOf(s, g); if (e) C.settle(s, e, e.opts ? any(e.opts) : e); }
+    else { const e = C.stopOf(s, g); if (e) { ASKS.push(C.asks(e)); C.settle(s, e, C.asks(e) ? any(e.opts) : C.flow(s, e, g)); } }
     const c = C.worry(s, g); if (c) { if (how === 'rough' && g() < .5) C.tend(s, c.id, false); else C.sitOut(s, c.id); } see(s); if (!C.due(s)) continue;
     const id = C.raceAt(s.t, s);
     if (C.campAt(s) && off !== 'camp') { const p = []; while (p.length < 3) { const l = C.campHand(s, p, g), tired = s.team.reduce((a, m) => a + m.fatigue, 0) / s.team.length > 62, c = how === 'smart' ? l[tired ? 3 : 0] : any(l); C.campDay(s, c); p.push(c.k); } C.campOver(s, p); }
-    if (!id) { const e = C.eventOf(s, g); if (e) { const w = o => o.hard ? (C.sure(s, e, o) ? 9 : -9) : 0, l = C.choices(s, e); C.settle(s, e, how === 'smart' ? l.reduce((a, o) => w(o) > w(a) ? o : a) : any(l)); } }
+    if (!id) { const e = C.eventOf(s, g); if (e) { const w = o => o.hard ? (C.sure(s, e, o) ? 9 : -9) : 0, l = C.choices(s, e); ASKS.push(C.asks(e)); C.settle(s, e, !C.asks(e) ? C.flow(s, e, g) : how === 'smart' ? l.reduce((a, o) => w(o) > w(a) ? o : a) : any(l)); } }
     else {
       const ids = C.riders(s, id).map(m => m.id).sort(() => g() - .5), line = how === 'rough' ? Object.fromEntries(Object.keys(C.SLOT).map((k, i) => [k, ids[i] || null])) : C.lineup(s, id), pre = C.survey(s, id, g), seen = pre.beats.filter((b, i) => pre.known[i]), hit = k => seen.filter(b => C.GEAR[k].ab.includes(b.ab)).length + (C.GEAR[k].ab.includes(C.course(s, id).end) ? 2.1 : 0), G = Object.keys(C.GEAR), r = C.start(s, id, line, g, pre, how === 'rough' || off === 'gear' ? any(G) : G.reduce((a, k) => hit(k) > hit(a) ? k : a));
       if (r.C.led) ride(s, r, race, g, see); C.finish(s, r, g);
@@ -61,6 +62,11 @@ function years(seed, how, n, see) {
 }
 /* 工夫を1つずつやめたときの成績を測る（BAL=1）。card=日程の札 power=練習の強さ duo=2人組 own=必殺 gear=機材 */
 let off = '';
+test('選ばせるのは特別な出来事だけ：ほかは監督がした事の文で、失敗する手は選ばない', () => {
+  const s = C.newGame('青木', 'climb', gen(2)), g = gen(4), l = [...T.MAIN, ...T.SMALL, ...T.YEARLY, ...T.STOPS, ...Object.entries(T.TALK).flatMap(([id, k]) => k.steps.map((x, n) => ({ ...x, id: 't-' + id + n, who: id })))].filter(e => e.opts && !C.asks(e));
+  for (const e of l) { for (const o of e.opts) assert(/^「[^」]*」$/.test(o.t) || o.t.endsWith('。'), o.t); for (let i = 0; i < 9; i++) assert(C.sure(s, e, C.flow(s, e, g)), e.id); }
+  const n = ASKS.length; for (let i = 1; i < 41; i++) year(i, 'smart'); const x = ASKS.slice(n), c = x.filter(Boolean).length / 40; assert(c > 4 && c < 14 && c < x.length / 80, c + ' / ' + x.length / 40);
+});
 const N = 400, run = (how, spec, race) => Array.from({ length: N }, (_, i) => year(i + 1, how, spec, undefined, race)), rate = (l, f) => l.filter(f).length / l.length;
 const best = (s, id) => s.results.find(r => r.id === id)?.rank;
 test('卒業生・合宿・分かれ道・記録板', () => {
@@ -153,8 +159,10 @@ test('2人組：同じ練習をすると仲がぐっと深まり、45を越え�
   const s = C.newGame('青木', 'read'), g = gen(2), all = k => Object.fromEntries(s.team.map(m => [m.id, k])); s.pair = ['ace', 'kusunoki']; s.bond['ace-kusunoki'] = 40; const p = C.together(s, { ...all('flat'), ace: 'climb' }, 'ace'); assert.equal(p.kusunoki, 'climb'); assert(C.paired(s, p));
   C.assign(s, p, 'low'); s.p = 3; s.day = { n: 3, k: 'read', d: '' }; const o = C.run(s, g); assert(s.bond['ace-kusunoki'] >= 50); assert(o.star.type === 'duo' && o.star.with === 'kusunoki'); C.retire(s); assert.equal(s.pair, null);
 });
-test('工夫を1つでもやめると、成績が落ちる', () => { const rk = () => { const l = Array.from({ length: N * 2 }, (_, i) => year(i + 1, 'smart')); // 差が小さいものがあるので、回数を多く
-   return ['pref', 'rookie', 'spring'].reduce((a, id) => { const x = l.filter(s => best(s, id)); return a + x.reduce((p, s) => p + best(s, id), 0) / x.length; }, 0); }, a = rk(); for (off of ['card', 'power', 'duo', 'gear', 'own', 'tool', 'pos', 'read']) { const b = rk(); assert(b > a, off + ' ' + a + ' ' + b); } off = ''; });
+test('工夫を1つでもやめると、育成は力の伸びが、試合は順位が落ちる', () => { // 育成の工夫は、順位では偶然に埋もれて測れない
+  const up = () => { const l = run('smart'); return l.reduce((a, s) => a + s.team.reduce((x, m) => x + C.overall(m), 0) / s.team.length, 0) / l.length; }, u = up(); for (off of ['card', 'power', 'duo', 'tool']) { const b = up(); assert(b < u - .1, off + ' ' + u + ' ' + b); } off = '';
+  const rk = () => { const l = Array.from({ length: N * 2 }, (_, i) => year(i + 1, 'smart')); return ['pref', 'rookie', 'spring'].reduce((a, id) => { const x = l.filter(s => best(s, id)); return a + x.reduce((p, s) => p + best(s, id), 0) / x.length; }, 0); }, a = rk(); for (off of ['gear', 'own', 'pos', 'read']) { const b = rk(); assert(b > a, off + ' ' + a + ' ' + b); } off = '';
+});
 test('大会：仲の良さは、隣どうしだけが効く', () => { const s = C.newGame('青木', 'climb'), l = { ace: 'ace', mt: 'iguchi', w1: 'hayase', w2: 'togawa', brk: 'kusunoki' }, a = C.link(s, l); s.bond['ace-hayase'] = 90; assert.equal(C.link(s, l), a); assert(C.link(s, { ...l, mt: 'hayase', w1: 'iguchi' }) !== a); });
 test('8人の話：信頼が上がると止まった日に話しかけてきて、3回で終わり、選び方で特性が付いて効く', () => {
   const s = C.newGame('青木', 'climb'), m = C.by(s, 'iguchi'), o = T.TALK.iguchi.steps.map(x => x.opts); for (const x of s.team) x.trust = 20; s.t = 1; for (const x of s.team) s.talk[x.id] = 1; delete s.talk.iguchi; assert.deepEqual(C.talkers(s), [m]); // 1回目はだれでも。2回目からは信頼が要る
