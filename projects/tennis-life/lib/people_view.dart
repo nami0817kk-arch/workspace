@@ -115,7 +115,7 @@ class _NotebookViewState extends State<NotebookView> {
                 ].join(tr('　', '  ')),
                 style: bold(14, subColor)),
           const SizedBox(height: 6),
-          if (e == null) Text(tr('まだ、会っていない', 'You have not met yet'), style: const TextStyle(fontSize: 16, height: 1.6, color: subColor)),
+          if (e == null) Text(tr('まだ、会っていない', 'You haven\'t met yet'), style: const TextStyle(fontSize: 16, height: 1.6, color: subColor)),
           for (final k in known)
             Container(
               width: double.infinity,
@@ -126,7 +126,7 @@ class _NotebookViewState extends State<NotebookView> {
           for (final t in _seen(s, e))
             Padding(padding: const EdgeInsets.only(top: 5), child: Text(t, style: bold(15, blueColor).copyWith(height: 1.45))),
           if (e != null && known.length < e.facts.length)
-            Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('まだ、知らないことがある', 'There is more you do not know'), style: const TextStyle(fontSize: 16, height: 1.45, color: subColor))),
+            Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('まだ、知らないことがある', 'There\'s more you don\'t know'), style: const TextStyle(fontSize: 16, height: 1.45, color: subColor))),
           if (e?.word(s) case final w?)
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -183,7 +183,7 @@ class _TownViewState extends State<TownView> {
               _court
                   ? t.stage < 4
                       ? '${r!.copied}'
-                      : tr('このしぐさ、癖になっちゃって。\nもう、直りません。', 'It is a habit of mine now.\nThere is no fixing it.')
+                      : tr('このしぐさ、癖になっちゃって。\nもう、直りません。', 'It\'s a habit of mine now.\nThere\'s no fixing it.')
                   : '${t.say}',
               style: bold(18).copyWith(height: 1.55)),
         ]),

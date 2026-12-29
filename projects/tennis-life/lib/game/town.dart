@@ -7,7 +7,7 @@ import 'season.dart';
 /// サーブの前のしぐさ。18歳で1つ選び、一生変わらない。[move] は 3D（`pose.js`）の名前。名前は保存に使うので変えない。
 enum Ritual {
   bounce('pBounce', Say('球を3回つく', 'Bounce the ball three times'), Say('数えているあいだは、何も考えない。', 'While you count, you think of nothing.'), Say('3回でしょ。数えたもん。\nぼくも、3回。', 'Three times, right? I counted.\nI do three, too.')),
-  strings('pStrings', Say('ラケットの面を見る', 'Look at the strings'), Say('糸の1本ずつが、まっすぐかを見る。', 'You check that every string is straight.'), Say('何が見えるのか、まだわかんない。\nでも、見るんだ。', 'I do not know what you see in there.\nBut I look anyway.')),
+  strings('pStrings', Say('ラケットの面を見る', 'Look at the strings'), Say('糸の1本ずつが、まっすぐかを見る。', 'You check that every string is straight.'), Say('何が見えるのか、まだわかんない。\nでも、見るんだ。', 'I don\'t know what you see in there.\nBut I look anyway.')),
   sky('pSky', Say('息を吐いて、空を見る', 'Breathe out and look up'), Say('息を全部吐いてから、打つ。', 'You let all the air go. Then you serve.'), Say('空、見るでしょ。\n鳥がいたら、やり直し。', 'You look up, right?\nIf there is a bird, I start over.'));
 
   const Ritual(this.move, this.label, this.note, this.copied);
@@ -94,9 +94,9 @@ Town townOf(Season s) {
   final (who, say) = switch (at) {
     0 => (mom, const Say('この木、あなたの背と同じくらいね。\nどっちが先に、屋根をこすかしら。', 'This tree is about your height.\nWhich of you will pass the roof first?')),
     1 when cups > 0 => (baker, const Say('あの横断幕の字は、うちで書いた。\n……小麦粉で、手がすべってな。', 'We did the lettering on that banner here.\n...There was flour on my hands.')),
-    1 => (baker, const Say('遠くまで行くんだってな。\n……帰ってくる日の分も、焼いておくよ。', 'Going far away, I hear.\n...I will bake for the days you come back, too.')),
+    1 => (baker, const Say('遠くまで行くんだってな。\n……帰ってくる日の分も、焼いておくよ。', 'Going far away, I hear.\n...I\'ll bake for the days you come back, too.')),
     2 when cups > 0 => (kid, const Say('この旗、ぼくも縫ったんだよ。\nほら、ここ。曲がってるとこ。', 'I helped sew this banner.\nSee, right here. The crooked part.')),
-    2 => (kid, const Say('テレビに出てたって、ほんと？\n今度は、ぼくが起きてるときに出て。', 'Were you really on TV?\nNext time, be on when I am still up.')),
+    2 => (kid, const Say('テレビに出てたって、ほんと？\n今度は、ぼくが起きてるときに出て。', 'Were you really on TV?\nNext time, be on when I\'m still up.')),
     3 when slams > 0 => (kid, Say('${f.ja}通りの、${f.ja}さんですか。\n……あはは、一度言ってみたかったんだ。', 'Are you the ${f.en} of ${f.en} Street?\n...Ha! I always wanted to say that.')),
     3 => (kid, const Say('パン屋、娘さんに替わったんだ。\n味は同じ。看板だけ、青くなった。', 'The baker\'s daughter runs the shop now.\nSame taste. Only the sign turned blue.')),
     _ => (mom, const Say('苗木のころは、あなたと同じ背だったのに。\n……木のほうが、勝ったわね。', 'It was your height when it was a sapling.\n...The tree won, did it not?')),

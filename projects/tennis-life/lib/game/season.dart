@@ -856,7 +856,7 @@ class Season {
     if (junior || p == Practice.rest || load.index >= Load.heavy.index) return null;
     if (form <= -.8 && load == Load.light) return (Effort.light, const Say('調子が落ちている。体は軽い。試合に出て、取り戻す手もある', 'Out of form, but fresh. Playing more could bring it back.'));
     if (drilled) return (Effort.normal, const Say('前の回で鍛えた力を、試合で試すころ', 'Time to test last block\'s training in matches.'));
-    if (p == Practice.flaw) return (Effort.hard, const Say('この課題を、早く越えられる', 'You will fix this flaw sooner.'));
+    if (p == Practice.flaw) return (Effort.hard, const Say('この課題を、早く越えられる', 'You\'ll fix this flaw sooner.'));
     if (close case (final q, final what)? when q == p) return (Effort.hard, Say('「${what.ja}」まで、もう少し。続けて打ち込むなら今', 'Almost there: ${what.en}. Now is the time.'));
     return null;
   }
@@ -1444,7 +1444,7 @@ class Season {
     bought.add(s);
     final (snap, done, text) = switch (s) {
       Story.gift => (Snap.gift, const Say('母に、新しいテレビを贈った', 'Bought Mom a new TV'),
-          const Say('新しいテレビの前で、母はずっと笑っていた。', 'Mom could not stop smiling in front of the new TV.')),
+          const Say('新しいテレビの前で、母はずっと笑っていた。', 'Mom couldn\'t stop smiling in front of the new TV.')),
       Story.club => (Snap.club, const Say('練習場所を、クラブに移した', 'Moved to a proper club'),
           const Say('新しい練習場所。まっすぐな白い線が、まぶしかった。', 'A new place to train. The straight white lines were dazzling.')),
       Story.kids => (Snap.kids, const Say('町の古いコートを直した', 'Repaired the old town court'),
@@ -1509,7 +1509,7 @@ class Season {
     // 練習と遠征のぶん、机に向かう時間が減る
     if (schooled) grade += (practice == Practice.rest ? 9 : const [2, -4, -11][effort.index]) + (event == null ? 14 : event.far ? -8 : -2);
     if (event?.tier != Tier.teamNation && teamIn && months[slot].$2.last.tier == Tier.teamNation) {
-      news.add(Say(resting ? '客席から声をからした。全国の団体戦は、2人では届かなかった。' : '全国の団体戦は、2人では届かなかった。', resting ? 'You shouted yourself hoarse from the stands. Two were not enough at the team nationals.' : 'Two were not enough at the team nationals.'));
+      news.add(Say(resting ? '客席から声をからした。全国の団体戦は、2人では届かなかった。' : '全国の団体戦は、2人では届かなかった。', resting ? 'You shouted yourself hoarse from the stands. Two weren\'t enough at the team nationals.' : 'Two weren\'t enough at the team nationals.'));
       teamIn = false;
     }
     _lay(weeksAt(slot, practice: practice, picks: [...trips, ?goal], last: event != null ? Week.event : resting || junior ? Week.rest : Week.work));
@@ -1824,7 +1824,7 @@ class Season {
           Say('苦い負けの町で勝った。借りは返した。', 'You won in the town that once broke you. The score is settled.'),
           Say('あの日と同じコートで、今度は手を上げて終わった。', 'The same court as that day. This time you finished with your hand in the air.'),
           Say('前は下を向いて出た門を、今日は顔を上げて出た。', 'You once left through that gate looking down. Today you looked up.'),
-          Say('この町の名前を聞いても、もう胸は痛まない。', 'The name of this town does not hurt anymore.'),
+          Say('この町の名前を聞いても、もう胸は痛まない。', 'The name of this town doesn\'t hurt anymore.'),
         ][now % 4]);
       }
       if (r.event.tier == Tier.slam && r.round >= r._qualifiers) _first(First.slamWin, title, m.foe.name);
@@ -2007,7 +2007,7 @@ class Season {
           Say('「${shot.ja}」が、いつもより効く', '"${shot.en}" bites harder here'),
         ]),
       if (tier.main.first > overall + 3) const Say('1回戦から、格上ばかり', 'Stronger rivals from round one'),
-      if (tier.main.last <= overall + 3) const Say('今の力なら、優勝をねらえる', 'You are good enough to win it'),
+      if (tier.main.last <= overall + 3) const Say('今の力なら、優勝をねらえる', 'You\'re good enough to win it'),
       if (!junior && e.cost == stops.map((x) => x.cost).reduce(min) && money < 2500) const Say('遠征費がいちばん安い', 'The cheapest trip'),
       if (canEnter(e) && wall != null && wall.gap <= tier.points.last)
         Say('優勝すれば、${wall.label.ja}が見えてくる', 'A title would put ${wall.label.en} in sight'),
@@ -2038,7 +2038,7 @@ class Season {
         _tire(-8);
         news.add([
           Say('${trainerName.ja}が、痛みになる前の張りに気づいてくれた。', '${trainerName.en} caught the tightness before it turned into pain.'),
-          Say('「今日はここまで」。${trainerName.ja}の一言で、痛めずに済んだ。', '"That is enough today." One word from ${trainerName.en} saved you from an injury.'),
+          Say('「今日はここまで」。${trainerName.ja}の一言で、痛めずに済んだ。', '"That\'s enough today." One word from ${trainerName.en} saved you from an injury.'),
           Say('歩き方を見ただけで、${trainerName.ja}が足の張りをほぐしてくれた。', '${trainerName.en} saw how you walked and worked the tightness out of your legs.'),
           Say('${trainerName.ja}がテープを1本巻いた。それだけで、足が軽くなった。', '${trainerName.en} put on one strip of tape. Your legs felt lighter at once.'),
         ][now % 4]);
@@ -2139,7 +2139,7 @@ class Season {
       // 知らない国で暮らすと、調子は崩れやすい。同室の友だちがいると、少し支えになる
       if (way == Way.academy && _rng.nextDouble() < .4) {
         _feel(year < -1 && bondOf(Who.trainer) >= 4 ? -.5 : -.9);
-        if (form <= -.8) news.add(const Say('知らない言葉の中で目が覚める。今日は、家のことばかり考えてしまう。', 'You wake up among words you do not know. Today your mind keeps drifting home.'));
+        if (form <= -.8) news.add(const Say('知らない言葉の中で目が覚める。今日は、家のことばかり考えてしまう。', 'You wake up among words you don\'t know. Today your mind keeps drifting home.'));
       }
       if (finished) return _endYear();
       if (schooled && grade < 45 && grade >= 30 && !warned) {
@@ -2325,7 +2325,7 @@ class Season {
         Off.rest => const Say('よく休んだ体が、羽のように軽い。', 'After a good rest your body feels light as a feather.'),
         Off.trip => const Say('波の音が、まだ耳に残っている。調子がいい。', 'You can still hear the waves. You feel great.'),
         Off.back => const Say('町のコートの子たちから、応援の寄せ書きが届いた。', 'The kids at the town court sent you a card full of messages.'),
-        Off.town => offSurface == Surface.clay ? const Say('靴の裏に、まだ赤い土がついている。', 'There is still red clay on the soles of your shoes.') : const Say('靴の裏に、まだ芝がついている。', 'There is still grass on the soles of your shoes.'),
+        Off.town => offSurface == Surface.clay ? const Say('靴の裏に、まだ赤い土がついている。', 'There\'s still red clay on the soles of your shoes.') : const Say('靴の裏に、まだ芝がついている。', 'There\'s still grass on the soles of your shoes.'),
         Off.camp => const Say('走り込んだ足が、少し重い。そのぶん、練習がよく身につきそうだ。', 'Your legs are heavy from all that running. But practice is starting to click.'),
         Off.hobby => const Say('テニスのほかにも、帰る場所ができた。', 'You have found another place to go back to, besides tennis.'),
       });
@@ -2406,7 +2406,7 @@ class Season {
         _ => const Say('食堂のおばさんが、名前を呼んでくれるようになった。', 'The lady at the canteen calls you by name now.'),
       } case final line when way != null) line,
       if (grew >= 1) Say('この冬で、背が${grew}cm伸びた。', 'You grew $grew cm over the winter.'),
-      if (growing) const Say('ひざの裏が、夜になると痛む。背が伸びている印だという。練習しすぎに気をつけて。', 'The backs of your knees ache at night. A sign you are growing, they say. Do not overdo practice.'),
+      if (growing) const Say('ひざの裏が、夜になると痛む。背が伸びている印だという。練習しすぎに気をつけて。', 'The backs of your knees ache at night. A sign you\'re growing, they say. Don\'t overdo practice.'),
     ];
     talk = _findTalk();
   }
@@ -2852,14 +2852,14 @@ class Season {
     keeps.add(e.trait == Trait.indoor ? Keep.snow : switch (e.surface) { Surface.clay => Keep.clay, Surface.grass => Keep.grass, _ => Keep.hard });
     if (e.tier.index >= Tier.t500.index && cars.add(Car.prize)) {
       car ??= Car.prize;
-      news.add(const Say('優勝の副賞で、車をもらった。家の車庫に入れてある。', 'You won a car along with the title. It is in your garage at home.'));
+      news.add(const Say('優勝の副賞で、車をもらった。家の車庫に入れてある。', 'You won a car along with the title. It\'s in your garage at home.'));
     }
   }
 
   /// 子の誕生日の、手作りの物。
   void _handmade() {
     for (final (years, k) in const [(5, Keep.medal), (8, Keep.racket), (11, Keep.letter)]) {
-      if (kid != null && kidAge >= years && keeps.add(k)) news.add(Say('${kid!.name.ja}が、${k.label.ja}をくれた。家の棚に飾ってある。', '${kid!.name.en} gave you ${k.label.en.replaceFirst('A ', 'a ')}. It is on the shelf at home.'));
+      if (kid != null && kidAge >= years && keeps.add(k)) news.add(Say('${kid!.name.ja}が、${k.label.ja}をくれた。家の棚に飾ってある。', '${kid!.name.en} gave you ${k.label.en.replaceFirst('A ', 'a ')}. It\'s on the shelf at home.'));
     }
   }
 

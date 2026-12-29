@@ -71,7 +71,7 @@ enum Habit {
   leansEarly(Say('先に動いてしまう', 'Moves too early'), Say('打つ前に、片側へ動き出している。', 'They start moving before you strike.')),
   impatient(Say('長い打ち合いで焦る', 'Loses patience'), Say('十本を超えると、無理な強打が増える。', 'Past ten shots, they start forcing it.')),
   standsBack(Say('下がって構える', 'Stands too deep'), Say('リターンの位置がずいぶん後ろだ。', 'They return from way behind the line.')),
-  latePace(Say('速い球に差し込まれる', 'Late on fast balls'), Say('速い球に振り遅れている。', 'They are swinging late at pace.'));
+  latePace(Say('速い球に差し込まれる', 'Late on fast balls'), Say('速い球に振り遅れている。', 'They\'re swinging late at pace.'));
 
   const Habit(this.label, this.hint);
   final Say label, hint;

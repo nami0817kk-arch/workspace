@@ -161,7 +161,7 @@ const _netted = [
 ];
 
 const _aces = [
-  Say('エース！ 相手は一歩も動けない！', 'Ace! They cannot even move!'),
+  Say('エース！ 相手は一歩も動けない！', 'Ace! They can\'t even move!'),
   Say('角に突き刺さった。エース！', 'Right in the corner. Ace!'),
 ];
 
@@ -187,13 +187,13 @@ const _passed = [
 
 const _finishes = [
   Say('ライン際に落ちた！', 'It lands on the line!'),
-  Say('相手は一歩も動けない！', 'They cannot even move!'),
+  Say('相手は一歩も動けない！', 'They can\'t even move!'),
   Say('空いたコートに決めた！', 'Put away into the open court!'),
 ];
 
 Say _finish(Shot s, Random rng) => switch (s) {
       Shot.drop || Shot.fingertip => const Say('ネットの向こうに、そっと落ちた！', 'It dies just over the net!'),
-      Shot.lob => const Say('追いつけない。ベースラインの内側に落ちた！', 'They cannot get back. It drops just inside the baseline!'),
+      Shot.lob => const Say('追いつけない。ベースラインの内側に落ちた！', 'They can\'t get back. It drops just inside the baseline!'),
       Shot.attackReturn || Shot.stepIn => const Say('返球がそのまま抜けた！ リターンエース！', 'Straight past them! A return winner!'),
       _ => _pick(rng, _finishes),
     };

@@ -31,10 +31,10 @@ final tales = <Talk>[
     Line('差出人は、わかってる。\nあのマッチポイントの、むこう側にいた人。', 'I know who sends them.\nThe one on the other side of that match point.', _cross, _worry, _close),
   ], const [
     Reply(Say('返事は、出したんですか', 'Did you ever write back?'), 1, [
-      Line('1度も。……なんて書けばいいか、\nそれだけは、読めないの。', 'Never. ...What to write.\nThat is the one thing I cannot read.', _neck, _worry, _close),
+      Line('1度も。……なんて書けばいいか、\nそれだけは、読めないの。', 'Never. ...What to write.\nThat\'s the one thing I can\'t read.', _neck, _worry, _close),
     ]),
-    Reply(Say('何も、聞きません', 'I will not ask'), 1, [
-      Line('ありがとう。……でも、もう見たでしょう。\n忘れなくていいわ。', 'Thank you. ...But you have seen it now.\nYou do not have to forget.', _hips, _warm),
+    Reply(Say('何も、聞きません', 'I won\'t ask'), 1, [
+      Line('ありがとう。……でも、もう見たでしょう。\n忘れなくていいわ。', 'Thank you. ...But you have seen it now.\nYou don\'t have to forget.', _hips, _warm),
     ]),
   ]),
   _tale(Coach.mira, 2, Place.court, const [
@@ -43,23 +43,23 @@ final tales = <Talk>[
     Line('（あなたが打った球は、ミラの横を抜けた）\n……半歩。今、半歩動いたわ。', '(Your serve went past her.)\n...Half a step. I moved half a step.', _neck, _surprise, _close),
   ], const [
     Reply(Say('もう1本、打ちましょうか', 'Shall I hit another?'), 1, [
-      Line('いいえ。今日は、半歩で帰る。\n……明日も、来るけれど。', 'No. Half a step is enough for today.\n...I will be back tomorrow, though.', _hips, _warm),
+      Line('いいえ。今日は、半歩で帰る。\n……明日も、来るけれど。', 'No. Half a step is enough for today.\n...I\'ll be back tomorrow, though.', _hips, _warm),
     ]),
     Reply(Say('半歩でも、動きました', 'Half a step is still moving'), 1, [
       Line('……そうね。「読めたら、次は動く番」。\nあなたに言っておいて、わたしが座っていたわ。', '...Yes. "Once you have read it, move."\nI told you that, and stayed in my chair.', _chest, _warm, _close),
     ]),
   ]),
   _tale(Coach.mira, 3, Place.phone, const [
-    Line('もしもし。……今、葉書の住所の前にいるの。', 'Hello? ...I am standing at the address on the postcards.', _hips, _worry, _wide),
-    Line('呼び鈴に、指がとどかない。\nおかしいでしょう。目の前なのに。', 'My finger will not reach the bell.\nSilly, is it not? It is right there.', _hips, _worry),
+    Line('もしもし。……今、葉書の住所の前にいるの。', 'Hello? ...I\'m standing at the address on the postcards.', _hips, _worry, _wide),
+    Line('呼び鈴に、指がとどかない。\nおかしいでしょう。目の前なのに。', 'My finger won\'t reach the bell.\nSilly, isn\'t it? It\'s right there.', _hips, _worry),
   ], const [
     Reply(Say('読めたら、次は動く番です', 'You have read it. Now move'), 1, [
       Line('……それ、わたしの言葉でしょう。', '...Those are my words.', _hips, _surprise, _close),
       Line('……押したわ。足音がする。\n切るわね。', '...I rang it. I hear footsteps.\nI have to go.', _hips, _warm, _close),
     ]),
-    Reply(Say('切らずに、待っています', 'I will stay on the line'), 1, [
+    Reply(Say('切らずに、待っています', 'I\'ll stay on the line'), 1, [
       Line('……ええ。つないだままで、いて。', '...Yes. Stay on.', _hips, _warm, _close),
-      Line('押したわ。……犬がいる。\n犬は、読めなかった。', 'I rang it. ...There is a dog.\nI did not read the dog.', _hips, _joy, _close),
+      Line('押したわ。……犬がいる。\n犬は、読めなかった。', 'I rang it. ...There\'s a dog.\nI didn\'t read the dog.', _hips, _joy, _close),
     ]),
   ]),
   _tale(Coach.mira, 4, Place.court, const [
@@ -68,10 +68,10 @@ final tales = <Talk>[
   ], const [
     Reply(Say('それで、どうなったんですか', 'And then?'), 1, [
       Line('返したわ。……ネットに。', 'I got it back. ...Into the net.', _neck, _surprise, _close),
-      Line('だから、まだ終わっていないの。\n今年の葉書は、わたしが出したわ。', 'So it is not over yet.\nThis year, I sent the postcard.', _hips, _joy, _mid, 0, 'デュース'),
+      Line('だから、まだ終わっていないの。\n今年の葉書は、わたしが出したわ。', 'So it isn\'t over yet.\nThis year, I sent the postcard.', _hips, _joy, _mid, 0, 'デュース'),
     ]),
     Reply(Say('勝ったんですね', 'So you won'), 1, [
-      Line('いいえ。ネットにかけたの。\n……でも、負けてもいないのよ。', 'No. I hit the net.\n...But I have not lost, either.', _hips, _joy, _close),
+      Line('いいえ。ネットにかけたの。\n……でも、負けてもいないのよ。', 'No. I hit the net.\n...But I haven\'t lost, either.', _hips, _joy, _close),
       Line('今年の葉書は、わたしが出したわ。', 'This year, I sent the postcard.', _hips, _warm, _mid, 0, 'デュース'),
     ]),
   ]),
@@ -80,7 +80,7 @@ final tales = <Talk>[
   _tale(Coach.dante, 1, Place.court, const [
     Line('……ああ、この写真か。娘だ。\n離れて暮らしてる。もう、ずっとな。', '...Oh, this photo? My daughter.\nWe live apart. We have for a long time.', _neck, _warm, _wide),
     Line('昨日、母親から電話が来た。\nあいつ、テニスを始めたらしい。', 'Her mother called yesterday.\nIt seems she has taken up tennis.', _hips, _surprise),
-    Line('「お父さんには言わないで」って、\n言ったそうだ。', '"Do not tell Dad," she said.\nThat is what I heard.', _cross, _worry, _close),
+    Line('「お父さんには言わないで」って、\n言ったそうだ。', '"Don\'t tell Dad," she said.\nThat\'s what I heard.', _cross, _worry, _close),
   ], const [
     Reply(Say('会いに行かないんですか', 'Why not go and see her?'), 1, [
       Line('……ひざをやったとき、おれは走って逃げた。\n課題からも、あの家からもだ。', '...When my knee went, I ran away.\nFrom my flaw. From that house, too.', _neck, _regret, _close),
@@ -99,21 +99,21 @@ final tales = <Talk>[
     ]),
     Reply(Say('こっちが負けた日は、どうしてくれましたか', 'What did you do when I lost?'), 1, [
       Line('隣で、走った。……そうか。\nあいつの隣は、ちょっと遠いな。', 'I ran beside you. ...I see.\nHer side is a little far from here.', _neck, _warm, _close),
-      Line('次の休み、汽車の時刻を調べてみる。', 'I will look up the trains, next day off.', _hips, _focus),
+      Line('次の休み、汽車の時刻を調べてみる。', 'I\'ll look up the trains, next day off.', _hips, _focus),
     ]),
   ]),
   _tale(Coach.dante, 3, Place.phone, const [
-    Line('……もしもし。小さい声で話してる。\nわかるか？　これでもだ。', '...Hello. I am whispering.\nCan you tell? This is a whisper.', _hips, _worry, _wide),
-    Line('娘の試合だ。木のかげにいる。\n見に来たとは、言ってない。', 'It is her match. I am behind a tree.\nShe does not know I came.', _hips, _focus),
-    Line('……今、足が止まった。\nあれは、おれの止まり方だ。', '...Her feet just stopped.\nThat is how mine used to stop.', _hips, _worry, _close),
+    Line('……もしもし。小さい声で話してる。\nわかるか？　これでもだ。', '...Hello. I\'m whispering.\nCan you tell? This is a whisper.', _hips, _worry, _wide),
+    Line('娘の試合だ。木のかげにいる。\n見に来たとは、言ってない。', 'It\'s her match. I\'m behind a tree.\nShe doesn\'t know I came.', _hips, _focus),
+    Line('……今、足が止まった。\nあれは、おれの止まり方だ。', '...Her feet just stopped.\nThat\'s how mine used to stop.', _hips, _worry, _close),
   ], const [
     Reply(Say('いつもの声で、呼べばいい', 'Use your real voice'), 1, [
       Line('…………足だ！　足が動けば、心も動く！！', '............Your feet! Move your feet, and your heart will follow!!', _hips, _focus, _close),
-      Line('……見つかった。こっちに来る。\n怒って……いや、笑ってるぞ！', '...She saw me. She is coming.\nShe is angry... no. She is laughing!', _hips, _joy, _close),
+      Line('……見つかった。こっちに来る。\n怒って……いや、笑ってるぞ！', '...She saw me. She\'s coming.\nShe\'s angry... no. She\'s laughing!', _hips, _joy, _close),
     ]),
     Reply(Say('木のかげから、出てください', 'Step out from behind the tree'), 1, [
       Line('……ひざが、ふるえてる。\n決勝より、ひどい。', '...My knees are shaking.\nWorse than any final.', _hips, _worry, _close),
-      Line('出たぞ。……手を、振ってる。\nあいつが、おれに。', 'I am out. ...She is waving.\nAt me.', _hips, _warm, _close),
+      Line('出たぞ。……手を、振ってる。\nあいつが、おれに。', 'I\'m out. ...She\'s waving.\nAt me.', _hips, _warm, _close),
     ]),
   ]),
   _tale(Coach.dante, 4, Place.court, const [
@@ -125,22 +125,22 @@ final tales = <Talk>[
       Line('そしたら、あいつ、球を1つよこした。\n「じゃあ、もう1球」だと。', 'She just handed me a ball.\n"One more, then," she said.', _hips, _warm, _close),
     ]),
     Reply(Say('……逃げませんでしたか', '...Did you run?'), 1, [
-      Line('ひざが痛くて、走れなかった！\n……うそだ。逃げたくなかった。', 'My knee hurt too much to run!\n...A lie. I did not want to.', _pump, _joy),
-      Line('来月も行く。汽車の切符は、もう買った。', 'I am going again next month. I have the ticket.', _chest, _warm, _close),
+      Line('ひざが痛くて、走れなかった！\n……うそだ。逃げたくなかった。', 'My knee hurt too much to run!\n...A lie. I didn\'t want to.', _pump, _joy),
+      Line('来月も行く。汽車の切符は、もう買った。', 'I\'m going again next month. I have the ticket.', _chest, _warm, _close),
     ]),
   ]),
 
   // ---- ユナ。見いだした選手が、早くにやめていた ----
   _tale(Coach.yuna, 1, Place.locker, const [
-    Line('あ、その箱は開けないで。\n……古い記録。リノっていう子の。', 'Oh, do not open that box.\n...Old data. A kid called Lino.', _neck, _surprise, _wide),
+    Line('あ、その箱は開けないで。\n……古い記録。リノっていう子の。', 'Oh, don\'t open that box.\n...Old data. A kid called Lino.', _neck, _surprise, _wide),
     Line('変な打ち方でね。だれも見てなかった。\nわたしが、最初に見つけたの。', 'Such a strange stroke. Nobody was looking.\nI was the first to notice.', _open, _warm),
     Line('19歳で、やめちゃった。\n理由は、数字のどこにもなかった。', 'Quit at 19.\nThe reason was nowhere in the numbers.', _cross, _worry, _close),
   ], const [
     Reply(Say('自分のせいだと、思ってる？', 'Do you think it was your fault?'), 1, [
       Line('……「変なままでいい」って言ったの、\nわたしだから。', '..."Stay strange," someone told Lino.\nThat was me.', _neck, _regret, _close),
     ]),
-    Reply(Say('箱は、このままにしておきます', 'I will leave the box alone'), 1, [
-      Line('ありがと。……捨てられないんだよね。\n計算は、終わってるのに。', 'Thanks. ...I cannot throw it away.\nEven though the math is all done.', _hips, _warm),
+    Reply(Say('箱は、このままにしておきます', 'I\'ll leave the box alone'), 1, [
+      Line('ありがと。……捨てられないんだよね。\n計算は、終わってるのに。', 'Thanks. ...I can\'t throw it away.\nEven though the math is all done.', _hips, _warm),
     ]),
   ]),
   _tale(Coach.yuna, 2, Place.court, const [
@@ -148,8 +148,8 @@ final tales = <Talk>[
     Line('最後の1か月ね、数字は全部よかったの。\nサーブも、足も。', 'That last month, every number was good.\nThe serve. The feet. All of it.', _cross, _surprise),
     Line('1つだけ、測ってなかった。\n……打つのが、楽しいかどうか。', 'There was one thing I never measured.\n...Whether it was any fun.', _neck, _worry, _close),
   ], const [
-    Reply(Say('楽しいです。今日も', 'It is fun for me. Today, too'), 1, [
-      Line('……えへへ。それ、書いとく。\n単位は、なし。', '...Heh. I am writing that down.\nNo units.', _chest, _joy, _close),
+    Reply(Say('楽しいです。今日も', 'It\'s fun for me. Today, too'), 1, [
+      Line('……えへへ。それ、書いとく。\n単位は、なし。', '...Heh. I\'m writing that down.\nNo units.', _chest, _joy, _close),
     ]),
     Reply(Say('本人に、聞いてみたら？', 'Why not ask Lino?'), 1, [
       Line('え。……計算じゃなくて？\n……そっか。聞けば、いいのか。', 'What? ...Not calculate it?\n...Oh. I could just ask.', _hips, _surprise, _close),
@@ -158,13 +158,13 @@ final tales = <Talk>[
   _tale(Coach.yuna, 3, Place.phone, const [
     Line('ねえ、聞いて。リノ、見つけた。\n海のそばの、町のコート。', 'Listen. I found Lino.\nAt a town court by the sea.', _hips, _surprise, _wide),
     Line('子どもに、教えてるの。\n……あの、変な打ち方を。', 'Teaching children.\n...That same strange stroke.', _hips, _warm),
-    Line('今、金網のこっち側。\n声、かけていいのかな。', 'I am on this side of the fence.\nIs it all right to say hello?', _hips, _worry, _close),
+    Line('今、金網のこっち側。\n声、かけていいのかな。', 'I\'m on this side of the fence.\nIs it all right to say hello?', _hips, _worry, _close),
   ], const [
-    Reply(Say('「それ、直さないで」って言えばいい', 'Say: "Do not fix that"'), 1, [
+    Reply(Say('「それ、直さないで」って言えばいい', 'Say: "Don\'t fix that"'), 1, [
       Line('……言った。言ったら、ふり向いて、\n「左足、2センチ出てる？」だって。', '...I said it. And Lino turned round:\n"Left foot two centimeters out?"', _hips, _joy, _close),
     ]),
     Reply(Say('だめな確率は、どのくらい？', 'What are the odds it goes badly?'), 1, [
-      Line('わかんない。出してない。\n……行ってくるね。', 'I do not know. I never worked them out.\n...Here I go.', _hips, _warm, _close),
+      Line('わかんない。出してない。\n……行ってくるね。', 'I don\'t know. I never worked them out.\n...Here I go.', _hips, _warm, _close),
     ]),
   ]),
   _tale(Coach.yuna, 4, Place.court, const [
@@ -177,7 +177,7 @@ final tales = <Talk>[
       Line('あれ、まちがい。……0人だった。', 'I miscounted. ...It was zero.', _chest, _joy, _close),
     ]),
     Reply(Say('12人の中に、天才はいる？', 'Any geniuses among the twelve?'), 1, [
-      Line('12人いるよ。……計算してないけど。', 'Twelve. ...I did not do the math.', _pump, _joy, _close),
+      Line('12人いるよ。……計算してないけど。', 'Twelve. ...I didn\'t do the math.', _pump, _joy, _close),
     ]),
   ]),
 ];
@@ -189,17 +189,17 @@ const letters = <String, Say>{
   'mira_tale3': Say('葉書の住所まで、行ってきました。\n呼び鈴の前で、あなたに教えた言葉を、自分に言った。\n押せたわ。それだけ、知らせておきます。',
       'I went to the address on the postcards.\nAt the door, I told myself the words I used to tell you.\nI rang the bell. I only wanted you to know.'),
   'mira_tale4': Say('あの人と、30-40から打ち直しました。\n今度は、動けた。返した球は、ネットにかかったけれど。\n今年の葉書は、わたしが出しました。\n書いたのは「デュース」。まだ、終わっていないの。',
-      'We played it again, from 30-40.\nThis time I moved. The ball hit the net, but still.\nThis year, I sent the postcard.\nI wrote "Deuce." It is not over yet.'),
+      'We played it again, from 30-40.\nThis time I moved. The ball hit the net, but still.\nThis year, I sent the postcard.\nI wrote "Deuce." It isn\'t over yet.'),
   'dante_tale2': Say('娘から、夜中に電話が来た！　初めての試合で、負けたそうだ。\n走れ、と言いかけて、やめた。泣いていたからだ。\n1時間、だまって聞いた。おれがだぞ。信じられるか？',
-      'My daughter called in the middle of the night! She lost her first match.\nI almost told her to run. I did not. She was crying.\nI listened for an hour and said nothing. Me! Can you believe it?'),
+      'My daughter called in the middle of the night! She lost her first match.\nI almost told her to run. I didn\'t. She was crying.\nI listened for an hour and said nothing. Me! Can you believe it?'),
   'dante_tale3': Say('娘の試合を、木のかげから見た。\n足が止まった。おれの止まり方と、同じだった。\nがまんできずに、どなったら、見つかった。\n怒られると思ったら、笑っていた。',
-      'I watched my daughter play, from behind a tree.\nHer feet stopped, just the way mine used to.\nI could not help it. I shouted, and she found me.\nI thought she would be angry. She was laughing.'),
+      'I watched my daughter play, from behind a tree.\nHer feet stopped, just the way mine used to.\nI couldn\'t help it. I shouted, and she found me.\nI thought she would be angry. She was laughing.'),
   'dante_tale4': Say('娘と打った。3球目で「うるさい」と言われた！\nなぜいなくなったのかと、聞かれた。\nこわかったんだ、と言えた。やっとだ。\n来月も行く。おまえも、逃げるなよ！',
-      'I hit with my daughter. By the third ball I was "too loud"!\nShe asked why I had left.\nI was scared, I told her. I finally said it.\nI am going again next month. And do not run away, you hear?'),
+      'I hit with my daughter. By the third ball I was "too loud"!\nShe asked why I had left.\nI was scared, I told her. I finally said it.\nI\'m going again next month. And don\'t run away, you hear?'),
   'yuna_tale2': Say('あの箱、開けたよ。リノの記録。\n最後の1か月、数字は全部よかったの。\n測っていなかったのは、楽しいかどうかだけ。\nあなたのも、測ってなかった。……どう？　楽しい？',
       'I opened that box. Lino\'s data.\nThat last month, every number was good.\nThe only thing I never measured was whether it was fun.\nI never measured yours, either. ...Well? Is it?'),
   'yuna_tale3': Say('リノを見つけたよ。海のそばの、町のコートで。\n子どもたちに、あの変な打ち方を教えてた。\n「それ、直さないで」って言ったら、ふり向いて、\n「左足、2センチ出てる？」だって。',
-      'I found Lino. At a town court by the sea.\nTeaching children that same strange stroke.\n"Do not fix that," I said, and Lino turned round:\n"Left foot two centimeters out?"'),
+      'I found Lino. At a town court by the sea.\nTeaching children that same strange stroke.\n"Don\'t fix that," I said, and Lino turned round:\n"Left foot two centimeters out?"'),
   'yuna_tale4': Say('リノの生徒、12人。全員、打ち方がちがうの！\nやめたのは、見つけるほうが好きだったからだって。\n「もったいないのは1人で十分」って言ったの、おぼえてる？\n数えまちがい。0人だったよ。',
       'Lino has twelve students. Every one hits it differently!\nLino quit because finding players was more fun than playing.\nRemember I said one wasted player was plenty?\nI miscounted. It was zero.'),
 };

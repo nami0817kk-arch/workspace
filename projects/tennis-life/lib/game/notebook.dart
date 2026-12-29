@@ -67,10 +67,10 @@ final entries = <Entry>[
     _told('noa_star', '10歳下の選手を「きれいだ」と言った', 'Called a player ten years younger "beautiful to watch"'),
     _told('noa_end', '負けるのがこわくなくなったら、やめると決めていた', 'Had decided to stop once losing was no longer frightening'),
   ], [
-    const Fact(_always, Say('……次も、おれが勝つ。', '...I will win the next one, too.')),
+    const Fact(_always, Say('……次も、おれが勝つ。', '...I\'ll win the next one, too.')),
     _aged(24, '遅れたら、置いていく。', 'Fall behind and I leave you.'),
-    _aged(30, '数えるなよ。数えたら、終わりが見える。', 'Do not count. If you count, you see the end.'),
-    Fact((s) => !s.noaPlays, const Say('客席は、うるさいな。……悪くない。', 'It is loud in the stands. ...Not bad.')),
+    _aged(30, '数えるなよ。数えたら、終わりが見える。', 'Don\'t count. If you count, you see the end.'),
+    Fact((s) => !s.noaPlays, const Say('客席は、うるさいな。……悪くない。', 'It\'s loud in the stands. ...Not bad.')),
   ], record: (s) => s.lifeRival, who: 'noa', place: Place.court),
   Entry('mother', (_) => const Say('母', 'Mom'), const Say('家族', 'Family'), _always, [
     const Fact(_always, Say('負けた日は、スコアを聞かない', 'Never asks the score on days you lose')),
@@ -86,7 +86,7 @@ final entries = <Entry>[
     const Fact(_always, Say('ごはん、食べて行きなさい。', 'Eat something before you go.')),
     _aged(18, 'ごはん、食べてる？', 'Are you eating?'),
     _aged(24, '起きてたわよ。……たまたまね。', 'I was awake. ...By chance.'),
-    _aged(33, 'いいよ。待つのは、得意だから。', 'It is fine. I am good at waiting.'),
+    _aged(33, 'いいよ。待つのは、得意だから。', 'It\'s fine. I\'m good at waiting.'),
   ], who: 'mother'),
   _coach(Coach.mira, Place.locker, [
     const Fact(_always, Say('相手を調べるのが早い。ジュニアの42試合も、全部見ていた', 'Quick to study people. Watched all 42 of your junior matches')),
@@ -95,7 +95,7 @@ final entries = <Entry>[
     _tale(Coach.mira, 1, '毎年1枚、数字だけの葉書がとどく', 'Gets one postcard a year, with only a score on it'),
     _tale(Coach.mira, 2, 'あの日と同じサーブに、半歩動けた', 'Moved half a step for the same serve as that day'),
     _tale(Coach.mira, 3, '葉書の人の家の、呼び鈴を押した', 'Rang the bell at the address on the postcards'),
-    _tale(Coach.mira, 4, '30-40から打ち直して、デュースになった', 'Played it again from 30-40. It is deuce now'),
+    _tale(Coach.mira, 4, '30-40から打ち直して、デュースになった', 'Played it again from 30-40. It\'s deuce now'),
   ], [
     const Fact(_always, Say('追い込む前に、相手を調べなさい。', 'Study your opponent before you push yourself.')),
     _told('mira_past', '読めたら、次は動く番よ。', 'Once you have read it, move.'),
@@ -111,8 +111,8 @@ final entries = <Entry>[
     _tale(Coach.dante, 4, '娘に「こわかった」と言えた', 'Told her the truth: he had been scared'),
   ], [
     const Fact(_always, Say('足が動けば、心も動く！', 'Move your feet, and your heart will follow!')),
-    _told('dante_past', 'ひとりで走るな。おれがいる。', 'Do not run alone. I am here.'),
-    _tale(Coach.dante, 4, 'もう逃げないぞ。……ひざも痛いしな！', 'I am done running away. ...My knee hurts, anyway!'),
+    _told('dante_past', 'ひとりで走るな。おれがいる。', 'Don\'t run alone. I\'m here.'),
+    _tale(Coach.dante, 4, 'もう逃げないぞ。……ひざも痛いしな！', 'I\'m done running away. ...My knee hurts, anyway!'),
   ]),
   _coach(Coach.yuna, Place.court, [
     const Fact(_always, Say('変な所を、直さない', 'Never fixes what is strange about you')),
@@ -123,8 +123,8 @@ final entries = <Entry>[
     _tale(Coach.yuna, 3, '海のそばの町で、リノを見つけた', 'Found Lino in a town by the sea'),
     _tale(Coach.yuna, 4, 'もったいない人は、0人だった', 'Counted again: nobody was wasted'),
   ], [
-    const Fact(_always, Say('左足の2センチ、だれにも直させないでね。', 'Do not let anyone fix those two centimeters.')),
-    _tale(Coach.yuna, 2, '今日のは、測ってないよ。楽しかったから。', 'I did not measure today. It was too much fun.'),
+    const Fact(_always, Say('左足の2センチ、だれにも直させないでね。', 'Don\'t let anyone fix those two centimeters.')),
+    _tale(Coach.yuna, 2, '今日のは、測ってないよ。楽しかったから。', 'I didn\'t measure today. It was too much fun.'),
     _tale(Coach.yuna, 4, 'ねえ、次はどんな変な人を見つけよっか。', 'So, what strange player shall we find next?'),
   ]),
   Entry('trainer', (_) => const Say('オットー', 'Otto'), const Say('トレーナー', 'Trainer'), (s) => !s.junior, [
@@ -135,7 +135,7 @@ final entries = <Entry>[
     _told('trainer_open', '痛くなる前の癖に、気づいてくれる', 'Notices how you go quiet before it hurts'),
     Fact((s) => s.newTrainer || s.trainerAway > 0, const Say('別々の道を行くことになった', 'You went your separate ways')),
   ], [
-    const Fact(_always, Say('痛いときは、痛いと言う。約束だよ。', 'If it hurts, say so. That is the deal.')),
+    const Fact(_always, Say('痛いときは、痛いと言う。約束だよ。', 'If it hurts, say so. That\'s the deal.')),
     _aged(28, '長生きの理由が、増えたよ。', 'You have given me a reason to live longer.'),
   ], who: 'trainer', place: Place.clinic),
   _dear(Who.aki, Place.bakery, const Say('幼なじみ', 'Childhood friend'), [
@@ -151,23 +151,23 @@ final entries = <Entry>[
   ]),
   _dear(Who.claire, Place.airport, const Say('通訳', 'Interpreter'), [
     _told('claire_meet', '冗談を言っても、顔が付いてこない', 'Tells jokes with a perfectly straight face'),
-    _told('claire_ghost', '「疲れた」を「この町が好き」と訳したことがある', 'Once translated "I am tired" as "I love this town"'),
+    _told('claire_ghost', '「疲れた」を「この町が好き」と訳したことがある', 'Once translated "I\'m tired" as "I love this town"'),
     _told('claire_words', '生まれた町がない。12回、引っ越した', 'Has no home town. Moved twelve times'),
     _told('claire_yes', '25歳の冬、会いに行った', 'You went to visit, the winter you were 25'),
     _told('claire_home', '鍵が2本ある部屋を、いっしょに借りた', 'You share a place with two keys'),
   ], [
     const Fact(_always, Say('冗談です。……よく、言われます。', 'That was a joke. ...People often ask.')),
-    _told('claire_home', '「ただいま」は、あなたの言葉で。', '"I am home." In your language, please.'),
+    _told('claire_home', '「ただいま」は、あなたの言葉で。', '"I\'m home." In your language, please.'),
   ]),
   _dear(Who.frida, Place.atelier, const Say('絵描き', 'Painter'), [
     _told('frida_meet', '負けた人の顔ばかり、描いている', 'Only draws the faces of people who lost'),
     _told('frida_sell', 'あなたの絵を売ってくれと言われて、断った', 'Turned down an offer for your portrait'),
-    _told('frida_night', '勝っているときの、あなたの顔が描けない', 'Cannot draw your face when you are winning'),
+    _told('frida_night', '勝っているときの、あなたの顔が描けない', 'Can\'t draw your face when you\'re winning'),
     _told('frida_yes', '25歳の冬、会いに行った', 'You went to visit, the winter you were 25'),
     _told('frida_home', '床を半分空けて、ラケットの場所をくれた', 'Cleared half the floor for your rackets'),
   ], [
     const Fact(_always, Say('動かないで。もうちょっと。', 'Hold still. Almost there.')),
-    _told('frida_home', '線、もういらないね。', 'We do not need the line any more.'),
+    _told('frida_home', '線、もういらないね。', 'We don\'t need the line any more.'),
   ]),
   Entry('haru', (_) => const Say('ハル', 'Haru'), const Say('町の子', 'A child from town'), (s) => s.age >= 24 || s.told.contains('back_haru1'), [
     const Fact(_always, Say('奥のコートの壁で、毎日打っている', 'Hits against the wall by the court every day')),
@@ -179,14 +179,14 @@ final entries = <Entry>[
   ], [
     const Fact(_always, Say('ネットのむこうまで行った！　見た？', 'It went over the net! Did you see?')),
     _aged(30, '次に会うのは、ネットのむこうですね。', 'Next time, we meet across the net.'),
-    _aged(35, 'まだ、一度も勝ってませんから。', 'I still have not beaten you once.'),
+    _aged(35, 'まだ、一度も勝ってませんから。', 'I still haven\'t beaten you once.'),
   ]),
   _rival(Face.bruno, const [Say('負けた理由が、いつも3つある', 'Always has three reasons for losing'), Say('いちばん多い理由は、靴ひも', 'The most common one is shoelaces'), Say('ほんとうに痛いときだけ、何も言わない', 'Says nothing only when it really hurts')]),
   _rival(Face.jukka, const [Say('18歳の春、安宿で相部屋だった', 'Shared a cheap room with you at 18'), Say('朝は、いつもあなたの次に起きる', 'Always the second one up in the morning'), Say('パンの半分を、まだ覚えている', 'Still remembers that half a loaf')]),
   _rival(Face.oskar, const [Say('人の優勝を、いちばんに祝う', 'The first to call when someone wins'), Say('電話の番号を、一度も変えていない', 'Has never changed phone numbers'), Say('負けた夜も、相手をほめて帰る', 'Goes home praising the winner, even after a loss')]),
   _rival(Face.dimi, const [Say('コートでは、一言も話さない', 'Never says a word on court'), Say('指を1本立てたら、「もう1度」の意味', 'One finger up means "again"'), Say('球の音を、聞いている', 'Is listening to the sound of the ball')]),
   _rival(Face.charo, const [Say('1試合に1度は、変な打ち方をする', 'Tries one silly shot in every match'), Say('客が笑った回数を、数えている', 'Counts how often the crowd laughs'), Say('あなたが顔を隠して笑ったのを、見ていた', 'Saw you hide a laugh behind your racket')]),
-  _rival(Face.viktor, const [Say('世界3位だったことがある', 'Was once No. 3 in the world'), Say('順位が落ちても、朝の練習を休まない', 'Has not missed a morning practice on the way down'), Say('3位のころより、よく眠れている', 'Sleeps better than at No. 3')]),
+  _rival(Face.viktor, const [Say('世界3位だったことがある', 'Was once No. 3 in the world'), Say('順位が落ちても、朝の練習を休まない', 'Hasn\'t missed a morning practice on the way down'), Say('3位のころより、よく眠れている', 'Sleeps better than at No. 3')]),
   _rival(Face.sam, const [Say('大けがから、3度戻ってきた', 'Has come back from three bad injuries'), Say('試合の前に、相手の痛い所を聞く', 'Asks before a match if anything hurts'), Say('自分の足で帰れた日を、数えている', 'Counts the days of walking home unaided')]),
   _rival(Face.luis, const [Say('子どものとき、あなたのサインをもらった', 'Got your autograph as a child'), Say('負けた日の分も、サインを集めている', 'Collects one for every loss, too'), Say('勝つと、あやまりそうになる', 'Almost says sorry after beating you')]),
 ];

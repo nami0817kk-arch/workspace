@@ -24,12 +24,12 @@ const _days = <Coach, Map<Day, List<(String, String)>>>{
     Day.grasp: [
       ('今の、覚えておきなさい', 'That one. Remember it.'),
       ('……もう一度。まぐれじゃないと、見せて', '...Again. Show me it was no accident.'),
-      ('ノートに書くわ。日付も', 'I am writing this down. With the date.'),
+      ('ノートに書くわ。日付も', 'I\'m writing this down. With the date.'),
     ],
     Day.off: [
-      ('今日は噛み合わない。理由は、あるはずよ', 'It is not clicking. There is a reason.'),
+      ('今日は噛み合わない。理由は、あるはずよ', 'It isn\'t clicking. There\'s a reason.'),
       ('考えすぎね。頭が、腕の前に出ている', 'Too much thinking. Your head is ahead of your arm.'),
-      ('ここまで。悪い形は、覚えたくないでしょう', 'Stop there. You do not want to learn it wrong.'),
+      ('ここまで。悪い形は、覚えたくないでしょう', 'Stop there. You don\'t want to learn it wrong.'),
     ],
     Day.through: [
       ('……越えたわね', '...You got past it.'),
@@ -40,9 +40,9 @@ const _days = <Coach, Map<Day, List<(String, String)>>>{
   Coach.dante: {
     Day.plain: [('いいぞ、足が動いてる！', 'Good! Those legs are moving!')],
     Day.grasp: [
-      ('それだ！　その一本だ！', 'That is it! That is the one!'),
+      ('それだ！　その一本だ！', 'That\'s it! That\'s the one!'),
       ('おい、今の聞いたか！　音が違うぞ！', 'Hey, did you hear that? What a sound!'),
-      ('忘れるなよ！　体で覚えろ！', 'Do not forget it! Let the body remember!'),
+      ('忘れるなよ！　体で覚えろ！', 'Don\'t forget it! Let the body remember!'),
     ],
     Day.off: [
       ('こういう日もある。顔を上げろ！', 'Some days are like this. Chin up!'),
@@ -50,9 +50,9 @@ const _days = <Coach, Map<Day, List<(String, String)>>>{
       ('下手な日に来たやつが、最後に残るんだ！', 'The ones who show up on bad days are the ones who last!'),
     ],
     Day.through: [
-      ('逃げなかったな。だから越えた！', 'You did not run from it. That is why!'),
+      ('逃げなかったな。だから越えた！', 'You didn\'t run from it. That\'s why!'),
       ('見ろ、壁なんか無かったみたいだ！', 'Look at that! As if the wall was never there!'),
-      ('今日はうまい飯を食え！　おごりだ！', 'Eat well tonight! It is on me!'),
+      ('今日はうまい飯を食え！　おごりだ！', 'Eat well tonight! It\'s on me!'),
     ],
   },
   Coach.yuna: {
@@ -69,8 +69,8 @@ const _days = <Coach, Map<Day, List<(String, String)>>>{
     ],
     Day.through: [
       ('ほら、昨日までの失敗が全部効いてる', 'See? Every miss was worth it.'),
-      ('ここで線が跳ねた。ね、待ってよかった', 'Here is where the line jumps. Worth the wait.'),
-      ('直ったんじゃないよ。新しくなったの', 'You did not fix it. You made it new.'),
+      ('ここで線が跳ねた。ね、待ってよかった', 'Here\'s where the line jumps. Worth the wait.'),
+      ('直ったんじゃないよ。新しくなったの', 'You didn\'t fix it. You made it new.'),
     ],
   },
   Coach.elder: {
@@ -82,11 +82,11 @@ const _days = <Coach, Map<Day, List<(String, String)>>>{
     ],
     Day.off: [
       ('わたしも、そこで1か月止まった', 'I was stuck right there for a month.'),
-      ('今日は帰って、早く寝よう。わたしもそうした', 'Go home and sleep early. That is what I did.'),
-      ('うまくいかない日を、数えなくていい', 'You do not have to count the bad days.'),
+      ('今日は帰って、早く寝よう。わたしもそうした', 'Go home and sleep early. That\'s what I did.'),
+      ('うまくいかない日を、数えなくていい', 'You don\'t have to count the bad days.'),
     ],
     Day.through: [
-      ('ほら、抜けた。あきらめない顔をしていた', 'There. You had the face of someone who does not quit.'),
+      ('ほら、抜けた。あきらめない顔をしていた', 'There. You had the face of someone who doesn\'t quit.'),
       ('わたしより、ずっと早かったよ', 'You got there far sooner than I did.'),
       ('……いい。何も言うことがない', '...Good. I have nothing to add.'),
     ],
@@ -115,23 +115,23 @@ const _days = <Coach, Map<Day, List<(String, String)>>>{
 const _plain = <Coach, Map<Practice, List<(String, String)>>>{
   Coach.mira: {
     Practice.serve: [
-      ('トスが低い日は、急いでいる日よ', 'When the toss is low, you are in a hurry.'),
+      ('トスが低い日は、急いでいる日よ', 'When the toss is low, you\'re in a hurry.'),
       ('速さはいいわ。同じ所に、あと20本', 'Forget speed. Same spot, twenty more.'),
     ],
     Practice.forehand: [
-      ('打ったあと、見とれない。次が来るわ', 'Do not admire it. The next one is coming.'),
+      ('打ったあと、見とれない。次が来るわ', 'Don\'t admire it. The next one is coming.'),
       ('相手がいない所より、相手が嫌がる所へ', 'Not where they are missing. Where they hate it.'),
     ],
     Practice.backhand: [
-      ('狙われるのは、弱いからじゃない。弱く見えるからよ', 'They do not aim there because it is weak. It looks weak.'),
+      ('狙われるのは、弱いからじゃない。弱く見えるからよ', 'They don\'t aim there because it\'s weak. It looks weak.'),
       ('肩から入って。手は、あとでいいの', 'Lead with the shoulder. The hand comes later.'),
     ],
     Practice.net: [
-      ('前に出る前に、もう決まっているの', 'It is decided before you ever step in.'),
+      ('前に出る前に、もう決まっているの', 'It\'s decided before you ever step in.'),
       ('ラケットは大きく振らない。置くだけ', 'No big swing. Just place it.'),
     ],
     Practice.running: [
-      ('追いつくのが目的じゃないわ。構えて打つためよ', 'Reaching it is not the point. Being set is.'),
+      ('追いつくのが目的じゃないわ。構えて打つためよ', 'Reaching it isn\'t the point. Being set is.'),
       ('最後の1歩を小さく。そう、それ', 'Make the last step small. Yes, that.'),
     ],
     Practice.sparring: [
@@ -143,7 +143,7 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
       ('新しいことはしない。できることを、確かめるの', 'Nothing new now. We check what you already have.'),
     ],
     Practice.flaw: [
-      ('嫌いな練習でしょう。だから、今やるの', 'You hate this drill. That is why we do it now.'),
+      ('嫌いな練習でしょう。だから、今やるの', 'You hate this drill. That\'s why we do it now.'),
       ('昨日より1本多く入ったわ。数えていたのよ', 'One more in than yesterday. I was counting.'),
     ],
   },
@@ -169,15 +169,15 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
       ('足は裏切らん！　おれが保証する！', 'Legs never betray you! I guarantee it!'),
     ],
     Practice.sparring: [
-      ('負けたほうが球拾いだ！　おれも入る！', 'Loser picks up the balls! I am in, too!'),
+      ('負けたほうが球拾いだ！　おれも入る！', 'Loser picks up the balls! I\'m in, too!'),
       ('息が切れてからが、テニスだ！', 'Tennis starts when you run out of breath!'),
     ],
     Practice.prepare: [
-      ('食え！　寝ろ！　それも練習だ！', 'Eat! Sleep! That is training, too!'),
-      ('あとは暴れるだけだ！　楽しみだな！', 'Now you just go wild! I cannot wait!'),
+      ('食え！　寝ろ！　それも練習だ！', 'Eat! Sleep! That\'s training, too!'),
+      ('あとは暴れるだけだ！　楽しみだな！', 'Now you just go wild! I can\'t wait!'),
     ],
     Practice.flaw: [
-      ('できないことを、大声で笑え！　そこから直る！', 'Laugh out loud at what you cannot do! It starts there!'),
+      ('できないことを、大声で笑え！　そこから直る！', 'Laugh out loud at what you can\'t do! It starts there!'),
       ('おれも昔は、これが一番ひどかった！', 'This was my worst one, too, back in the day!'),
     ],
   },
@@ -187,19 +187,19 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
       ('外へ逃げるの、多いね。くせ、見つけた', 'You drift wide a lot. Found a habit.'),
     ],
     Practice.forehand: [
-      ('当たる場所、毎回ちがう。だから面白い', 'You hit a new spot every time. That is what is fun.'),
+      ('当たる場所、毎回ちがう。だから面白い', 'You hit a new spot every time. That\'s what is fun.'),
       ('回転、増えてる。ほら、跳ね方が変わった', 'More spin. See? It bounces differently.'),
     ],
     Practice.backhand: [
       ('こっち側のほうが、姿勢はきれいなんだよ', 'Your form is actually prettier on this side.'),
-      ('相手の人、これ知らないと思う。内緒ね', 'I bet your rivals do not know this. Our secret.'),
+      ('相手の人、これ知らないと思う。内緒ね', 'I bet your rivals don\'t know this. Our secret.'),
     ],
     Practice.net: [
       ('前に出る合図、ひざで分かっちゃう。隠そう', 'Your knee gives it away before you come in. Hide it.'),
       ('半歩、左。……ね、届く範囲がぜんぜん違う', 'Half a step left. ...See? You cover so much more.'),
     ],
     Practice.running: [
-      ('走った距離、言わないでおくね。やめたくなるから', 'I will not tell you how far you ran. You would stop.'),
+      ('走った距離、言わないでおくね。やめたくなるから', 'I won\'t tell you how far you ran. You would stop.'),
       ('後半のほうが速かったよ。変なの', 'You were faster in the second half. Weird.'),
     ],
     Practice.sparring: [
@@ -217,7 +217,7 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
   },
   Coach.elder: {
     Practice.serve: [
-      ('わたしは、球を上げる前に息を止めていた。まねしなくていい', 'I used to hold my breath before the toss. Do not copy me.'),
+      ('わたしは、球を上げる前に息を止めていた。まねしなくていい', 'I used to hold my breath before the toss. Don\'t copy me.'),
       ('速い球は覚えてもらえる。入る球は、頼りになる', 'Fast ones get remembered. The ones that land get you home.'),
     ],
     Practice.forehand: [
@@ -230,7 +230,7 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
     ],
     Practice.net: [
       ('抜かれた数だけ、うまくなる所だ', 'You get better here by being passed.'),
-      ('前は、景色がいいだろう', 'Nice view from up there, is it not?'),
+      ('前は、景色がいいだろう', 'Nice view from up there, isn\'t it?'),
     ],
     Practice.running: [
       ('走れるうちに、走っておくといい。ほんとうだよ', 'Run while you can. Trust me on that.'),
@@ -246,7 +246,7 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
     ],
     Practice.flaw: [
       ('直らない年もあった。それでも勝てたよ', 'Some years it never got fixed. I still won.'),
-      ('急がなくていい。わたしが、ここにいる', 'No rush. I am right here.'),
+      ('急がなくていい。わたしが、ここにいる', 'No rush. I\'m right here.'),
     ],
   },
   Coach.alone: {
@@ -279,7 +279,7 @@ const _plain = <Coach, Map<Practice, List<(String, String)>>>{
       ('同じ靴ひもを、2回結び直した。', 'You tied the same shoelace twice.'),
     ],
     Practice.flaw: [
-      ('できない球だけを、かごに残した。', 'You left only the shots you could not make in the basket.'),
+      ('できない球だけを、かごに残した。', 'You left only the shots you couldn\'t make in the basket.'),
       ('10本のうち4本。昨日は3本だった。', 'Four out of ten. Yesterday it was three.'),
     ],
   },

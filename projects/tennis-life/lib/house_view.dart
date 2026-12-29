@@ -268,7 +268,7 @@ class _HouseViewState extends State<HouseView> {
     final s = _s;
     return [
       if (s.ritual == null) ...[
-        _note(tr('サーブの前のしぐさを、1つ決める。一生、変わらない', 'Choose what you do before every serve. It is for life')),
+        _note(tr('サーブの前のしぐさを、1つ決める。一生、変わらない', 'Choose what you do before every serve. It\'s for life')),
         const SizedBox(height: 6),
         _row([for (final r in Ritual.values) _chip('${r.label}', null, false, () => widget.change(() => s.ritual = r))]),
       ],
@@ -436,7 +436,7 @@ class _HouseViewState extends State<HouseView> {
       const SizedBox(height: 6),
       if (e.cups.isNotEmpty) Text(tr('いちばん新しいカップには「${e.cups.last}」とある。', 'The newest cup reads: ${e.cups.last}.'), style: bold(15, Colors.white)),
       const SizedBox(height: 6),
-      Text(_s.bestRank < e.best ? tr('この人の先へ、もう来ている。', 'You have already gone further.') : tr('この人の先を、まだ知らない。', 'What lies beyond this, you do not know yet.'), style: bold(18, sunColor)),
+      Text(_s.bestRank < e.best ? tr('この人の先へ、もう来ている。', 'You have already gone further.') : tr('この人の先を、まだ知らない。', 'What lies beyond this, you don\'t know yet.'), style: bold(18, sunColor)),
     ];
   }
 }

@@ -186,27 +186,27 @@ final lasts = <Talk>[
     Reply(Say('ミラさんも、見たいんですよね', 'You want to see them too, right?'), 2, [
       Line('……ええ。仕事で来た町ばかりだったから。', '...Yes. I only ever came to work.', _neck, _surprise, _close, .4),
     ]),
-    Reply(Say('最後まで、いつもどおりで', 'Let us do it the usual way, to the end'), 1, [
+    Reply(Say('最後まで、いつもどおりで', 'Let\'s do it the usual way, to the end'), 1, [
       Line('そう言うと思った。明日、朝7時よ。', 'I thought you would say that. Seven tomorrow.', _hips, _joy, _close),
     ]),
   ], coach: Coach.mira),
   Talk('last_dante', Who.coach, Place.court, _last, const [
     Line('いいか、おれは今年、泣かないと決めた！', 'Listen. This year, I have decided not to cry!', _pump, _joy, _wide),
-    Line('……もうだめだ。まだ、おはようも言ってないのに。', '...I have failed already. We have not even said good morning.', _neck, _regret, _close, .5),
+    Line('……もうだめだ。まだ、おはようも言ってないのに。', '...I have failed already. We haven\'t even said good morning.', _neck, _regret, _close, .5),
   ], const [
-    Reply(Say('まだ1球も打ってませんよ', 'I have not hit a ball yet'), 2, [
+    Reply(Say('まだ1球も打ってませんよ', 'I haven\'t hit a ball yet'), 2, [
       Line('その1球目が、もう最後の年の1球目なんだ！', 'And that first ball is the first of the last!', _open, _regret, _close),
     ]),
-    Reply(Say('走りましょう。汗で隠せます', 'Let us run. Sweat will hide it'), 2, [
-      Line('天才か！　よし、町を3周だ！', 'You are a genius! Three laps around town!', _pump, _joy, _close),
+    Reply(Say('走りましょう。汗で隠せます', 'Let\'s run. Sweat will hide it'), 2, [
+      Line('天才か！　よし、町を3周だ！', 'You\'re a genius! Three laps around town!', _pump, _joy, _close),
     ]),
   ], coach: Coach.dante),
   Talk('last_yuna', Who.coach, Place.court, _last, const [
-    Line('今年は、予想を出さないことにしたの。', 'I am not making any predictions this year.', _hips, _warm, _wide),
+    Line('今年は、予想を出さないことにしたの。', 'I\'m not making any predictions this year.', _hips, _warm, _wide),
     Line('答え合わせの相手が、来年はいないから。', 'Next year there will be nobody to check them against.', _neck, _worry, _close, .4),
   ], const [
     Reply(Say('来年は、横で一緒に外しましょう', 'Next year, let us be wrong together from the stands'), 2, [
-      Line('……それ、予定に入れたからね。絶対だよ。', '...That is on my calendar now. No taking it back.', _chest, _joy, _close),
+      Line('……それ、予定に入れたからね。絶対だよ。', '...That\'s on my calendar now. No taking it back.', _chest, _joy, _close),
     ]),
     Reply(Say('1つだけ、出してみて', 'Make just one'), 1, [
       Line('じゃあ、1つ。最後の日、あなたは笑ってる。', 'One, then. On the last day, you will be smiling.', _open, _warm, _close),
@@ -227,19 +227,19 @@ final lasts = <Talk>[
   Talk('last_noa', Who.noa, Place.court, _last, const [
     Line('……新聞で読んだ。順番が違うだろう。', '...I read it in the paper. You should have told me first.', _cross, _focus, _wide),
     Line('おまえがいなくなったら、おれは誰を見ればいい。', 'Who am I supposed to watch for, once you are gone?', _cross, _worry),
-    Line('今年のどこかで、必ず当たる。逃げるなよ。', 'We will meet somewhere this year. Do not run.', _hips, _focus, _close),
+    Line('今年のどこかで、必ず当たる。逃げるなよ。', 'We\'ll meet somewhere this year. Don\'t run.', _hips, _focus, _close),
   ], const [
-    Reply(Say('最後も、勝つ気で行く', 'I am coming to win. Even the last one'), 2, [
-      Line('当たり前だ。手を抜いたら、一生許さない。', 'Of course you are. Go easy on me and I will never forgive you.', _cross, _joy, _close),
+    Reply(Say('最後も、勝つ気で行く', 'I\'m coming to win. Even the last one'), 2, [
+      Line('当たり前だ。手を抜いたら、一生許さない。', 'Of course you are. Go easy on me and I\'ll never forgive you.', _cross, _joy, _close),
     ]),
     Reply(Say('……ごめん。いちばんに言うべきだった', '...Sorry. You should have been the first to know'), 2, [
-      Line('……ふん。許すのは、試合のあとだ。', '...Hm. I will forgive you after the match.', _neck, _warm, _close, .4),
+      Line('……ふん。許すのは、試合のあとだ。', '...Hm. I\'ll forgive you after the match.', _neck, _warm, _close, .4),
     ]),
   ]),
   Talk('last_mother', Who.mother, Place.home, _last, const [
-    Line('冷蔵庫の写真、もう貼るところがないのよ。', 'There is no room left on the fridge, you know.', _open, _joy, _wide),
-    Line('最後の1枚ぶんだけ、まん中を空けておくわね。', 'I will keep the middle clear, for one last photo.', _hips, _warm),
-    Line('勝った顔じゃなくて、いいからね。', 'It does not have to be a winning face.', _chest, _warm, _close),
+    Line('冷蔵庫の写真、もう貼るところがないのよ。', 'There\'s no room left on the fridge, you know.', _open, _joy, _wide),
+    Line('最後の1枚ぶんだけ、まん中を空けておくわね。', 'I\'ll keep the middle clear, for one last photo.', _hips, _warm),
+    Line('勝った顔じゃなくて、いいからね。', 'It doesn\'t have to be a winning face.', _chest, _warm, _close),
   ], const [
     Reply(Say('最後の試合、見に来て', 'Come and see my last match'), 2, [
       Line('行くに決まってるでしょう。お弁当、何がいい？', 'As if I would miss it. What shall I pack for lunch?', _pump, _joy, _close),
@@ -257,7 +257,7 @@ final lasts = <Talk>[
       Line('礼は、来年ゆっくり聞くよ。痛い所のない体でね。', 'Thank me next year, when nothing hurts.', _open, _joy, _close),
     ]),
     Reply(Say('今年も、目を離さないでください', 'Keep an eye on me this year too'), 2, [
-      Line('……ああ。まばたきも、しないでおこう。', '...I will. I will not even blink.', _chest, _warm, _close),
+      Line('……ああ。まばたきも、しないでおこう。', '...I will. I won\'t even blink.', _chest, _warm, _close),
     ]),
   ]),
 ];
@@ -268,9 +268,9 @@ bool _is(Season s, After a) => s.elder?.after == a;
 final heirs = <Talk>[
   Talk('heir_coach', Who.elder, Place.court, (s) => s.junior && _is(s, After.coach), const [
     Line('教えるのが仕事だ。でも、おまえには1つしか言わない。', 'Teaching is my job. But I have only one thing to tell you.', _hips, _warm, _wide),
-    Line('打つ前に、息を吐け。それだけだ。', 'Breathe out before you hit. That is all.', _open, _focus, _close),
+    Line('打つ前に、息を吐け。それだけだ。', 'Breathe out before you hit. That\'s all.', _open, _focus, _close),
   ], const [
-    Reply(Say('それだけ？', 'That is all?'), 1, [
+    Reply(Say('それだけ？', 'That\'s all?'), 1, [
       Line('わたしは、それを覚えるのに20年かかった。', 'It took me twenty years to learn it.', _neck, _joy, _close),
     ]),
     Reply(Say('（息を、長く吐いてみる）', '(Breathe out, long and slow)'), 2, [
@@ -282,10 +282,10 @@ final heirs = <Talk>[
     Line('相手は、迷うと必ず下を向く。次に会ったら、見てごらん。', 'That kid looks down whenever they hesitate. Watch for it next time.', _open, _focus, _close),
   ], const [
     Reply(Say('ほかの子のことも、わかる？', 'Can you read the others too?'), 2, [
-      Line('ノートがある。初めて当たる子の分から、読んでいこう。', 'I have a notebook. Let us start with the ones you have never met.', _chest, _joy, _close),
+      Line('ノートがある。初めて当たる子の分から、読んでいこう。', 'I have a notebook. Let\'s start with the ones you have never met.', _chest, _joy, _close),
     ]),
     Reply(Say('わたしのことは、何て言ったの？', 'What did you say about me?'), 1, [
-      Line('「この選手からは、目が離せません」。……ひいきだな。', '"You cannot take your eyes off this one." ...I may be biased.', _neck, _joy, _close, .3),
+      Line('「この選手からは、目が離せません」。……ひいきだな。', '"You can\'t take your eyes off this one." ...I may be biased.', _neck, _joy, _close, .3),
     ]),
   ]),
   Talk('heir_academy', Who.elder, Place.court, (s) => s.junior && _is(s, After.academy), const [
@@ -293,20 +293,20 @@ final heirs = <Talk>[
     Line('でも、おまえは寝坊してもいい。来るかどうかは、自分で決めなさい。', 'But you may sleep in. Whether you come is for you to decide.', _open, _warm, _close),
   ], const [
     Reply(Say('15歳になったら、行ってもいい？', 'May I come when I am fifteen?'), 2, [
-      Line('席は空けておく。名札は、第4コートからだぞ。', 'I will keep a place for you. Your tag starts on Court 4, mind you.', _hips, _joy, _close),
+      Line('席は空けておく。名札は、第4コートからだぞ。', 'I\'ll keep a place for you. Your tag starts on Court 4, mind you.', _hips, _joy, _close),
     ]),
     Reply(Say('この町で強くなりたい', 'I want to get strong right here'), 2, [
-      Line('……それもいい。わたしも、この町の球で育った。', '...That is good too. The balls of this town raised me as well.', _chest, _warm, _close),
+      Line('……それもいい。わたしも、この町の球で育った。', '...That\'s good too. The balls of this town raised me as well.', _chest, _warm, _close),
     ]),
   ]),
   Talk('heir_away', Who.elder, Place.home, (s) => s.junior && _is(s, After.away), const [
-    Line('テニスのことは、何も言わないよ。', 'I will not say a word about tennis.', _hips, _warm, _wide),
+    Line('テニスのことは、何も言わないよ。', 'I won\'t say a word about tennis.', _hips, _warm, _wide),
     Line('行きたい所へ行きなさい。遠くても、帰りの切符は買ってある。', 'Go wherever you want to play. However far, the ticket home is paid for.', _open, _warm, _close),
   ], const [
     Reply(Say('1つだけ、教えてほしい', 'Teach me just one thing'), 2, [
       Line('……1つだけだぞ。ラケットを貸してごらん。', '...Just one. Lend me that racket.', _pump, _joy, _close),
     ]),
-    Reply(Say('ありがとう。行ってくる', 'Thank you. I am off'), 1, [
+    Reply(Say('ありがとう。行ってくる', 'Thank you. I\'m off'), 1, [
       Line('ああ。飯の時間には、帰ってきなさい。', 'Good. Be home in time for dinner.', _chest, _warm, _close),
     ]),
   ]),
@@ -315,8 +315,8 @@ final heirs = <Talk>[
     Line('あの構えを見て、すぐにわかった。親を知っている。', 'I knew from the way they stood. I know the parent.', _cross, _surprise),
     Line('わたしが、いちばん多く負けた相手だ。いちばん多く、笑った相手でもある。', 'Nobody beat me more often. Nobody made me laugh more, either.', _chest, _warm, _close),
   ], const [
-    Reply(Say('じゃあ、わたしが勝つね', 'Then I will be the one to win'), 2, [
-      Line('ははは。向こうの家でも、同じことを言っているよ。', 'Ha. They are saying the same thing at the other house.', _pump, _joy, _close),
+    Reply(Say('じゃあ、わたしが勝つね', 'Then I\'ll be the one to win'), 2, [
+      Line('ははは。向こうの家でも、同じことを言っているよ。', 'Ha. They\'re saying the same thing at the other house.', _pump, _joy, _close),
     ]),
     Reply(Say('その人とは、今も会うの？', 'Do you still see them?'), 1, [
       Line('年に1度、手紙が来る。「まだ打てるか」とだけ書いてある。', 'One letter a year. All it says is "Can you still hit?"', _neck, _joy, _close),
@@ -335,14 +335,14 @@ final heirs = <Talk>[
   ]),
   Talk('heir_pro', Who.elder, Place.home, (s) => s.year == 0, const [
     Line('これを渡す日が、来るとは思わなかった。', 'I never thought this day would come.', _open, _warm, _wide),
-    Line('最後の試合で使ったグリップだ。もう、ぼろぼろだけどな。', 'The grip from my last match. It is falling apart.', _hips, _joy),
-    Line('お守りにしなくていい。重かったら、捨てなさい。', 'It is not a charm. If it gets heavy, throw it away.', _chest, _warm, _close),
+    Line('最後の試合で使ったグリップだ。もう、ぼろぼろだけどな。', 'The grip from my last match. It\'s falling apart.', _hips, _joy),
+    Line('お守りにしなくていい。重かったら、捨てなさい。', 'It isn\'t a charm. If it gets heavy, throw it away.', _chest, _warm, _close),
   ], const [
     Reply(Say('かばんの底に入れておく', 'It goes in the bottom of my bag'), 2, [
-      Line('ああ。底なら、じゃまにならない。', 'Good. It will not be in the way down there.', _neck, _joy, _close),
+      Line('ああ。底なら、じゃまにならない。', 'Good. It won\'t be in the way down there.', _neck, _joy, _close),
     ]),
-    Reply(Say('自分のグリップで行くよ', 'I will go with my own grip'), 2, [
-      Line('……その言葉を、聞きたかった。', '...That is what I wanted to hear.', _chest, _joy, _close),
+    Reply(Say('自分のグリップで行くよ', 'I\'ll go with my own grip'), 2, [
+      Line('……その言葉を、聞きたかった。', '...That\'s what I wanted to hear.', _chest, _joy, _close),
     ]),
   ]),
   Talk('heir_shot', Who.elder, Place.court, (s) => s.year >= 1, const [
@@ -350,22 +350,22 @@ final heirs = <Talk>[
     Line('いや、違うか。わたしのより、少し高い所で打っている。', 'No. You take it a little higher than I did.', _open, _focus),
     Line('それは、もうおまえの球だ。', 'So it is yours now.', _chest, _warm, _close),
   ], const [
-    Reply(Say('まだ借りてるだけだよ', 'I am only borrowing it'), 1, [
-      Line('なら、返さなくていい。', 'Then do not bother giving it back.', _hips, _joy, _close),
+    Reply(Say('まだ借りてるだけだよ', 'I\'m only borrowing it'), 1, [
+      Line('なら、返さなくていい。', 'Then don\'t bother giving it back.', _hips, _joy, _close),
     ]),
-    Reply(Say('もっと高い所で打ってみせる', 'I will take it even higher'), 2, [
+    Reply(Say('もっと高い所で打ってみせる', 'I\'ll take it even higher'), 2, [
       Line('ははは。わたしには、もう見えないな。', 'Ha! Too high for me to see.', _pump, _joy, _close),
     ]),
   ]),
   Talk('heir_near', Who.elder, Place.phone, (s) => !s.junior && !s.firsts.contains(First.beyond) && s.bestRank <= s.elder!.best * 2, const [
-    Line('順位表を、毎週見ている。……見ていないことになっているが。', 'I check the rankings every week. ...Officially, I do not.', _neck, _joy, _wide, .4),
+    Line('順位表を、毎週見ている。……見ていないことになっているが。', 'I check the rankings every week. ...Officially, I don\'t.', _neck, _joy, _wide, .4),
     Line('わたしのいちばん高い所が、見えてきただろう。', 'You can see it now, can you not? The highest place I ever stood.', _hips, _warm, _close),
   ], const [
     Reply(Say('追い越しても、いい？', 'Is it all right if I pass you?'), 2, [
-      Line('ばかを言うな。そのために、早起きして見ているんだ。', 'Do not be silly. Why do you think I get up early to watch?', _pump, _joy, _close),
+      Line('ばかを言うな。そのために、早起きして見ているんだ。', 'Don\'t be silly. Why do you think I get up early to watch?', _pump, _joy, _close),
     ]),
     Reply(Say('そこからの景色、覚えてる？', 'Do you remember the view?'), 1, [
-      Line('風が強くてね。長くは立っていられなかった。', 'It was windy. I could not stand there long.', _open, _warm, _close),
+      Line('風が強くてね。長くは立っていられなかった。', 'It was windy. I couldn\'t stand there long.', _open, _warm, _close),
     ]),
   ]),
   Talk('heir_beyond', Who.elder, Place.home, (s) => s.firsts.contains(First.beyond), const [
@@ -381,7 +381,7 @@ final heirs = <Talk>[
   ]),
   Talk('heir_thirty', Who.elder, Place.home, (s) => s.age >= 31, const [
     Line('最近、足が1歩遅れるだろう。', 'Your feet have been a step late, have they not?', _hips, _worry, _wide),
-    Line('やめ時は、誰にも決められない。わたしも、誰の言うことも聞かなかった。', 'Nobody can tell you when to stop. I did not listen to anyone either.', _open, _warm, _close),
+    Line('やめ時は、誰にも決められない。わたしも、誰の言うことも聞かなかった。', 'Nobody can tell you when to stop. I didn\'t listen to anyone either.', _open, _warm, _close),
   ], const [
     Reply(Say('後悔してない？', 'Any regrets?'), 1, [
       Line('1つもない、と言いたいが……第3セットの、あの1球だけはな。', 'None, I would like to say... except that one ball in the third set.', _neck, _joy, _close),
@@ -394,10 +394,10 @@ final heirs = <Talk>[
 
 /// 前の主人公の、本拠地でのひとこと。
 final heirWords = <Word>[
-  Word(Who.elder, (s) => s.champion, const Say('カップは重いだろう。落とすなよ。', 'Heavy, is it not? Do not drop that cup.')),
+  Word(Who.elder, (s) => s.champion, const Say('カップは重いだろう。落とすなよ。', 'Heavy, isn\'t it? Don\'t drop that cup.')),
   Word(Who.elder, (s) => s.load.index >= Load.heavy.index, const Say('休むのも練習だ。わたしは、それで1年むだにした。', 'Rest is practice too. Ignoring that cost me a year.')),
   Word(Who.elder, (s) => s.flaw != null, const Say('その課題、わたしにもあった。誰に似たんだろうな。', 'I had that same flaw. I wonder where you got it.')),
-  Word(Who.elder, (s) => s.firsts.contains(First.beyond), const Say('もう、教わるのはこっちのほうだ。', 'I am the one taking lessons now.')),
+  Word(Who.elder, (s) => s.firsts.contains(First.beyond), const Say('もう、教わるのはこっちのほうだ。', 'I\'m the one taking lessons now.')),
   Word(Who.elder, (s) => s.year.isOdd, const Say('球の音で、今日の調子がわかる。悪くない。', 'I can tell your day from the sound of the ball. Not bad.')),
   Word(Who.elder, (s) => true, const Say('わたしの頃は、このコートに時計がなかった。', 'In my day, this court had no clock.')),
 ];
