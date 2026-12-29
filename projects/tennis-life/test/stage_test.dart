@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tennis_life/cast.dart';
+import 'package:tennis_life/house_view.dart';
+import 'package:tennis_life/people_view.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
@@ -227,5 +229,17 @@ void main() {
       expect(pictureOf(l), isNotNull);
     }
     kidLook = false;
+    // 試合の外に 3D は無い：家・車庫・棚・町・しぐさ・オフにも絵がある
+    const life = Life('', 'sit', 'day', []);
+    for (final h in House.values.where((h) => h != House.hers)) {
+      expect(pictureOf(houseScene(s, life, house: h)), isNotNull, reason: '$h');
+    }
+    expect(pictureOf(houseScene(s, const Life('', 'car', 'day', []))), isNotNull);
+    expect(pictureOf(houseScene(s, life, look: 'keep')), isNotNull);
+    expect(pictureOf(townScene(townOf(s))), isNotNull);
+    expect(pictureOf(ritualScene(Ritual.sky, Surface.hard, 0, 4)), isNotNull);
+    for (final x in offScenes.where((x) => x.mate != 'love' && !x.kid)) {
+      expect(pictureOf(offSceneOf(s, x)), isNotNull, reason: x.id);
+    }
   });
 }

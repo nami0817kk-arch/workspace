@@ -161,35 +161,124 @@ class TownView extends StatefulWidget {
 }
 
 class _TownViewState extends State<TownView> {
-  /// 奥のコートで、町の子がしぐさをまねるのを見ている。
-  bool _court = false;
+  /// 行き先。null は地図。`square` は広場、ほかは [Place] の名前。
+  String? _spot;
+  int _at = 0;
+
+  /// 地図の絵（756×1344）の上の、行き先の場所。
+  static const _pins = {'airport': Offset(300, 330), 'clinic': Offset(640, 640), 'square': Offset(400, 790), 'bakery': Offset(205, 760), 'home': Offset(610, 985), 'court': Offset(230, 1130)};
+
+  Season get _s => widget.season;
+
+  /// そこで会える人。手帳にいて、いま言うことのある人だけ。
+  List<Entry> _folkAt(String spot) => [
+        for (final e in entries)
+          if (e.id != 'haru' && e.face == null && e.place.name == spot && e.met(_s) && e.word(_s) != null && painted(e.who)) e,
+      ];
+
+  bool get _haru => _s.ritual != null && townOf(_s).kid != null;
 
   @override
-  Widget build(BuildContext context) {
-    final s = widget.season, t = townOf(s), r = s.ritual, kid = t.kid;
+  Widget build(BuildContext context) => switch (_spot) { null => _map(), 'square' => _square(), final p => _visit(p) };
+
+  Widget _pin(String spot, String label) => Positioned(
+        left: _pins[spot]!.dx - 130,
+        top: _pins[spot]!.dy - 40,
+        width: 260,
+        height: 80,
+        child: Center(
+          child: Semantics(
+            button: true,
+            child: GestureDetector(
+              onTap: () => setState(() {
+                _spot = spot;
+                _at = 0;
+              }),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(26, 12, 26, 14),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40), border: Border.all(color: deepColor, width: 4), boxShadow: const [BoxShadow(color: Color(0x660b2239), blurRadius: 10, offset: Offset(0, 4))]),
+                child: Text(label, style: bold(29, deepColor).copyWith(height: 1.1)),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _map() {
+    final s = _s;
     return poster(
       back: [
-        Backdrop(_court ? ritualScene(r!, s.me.nation.home, 0, s.month, kid: kid) : townScene(t, mother: t.mother, kid: kid), still: art('line')),
+        FittedBox(
+          fit: BoxFit.cover,
+          alignment: Alignment.bottomCenter,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: 756,
+            height: 1344,
+            child: Stack(children: [
+              Positioned.fill(child: Backdrop(townScene(townOf(s)), still: art('line'))),
+              _pin('square', tr('広場', 'Square')),
+              for (final p in Place.values)
+                if (_pins.containsKey(p.name) && (_folkAt(p.name).isNotEmpty || p == Place.court && _haru)) _pin(p.name, p == Place.court ? tr('町のコート', 'Town court') : p == Place.home ? tr('実家', 'Home') : '${p.label}'),
+            ]),
+          ),
+        ),
+        IgnorePointer(child: shade(.2)),
+        IgnorePointer(child: sink(const Color(0xf2071a2c), .86, 1)),
+      ],
+      top: _title(widget.onBack, tr('${s.age}歳の町', 'Your town at ${s.age}')),
+      bottom: [Text(tr('どこへ行く？', 'Where to?'), textAlign: TextAlign.center, style: bold(18, Colors.white).copyWith(shadows: inkShadow))],
+    );
+  }
+
+  void _back() => setState(() => _spot = null);
+
+  /// 広場。町の、いまの姿。
+  Widget _square() {
+    final t = townOf(_s);
+    return poster(
+      back: [Backdrop({'kind': 'home', 'surface': 'hard', 'venue': homeOf(0, _s.month), 'bare': true}, still: art('line')), ...duo(t.mother && painted('mother') ? 'mother' : null), shade(.2), sink(const Color(0xf2071a2c), .5, .86)],
+      top: _title(_back, tr('広場', 'Square')),
+      bottom: [
+        _paper([
+          Text('${t.who}', style: bold(14, blueColor)),
+          const SizedBox(height: 2),
+          Text('${t.say}', style: bold(18).copyWith(height: 1.55)),
+        ]),
+        const SizedBox(height: 10),
+        for (final c in t.changes) Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text('・$c', style: const TextStyle(fontSize: 15, height: 1.45, color: Colors.white))),
+      ],
+    );
+  }
+
+  /// 行った先で、そこにいる人と話す。町のコートには、しぐさをまねるハルもいる。
+  Widget _visit(String spot) {
+    final s = _s, t = townOf(s), folk = _folkAt(spot), haru = spot == 'court' && _haru, n = folk.length + (haru ? 1 : 0);
+    final e = _at < folk.length ? folk[_at] : null, place = Place.values.byName(spot);
+    return poster(
+      back: [
+        Backdrop({'kind': 'talk', 'surface': s.me.nation.home.name, 'venue': homeOf(0, s.month), 'who': e?.who ?? 'me', 'place': spot, 'bare': true}, still: art('line')),
+        ...duo(e?.who),
         shade(.2),
         sink(const Color(0xf2071a2c), .5, .86),
       ],
-      top: _title(_court ? () => setState(() => _court = false) : widget.onBack, tr('${s.age}歳の町', 'Your town at ${s.age}')),
+      top: _title(_back, spot == 'court' ? tr('町のコート', 'Town court') : spot == 'home' ? tr('実家', 'Home') : '${place.label}'),
       bottom: [
         _paper([
-          Text(_court ? tr('ハル', 'Haru') : '${t.who}', style: bold(14, blueColor)),
+          Text(e == null ? tr('ハル', 'Haru') : '${e.name(s)}', style: bold(14, blueColor)),
           const SizedBox(height: 2),
           Text(
-              _court
+              e == null
                   ? t.stage < 4
-                      ? '${r!.copied}'
+                      ? '${s.ritual!.copied}'
                       : tr('このしぐさ、癖になっちゃって。\nもう、直りません。', 'It\'s a habit of mine now.\nThere\'s no fixing it.')
-                  : '${t.say}',
+                  : e.id == 'noa'
+                      ? rivalVoice('${e.word(s)}')
+                      : '${e.word(s)}',
               style: bold(18).copyWith(height: 1.55)),
         ]),
         const SizedBox(height: 10),
-        if (!_court)
-          for (final c in t.changes) Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text('・$c', style: const TextStyle(fontSize: 15, height: 1.45, color: Colors.white))),
-        if (!_court && r != null && kid != null) SideButton(tr('奥のコートをのぞく', 'Look in at the court'), () => setState(() => _court = true), color: Colors.white),
+        if (n > 1) SideButton(tr('ほかの人にも声をかける', 'Talk to someone else'), () => setState(() => _at = (_at + 1) % n), color: Colors.white),
       ],
     );
   }

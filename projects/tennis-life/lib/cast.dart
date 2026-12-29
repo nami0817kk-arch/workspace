@@ -60,7 +60,11 @@ final castArt = [
 /// 立ち姿の絵が1枚ある人（`p_名前`）。元は Gemini の絵で、tool/cast/illust.py が切り抜く。
 const _folk = {'gust', 'mother', 'noa_kid', 'aki', 'aki_kid', 'claire', 'frida', 'dante', 'kosaka', 'viktor', 'chihiro', 'sasha', 'trainer', 'trainer2', 'elder', 'foe_power', 'foe_grinder', 'foe_net', 'foe_allRound', 'foe_cap', 'foe_grin'};
 
+/// 普段着の主人公。話す場面で左に立ち、右を向く。
+String get _meFile => kidLook ? 'p_me' : peerAge ? 'p_me1' : heroAge < 3 ? 'p_me2' : 'p_me3';
+
 String _file(String who) => switch (who) {
+      'me' => _meFile,
       'noa' when kidLook && !herTour => 'p_noa_kid',
       'noa' => herTour ? 'w_rival' : 'rival',
       'aki' when kidLook => 'p_aki_kid',
@@ -76,10 +80,13 @@ bool painted(String who) => herTour
 /// 場所の絵（`b_名前`）。会場は、大きさ（field・tour・city）とコートの種類で分ける。
 const _homes = ['town', 'club', 'field_clay', 'town', 'school', 'academy'];
 const _fields = {'hard': 'academy', 'clay': 'field_clay', 'grass': 'tour_grass'};
+const _houses = {'room': 'room', 'town': 'flat', 'sea': 'sea', 'old': 'old', 'hill': 'hill', 'garage': 'garage', 'hut': 'hall', 'museum': 'hall'};
+const _away = {'beach': 'south', 'road': 'winter'};
 const _rooms = {'home': 'kitchen', 'phone': 'kitchen', 'locker': 'locker', 'clinic': 'clinic', 'bakery': 'bakery', 'airport': 'airport', 'atelier': 'atelier'};
 final placeArt = [
-  for (final n in {..._homes, ..._rooms.values, ..._fields.values, 'indoor', for (final l in ['tour', 'city']) for (final s in Surface.values) '${l}_${s.name}'}) 'b_$n',
+  for (final n in {..._homes, ..._rooms.values, ..._houses.values, ..._away.values, 'hers', 'shelf', 'studio', 'map', ..._fields.values, 'indoor', for (final l in ['tour', 'city']) for (final s in Surface.values) '${l}_${s.name}'}) 'b_$n',
   for (final n in _folk) 'p_$n',
+  for (final n in ['', '1', '2', '3']) 'p_me$n',
   'p_kid', 'kid_wall', ...kitNames('p_kid'),
 ];
 
@@ -108,9 +115,36 @@ Widget? pictureOf(Map<String, Object> scene) {
   if (herTour) return null;
   final venue = scene['venue'] as Map?, who = '${scene['who']}', bare = scene['bare'] == true;
   Widget with_(String place, Widget? person) => Stack(fit: StackFit.expand, children: [_place(place, soft: true, eve: venue?['eve'] == true), if (!bare) ?person]);
+  // 普段着の主人公が左、相手が右。相手がいなければ、主人公だけが右寄りに立つ
+  Widget pair(String place, String? other, {bool eve = false, bool phone = false}) =>
+      Stack(fit: StackFit.expand, children: [_place(place, soft: true, eve: eve), if (!bare) ...duo(other, mood: '${scene['mood'] ?? 'warm'}', phone: phone)]);
+  String? seen(Object? w) => w is String && w.isNotEmpty && painted(w) ? w : null;
   switch (scene['kind']) {
     case 'home':
       return with_(_venueArt(venue!, scene['surface']), Figure.hero(_poseOf(scene), mood: '${scene['mood']}'));
+    case 'talk' when painted(who) && scene['alone'] != true:
+      return pair(_rooms[scene['place']] ?? _venueArt(venue!, scene['surface']), who, eve: venue?['eve'] == true, phone: scene['place'] == 'phone');
+    case 'house':
+      final room = '${scene['room']}';
+      if (scene['focus'] == 'keep') return _place('shelf');
+      if (const {'garage', 'hut', 'museum'}.contains(room)) return _place(_houses[room]!);
+      return pair(_houses[room] ?? 'hers', seen(scene['who']), eve: scene['time'] != 'day');
+    case 'off' when scene['town'] != null:
+      return _place('map', at: 1);
+    case 'off':
+      final snap = scene['snap'];
+      return pair(_away[snap] ?? (snap == 'town' ? 'city_${scene['surface']}' : _venueArt(venue!, scene['surface'])), who == 'star' ? 'foe_allRound' : seen(who));
+    case 'photo':
+      final snap = '${scene['snap']}', by = seen(who.split('_').first);
+      return with_(
+          _venueArt(venue!, scene['surface']),
+          switch (snap) {
+            'rival' || 'meet' => const Figure('noa'),
+            'bitter' => const Figure.hero('slump', mood: 'worry'),
+            'win' || 'title' || 'champion' || 'slamWin' || 'through' => const Figure.hero('cup', mood: 'joy'),
+            _ when by != null => Figure(by),
+            _ => const Figure.hero('home', mood: 'warm'),
+          });
     case 'talk' when painted(who):
       return with_(_rooms[scene['place']] ?? _venueArt(venue!, scene['surface']), Figure(who, key: ValueKey(who), mood: '${scene['mood']}'));
     case 'cheer':
@@ -138,10 +172,33 @@ Widget? pictureOf(Map<String, Object> scene) {
           ),
         ),
       ]);
-    case 'ritual' when '${scene['look']}'.isNotEmpty:
+    case 'ritual':
       return with_(_venueArt(venue!, scene['surface']), const Figure.hero('home', mood: 'warm'));
   }
   return null;
+}
+
+/// 話す2人。左に普段着の主人公、右に [other]。電話は、相手を明るい枠で割り込ませる。
+List<Widget> duo(String? other, {String mood = 'warm', bool near = false, bool phone = false}) => [
+      Figure('me', side: other == null ? .5 : -1),
+      if (phone) const CustomPaint(painter: _Call()),
+      if (other != null) Figure(other, key: ValueKey(other), mood: mood, near: near, side: 1),
+    ];
+
+/// 電話の相手が入る、斜めの枠。
+class _Call extends CustomPainter {
+  const _Call();
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Path()..addPolygon([for (final (x, y) in const [(.44, .36), (.55, .29), (1.0, .26), (1.0, .8), (.5, .8), (.6, .56), (.42, .5)]) Offset(x * s.width, y * s.height)], true);
+    canvas
+      ..drawPath(p, Paint()..color = const Color(0xffbfe4ff))
+      ..drawPath(p, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 5..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_Call old) => false;
 }
 
 /// 3D の表情の名前を、絵の表情に替える。
@@ -184,11 +241,14 @@ class Push extends StatelessWidget {
 
 /// 絵の人。息をして、まばたきをする。[near] で顔が近づく。
 class Figure extends StatefulWidget {
-  const Figure(this.who, {super.key, this.mood = 'warm', this.near = false}) : hero = false;
+  const Figure(this.who, {super.key, this.mood = 'warm', this.near = false, this.side = 0}) : hero = false;
 
   /// 主人公。[who] は立ち姿（[heroPoses] と slump）。
-  const Figure.hero(this.who, {super.key, this.mood = 'focus'}) : hero = true, near = false;
+  const Figure.hero(this.who, {super.key, this.mood = 'focus'}) : hero = true, near = false, side = 0;
   final String who, mood;
+
+  /// 2人で並ぶときの立つ側。左が -1、右が 1。
+  final double side;
   final bool near, hero;
 
   @override
@@ -228,8 +288,8 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
           final head = switch (name) { 'home' => .315, 'w_home' => .2, _ => widget.who == 'slump' ? .09 : (_lids[name]?.center.dy ?? _calmEyes[name]!) - (herTour ? .107 : .09) };
           at = Rect.fromLTWH((w - wide) / 2, h * .34 - tall * head, wide, tall);
         } else {
-          final side = min(w * 1.36, h * .64);
-          at = Rect.fromLTWH((w - side) / 2, h * .73 - side, side, side * (name.startsWith('p_') ? 1.3 : 1));
+          final side = widget.side == 0 ? min(w * 1.36, h * .64) : min(w * (name.startsWith('p_') ? .9 : .74), h * .5);
+          at = Rect.fromLTWH(w * (.5 + .24 * widget.side) - side / 2, h * .73 - side, side, side * (name.startsWith('p_') ? 1.3 : 1));
         }
         return Stack(clipBehavior: Clip.none, children: [
           Positioned.fromRect(

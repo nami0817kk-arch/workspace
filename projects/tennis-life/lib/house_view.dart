@@ -174,17 +174,21 @@ class _HouseViewState extends State<HouseView> {
   }
 
   /// 家の中の行き先。
-  Widget _door(IconData icon, String label, _Mode m) => Pressable(
-        color: const Color(0xff123a5e),
-        onTap: () => _to(m),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 62, minWidth: 70),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          alignment: Alignment.center,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: Colors.white, size: 22),
-            Text(label, style: bold(14, Colors.white)),
-          ]),
+  Widget _door(IconData icon, String label, _Mode m) => Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: () => _to(m),
+          child: Container(
+            width: 74,
+            height: 74,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: blueColor, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: Colors.white, size: 22),
+              ExcludeSemantics(child: Text(label, style: bold(13, Colors.white).copyWith(height: 1.15))),
+            ]),
+          ),
         ),
       );
 
