@@ -7,6 +7,7 @@ import 'game/data.dart';
 import 'game/match.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
+import 'hissatsu_view.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
@@ -233,15 +234,35 @@ class _MatchScreenState extends State<MatchScreen> {
     _stage.aim((m.shot ?? _m.plainShot).name);
   }
 
-  Future<void> _hit(bool go) async {
-    final shot = go ? _m.moment!.shot! : _m.plainShot, p = _m.drawKey(go: go);
+  /// 出している必殺技の大きな絵。終わるか押されるまで待つ。
+  Widget? _art;
+  Future<void> _showArt(Hissatsu Function(VoidCallback done) of) async {
+    final end = Completer<void>();
+    setState(() => _art = of(() {
+          if (!end.isCompleted) end.complete();
+        }));
+    await end.future;
+    if (mounted) setState(() => _art = null);
+  }
+
+  Future<void> _hit(bool go, {bool special = false}) async {
+    final m = _m.moment!, shot = go ? m.shot! : _m.plainShot, p = _m.drawKey(go: go, special: special);
+    _foeCame = m.foe;
     setState(() {
       _result = p;
       _phase = _Phase.play;
     });
+    if (m.foe) {
+      await _showArt((done) => Hissatsu(_m.foeArt!, _m.foeStage, key: const ValueKey('foe'), foe: _m.opponent, done: done));
+      if (!mounted) return;
+    }
+    if (special) {
+      await _showArt((done) => Hissatsu(shot, _m.stageOf(shot), key: const ValueKey('me'), done: done));
+      if (!mounted) return;
+    }
     await _stage.hit({
       'shot': shot.name,
-      'name': '${go ? shot.label : _m.my.scheme.label}',
+      'name': '${special ? shot.arts[_m.stageOf(shot)] : go ? shot.label : _m.my.scheme.label}',
       'hot': go,
       'won': p.won,
       'strokes': [for (final s in p.strokes) s.json],
@@ -254,6 +275,9 @@ class _MatchScreenState extends State<MatchScreen> {
     });
     if (_m.winner != null) _check();
   }
+
+  /// 終わった1点で、相手が必殺技を出したか。
+  bool _foeCame = false;
 
   void _continue() {
     setState(() => _result = null);
@@ -343,6 +367,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 ),
               ),
             ),
+          if (_art case final a?) Positioned.fill(child: a),
         ]),
       ),
     );
@@ -371,13 +396,23 @@ class _MatchScreenState extends State<MatchScreen> {
   List<Widget> _askPanel(Moment m) => [
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${m.title}', style: bold(26, Colors.white).copyWith(height: 1.2))),
         const SizedBox(height: 4),
-        Text(
+        if (!m.foe)
+          Text(
             m.shot == null
                 ? tr('決め技は、もう使い切った。', 'Your signature shots are spent.')
                 : tr('勝負をかけると取りやすくなるが、体力を使う。この試合であと${_m.goLeft}回。', 'Going for it helps, but costs energy. ${_m.goLeft} left this match.'),
             style: const TextStyle(fontSize: 15, height: 1.45)),
+        if (m.foe)
+          Text(
+              _m.foeRead
+                  ? tr('相手の必殺技「${_m.foeArt!.arts[_m.foeStage]}」が来る。前に見た技だ。備えられる', '${_m.foeArt!.arts[_m.foeStage]} is coming. You have seen it before, so you can brace')
+                  : tr('相手が必殺技の構えに入った。初めて見る技だ', 'They are winding up a special you have never seen'),
+              style: bold(15, _loseColor).copyWith(height: 1.45)),
         const SizedBox(height: 10),
-        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: true),
+        if (_m.canSpecial)
+          _askTile(tr('必殺技「${m.shot!.arts[_m.stageOf(m.shot!)]}」', 'Special: ${m.shot!.arts[_m.stageOf(m.shot!)]}'),
+              tr('1試合に1回。決まれば次の2点も流れが来る。外せば相手に渡る', 'Once a match. Land it and the next two points lean your way. Miss and they lean theirs'), _m.oddsOf(go: true, special: true), () => _hit(true, special: true), hot: true),
+        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: !_m.canSpecial),
         _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
         SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),
       ];
@@ -409,6 +444,16 @@ class _MatchScreenState extends State<MatchScreen> {
         Text(p.won ? tr('取った！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
             style: bold(english ? 32 : 42, p.won ? sunColor : _loseColor).copyWith(height: 1.2)),
         Text('${p.strokes.last.text}', style: const TextStyle(fontSize: 16, height: 1.45)),
+        if (p.special || _foeCame)
+          Text(
+              p.special && p.won
+                  ? tr('必殺技が決まった。流れが来ている', 'Your special landed. The match is leaning your way')
+                  : p.won
+                      ? tr('相手の必殺技を破った！　流れが来ている', 'You broke their special! The match is leaning your way')
+                      : p.special
+                          ? tr('必殺技を返された。流れが相手に傾いた', 'They answered your special. The match is leaning their way')
+                          : tr('相手の必殺技が決まった。流れが相手に傾いた', 'Their special landed. The match is leaning their way'),
+              style: bold(15, p.won ? _winColor : _loseColor)),
         if (p.why != Why.go) Text('${p.text}', style: bold(15, p.won ? _winColor : _loseColor)),
         if (_m.myPoints + _m.foePoints == 0) Text('${_m.lastCall}', style: bold(16, Colors.white)),
         const SizedBox(height: 14),

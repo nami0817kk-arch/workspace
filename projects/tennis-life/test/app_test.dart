@@ -7,6 +7,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/drill.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/game/tactic.dart';
+import 'package:tennis_life/hissatsu_view.dart';
 import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
@@ -57,13 +58,15 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${groundOf(Surface.clay)}'));
   expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, false, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (false, true));
-  var matches = 0, asked = 0, offs = 0, passed = 0;
+  var matches = 0, asked = 0, offs = 0, passed = 0, arts = 0;
   for (var i = 0; i < 3000 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
       final skip = t('決めどころへ', 'Next decision'), dare = t('勝負をかける', 'Go for it'), stay = t('このままいく', 'Stay the course');
-      final next = [back, go, skip, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
+      final art = find.byType(Hissatsu), special = find.textContaining(tr('必殺技「', 'Special: '));
+      final next = [art, back, go, skip, if (i.isEven && dare.evaluate().isNotEmpty) special, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
+      if (next == art) arts++;
       // 作戦を替えてからコートへ
       final plan = find.byKey(ValueKey(Scheme.values[i % 5]));
       if (plan.evaluate().isNotEmpty) await tap(plan);
@@ -189,7 +192,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   }
   expect(kept!.finished, isTrue);
   if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
-  expect((min(matches, asked) > 0, offs, passed > 1), (true, 1, true));
+  expect((min(matches, asked) > 0, offs, passed > 1, arts > 0), (true, 1, true, true));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());

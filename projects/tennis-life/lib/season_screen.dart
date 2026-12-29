@@ -1929,7 +1929,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ),
           ],
         const SizedBox(height: 10),
-        Text('${tr('決め技：', 'Signature shots: ')}${s.signatures.map((x) => '${x.label}').join(tr('、', ', '))}'),
+        Text(tr('必殺技', 'Specials'), style: bold(18)),
+        for (final x in s.signatures)
+          _line('${x.arts[s.stageOf(x)]}$_dot${x.label}',
+              s.stageOf(x) == 2 ? tr('極めた', 'Mastered') : tr('進化まで ${Shot.steps[s.stageOf(x)] - (s.mastery[x] ?? 0)}回', '${Shot.steps[s.stageOf(x)] - (s.mastery[x] ?? 0)} to evolve')),
       ],
     );
   }

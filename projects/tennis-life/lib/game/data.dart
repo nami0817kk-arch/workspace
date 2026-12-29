@@ -234,6 +234,23 @@ enum Shot {
   /// 使うとたまる疲労。
   final int fatigue;
 
+  /// 必殺技の名前。使い込むほど、次の名前になる（[stageAt]）。実在の作品の技の名は使わない。
+  List<Say> get arts => switch (this) {
+        untouchable => const [Say('流れ星', 'Falling Star'), Say('ほうき星', 'Comet'), Say('天を割る星', 'Sky-Splitting Star')],
+        stepIn => const [Say('水鏡', 'Water Mirror'), Say('月の水鏡', 'Moonlit Mirror'), Say('砕けない水鏡', 'Unbreakable Mirror')],
+        backFlash => const [Say('三日月', 'Crescent'), Say('二重の三日月', 'Twin Crescents'), Say('月を断つ', 'Moon Severed')],
+        impossibleGet => const [Say('つむじ風', 'Whirlwind'), Say('竜巻の足', 'Tornado Feet'), Say('空を走る', 'Running on Air')],
+        runningWinner => const [Say('火走り', 'Running Fire'), Say('炎の尾', 'Tail of Flame'), Say('消えない炎', 'Undying Flame')],
+        twentyBalls => const [Say('寄せる波', 'Rolling Wave'), Say('千の波', 'A Thousand Waves'), Say('終わらない海', 'Endless Sea')],
+        fingertip => const [Say('雪の羽根', 'Snow Feather'), Say('凍る羽根', 'Frozen Feather'), Say('時を止める羽根', 'Feather That Stops Time')],
+        deepBreath => const [Say('静寂', 'Silence'), Say('音の消えたコート', 'The Court Goes Quiet'), Say('世界に一人', 'Alone in the World')],
+        _ => [label, label, label],
+      };
+
+  /// 決めた回数から、必殺技の段階（0〜2）。
+  static const steps = [4, 12];
+  static int stageAt(int landed) => landed >= steps[1] ? 2 : landed >= steps[0] ? 1 : 0;
+
   /// 決め技か。
   bool get signature => base == 14;
 

@@ -9,6 +9,7 @@ import 'package:tennis_life/house_view.dart';
 import 'package:tennis_life/people_view.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/hissatsu_view.dart';
 import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/pass_view.dart';
@@ -127,7 +128,7 @@ void main() {
     expect(calls.where((c) => c.startsWith('stage.open')).single, contains('"style":"${s.opponent.player.style.name}"'));
     expect(shown(), isNot('stage.stop()'));
     for (var i = 0; i < 400 && find.text('大会へ戻る').evaluate().isEmpty; i++) {
-      await tap([for (final l in ['続ける', '勝負をかける', 'このままいく', '決めどころへ']) find.text(l)].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton));
+      await tap([find.byType(Hissatsu), for (final l in ['続ける', '勝負をかける', 'このままいく', '決めどころへ']) find.text(l)].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton));
     }
     expect(calls.where((c) => c.startsWith('stage.point')), isNotEmpty);
     await tap(find.text('大会へ戻る'));
