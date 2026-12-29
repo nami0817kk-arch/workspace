@@ -51,6 +51,29 @@ enum Facet {
   static List<Facet> inside(Ability a) => values.sublist(a.index * 3, a.index * 3 + 3);
 }
 
+/// 特性。試合で起きたことで付き、その場面のときだけ効く。[good] が青い札、ほかは赤い札。**名前は保存に使うので変えない**
+enum Knack {
+  tiebreak(Say('タイブレークに強い', 'Tiebreak ace'), Say('タイブレークを3回続けて取った', 'Won three tiebreaks in a row'), true),
+  comeback(Say('逆転に強い', 'Comeback kid'), Say('第1セットを落としてから3回勝った', 'Won three times after dropping the first set'), true),
+  clay(Say('土の鬼', 'Clay demon'), Say('土のコートで勝ちを重ねた', 'Win after win on clay'), true),
+  grass(Say('芝の申し子', 'Born for grass'), Say('芝のコートで勝ちを重ねた', 'Win after win on grass'), true),
+  hard(Say('ハードの主', 'Hard-court boss'), Say('ハードコートで勝ちを重ねた', 'Win after win on hard courts'), true),
+  finals(Say('決勝に強い', 'Big in finals'), Say('決勝を3回勝った', 'Won three finals'), true),
+  fastStart(Say('立ち上がりが良い', 'Fast starter'), Say('第1セットを続けて取った', 'Kept taking the first set'), true),
+  closer(Say('最終セットに強い', 'Decider specialist'), Say('最終セットを続けて取った', 'Kept winning deciding sets'), true),
+  slowStart(Say('立ち上がりが悪い', 'Slow starter'), Say('第1セットを続けて落とした。第1セットを2回続けて取れば消える', 'Kept dropping the first set. Take it twice in a row to shake this'), false),
+  stageFright(Say('大舞台で固くなる', 'Stage fright'), Say('4大大会の初戦で続けて負けた。4大大会の初戦を勝てば消える', 'Lost back-to-back slam openers. Win one to shake this'), false),
+  tight(Say('リードを守れない', 'Shaky in front'), Say('第1セットを取ってから続けて負けた。取った試合を3回続けて勝てば消える', 'Lost twice from a set up. Close out three in a row to shake this'), false),
+  fade(Say('最終セットで落ちる', 'Fades in deciders'), Say('最終セットを続けて落とした。最終セットを2回続けて取れば消える', 'Kept losing deciding sets. Win two in a row to shake this'), false);
+
+  const Knack(this.label, this.note, this.good);
+  final Say label, note;
+  final bool good;
+
+  /// 相手が持ちうるもの。良い4つと悪い4つ。
+  static const forFoes = [tiebreak, slowStart, comeback, fade, closer, tight, fastStart, stageFright];
+}
+
 enum Surface {
   hard(Say('ハードコート', 'Hard court'), 0xff3a86bd, 0xff2f6f9f),
   clay(Say('土のコート', 'Clay court'), 0xffc9683f, 0xffb2573a),
@@ -154,6 +177,9 @@ class Opponent {
   Facet get soft => Facet.tested[_n % 5 * 2 + _n ~/ 5 % 2];
   Facet get strong => Facet.tested[(_n % 5 + 1 + _n % 4) % 5 * 2 + _n ~/ 3 % 2];
   int tiltOf(Facet f) => f == strong ? 6 : f == soft ? -6 : 0;
+
+  /// 相手の特性。1つか2つ。何度当たっても同じ。
+  Set<Knack> get knacks => {Knack.forFoes[_n * 3 % 8], if (_n % 3 == 0) Knack.forFoes[(_n * 3 + 3) % 8]};
 
   /// 弱い側。何度当たっても同じ。
   Target get weak => habits.contains(Habit.shallowBack) || (id < 0 ? player.name.en.length : id) % 5 < 3 ? Target.back : Target.fore;
