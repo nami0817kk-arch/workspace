@@ -1,0 +1,718 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+KAGONAKA.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月4日（春の終わり）
+  lines: 0,37,52
+  seen: 女乗物の暗い内。剃髪の三成の顔に、すだれごしの松明の光
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2fe725100d8bf97f77dcec19c9692c1fd62c8421046d593851341b736b8ceb23
+HEI.jpg:
+  when: 慶長4年閏3月5日（春の終わり）
+  lines: 0,68,76
+  seen: 夜の塀の道を、槍と松明を持つ陣笠の具足の兵の列。若葉。旗なし
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 6c5ddb7756fc45809c604169cbaa2b472cf9b3a44955e3e8d15fb81e3af1a32d
+SHICHI.jpg:
+  when: 慶長4年閏3月3日（春の終わり）
+  lines: 1,21
+  seen: 夜の門の前に、具足で兜なしの七人。かがり火2つ。顔は全員ちがう
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7225070634cc3bcb1e4733381104b8a52bd83b0650d6e6f890cf6b19b7b19a03
+MITSUUSHIRO.jpg:
+  when: 慶長4年閏3月4日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 2,61,187
+  seen: 夜の窓辺に立つ剃髪の三成の後ろ姿。城のまわりに松明の火の列
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8254a6e427502334ba4a1201160347ba9470449cbb68e19134c3902a88c5da68
+MITSUTE.jpg:
+  when: 慶長4年閏3月4日（春の終わり）／慶長4年閏3月5日（春の終わり）
+  lines: 3,67,77
+  seen: 灯の前、白い巻紙の上で止まる筆と手。字は消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a5e1ac1eaddbe2e30f798088e9434c2e8668e826fe86c72695bca88bbd5b1874
+MITSUKAO.jpg:
+  when: 慶長4年 春／慶長4年閏3月3日（春の終わり）／慶長4年閏3月4日（春の終わり）
+  lines: 4,30,66
+  seen: 灯に照らされ、目を伏せた剃髪の三成。黒い小袖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 259439c9e69049b1ea0e5fc6185747de5f1978b47a5528a9283f7da683810525
+MITSUASA.jpg:
+  when: 慶長4年閏3月8日（春の終わり）／慶長4年閏3月10日（春の終わり）
+  lines: 5,98,112
+  seen: 朝の縁側に座る剃髪の三成。若葉の庭、たたんだ黒い羽織。雨どいは消した
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: d925caf2f965c65539da0f35a686d9be57f5018b1939536eace24c8a318bf370
+SEKI.jpg:
+  when: 1600年9月 関ヶ原（秋）の場面。5・116・129
+  lines: 5,116,129
+  seen: 朝霧の野に、無地の旗と槍の大軍。手前に白いすすき。人は小さい
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: a9108a8491c97d4a7d34922e47b39bdf37a29a8e81af0151e8a2464abbcbf201
+HEYA2.jpg:
+  when: 慶長4年 春
+  lines: 6,16,17,195
+  seen: 夜の座敷。文机と行灯、障子の外に夜の城。人なし（MITSU から人を消した）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 375b6303ae1659e1be52c24a8b333045f67eb67247916ff4883c3217c17727c6
+NANGU.jpg:
+  when: もしもの1600年秋の関ヶ原。7・194
+  lines: 7,194
+  seen: 枯れ草とすすきの広い野、低い山。人なし
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 354d961f1f8ac3cca89963ff766b10df3e60dc2a842fb6716490af4b1a433f4e
+HIDE7HIKI.jpg:
+  when: 慶長4年閏3月5日（春の終わり）／慶長5年秋
+  lines: 8,87,158
+  seen: 金の松の襖の広い座敷の上段に、青い着物の幼い子が一人。空いた座布団
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6c62c1656fd5832b6dcba78eaa91b84dfa1cf7b80accfdcfc09af3949ee1d9fa
+OSAKA.jpg:
+  when: 1599年春の大坂城（9）・もしもの大坂城（162・170、時期は決めない）
+  lines: 9,162,170
+  seen: 黒い板壁の五層の天守と石垣。左に若葉の枝。人なし
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: e3e20e01994d3b4a771fc7077b0f3c7b5737545df7eef0f07e14e263529243fe
+HIROMA.jpg:
+  when: 文禄4年8月（秋。季節の見えない絵）／慶長5年秋
+  lines: 9,46,163
+  seen: 大坂城の広い座敷、金の松の襖、燭台。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 66397ec74b67f960202776e6bac02d5483ab259e943324560b49c560adfa14d0
+HIDE7.jpg:
+  when: 慶長4年 春／慶長4年閏3月3日（春の終わり）
+  lines: 10,19
+  seen: 金の松の襖の前に正座する青い着物の幼い子（前髪）。袖の白い丸は消した。足は裾の中
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 71a7af11ce14fac726644584e40d1285b2ee0c54f91ae2d9149fbf5cd5e06926
+MITSU.jpg:
+  when: 慶長4年 春／慶長4年閏3月3日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 11,29
+  seen: 夜の座敷、文机の向こうに正座する剃髪の三成。行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 339c87df923c0ce13fdaa78fd0017018184e078aa8ec8cc6f9a1c5a97ef99200
+ENZA.jpg:
+  when: 1599年春の座敷（12）・閏3月8日（春の終わり）の話し合い（92）
+  lines: 12,92
+  seen: 円座が輪に並ぶ座敷、灯1つ。窓の外は若葉（紅葉を直した）。人なし
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 940242899932f6691959e2d8ecd3a745951d29f9de0563ee987706b714816b37
+MACHI.jpg:
+  when: 慶長4年閏3月10日（春の終わり）
+  lines: 13,121
+  seen: 町家の並ぶ通りを行き交う小袖の人。看板に字なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7d5ea576c5a76e7c77939a41df08c7639c50cc3b664556e5db9b2473fa51e494
+FUMI.jpg:
+  when: 慶長4年 春／慶長4年閏3月8日（春の終わり）／慶長5年6月16日（夏の終わり）
+  lines: 13,96,130
+  seen: 畳の上の黒い文箱に、白い書状。字なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7133e2876c5c40730acd659823e5f72ada38296ad1b4eccce109805447a09676
+MITSUKAO_b.jpg:
+  when: 慶長5年7月12日（秋の初め）／慶長5年7月17日（秋の初め）
+  lines: 14,152,184
+  seen: 同じ顔で、目を開けた三成
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b8a9529f9e74be3bd4fa01dc9f8ab10f2818b5fefa6b78bed35cedbd345f16c2
+KAGOMAE.jpg:
+  when: 慶長4年 春／慶長4年閏3月3日（春の終わり）
+  lines: 15,35
+  seen: 夜の門の内、黒塗りの乗物（車輪なし）に乗りこむ剃髪の三成、提灯を持つ供2人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: bcbe360971f046b394fcf0122b51dc8671bdce1374a52ca0cabdc423ac90b5d5
+MONTOJI.jpg:
+  when: 慶長4年 春／慶長4年閏3月5日（春の終わり）
+  lines: 15,81,90
+  seen: 夜、内から見た閉じた城門。槍を持つ兵5人の後ろ姿、すき間から光
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b2052606926b42988eb91a15d61c8fc720e790d02d9d3d0303a1cf9893ca6634
+GYORETSU.jpg:
+  when: 慶長4年 春／慶長4年閏3月10日（春の終わり）
+  lines: 15,100,104
+  seen: 湖ぞいの松並木を行く騎馬と供の列。植えたばかりの田。旗なし
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: c0796cb755a3746b7470b863bfbd1dc70a905dd37780729bd8375cee2b5ad608
+TOSHIIE.jpg:
+  when: 慶長4年閏3月3日（春の終わり）
+  lines: 18,20
+  seen: 夜、床に横たわる白髪の利家と、枕元の剃髪の三成。行灯（コードは消した）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 43bbc9c4a5ed62a0542d7bb1a7bcf835269d388c551aa58f1def9567598dbc10
+KIYO.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／文禄4年8月（秋。季節の見えない絵）／慶長4年閏3月10日（春の終わり）
+  lines: 21,42,117
+  seen: 板の間に座るひげの清正の想像。肩の紋は消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 80ae6d574fcdf491c0060b0555f87db477ad3dbe702f00212cb1a987e7774bb8
+SHICHISE.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月5日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 22,72,185
+  seen: 夜、閉じた大手門を見上げる具足の七人の後ろ姿。松明の兵2人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b0a125642c5819f15098f537c46856117fbcddb1211fc37eaa5c6b74714c0d7b
+IIN.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月13日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 22,124,178
+  seen: 白い衣の人が、文机で和紙に書く手元。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 54bbbd2cc75460558362bf38715ccf0982aac6048bcaaceef5787e84c37eca07
+KIYOYORI.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月5日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 23,87,182
+  seen: 長い烏帽子形の兜と具足の清正の想像、薙刀、石垣
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b939100b36df564712c862fe1c9c804440aaac06fc56a76615cecc48e406cd46
+KUMAI.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月5日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 24,73,151
+  seen: 曇り空の高い石垣の下に集まる具足の兵。旗なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: beca5225e24ad769601e95b9a66bea2a3f1bbd80b18e85609fc84639d37d0b14
+YOMU.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 25,134
+  seen: 夜の座敷で書状を読む月代の年配の武士。行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ed28590cb3cbfc0019769aacad56f5255ff9910288099857d8c534a89494120e
+SOUDAN.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 26,32,181
+  seen: 夜、行灯を囲んで顔を寄せる月代の武士5人
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1df19d7429f25302ee8ad329566dc3afecac20d574afd367daced74c25240757
+FUDE.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月4日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 27,56,135
+  seen: 行灯のそば、白い紙の上で筆を持つ手。右端の字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78c96366988d9c3dc598ef65feb2a3256762ff503995b7f807b9bab3e83814cc
+GUNGI.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月13日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 28,126,179
+  seen: 夜の座敷で行灯を囲む武士たちの後ろ姿。はき物なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 3df2684080e7a40abb48188b8b1947b77b0ba0b18906415caaef0a227f5d87b0
+NIJO.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月4日（春の終わり）／慶長4年閏3月5日（春の終わり）
+  lines: 31,58,88
+  seen: 金の松の襖の広間、上座の武将と向き合う小袖の人、控える武士
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: b7b3446a790b1086ce32c5fe7e72587198bcb49f19888b75f9a618f0db5dd57d
+GIN.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月4日（春の終わり）
+  lines: 33,34,60
+  seen: 夜、襖を開けて入る緑の小袖の佐竹義宣。手前に剃髪の三成の肩。行灯（コードは消した）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b0324907ea9e2a266ebc164711a64edb7dbe6127cf6bb88f330007b1d251be89
+YORUKAGO.jpg:
+  when: 慶長4年閏3月3日（春の終わり）
+  lines: '36'
+  seen: 夜の塀の道を行く乗物と供の人、提灯。松と竹
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 161d1d40b770f3b01c1f50004cc61fbb0993a45eb26a3cd09ff1f5a651de6fda
+KAGOTO_b.jpg:
+  when: 慶長4年閏3月3日（春の終わり）
+  lines: '38'
+  seen: 女乗物の戸に小手の手、すき間に三成の顔（もしも）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1c535d35025961126ad740cf4dede6db99f204fb2d886603af217aa2139c9d94
+HEYA.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長5年秋
+  lines: 39,174,176
+  seen: 夕方の座敷、文机と灯。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c25a194e12bc6abf43f787ad9a2e128a2cce46222d0370d30e5ceb8b077f224c
+TAIMATSU.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月5日（春の終わり）
+  lines: 39,80,84
+  seen: 夜の町を松明を掲げて駆ける騎馬と徒歩の武者
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fcd69600a0f2cd0f4435ba8c7a942b806ca3892a706196976152791f9a0f4ff7
+MAKI.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長4年閏3月5日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 40,69,143
+  seen: 板の間の文机に巻いた書状と硯、灯明の行灯。字なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5fdf9471e0711defbd494a272adbd5700fdbd9d5ca64f92806a3fac5467c54b9
+EZU.jpg:
+  when: 文禄4年8月（秋。季節の見えない絵）／慶長4年閏3月5日（春の終わり）／慶長4年閏3月10日（春の終わり）
+  lines: 41,89,117
+  seen: 夜の広間に広げた絵図、扇、茶碗、四すみの行灯。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 90f4ed42dd75773478b4ece1e9f5f0ad956dc854a37e23c05871cf72bc36fd34
+IEY58.jpg:
+  when: 1599年閏3月（春の終わり）ごろの家康。43・47・70
+  lines: 43,47,70
+  seen: 若葉と川の見える座敷で書状を持つ白髪まじりの家康。字は読めない
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: b4ba8fdbc00b37d4828962e12739803d0ba71e872e84d46dc7dbe0ebfeaec939
+HAHATABI.jpg:
+  when: 文禄4年8月（秋。季節の見えない絵）／慶長5年7月12日（秋の初め）
+  lines: 44,147
+  seen: 松並木の街道を行く、女性の乗物と供の後ろ姿
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fa6e78a87d03dc081a54d5b11af314c8df8819690db7ef0b76766edeed041bc1
+ROUKA.jpg:
+  when: 慶長4年閏3月4日（春の終わり）
+  lines: 45,66,145
+  seen: 夜の長い廊下、障子の灯。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 607742de6bdf83229835aa408c37b944e6f7622090d8e3eee5f59b62fe906f12
+YORUMON.jpg:
+  when: 文禄4年8月（秋。季節の見えない絵）／慶長4年閏3月4日（春の終わり）
+  lines: 47,53
+  seen: 夜の武家屋敷の表門と灯籠。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: dfba1e9ee4750a2bed57331cdcf991646f02605550c9424c66b09b6552819551
+YAKATA.jpg:
+  when: 文禄4年8月（秋。季節の見えない絵）／慶長4年閏3月4日（春の終わり）
+  lines: 48,54,60
+  seen: 川に面した武家屋敷の門と石段、屋形舟、小さな人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b5d2a2f149554f52caa9b3983283544189346d1cdc91f99370c435c3ff93246c
+IEYSE.jpg:
+  when: 文禄4年8月（秋。季節の見えない絵）／慶長4年閏3月5日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 49,71,183
+  seen: 夜の縁側に立つ家康の後ろ姿。川向こうの城と松明の列。小旗は消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f5cbcc92d7e59263d814b972c88d985f887c8f2387279b9bdd35638cdd329468
+FUSHIMI.jpg:
+  when: 1599年閏3月（春の終わり）の伏見城。50・64・123
+  lines: 50,64,65,123
+  seen: 丘の上の黒い五層の天守と曲輪、ふもとの屋敷、川と荷舟。若葉
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 4a4f43269eacee323606e9de8a7bdc4f2624c5f79dacc713c2ec5df2472f105e
+HON.jpg:
+  when: 慶長4年閏3月4日（春の終わり）
+  lines: 51,59
+  seen: 暗い座敷の文机に、積んだ和本と開いた一冊、行灯。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6a6ad6531370209d3b3195647574f82db7a7687b0242e10e7ac582fa8f584a71
+SHOMOTSU.jpg:
+  when: 今の研究の話（55・75）
+  lines: 55,75
+  seen: 現代の研究室の机に、積んだ和本・手袋・虫眼鏡。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 02d779213c1ec847e12ad9ab0ff26fd893ae7e3e2693d07ea42d085d46995d5b
+SOU.jpg:
+  when: 慶長4年閏3月4日（春の終わり）／慶長4年閏3月5日（春の終わり）／慶長4年閏3月10日（春の終わり）
+  lines: 57,74,108
+  seen: 灯明のそばで帳面に書く黒い衣の人の手元。素足
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 2ffec70b395dc43e15fef446527a41b0caa3d52a342f41db295fcc18e960b787
+ISHA.jpg:
+  when: 慶長4年閏3月4日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 62,180
+  seen: 文机で書き物をする、頭を剃った年配の人の後ろ姿、薬箱のような箪笥
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7f07954508a028704402d700b80f87aa8487ebd7355b1d00b3e5b8cfad02276a
+SOUNARA.jpg:
+  when: 慶長4年閏3月4日（春の終わり）／慶長4年閏3月10日（春の終わり）
+  lines: 63,105,107
+  seen: 若葉の見える部屋で、日記の手を止めて外を見る黒い衣の老僧。帳面の字は消した
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: d62a607beb577f0de0e6b6d1aef0aede335d2cf7c45ff4644e82cd7f111a9671
+TERU.jpg:
+  when: 慶長4年閏3月5日（春の終わり）／慶長4年閏3月13日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 78,125,144
+  seen: 座敷に座る紺の装いの輝元の想像。刀掛け
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a7b074975ab41021b1d4255e55731dfbbce94e1aa4873ad756d705e6dc56d35c
+YUMI.jpg:
+  when: 慶長4年閏3月5日（春の終わり）
+  lines: '79'
+  seen: 夜の塀の道を、頭巾の輝元と弓を持つ供が忍んで来る。提灯1つ、若葉
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: e4b6cbf378a14d28815d7d38e8fca4a7959ba0e584373f458434b2aafa6040b6
+MONYABU.jpg:
+  when: 慶長4年閏3月5日（春の終わり）
+  lines: 82,83
+  seen: 開いた城門から松明の光が流れこむ。兵5人の後ろ姿（もしも）。倒れた人なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b6d552857c9d468815d64d2e4c1ee06eede9f547ae8699043b6cf531ba30b20f
+YOJIN.jpg:
+  when: 慶長4年閏3月5日（春の終わり）／慶長4年閏3月10日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 85,102,133
+  seen: 夜の陣、柵と篝火、遠くに人影。地面の落ち葉は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b82398c56fca5fed952e856955d17e8808958c712a1d96627b06fe0e148d6170
+MOE.jpg:
+  when: 慶長4年閏3月5日（春の終わり）
+  lines: '86'
+  seen: 夜空に燃える城の遠景、堀に映る火。人なし（もしもの伏見城）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 002073de7993297166befa328963607bfb4b1035363729661da94b916af97845
+GYOBU.jpg:
+  when: 慶長4年閏3月5日（春の終わり）／慶長5年7月12日（秋の初め）
+  lines: 91,138,142
+  seen: 障子の光の座敷、白い布で頭と口を包んだ大谷吉継。目と鼻が見える
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fa14b0ee65a13b63f50e1d7381e78d8b17b67ed10004e0573ba196ff8f6891a5
+SAWA.jpg:
+  when: 慶長4年閏3月8日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 93,184,196
+  seen: 琵琶湖のほとりの山の上の城と城下。人は小さい
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: af80afb21ea0f652052f9f0f96ffdfe16c3d7fff353393c214f63f1c79145c3e
+OYAKO.jpg:
+  when: 慶長4年閏3月8日（春の終わり）
+  lines: 94,95,97
+  seen: 夜明け前の座敷で、三成が前髪の少年の肩に手を置く。白足袋、旅の包み
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e9a0a18b35a0f265bc3721a0f3fb7d27b517ddcea5b0ff2905973b4a68566a9f
+MUSUKO.jpg:
+  when: 慶長4年閏3月8日（春の終わり）／慶長4年閏3月10日（春の終わり）
+  lines: 97,104
+  seen: 広い座敷で手をついて頭を下げる少年の後ろ姿、奥に家康。白足袋
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f8fe22007b7d0db3074d7766a145cc66824f16a3f1ff856e541cf92310ba4954
+UMA.jpg:
+  when: 慶長4年閏3月8日（春の終わり）／慶長4年閏3月10日（春の終わり）
+  lines: 99,103
+  seen: 石垣のそばに立つ、赤い飾りの馬。鞍の紋は消した。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 715663b56b7255bb4dbf0b0cba8362124e3687d4e356e81c0f0d5e42114afe4a
+SAWA2.jpg:
+  when: 慶長4年閏3月10日（春の終わり）
+  lines: 101,106
+  seen: 朝もやの山の上の城と、遠くの湖。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3ac48b0b7e93d1a52a3e88bd60673b672602cd5bc8d022d9dad988522823640c
+SETA.jpg:
+  when: 慶長4年閏3月10日（春の終わり）
+  lines: 103,114,118
+  seen: 木の橋のたもとで向き合う剃髪の三成と髷の秀康。若葉の柳、小舟、馬
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 1545da7bdb7180c017e9c6c03e57551dc57b67a21eb177bcd1821d716d626c6a
+GINASA.jpg:
+  when: 慶長4年閏3月10日（春の終わり）
+  lines: 109,110,111
+  seen: 夜明けの縁側に腰かける具足の義宣、脇に兜。若葉、霧
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: c103a3ba07f1cad27a7098288de6efb1c2d203ac5baa723a7b355596cc9d5448
+IEY72.jpg:
+  when: 慶長4年閏3月10日（春の終わり）／慶長5年秋
+  lines: 111,115,160
+  seen: 座敷に座る白髪の家康の想像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 083854a417af25638c05db2b8d84a50989a1f0cef88647ecd06f58a7a4066f84
+NAGAI.jpg:
+  when: 慶長4年閏3月10日（春の終わり）
+  lines: 113,141
+  seen: 夕暮れの谷の道を行く長い軍勢の列、田。人は小さい
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 046556edd98bfc0bc7c2076f4ac7345ca7ca3d0f4a07fd830a630dd43c98843a
+FUNE.jpg:
+  when: 1599年閏3月（春の終わり）、佐和山へ帰る湖。119・122・173・終了画面
+  lines: 119,122,197
+  seen: 朝の湖を行く小舟、立つ剃髪の三成と船頭。若葉の岸、山の上の城。電柱は消した
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 7d9766f29c662f8244fa5f96a51257b7a44a29e6d199b4c8cf502c3f48f4f379
+KATANA.jpg:
+  when: 慶長4年閏3月10日（春の終わり）／慶長5年7月17日（秋の初め）
+  lines: 120,190
+  seen: 鞘に入った刀を渡す手と受ける手。後ろは水面
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 59546b5085e1b1b04081bafe303b651c474a1200cf11e11a984a89378e3a776f
+OSAKAASA.jpg:
+  when: 慶長5年6月（夏の終わり）
+  lines: 127,154,169
+  seen: 朝もやの堀と黒い五層の天守。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 019bf5fe5b42ca8341d1e1acb7ba88be4771ec09b58488d1aec7f498180d3ad3
+AIZU.jpg:
+  when: 慶長5年6月16日（夏の終わり）／慶長5年7月12日（秋の初め）
+  lines: 128,146,148
+  seen: 夕暮れの山並み、幕と篝火。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: db8af608bb152caeca74d3738f2272ebac65b9f1dbcc7b4806b5ca0800579686
+CHO.jpg:
+  when: 慶長5年7月12日（秋の初め）
+  lines: '131'
+  seen: 暗い書斎の文机に広げた巻物と行灯。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 670ca2ce36a522e1edbbc15c95b93dec7418ab7f34a8719772896cf61d4cd8a5
+TARUI.jpg:
+  when: 1600年7月（旧暦の秋の初め）の垂井
+  lines: 132,137
+  seen: 宿場の通りと、穂の出た田、色づきはじめの木。人は小さい
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 108674dfb25a84cf06148a858d8cd391f25193f138605fb661ed9724d11c69ce
+YORIAI.jpg:
+  when: 慶長5年7月12日（秋の初め）
+  lines: 136,177
+  seen: 座敷で白い巻紙をはさんで座る人たちの手元。顔・字なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a5148ccd4c9cf964da946419399a5e981d4dbd2858a9bdd331758c44f5113db4
+FUNE0.jpg:
+  when: 慶長5年7月12日（秋の初め）
+  lines: '139'
+  seen: 舟のいない朝の湖と、山の上の城（もしも）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6f1443456caba855af2181b2f190dfafac630ecfab053954eda95ac2622a8e7b
+KAGOTO.jpg:
+  when: 慶長4年閏3月3日（春の終わり）／慶長5年7月12日（秋の初め）／慶長5年7月17日（秋の初め）
+  lines: 140,193
+  seen: 女乗物の戸の引き手にかかる小手の手。漆に松明の赤。すき間は暗い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 160fd2f91c671d0e4c00f1ebeba500fae90be81ede2933ad68ed385664a11a46
+KANAZAWA.jpg:
+  when: 慶長5年7月12日（秋の初め）／慶長5年秋
+  lines: 147,156
+  seen: 石垣と堀、瓦と板屋根の城下。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f0d67e62d9a8383678b2bb4c2e39060eb2aee9ced04d5976969b305ec8c7ba2a
+SEKI20.jpg:
+  when: もしもの1600年秋の関ヶ原。149
+  lines: '149'
+  seen: すすきと枯れ草の野。陣幕も兵もいない
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 4da806c4610f96004a2f70219b148170825e9a7b0eadcd42bd165b7de1eb7ae9
+GUNZEI.jpg:
+  when: 1600年秋の関ヶ原の話
+  lines: 150,172,173
+  seen: 枯れ野の道を行く、無地の旗の軍勢の列
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: e9baa5718425747f09eaa3034251d8524614bd4c433f06192ab0901475eee0f7
+SEKI2.jpg:
+  when: 1600年秋の関ヶ原の場面とその前後の語り
+  lines: 153,159
+  seen: 秋の野に白い無地の陣幕と、遠くの兵の列
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 878103eb11e52f292ec9b91d2c60bac1f9ea3fa00141b647dedd80649d2eec5f
+KUZURE.jpg:
+  when: 1600年秋の関ヶ原のあと
+  lines: 155,186
+  seen: すすきの野に倒れた旗と竿、遠い煙。人なし
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 25b11c1bd50a016c1c48f60e3b24f188d51edeffdfedbef46dc3841c24e932d3
+HIROSHIMA.jpg:
+  when: 慶長5年秋／慶長5年7月17日（秋の初め）
+  lines: 157,188
+  seen: 川のほとりの五層の天守、柳。橙の木は緑に直した。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a36bb0ccce5b7e2600d0deb3e4ca2bd22cc49cd9bfbc715aa217d3b0f8f8aad8
+EDO.jpg:
+  when: 江戸の屋敷町（もしも・時期は決めない）
+  lines: 161,166,169
+  seen: 大名屋敷の並ぶ道と奥の白い天守、小さな人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5dff9cd5e4aa291a023e4979a3083876a6309f62e9eabfb2ed1f6066095dba69
+JIN.jpg:
+  when: 1600年秋の陣
+  lines: 164,165
+  seen: 白い陣幕の前の床几に座る具足の家康の想像。すすき
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: baa0e50c6111a1c2f6f7470cdf56ff5aa1fd15cb369f8efe8b9245eb66fefaac
+IEYNAI.jpg:
+  when: 1616年4月（旧暦の夏）家康の死の年（もしも）
+  lines: '167'
+  seen: 脇息とたたんだ着物だけの座敷、緑の庭（黄葉を直した）。人なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 7fac85fe4e029f43d0ba371aa351167fb0470e4a7499fcf854467cacfa725312
+HIDE22.jpg:
+  when: 慶長5年秋／慶長5年7月17日（秋の初め）
+  lines: 168,171,194
+  seen: 金の松の襖の前に座る月代の大人の秀頼の想像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d8d83bb70c891e5873641b53dab09cd547e9da938acbb5098f226dad46cedaf6
+NIWASE.jpg:
+  when: もしもの後年の秋（時期は決めない）
+  lines: '175'
+  seen: 紅葉の庭を見る大人の秀頼の後ろ姿。白足袋
+  season: 秋
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 7a16d0f93201abfa796633f80ca946397330c0180713f5d343397ad7b4481fc4
+KUMA.jpg:
+  when: 1632年 加藤家が熊本を失う話
+  lines: '189'
+  seen: 黒い熊本城と石垣、堀、松。人は小さい
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9fb97ea4a9bd8688794773204e5081bb225ec734affb5a533a433dd49c189000
+KATANAIMA.jpg:
+  when: 今の東京国立博物館の刀の話
+  lines: 191,192
+  seen: 暗い展示台の白い布に置かれた、鞘の無い刀。札なし。映りこみは暗くした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 58a8698345b85ccd481999790411df0773c76c8a875f06fdf3d69b7dd0db0ead
