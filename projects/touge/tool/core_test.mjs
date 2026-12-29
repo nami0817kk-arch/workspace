@@ -108,7 +108,7 @@ test('数字が壊れない。人数が足りなくても走れる', () => {
     ride(s, r, 'wise', g); assert(C.finish(s, r, g).rank >= 1);
   }
 });
-const race = (i, id = 'pref') => { const s = C.newGame('青木', 'climb'), g = gen(i); return [s, C.start(s, id, C.lineup(s, id), g), g]; };
+const race = (i, id = 'pref', bench) => { const s = C.newGame('青木', 'climb'), g = gen(i), line = C.lineup(s, id); if (bench) line.cap = null; return [s, C.start(s, id, line, g), g]; }; // bench=1人を控えにする（1年目は部員がちょうど8人）
 test('信頼が低いと指示を聞かず、高いとよく聞く', () => { const [s, r] = race(1), m = C.by(s, r.line.ace); m.trust = 5; const a = C.hears(s, r, m.id); m.trust = 90; assert(C.hears(s, r, m.id) > a + .12); });
 test('集団のレース：最後まで走れて数字が壊れず、順位は1〜学校の数に収まる。主役は6校で、性格がみな違う', () => {
   for (const how of ['wise', 'rough', 'wait', 'pull', 'send']) for (let i = 1; i <= 100; i++) for (const id of ['pref', 'nat']) { const [s, r, g] = race(i, id); assert.equal(new Set(Object.values(r.sch).map(q => q.style)).size, 6);
@@ -129,7 +129,7 @@ test('集団のレース：選ぶ前に見せる脚の減りは、実際と大�
   assert(n > 200); assert(Math.abs(d / n) < 3, 'ずれの平均 ' + d / n); assert(bad / n < .2, '大きいずれ ' + bad / n);
 });
 test('集団のレース：引いた人の脚がいちばん減る。合う機材が効く', () => {
-  const [s, r] = race(4); r.beats[0] = R.BEATS.find(b => b.ab === 'climb'); r.plan = Object.fromEntries(Object.keys(r.sch).map(n => [n, 'sit'])); const o = Q.options(r).find(x => x.k === 'pull'); r.gear = 'aero'; const a = r.A(o.who, 'climb', 'pull'); r.gear = 'light'; assert(r.A(o.who, 'climb', 'pull') > a); for (const k in r.men) { r.men[k].legs = 90; Object.assign(C.by(s, k), { tr: [], base: { ...C.by(s, k).base, climb: 60, stam: 50 } }); } Q.run(r, o); assert(r.work[o.who].spent > Object.values(r.work).filter(w => w.id !== o.who).reduce((a, w) => a + w.spent, 0) / 4);
+  const [s, r] = race(4); r.beats[0] = R.BEATS.find(b => b.ab === 'climb'); r.plan = Object.fromEntries(Object.keys(r.sch).map(n => [n, 'sit'])); const o = Q.options(r).find(x => x.k === 'pull'); r.gear = 'aero'; const a = r.A(o.who, 'climb', 'pull'); r.gear = 'light'; assert(r.A(o.who, 'climb', 'pull') > a); for (const k in r.men) { r.men[k].legs = 90; Object.assign(C.by(s, k), { tr: [], base: { ...C.by(s, k).base, climb: 60, stam: 50 } }); } Q.run(r, o); assert(r.work[o.who].spent > Object.values(r.work).filter(w => w.id !== o.who).reduce((a, w) => a + w.spent, 0) / 7);
 });
 const days = (i, f) => { const s = C.newGame('青木', 'read', gen(i)), g = gen(i); while (s.t < 24) { if (!s.set) { C.open(s, g); C.assign(s, C.auto(s), 'mid'); } C.deal(s, g); f(s, g); if (C.due(s)) C.next(s); } return s; };
 test('日程の札：1か月は6日。大会の日と月の終わりは通り過ぎない。手札の枚数は評判で決まる', () => {
@@ -203,7 +203,7 @@ test('必殺：1つの大会で合わせて3回、1人1回。16個とも、使�
   { const [s, r, g] = race(9), who = r.line.w1; C.by(s, who).style = 'bolt'; while (!r.step) C.order(s, r, { k: 'wait' }, g); r.men[who].x = 0; r.men[who].legs = 60; while (r.step < 3) C.last(s, r, Q.cards(r)[0], g); r.v = -5; const n = Object.values(r.sch).concat(r.rest).filter(q => q.v > -5).length, c = Q.cards(r)[0]; assert.equal(c.k, 'bolt'); C.last(s, r, c); assert(r.out.rank < Math.max(2, n)); }
 });
 test('大会で走ると、練習1回より大きく伸びる。控えは、次の練習がよく伸びる', () => {
-  let n = 0, t = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i), b = Object.fromEntries(s.team.map(m => [m.id, C.overall(m) * 7])); ride(s, r, 'wise', g); const o = C.finish(s, r, g), rode = o.line, out = s.team.find(m => !rode.includes(m.id)); for (const id of rode) n += C.overall(C.by(s, id)) * 7 - b[id]; assert(out.eager);
+  let n = 0, t = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i, 'pref', 1), b = Object.fromEntries(s.team.map(m => [m.id, C.overall(m) * 7])); ride(s, r, 'wise', g); const o = C.finish(s, r, g), rode = o.line, out = s.team.find(m => !rode.includes(m.id)); for (const id of rode) n += C.overall(C.by(s, id)) * 7 - b[id]; assert(out.eager);
     const x = C.outlook(s, out, 'climb', 'mid').gain.climb; out.eager = 0; const y = C.outlook(s, out, 'climb', 'mid').gain; assert(x > y.climb * 1.3); t += Object.values(y).reduce((a, v) => a + v, 0); } assert(n / 300 > t / 60 * 1.5, n / 300 + ' ' + t / 60);
 });
 test('特訓：1年に3〜4回、3人が別々のコツに挑む。できればコツ2つ、失敗でも1つ。3つで特性になる', () => {
@@ -218,7 +218,7 @@ test('赤い特性：1人1つ・ペアの青を持つ人には付かない。特
   for (let i = 1; i <= 40; i++) { const [s, r, g] = race(i); for (const m of s.team) { m.tr = ['xclimb']; m.over = 2; } ride(s, r, 'wise', g); const o = C.finish(s, r, g); if (o.turned) { turned++; assert(C.has(C.by(s, o.turned.id), 'climb') && !C.redOf(C.by(s, o.turned.id))); } } assert(turned > 10, '変わった ' + turned);
 });
 test('大会のひと言：前の大会と練習を思い出し、8人ぶんの言葉がそろっている', () => {
-  const [s, r, g] = race(5); ride(s, r, 'wise', g); C.finish(s, r, g); const off = s.team.find(m => !Object.values(r.line).includes(m.id)); assert.deepEqual(C.recall(r, off, 'climb'), ['bench']);
+  const [s, r, g] = race(5, 'pref', 1); ride(s, r, 'wise', g); C.finish(s, r, g); const off = s.team.find(m => !Object.values(r.line).includes(m.id)); assert.deepEqual(C.recall(r, off, 'climb'), ['bench']);
   const m = C.by(s, r.line.ace); m.sat = 0; m.fell = 1; assert.deepEqual(C.recall(r, m, 'climb'), ['gone']); m.fell = 0; m.tr = ['climb']; assert.equal(C.recall(r, m, 'climb')[0], 'knack'); m.tr = []; m.did = { climb: 12 }; assert.equal(C.recall(r, m, 'climb')[0], 'did'); m.did = {}; assert.equal(C.recall(r, m, 'climb'), null);
   for (const p of T.TEAM) { const l = T.RIDE[p.id]; assert.equal(Object.keys(l).length, 8); for (const k in l) assert(/^「.+」$/.test(l[k]) && l[k].includes('{k}') === (k === 'knack' || k === 'did'), p.id + k); }
 });
@@ -258,8 +258,8 @@ test('止まった日の話：40話あり、だれと何が動くかが正しく
 /* ---------- 2年目から ---------- */
 test('年度の変わり目：人数・学年・重なり・残すものと消すもの', () => {
   for (let i = 1; i <= 12; i++) years(i, i % 2 ? 'smart' : 'rough', 5, s => {
-    if (s.t || s.y < 2) return; const f = s.team.map(m => s.folk[m.id]).filter(Boolean), uniq = l => assert.equal(new Set(l).size, l.length, l.join());
-    assert.equal(s.team.length, C.FULL); assert(s.team.some(m => m.grade === 1)); assert(s.team.every(m => m.grade < 4 && T.PEOPLE[m.id] && T.TALK[m.id])); assert(C.by(s, s.capt)); uniq(f.map(x => x.face)); uniq(f.map(x => x.nat)); uniq(s.team.map(m => T.PEOPLE[m.id].call)); assert.equal(s.results.length, 0); assert(s.tool);
+    if (s.t || s.y < 2) return; const f = s.team.map(m => s.folk[m.id]).filter(Boolean); let uniq = l => assert.equal(new Set(l).size, l.length, l.join());
+    assert(s.team.length >= 6 && s.team.length <= 15, s.team.length); { const n = s.team.filter(m => m.grade === 1).length; assert(n >= 3 && n <= 5, n); } const uq = uniq; uniq = l => l.length > 9 ? assert(Math.max(...l.map(x => l.filter(y => y === x).length)) <= 2, l.join()) : uq(l); assert(s.team.every(m => m.grade < 4 && T.PEOPLE[m.id] && T.TALK[m.id])); assert(C.by(s, s.capt)); uniq(f.map(x => x.face)); uniq(f.map(x => x.nat)); uq(s.team.map(m => T.PEOPLE[m.id].call)); assert.equal(s.results.length, 0); assert(s.tool);
   });
 });
 test('新入生集め：12月に1年1度。呼べる人数を守り、同じ走りの先輩と行くと来やすく、すごい子ほど来にくい', () => {

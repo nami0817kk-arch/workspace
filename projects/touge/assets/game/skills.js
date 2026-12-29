@@ -41,7 +41,7 @@
     last: { n: '最後に強い', t: '最後の5kmで、伸びる', do: '最後の勝負をして、目標の順位に入る', final: 1, add: 5, up: ['stam', 'sprint'], aim: ['climb', 'sprint'] },
     rain: { n: '雨に強い', t: '雨の大会で、速い', do: '雨の大会を、遅れずに走りきる', rain: 1, add: 5, up: ['tech', 'rec'], aim: ['tech', 'brk'] },
     down: { n: '下り上手', t: '下りの区間で、速い', do: '下りで前へ出る', ab: 'tech', add: 5, up: ['tech', 'read'], aim: ['tech'] },
-    nose: { n: '鼻がきく', t: '相手の狙いを、読みやすい', do: '5人の中で、いちばん読みが高い', ab: 'read', add: 8, up: ['read', 'tech'], aim: ['tech', 'climb'] },
+    nose: { n: '鼻がきく', t: '相手の狙いを、読みやすい', do: '走る中で、いちばん読みが高い', ab: 'read', add: 8, up: ['read', 'tech'], aim: ['tech', 'climb'] },
     stage: { n: '大舞台に強い', t: '夏の県予選と全国で、速い', do: '夏の県予選か全国で、目標の順位に入る', summer: 1, add: 3, up: ['climb', 'rec'], aim: ['climb', 'sprint', 'brk'] },
     flat: { n: '平地に強い', t: '平地の区間で、速い', do: '平地で前へ出る', ab: 'flat', add: 4, up: ['flat', 'sprint'], aim: ['flat', 'brk'] },
     head: { n: '向かい風に強い', t: '風の強い区間で、速い', do: '風の強い区間で前へ出る', wind: 1, add: 6, up: ['flat', 'stam'], aim: ['flat', 'brk'] },
