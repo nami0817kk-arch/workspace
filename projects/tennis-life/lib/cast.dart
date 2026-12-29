@@ -58,7 +58,7 @@ final castArt = [
 ];
 
 /// 立ち姿の絵が1枚ある人（`p_名前`）。元は Gemini の絵で、tool/cast/illust.py が切り抜く。
-const _folk = {'gust', 'mother', 'noa_kid', 'aki', 'aki_kid', 'claire', 'frida', 'dante', 'kosaka', 'viktor', 'chihiro', 'sasha', 'trainer', 'trainer2', 'elder', 'foe_power', 'foe_grinder', 'foe_net', 'foe_allRound', 'foe_cap', 'foe_grin'};
+const _folk = {'gust', 'mother', 'noa_kid', 'aki', 'aki_kid', 'claire', 'frida', 'dante', 'kosaka', 'viktor', 'chihiro', 'sasha', 'trainer', 'trainer2', 'elder', 'foe_power', 'foe_grinder', 'foe_net', 'foe_allRound', 'foe_cap', 'foe_grin', 'camera', 'son', 'son1', 'son2'};
 
 /// 普段着の主人公。話す場面で左に立ち、右を向く。コートとロッカールームと治療室では、同じ姿のテニスウェア（`p_ten*`）。
 String get _meFile => kidLook ? 'p_me' : peerAge ? 'p_me1' : heroAge < 3 ? 'p_me2' : 'p_me3';
@@ -119,7 +119,7 @@ Widget? pictureOf(Map<String, Object> scene) {
   Widget with_(String place, Widget? person) => Stack(fit: StackFit.expand, children: [_place(place, soft: true, eve: venue?['eve'] == true), if (!bare) ?person]);
   // 普段着の主人公が左、相手が右。相手がいなければ、主人公だけが右寄りに立つ
   Widget pair(String place, String? other, {bool eve = false, bool phone = false}) =>
-      Stack(fit: StackFit.expand, children: [_place(place, soft: true, eve: eve), if (!bare) ...duo(other, mood: '${scene['mood'] ?? 'warm'}', phone: phone, sport: scene['kind'] == 'talk' && sporty.contains(scene['place']))]);
+      Stack(fit: StackFit.expand, children: [_place(place, soft: true, eve: eve), if (!bare) ...duo(other, mood: '${scene['mood'] ?? 'warm'}', phone: phone, sport: scene['kind'] == 'talk' && sporty.contains(scene['place'])), if (scene['snap'] != 'court') ?_son(scene['child'])]);
   String? seen(Object? w) => w is String && w.isNotEmpty && painted(w) ? w : null;
   switch (scene['kind']) {
     case 'home':
@@ -133,7 +133,7 @@ Widget? pictureOf(Map<String, Object> scene) {
       // 電話の相手（call）は、明るい枠で割り込む
       return pair(_houses[room] ?? 'hers', seen(scene['call'] ?? scene['who']), eve: scene['time'] != 'day', phone: scene['call'] != null);
     case 'studio':
-      return pair('studio', null);
+      return pair('studio', 'camera');
     case 'off' when scene['town'] != null:
       return _place('map', at: 1);
     case 'off':
@@ -181,6 +181,13 @@ Widget? pictureOf(Map<String, Object> scene) {
       return with_(_venueArt(venue!, scene['surface']), const Figure.hero('home', mood: 'warm'));
   }
   return null;
+}
+
+/// 2人の前に立つ子。[child] は 3D に渡していた [背, 女の子か]。絵は息子の5歳・8歳・11歳ごろの3つ。
+Widget? _son(Object? child) {
+  if (child is! List || child[1] == true) return null;
+  final tall = child[0] as double;
+  return Figure(tall < .72 ? 'son' : tall < .82 ? 'son1' : 'son2');
 }
 
 /// 話す2人。左に普段着の主人公、右に [other]。電話は、相手を明るい枠で割り込ませる。
@@ -305,7 +312,7 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
           final head = switch (name) { 'home' => .315, 'w_home' => .2, _ => widget.who == 'slump' ? .09 : (_lids[name]?.center.dy ?? _calmEyes[name]!) - (herTour ? .107 : .09) };
           at = Rect.fromLTWH((w - wide) / 2, h * .34 - tall * head, wide, tall);
         } else {
-          final side = widget.side == 0 ? min(w * 1.36, h * .64) : min(w * (name.startsWith('p_') ? .9 : .8), h * .5);
+          final side = name.startsWith('p_son') ? min(w * .6, h * .32) : widget.side == 0 ? min(w * 1.36, h * .64) : min(w * (name.startsWith('p_') ? .9 : .8), h * .5);
           // 顔を重ねる絵は胸までなので、並ぶときは少し大きく、上へ
           at = Rect.fromLTWH(w * (.5 + .24 * widget.side) - side / 2, h * .73 - side * (widget.side != 0 && !name.startsWith('p_') ? 1.22 : 1), side, side * (name.startsWith('p_') ? 1.3 : 1));
         }
