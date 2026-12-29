@@ -105,6 +105,9 @@ String _foe(int id, Object? style) => peerAge
     ? 'foe_${const ['net', 'allRound', 'grin', 'cap'][id % 4]}'
     : 'foe_${id % 4 == 0 ? id % 8 == 0 ? 'cap' : 'grin' : style}';
 
+/// 相手の胸から上の絵。
+String foeArtPath(int id, String style) => artPath('p_${_foe(id, style)}');
+
 /// 場所の絵。[soft] は、手前に人が立つときのぼかし。
 Widget _place(String name, {bool soft = false, bool eve = false, double at = .2}) {
   Widget w = Image.asset(artPath('b_$name'), fit: BoxFit.cover, alignment: Alignment(0, at), gaplessPlayback: true, excludeFromSemantics: true);

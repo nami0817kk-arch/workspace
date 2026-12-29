@@ -305,6 +305,8 @@ class Season {
     roster = Roster(j['world'] as int, born);
     if (j['tilt'] != null) tilt = _ints(j['tilt']);
     knacks = {for (final n in j['knacks'] as List? ?? const []) Knack.values.byName(n as String)};
+    mastery = {for (final e in (j['mastery'] as Map? ?? const {}).entries) Shot.values.byName(e.key as String): e.value as int};
+    seenArts = {..._ints(j['seenArts'] ?? const [])};
     streak = {for (final e in (j['streak'] as Map? ?? const {}).entries) e.key as String: e.value as int};
     talents = [for (final i in _ints(j['talents'])) Talent.values[i]];
     signatures = [for (final n in j['signatures'] as List) Shot.values.byName(n as String)];
@@ -498,6 +500,8 @@ class Season {
         'tilt': tilt,
         'knacks': [for (final k in knacks) k.name],
         'streak': streak,
+        'mastery': {for (final e in mastery.entries) e.key.name: e.value},
+        'seenArts': [...seenArts],
         'world': roster.seed,
         'talents': [for (final t in talents) t.index],
         'signatures': [for (final s in signatures) s.name],
@@ -1819,6 +1823,10 @@ class Season {
       note: notes[foe.id],
       knacks: knacks,
       traits: !junior,
+      mastery: mastery,
+      foeArt: artOf(foe)?.$1,
+      foeStage: artOf(foe)?.$2 ?? 0,
+      foeRead: seenArts.contains(foe.id),
       last: r != null && r.round == r.rounds - 1,
       grand: r?.event.tier.grand ?? false,
       studied: foe.id == Roster.rivalId ? noaSaw : null,
@@ -1859,6 +1867,34 @@ class Season {
   /// 特性と、それを数える続きぐあい（正は続けて良い・負は続けて悪い。`back`・`cup`・コートの名前は通算）。
   Set<Knack> knacks = {};
   Map<String, int> streak = {};
+
+  /// 決め技ごとの、自分で決めた回数。必殺技の段階のもと。
+  Map<Shot, int> mastery = {};
+  int stageOf(Shot s) => Shot.stageAt(mastery[s] ?? 0);
+
+  /// 必殺技を見たことのある相手。
+  Set<int> seenArts = {};
+
+  void _master(TennisMatch m) {
+    if (m.foeShown) seenArts.add(m.opponent.id);
+    for (final s in m.landed) {
+      final before = stageOf(s);
+      mastery[s] = (mastery[s] ?? 0) + 1;
+      if (stageOf(s) == before) continue;
+      final a = s.arts[before], b = s.arts[before + 1];
+      news.insert(0, Say('必殺技が進化した。「${a.ja}」は、「${b.ja}」になった。', 'Your special has evolved. ${a.en} is now ${b.en}.'));
+      timeline.add((_stamp, Say('必殺技「${b.ja}」が生まれた', 'New special: ${b.en}')));
+    }
+  }
+
+  /// 相手の必殺技。ノア・顔なじみ・世界の上位だけが持つ。
+  (Shot, int)? artOf(Opponent foe) => junior
+      ? null
+      : foe.id == Roster.rivalId
+          ? (Shot.backFlash, year < 4 ? 0 : year < 10 ? 1 : 2)
+          : Face.of(foe.id) != null || foe.player.overall >= 78
+              ? (Shot.specialOf(foe.player.style), foe.player.overall >= 84 ? 1 : 0)
+              : null;
 
   void _learn(TennisMatch m, Run r) {
     if (junior) return;
@@ -1905,6 +1941,7 @@ class Season {
   void _record(TennisMatch m, {required bool auto}) {
     final r = run!, won = m.winner == Side.me, foe = m.opponent, title = r.event.title;
     _learn(m, r);
+    _master(m);
     live = null;
     final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null);
     r.played.add(match);
@@ -2349,7 +2386,7 @@ class Season {
     return p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
   }
 
-  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id], studied: sendoffFoe.id == Roster.rivalId ? noaSaw : null);
+  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, mastery: mastery, foeArt: artOf(sendoffFoe)?.$1, foeStage: artOf(sendoffFoe)?.$2 ?? 0, foeRead: seenArts.contains(sendoffFoe.id), signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id], studied: sendoffFoe.id == Roster.rivalId ? noaSaw : null);
 
   /// 引退試合の結果。勝敗の数や順位には入れない。
   void endSendoff(TennisMatch m) {

@@ -31,7 +31,7 @@ enum Odds {
 
 /// 1点。勝敗は引いた時点で決まっていて、見せ終わってから [TennisMatch.settle] で得点に入れる。
 class Point {
-  const Point(this.server, this.advantage, this.won, this.why, this.text, this.strokes, {this.habit, this.key = false, this.went = false});
+  const Point(this.server, this.advantage, this.won, this.why, this.text, this.strokes, {this.habit, this.key = false, this.went = false, this.special = false});
   final Side server;
   final bool advantage, won;
   final Why why;
@@ -45,11 +45,17 @@ class Point {
 
   /// 大事な1点か。勝負をかけたか。
   final bool key, went;
+
+  /// 必殺技で勝負した1点。
+  final bool special;
 }
 
 /// 大事な1点の前。勝負をかけるか、このままいくか、手を替えるかを選ぶ。
 class Moment {
-  const Moment(this.title, this.shot);
+  const Moment(this.title, this.shot, {this.foe = false});
+
+  /// 相手が必殺技を出してくる1点。
+  final bool foe;
   final Say title;
 
   /// 勝負をかけるときの決め技。使い切っていれば null。
@@ -85,6 +91,10 @@ class TennisMatch {
     this.last = false,
     this.grand = false,
     this.traits = true,
+    this.mastery = const {},
+    this.foeArt,
+    this.foeStage = 0,
+    this.foeRead = false,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -162,7 +172,7 @@ class TennisMatch {
         sit(Tactic(scheme: Scheme.values[v[2]], aim: Target.values[v[3]], serve: v[4], ret: v[5]));
       } else {
         if (moment == null) drawPoint();
-        settle(drawKey(go: v[2] == 1));
+        settle(drawKey(go: v[2] > 0, special: v[2] == 2));
       }
     }
   }
@@ -207,6 +217,23 @@ class TennisMatch {
   /// 自分の特性と、決勝か・大きな会場か。
   final Set<Knack> knacks;
   final bool last, grand;
+
+  /// 決め技ごとの、決めた回数（必殺技の段階のもと）。
+  final Map<Shot, int> mastery;
+  int stageOf(Shot s) => Shot.stageAt(mastery[s] ?? 0);
+
+  /// 相手の必殺技・その段階・前に見たことがあるか。
+  final Shot? foeArt;
+  final int foeStage;
+  final bool foeRead;
+
+  /// 必殺技は、互いに1試合に1回。[landed] はこの試合で決めた決め技。
+  bool specialUsed = false, foeShown = false;
+  final List<Shot> landed = [];
+  bool get canSpecial => !novice && !specialUsed && moment?.shot != null;
+
+  /// 必殺技のあとの流れ。正なら自分に、負なら相手に、あと何点続くか。
+  int surge = 0;
 
   /// 特性が効く試合か。17歳までは効かない。
   final bool traits;
@@ -392,9 +419,9 @@ class TennisMatch {
   }
 
   /// 次の1点を取る割合。
-  double _chance({bool go = false}) {
+  double _chance({bool go = false, bool special = false}) {
     final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
-    return (_base() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0)).clamp(.1, .9);
+    return (_base() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
   }
 
   /// いまの組み立てから自然に出る決め技か。
@@ -411,7 +438,7 @@ class TennisMatch {
   double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs]).clamp(-20, 20) * .003;
 
   /// 大事な1点の見込み。数字では見せない。
-  Odds oddsOf({required bool go}) => Odds.of(_chance(go: go) * 100);
+  Odds oddsOf({required bool go, bool special = false}) => Odds.of(_chance(go: go, special: special) * 100);
 
   /// 作戦を抜きにした、1点を取る割合。
   double _base() {
@@ -421,6 +448,7 @@ class TennisMatch {
         (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 + edge * .25 - min(exposure, 4) * .7) * .0058 +
         (server == Side.me ? serveEdge : -serveEdge) +
         momentum * .03 +
+        surge.sign * .07 +
         _knack(knacks, Side.me) -
         _knack(foeKnacks, Side.foe);
   }
@@ -430,7 +458,7 @@ class TennisMatch {
     if (!open.contains(t.scheme)) throw StateError('まだ覚えていない組み立て: ${t.scheme}');
     my = t;
     bench = false;
-    if (moment case final k?) moment = Moment(k.title, _shotNow());
+    if (moment case final k?) moment = Moment(k.title, _shotNow(), foe: k.foe);
     _note([0, _points, t.scheme.index, t.aim.index, t.serve, t.ret]);
   }
 
@@ -438,7 +466,7 @@ class TennisMatch {
   Point? drawPoint() {
     if (winner != null || bench || moment != null) return null;
     if (_momentNow() case final title?) {
-      moment = Moment(title, _shotNow());
+      moment = Moment(title, _shotNow(), foe: foeArt != null && !foeShown && _rng.nextDouble() < .5);
       return null;
     }
     final serving = server == Side.me, won = _rng.nextDouble() < _chance(), r = _rng.nextDouble();
@@ -452,15 +480,15 @@ class TennisMatch {
   }
 
   /// 大事な1点を決める。[go] なら決め技で勝負をかける。
-  Point drawKey({required bool go}) {
+  Point drawKey({required bool go, bool special = false}) {
     final m = moment;
-    if (m == null || go && m.shot == null) throw StateError('大事な1点ではない');
-    _note([1, _points, go ? 1 : 0]);
-    final won = _rng.nextDouble() < _chance(go: go), serving = server == Side.me;
+    if (m == null || go && m.shot == null || special && !(go && canSpecial)) throw StateError('大事な1点ではない');
+    _note([1, _points, special ? 2 : go ? 1 : 0]);
+    final won = _rng.nextDouble() < _chance(go: go, special: special), serving = server == Side.me;
     final cause = go ? (Why.go, 0.0, null) : _cause(won);
     return Point(server, advantage, won, cause.$1, _textOf(cause, won),
         rallyOf(go ? m.shot! : plainShot, won, _rng, turn: serving ? Turn.serving : Turn.receiving),
-        habit: cause.$1 == Why.habit ? cause.$3! as Habit : null, key: true, went: go);
+        habit: cause.$1 == Why.habit ? cause.$3! as Habit : null, key: true, went: go, special: special);
   }
 
   /// 勝負をかけない1点で見せる打ち方。
@@ -532,13 +560,18 @@ class TennisMatch {
           : Say('相手の${before!.label.ja}側の待ちが解けた', 'They stopped guarding the ${before.label.en.toLowerCase()} side'));
     }
 
+    if (!p.key) surge -= surge.sign;
     if (p.key) {
       momentum = (p.won ? 1.0 : -1.0) * (p.went ? 1.6 : 1) + (p.won && trait == Trait.home ? .4 : 0);
       if (p.went) {
         goLeft--;
         _spent = moment?.shot;
         tire(Side.me, 3);
+        if (p.won) landed.add(_spent!);
       }
+      if (p.special) specialUsed = true;
+      if (moment?.foe ?? false) foeShown = true;
+      if (p.special || (moment?.foe ?? false)) surge = p.won ? 2 : -2;
       moment = null;
       _momentsInSet++;
       _gamesSinceMoment = 0;
