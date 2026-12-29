@@ -375,7 +375,7 @@
   const eff = (m, k) => ab(m, k) * (1 - Math.max(0, m.fatigue - 30) / 220) + (m.mood - 50) * .05;
   const fit = (s, id, m, k) => { const w = k === 'ace' ? (R.RACES[id].big && R.WAY[s.ways[id]].fit) || R.RACES[id].fit : SLOT[k].ab; return Object.keys(w).reduce((a, x) => a + w[x] * eff(m, x), 0); };
   /* いまの年の、その大会の中身。部の大会は、コースの型と相手のエースが重なる */
-  function course(s, id, ways = s.ways) { const D = R.RACES[id], w = D.big && R.WAY[ways[id]]; return !w ? { id, ...D, foe: R.aceOf(id, s.y, s.t) } : { id, ...D, ...w, dif: D.dif - (D.ease?.[ways[id]] || 0), at: D.at[ways[id]], foe: R.aceOf(id, s.y, s.t) }; }
+  function course(s, id, ways = s.ways) { if (id === 'house') return { id, ...R.HOUSE, foe: { key: 'asahina', call: '朝比奈', school: '' } }; const D = R.RACES[id], w = D.big && R.WAY[ways[id]]; return !w ? { id, ...D, foe: R.aceOf(id, s.y, s.t) } : { id, ...D, ...w, dif: D.dif - (D.ease?.[ways[id]] || 0), at: D.at[ways[id]], foe: R.aceOf(id, s.y, s.t) }; }
   const riders = (s, id) => s.team.filter(m => !m.hurt && !(R.RACES[id].young && m.grade > 2));
   /* すすめの布陣。エースから順に、残った中でいちばん合う人 */
   function lineup(s, id) { let l = riders(s, id); const out = {}; for (const k in SLOT) { const m = l.reduce((a, x) => !a || fit(s, id, x, k) > fit(s, id, a, k) ? x : a, null); out[k] = m ? m.id : null; l = l.filter(x => x !== m); } return out; }
@@ -400,10 +400,13 @@
     for (const f of six) { const L = R.STYLE[R.SCHOOL[f.name]]; sch[f.name] = { style: R.SCHOOL[f.name], ab: Object.fromEntries(Object.keys(AB).map(a => [a, base(f) + L[a]])), legs: 100, x: 0 }; }
     return { mid: avg - NEED + C.dif - MID, sch, rest: power.slice(SIX).map(f => ({ n: f.name, c: base(f) })) };
   }
+  /* 部内の競走。3人の力は本人の数字のまま。1人で走るぶん、少しだけ足す */
+  function house(s, rng) { return start(s, 'house', R.HOUSE.line, rng, { env: 'clear', beats: R.HOUSE.beats, power: [] }); }
+  const trio = s => ({ mid: -14, rest: [], sch: Object.fromEntries(R.HOUSE.three.map((id, i) => [T.PEOPLE[id].call, { id, style: R.HOUSE.style[i], ab: Object.fromEntries(Object.keys(AB).map(a => [a, eff(by(s, id), a) + 4])), legs: 100, x: 0 }])) });
   function start(s, id, line, rng, pre = survey(s, id, rng), gear = 'light') {
     const C = course(s, id), r = { id, line, gear, C, tune: s.f.tune || 0, env: pre.env, beats: pre.beats, power: pre.power, link: link(s, line), slot: {}, legs: {}, work: {}, segs: [], log: [], woke: [], us: US };
     for (const k in SLOT) if (line[k]) { r.slot[line[k]] = k; r.legs[line[k]] = clamp(Math.round(108 - by(s, line[k]).fatigue * .5), 40, 100); r.work[line[k]] = { id: line[k], acts: [], spent: 0, ahead: 0, part: perks(by(s, line[k])).some(p => p.part) }; }
-    const F = field(C, r.power), who = k => by(s, k); Object.assign(r, F, { g: rng, i: 0, step: 0, left: Q.MAX, rate: SIX / r.beats.length, used: {}, end: C.end, men: Object.fromEntries(Object.keys(r.slot).map(k => [k, { legs: r.legs[k], x: 0, ace: r.slot[k] === 'ace' }])), call: k => T.PEOPLE[k].call, S: n => n === C.foe.school ? n + 'の' + C.foe.call : n, title: k => K.SPELL[k].n, spell: k => who(k).style,
+    const F = C.house ? trio(s) : field(C, r.power), who = k => by(s, k); Object.assign(r, F, { g: rng, i: 0, step: 0, left: Q.MAX, rate: C.rate || SIX / r.beats.length, used: {}, end: C.end, men: Object.fromEntries(Object.keys(r.slot).map(k => [k, { legs: r.legs[k], x: 0, ace: r.slot[k] === 'ace' }])), call: k => T.PEOPLE[k].call, S: n => n === C.foe.school ? n + 'の' + C.foe.call : n, title: k => K.SPELL[k].n, spell: k => who(k).style,
       A: (k, a, how) => force(s, r, k, a, how) - F.mid, cost: (k, a, how) => perks(who(k)).reduce((x, p) => x * (p.cut && works(s, r, k, p, a, how) ? p.cut : 1), 1) * (role(r.slot[k], a, how) ? .85 : 1) * wear(r, a), mark: (k, a) => 'GFEDCBAS'[clamp(Math.floor(ab(who(k), a) / 10) - 2, 0, 7)] });
     Q.enter(r); return r;
   }
@@ -508,5 +511,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { Q, order, stir, last, may, nextSpell, lacks, wakeBy, course, held, stopOf, recall, K, styleOf, perks, has, owns, aimOf, redOf, goldOf, upOf, tip, gain, walls, shown, drills, drill, GEAR, DAY, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, ending, due, autoCard, paired, together, survey, suits, AB, ZONE, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, DUO, start, rank, hears, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
+  return { Q, house, order, stir, last, may, nextSpell, lacks, wakeBy, course, held, stopOf, recall, K, styleOf, perks, has, owns, aimOf, redOf, goldOf, upOf, tip, gain, walls, shown, drills, drill, GEAR, DAY, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, ending, due, autoCard, paired, together, survey, suits, AB, ZONE, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, DUO, start, rank, hears, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
 });

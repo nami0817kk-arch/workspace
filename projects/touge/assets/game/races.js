@@ -60,8 +60,11 @@
     { ti: '海風の橋', wind: 1, at: [3], end: 'flat', ab: 'flat', say: ['長い橋に出た。横からの海風で、自転車がまっすぐ進まない。ここを越えれば、残り5km。'] },
     { ti: '最後の峠の入り口', at: [3], end: 'climb', ab: 'climb', say: ['道が、上を向いた。ここから先は、ゴールまでずっと登りだ。'] },
   ];
+  /* 就任の日の、部内の競走。監督の組5人と、指示なしで走る3人（three）。成績には残さない。three の並びは style と同じ */
+  const HOUSE = { name: '部内の競走', house: 1, three: ['asahina', 'hayase', 'ashida'], style: ['climb', 'sit', 'away'], line: { ace: 'ace', mt: 'iguchi', w1: 'kusunoki', w2: 'kijima', brk: 'togawa' }, km: 12, goal: 1, dif: 0, end: 'climb', rate: 2, env: ['clear'], foes: [],
+    beats: [{ ti: '川沿いの一本道', ab: 'flat', say: ['校門を出て、川沿いへ。8人が、1列になった。'] }, { ti: '裏の峠の入り口', ab: 'climb', say: ['道が、上を向いた。朝比奈が、1度だけこちらを振り返った。'] }], last: 'ゴールの記録板まで、あと5km。だれも、もう話していない。' };
   /* 学校のジャージの色 */
-  const COLOR = { うち: '#13a67c', 北稜: '#7a3fc0', 港南: '#39a9e0', 霧ヶ峰: '#d8332f', 鳴瀬川: '#f2c230', 東岬: '#2453b5', 石花: '#ffffff', 大根田: '#e87bb0', 桂木: '#222222', 日吉原: '#8a5a34', 南天: '#9aa3a8', 沢渡: '#b7d63a',
+  const COLOR = { うち: '#13a67c', 朝比奈: '#c9ced2', 早瀬: '#8a5a34', 芦田: '#ff8a1f', 北稜: '#7a3fc0', 港南: '#39a9e0', 霧ヶ峰: '#d8332f', 鳴瀬川: '#f2c230', 東岬: '#2453b5', 石花: '#ffffff', 大根田: '#e87bb0', 桂木: '#222222', 日吉原: '#8a5a34', 南天: '#9aa3a8', 沢渡: '#b7d63a',
     白嶺: '#a9def5', 浜名原: '#e8743b', 八雲台: '#5b2a86', 讃岐路: '#f7e08a', 伊那谷: '#3d7a3a', 日向灘: '#ff9d2e', 湖東: '#1f6f8b', 大雪: '#e9eef2', 磐梯: '#a33a2a', 赤城山: '#c2185b', 丹沢: '#6d8b3a', 越前浜: '#27406b', 安芸灘: '#f4a7b9', 筑後川: '#4fc3c7', 最上川: '#b08968', 陸奥湾: '#0b5394', 房総台: '#ffe14d', 木曽路: '#5d4037', 熊野: '#37474f', 土佐浜: '#ef5350', 佐渡島: '#9575cd' };
   /* 3Dの場面での、相手のジャージの呼び名 */
   const HUE = { 北稜: '紫', 港南: '水色', 霧ヶ峰: '赤', 東岬: '紺', 白嶺: '水色', 浜名原: 'オレンジ', 讃岐路: '黄色', 大雪: '白' };
@@ -77,5 +80,5 @@
   /* 残り5km */
   const FINAL = { climb: { ti: '最後の登り', say: 'ゴールまで、あと5km。{R}が、腰を上げた。' }, sprint: { ti: '最後の直線', say: 'ゴールまで、あと5km。{R}が、前へ上がってきた。' }, flat: { ti: '最後の向かい風', say: 'ゴールまで、あと5km。{R}が、風の中へ出ていった。' } };
   for (const k in RACES) if (RACES[k].big) RACES[k].led = SIX;
-  return { SCHOOL, STYLE, RACES, WAY, ACES, TURN, aceOf, BEATS, FINAL, COLOR, HUE, TASK };
+  return { HOUSE, SCHOOL, STYLE, RACES, WAY, ACES, TURN, aceOf, BEATS, FINAL, COLOR, HUE, TASK };
 });

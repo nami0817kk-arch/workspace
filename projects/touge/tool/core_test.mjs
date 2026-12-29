@@ -314,3 +314,7 @@ test('前で逃げていた人が先に着いたら、そのことが記録に�
     assert.equal(r.work[c].gave, b); assert(r.work[b].duel); if (r.held) { n++; assert(r.held === b && r.hero === a && r.work[a].held && r.log.at(-1)[1].includes('先に来た')); } else assert.equal(r.hero, b); }
   assert(n > 20);
 });
+test('就任の日の部内の競走：成績に残らず、だれかを前で働かせると勝てて、待つだけだと負ける', () => {
+  const go = how => { let w = 0, sum = 0; for (let i = 1; i <= 300; i++) { const g = gen(i), s = C.newGame('青木', 'climb', g), r = C.house(s, g); ride(s, r, how, g); assert(r.out.rank >= 1 && r.out.rank <= 4 && r.segs.length === 2 && Object.values(r.men).every(m => m.legs >= 0)); assert(!s.results.length && !s.clips.length && !s.f.woke); w += r.out.rank === 1; sum += r.out.rank; } return [w / 300, sum / 300]; };
+  const l = Object.fromEntries(['wise', 'rough', 'wait', 'pull', 'send'].map(k => [k, go(k)])); assert(l.pull[0] > .6 && l.pull[0] < .95 && l.send[0] > l.wait[0] + .2 && l.wait[0] < .35 && l.rough[0] < .35, JSON.stringify(l));
+});

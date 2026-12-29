@@ -48,6 +48,7 @@
     } else { wait('待つ', '集団の中にいる。'); add('pull', '引く', a === 'climb' ? '速さを上げて、登れない学校を落とす' : '速さを上げて、疲れた学校を落とす'); add('send', '1人、逃がす', 'ほかの学校が、追うしかなくなる'); }
     const h = aid(r), hands = h && I.filter(k => k !== h.to); if (h && hands.length) { const w = out.find(o => o.k === 'wait'), c = r.call(h.to), dry = h.k === 'water'; if (w) w.t = dry ? c + 'は、水なしで走る。脚が大きく減る' : c + 'が、自分の脚で戻るのを待つ'; out.splice(2);
       add('fetch', dry ? '1人下げて、水を運ばせる' : '1人下げて、' + c + 'を連れ戻す', dry ? '後ろの車から、' + c + 'に水を届ける' : '風よけになって、集団まで引き上げる', { men: hands, to: h.to }); }
+    if (r.C?.house) for (const o of out) o.t = o.t.replace('ほかの学校', 'ほかの3人').replace(/学校/g, '人');
     return out.slice(0, 3);
   }
   /* 必殺を使える場面。cmd のあるもの（skills.js）は、その区間の指示になる */
