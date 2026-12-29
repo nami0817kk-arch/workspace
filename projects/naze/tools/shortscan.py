@@ -5,6 +5,8 @@
       「そのチャンネルの真ん中の再生数の何倍か」で当たりを出し、出力フォルダ/report.md に並べる
   python tools/shortscan.py 出力フォルダ --watch
       いつも見る 20 チャンネル(shortscan_channels.txt)だけを取り直す(週 1 回。2 分くらい)
+  python tools/shortscan.py 出力フォルダ --has 語 語 …
+      取り直さずに、語を題に含む 10 万回以上のショートを、何チャンネルが持っているかを数える
 使い方の決まり: 借りるのは題材(何の「なぜ」か)だけ。題名・文・絵・話の順は写さない。同じ題材でも、うちは切って中を見せ、出典から話を作り直す。
 """
 from __future__ import annotations
@@ -108,9 +110,19 @@ def report(out: Path, res: dict) -> None:
     print("チャンネル", len(rows), "当たり", len(hits), out / "report.md")
 
 
+def has(out: Path, words: list) -> None:
+    """語ごとに、10 万回以上のショートを持つチャンネルの数(1 本の大当たりでなく、2 チャンネル以上が別々に当てた題材かを見る)。"""
+    res = json.loads((out / "raw.json").read_text(encoding="utf-8"))
+    for w in words:
+        got = {name: max((n, t) for _, t, n in v if w in t and n >= FLOOR) for name, v in res.items() if any(w in t and n >= FLOOR for _, t, n in v)}
+        print(f"{w}: {len(got)} チャンネル " + " / ".join(f"{n / 1e4:.0f}万 {t[:24]}" for n, t in sorted(got.values(), reverse=True)[:3]))
+
+
 if __name__ == "__main__":
     o = Path(sys.argv[1])
-    if "--watch" in sys.argv:
+    if "--has" in sys.argv:
+        has(o, sys.argv[sys.argv.index("--has") + 1:])
+    elif "--watch" in sys.argv:
         gather(o, [tuple(x.rstrip("\n").split("\t"))[::-1] for x in open(Path(__file__).with_name("shortscan_channels.txt"), encoding="utf-8")])
     else:
         main(o, [x.strip() for x in open(sys.argv[2], encoding="utf-8") if x.strip()] if len(sys.argv) > 2 else WORDS)
