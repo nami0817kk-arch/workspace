@@ -435,6 +435,24 @@ void main() {
     expect(lost, greaterThan(5));
   });
 
+  test('過ごし方のすすめは、理由があるときだけ出て、続けて鍛えろとは言わない', () {
+    final s = Season(heroes[0], random: Random(1))..talk = null;
+    s
+      ..flaw = null
+      ..fatigue = 0
+      ..form = 0;
+    expect(s.paceTip(Practice.rest), isNull);
+    s.form = -1;
+    expect(s.paceTip(Practice.serve)?.$1, Effort.light);
+    s.fatigue = 50;
+    expect(s.paceTip(Practice.serve), isNull, reason: '重い体に、詰めこめとは言わない');
+    s
+      ..form = 0
+      ..fatigue = 0
+      ..flaw = Ability.serve;
+    expect(s.paceTip(Practice.flaw)?.$1, Effort.hard);
+  });
+
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
     for (var i = 0; i < calendar.length; i++) {
       for (final e in Effort.values) {

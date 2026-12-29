@@ -851,6 +851,16 @@ class Season {
   /// 前の回も鍛えていた。試合で試さないまま続けると、上乗せぶんが身につかない。
   bool get drilled => !junior && slot > 0 && switch (laid[now - 1]) { final w? => w.last == Week.event && w.contains(Week.train) && !w.contains(Week.side), null => false };
 
+  /// この練習のとき、どの過ごし方が合うかと、その理由。決め手が無ければ null。
+  (Effort, Say)? paceTip(Practice p) {
+    if (junior || p == Practice.rest || load.index >= Load.heavy.index) return null;
+    if (form <= -.8 && load == Load.light) return (Effort.light, const Say('調子が落ちている。体は軽い。試合に出て、取り戻す手もある', 'Out of form, but fresh. Playing more could bring it back.'));
+    if (drilled) return (Effort.normal, const Say('前の回で鍛えた力を、試合で試すころ', 'Time to test last block\'s training in matches.'));
+    if (p == Practice.flaw) return (Effort.hard, const Say('この課題を、早く越えられる', 'You will fix this flaw sooner.'));
+    if (close case (final q, final what)? when q == p) return (Effort.hard, Say('「${what.ja}」まで、もう少し。続けて打ち込むなら今', 'Almost there: ${what.en}. Now is the time.'));
+    return null;
+  }
+
   /// この過ごし方で大会まで進んだときの、体のおよその重さ。
   Load loadAfter(Practice p, Effort e) => Load.of((fatigue +
           (p == Practice.rest ? p.fatigue : junior ? p.fatigue * e.tiring : p.fatigue * e.strain + sidesAt(slot, e) * sideTiring(e)))
