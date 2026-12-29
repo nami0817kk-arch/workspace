@@ -683,8 +683,8 @@
   }
   /* 10月：引退した3年生が、進路の話に来る */
   async function career(x) {
-    const l = C.careers(s, x, rng), o = await say('autumn', x.id, ['夏に引退した{P}が、部室の前で待っていた。進路の話だ。', T.JOB[x.wish].want, ['「監督は、どう思いますか」', '「まだ、だれにも言ってないんです」', '「反対されたら、考え直します。…少しだけ」'][s.left.indexOf(x) % 3]], l.map(k => ({ t: '「' + T.JOB[k].n + '」をすすめる' + (k === x.wish ? '（本人の希望）' : ''), k, up: '来年から、道で会うと：' + T.JOB[k].t[0] + (k === x.wish ? '。1年早く一人前になる' : '') }))); C.hire(s, x, o.k);
-    if (!replay()) Snd.se('good'); await say('autumn', x.id, ['@smile' + (o.k === x.wish ? '「…はい。監督に、そう言ってほしかったんです」' : '{P}は、しばらく窓の外を見て、うなずいた。「…考えてなかった。でも、やってみたいです」'), stamp(undefined, call(x.id) + 'は、春から「' + T.JOB[o.k].n + '」になる。')]);
+    const l = C.careers(s, x, rng), o = await say('autumn', x.id, ['夏に引退した{P}が、部室の前で待っていた。進路の話だ。', T.JOB[x.wish].want, ['「監督は、どう思いますか」', '「まだ、だれにも言ってないんです」', '「反対されたら、考え直します。…少しだけ」'][(s.y + s.left.indexOf(x)) % 3]], l.map(k => ({ t: '「' + T.JOB[k].n + '」をすすめる' + (k === x.wish ? '（本人の希望）' : ''), k, up: '来年から、道で会うと：' + T.JOB[k].t[0] + (k === x.wish ? '。1年早く一人前になる' : '') }))); C.hire(s, x, o.k);
+    if (!replay()) Snd.se('good'); await say('autumn', x.id, ['@smile' + (o.k === x.wish ? ['「…はい。監督に、そう言ってほしかったんです」', '「それ、ずっと言えなかったやつです」。{P}は、やっと息をついた。', '{P}は何も言わずに、かばんから折り目のついた案内を出した。もう、調べてあった。'][(s.y + s.left.indexOf(x)) % 3] : ['{P}は、しばらく窓の外を見て、うなずいた。「…考えてなかった。でも、やってみたいです」', '「そんなふうに見えてたんですか」。{P}は、少し笑って、その名前をノートに書いた。', '「一晩、考えさせてください」。次の朝、{P}は同じ場所で待っていた。「やります」'][(s.y + s.left.indexOf(x)) % 3]), stamp(undefined, call(x.id) + 'は、春から「' + T.JOB[o.k].n + '」になる。')]);
   }
   /* 夏と冬の合宿。3日とも、練習と組む2人の札を1枚ずつ選ぶ */
   async function camping() {
