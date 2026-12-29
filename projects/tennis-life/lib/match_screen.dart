@@ -537,8 +537,7 @@ class _Bench extends StatelessWidget {
     Scheme on(Facet f) => Scheme.values[Facet.tested.indexOf(f) ~/ 2];
     final hit = on(o.soft), wall = on(o.strong);
     return [
-      tr('弱い所は「${o.soft.label}」。「${hit.label}」が通りやすい', 'Weak spot: ${o.soft.label}. ${hit.label} gets through'),
-      tr('強い所は「${o.strong.label}」。「${wall.label}」は通りにくい', 'Strength: ${o.strong.label}. ${wall.label} is harder'),
+      tr('弱い所は「${o.soft.label}」＝「${hit.label}」が通る。強い所は「${o.strong.label}」＝「${wall.label}」は通りにくい', 'Weak: ${o.soft.label}, so ${hit.label} gets through. Strong: ${o.strong.label}, so ${wall.label} is harder'),
     ];
   }
 
@@ -550,6 +549,30 @@ class _Bench extends StatelessWidget {
         else
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
         if (!m.novice) ..._edges(),
+        if (!m.novice)
+          for (final k in m.foeKnacks)
+            tr(
+                '特性「${k.label.ja}」。${switch (k) {
+                  Knack.slowStart => '最初の3ゲームが狙い目',
+                  Knack.fastStart => '最初の3ゲームは耐える',
+                  Knack.fade => '最終セットまで持ち込めば有利',
+                  Knack.closer => '最終セットの前に決めたい',
+                  Knack.tight => '1セット取られても、まだ崩せる',
+                  Knack.comeback => '1セット取っても油断できない',
+                  Knack.tiebreak => 'タイブレークの前に決めたい',
+                  _ => '大きな会場では固くなる',
+                }}',
+                'Trait: ${k.label.en}. ${switch (k) {
+                  Knack.slowStart => 'Go hard in the first three games',
+                  Knack.fastStart => 'Hang on through the first three games',
+                  Knack.fade => 'Take it to a decider',
+                  Knack.closer => 'Finish before a decider',
+                  Knack.tight => 'A set down is not over',
+                  Knack.comeback => 'A set up is not safe',
+                  Knack.tiebreak => 'Finish before a tiebreak',
+                  _ => 'Stiff on the big stages',
+                }}'),
+        for (final k in m.knacks.where((k) => !k.good)) tr('あなたの特性「${k.label.ja}」に気をつける', 'Mind your own trait: ${k.label.en}'),
         if (m.novice)
           if (m.advice case final s?)
             tr('それなら「${s.label}」が効く。効かなくなったら、相手が手を替えた合図。その時は替えよう', '${s.label} beats that. If it stops working, they have changed plans, so change yours')

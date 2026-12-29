@@ -81,6 +81,10 @@ class TennisMatch {
     this.note,
     this.studied,
     this.novice = false,
+    this.knacks = const {},
+    this.last = false,
+    this.grand = false,
+    this.traits = true,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -199,6 +203,39 @@ class TennisMatch {
 
   /// 自分で戦う、人生で最初の試合。先生が手をすすめ、決めることを減らす。
   final bool novice;
+
+  /// 自分の特性と、決勝か・大きな会場か。
+  final Set<Knack> knacks;
+  final bool last, grand;
+
+  /// 特性が効く試合か。17歳までは効かない。
+  final bool traits;
+  Set<Knack> get foeKnacks => traits ? opponent.knacks : const {};
+
+  /// 特性が、いまの場面で効く分。
+  double _knack(Set<Knack> k, Side s) {
+    final mine = _setsOf(s), theirs = _setsOf(s.other), early = sets.isEmpty && myGames + foeGames < 3;
+    return k.fold(0.0, (v, x) => v + switch (x) {
+          Knack.tiebreak => tiebreak ? .015 : 0,
+          Knack.comeback => mine < theirs ? .006 : 0,
+          Knack.clay => surface == Surface.clay ? .002 : 0,
+          Knack.grass => surface == Surface.grass ? .002 : 0,
+          Knack.hard => surface == Surface.hard ? .002 : 0,
+          Knack.finals => last ? .004 : 0,
+          Knack.fastStart => early ? .01 : 0,
+          Knack.slowStart => early ? -.01 : 0,
+          Knack.closer => sets.length == 2 ? .006 : 0,
+          Knack.fade => sets.length == 2 ? -.006 : 0,
+          Knack.tight => mine > theirs ? -.006 : 0,
+          Knack.stageFright => grand ? -.004 : 0,
+        });
+  }
+
+  /// いまの場面で効いている特性（自分のものと、相手のもの）。
+  List<(Knack, bool)> get live => [
+        for (final x in knacks) if (_knack({x}, Side.me) != 0) (x, true),
+        for (final x in foeKnacks) if (_knack({x}, Side.foe) != 0) (x, false),
+      ];
 
   /// 前の1点で使った決め技。
   Shot? _spent;
@@ -383,7 +420,9 @@ class TennisMatch {
     return .5 +
         (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 + edge * .25 - min(exposure, 4) * .7) * .0058 +
         (server == Side.me ? serveEdge : -serveEdge) +
-        momentum * .03;
+        momentum * .03 +
+        _knack(knacks, Side.me) -
+        _knack(foeKnacks, Side.foe);
   }
 
   /// 作戦を決めて、コートへ戻る。

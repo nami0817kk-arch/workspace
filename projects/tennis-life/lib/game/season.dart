@@ -304,6 +304,8 @@ class Season {
         abilities = _ints(j['abilities']) {
     roster = Roster(j['world'] as int, born);
     if (j['tilt'] != null) tilt = _ints(j['tilt']);
+    knacks = {for (final n in j['knacks'] as List? ?? const []) Knack.values.byName(n as String)};
+    streak = {for (final e in (j['streak'] as Map? ?? const {}).entries) e.key as String: e.value as int};
     talents = [for (final i in _ints(j['talents'])) Talent.values[i]];
     signatures = [for (final n in j['signatures'] as List) Shot.values.byName(n as String)];
     final n = j['numbers'] as Map<String, dynamic>;
@@ -494,6 +496,8 @@ class Season {
         'court': court,
         'abilities': abilities,
         'tilt': tilt,
+        'knacks': [for (final k in knacks) k.name],
+        'streak': streak,
         'world': roster.seed,
         'talents': [for (final t in talents) t.index],
         'signatures': [for (final s in signatures) s.name],
@@ -1813,6 +1817,10 @@ class Season {
       novice: year < -5 && notes.isEmpty && elder == null,
       polished: {for (final s in Scheme.values) if (polished(s)) s},
       note: notes[foe.id],
+      knacks: knacks,
+      traits: !junior,
+      last: r != null && r.round == r.rounds - 1,
+      grand: r?.event.tier.grand ?? false,
       studied: foe.id == Roster.rivalId ? noaSaw : null,
     );
   }
@@ -1848,8 +1856,55 @@ class Season {
     _autoRounds();
   }
 
+  /// 特性と、それを数える続きぐあい（正は続けて良い・負は続けて悪い。`back`・`cup`・コートの名前は通算）。
+  Set<Knack> knacks = {};
+  Map<String, int> streak = {};
+
+  void _learn(TennisMatch m, Run r) {
+    if (junior) return;
+    final won = m.winner == Side.me, first = m.sets.first.$1 > m.sets.first.$2;
+    void run(String key, bool good) => streak[key] = good ? max(1, (streak[key] ?? 0) + 1) : min(-1, (streak[key] ?? 0) - 1);
+    void sum(String key) => streak[key] = (streak[key] ?? 0) + 1;
+    for (final (a, b) in m.sets) {
+      if (a + b == 13) run('tb', a > b);
+    }
+    run('first', first);
+    if (m.sets.length == 3) run('decider', won);
+    if (first) run('lead', won);
+    if (r.event.tier == Tier.slam && r.round == r._qualifiers) run('slam', won);
+    if (won && !first) sum('back');
+    if (won && r.round == r.rounds - 1) sum('cup');
+    if (won) sum(r.event.surface.name);
+    int of(String key) => streak[key] ?? 0;
+    void set(Knack k, bool gain, bool lose) {
+      if (gain && knacks.add(k)) {
+        // 青い札は2枚まで。3枚目が付くと、一番古い1枚が外れる
+        final blue = knacks.where((x) => x.good).toList();
+        if (blue.length > 2) knacks.remove(blue.first);
+        news.add(Say('特性「${k.label.ja}」が付いた。${k.note.ja.split('。').first}。', 'New trait: ${k.label.en}. ${k.note.en.split('. ').first}.'));
+      } else if (lose && knacks.remove(k)) {
+        news.add(Say('特性「${k.label.ja}」が消えた。', 'Trait gone: ${k.label.en}.'));
+      }
+    }
+
+    set(Knack.tiebreak, of('tb') >= 3, of('tb') <= -3);
+    set(Knack.fastStart, of('first') >= 6, of('first') <= -3);
+    set(Knack.slowStart, of('first') <= -4, of('first') >= 2);
+    set(Knack.closer, of('decider') >= 3, of('decider') <= -2);
+    set(Knack.fade, of('decider') <= -3, of('decider') >= 2);
+    set(Knack.tight, of('lead') <= -2, of('lead') >= 3);
+    set(Knack.stageFright, of('slam') <= -2, of('slam') >= 1);
+    set(Knack.comeback, of('back') >= 3, false);
+    set(Knack.finals, of('cup') >= 3, false);
+    // コートの特性は1つだけ。先に勝ちを重ねた所
+    if (!knacks.any((k) => k.index >= Knack.clay.index && k.index <= Knack.hard.index)) {
+      set(Knack.values.byName(r.event.surface.name), of(r.event.surface.name) >= 15, false);
+    }
+  }
+
   void _record(TennisMatch m, {required bool auto}) {
     final r = run!, won = m.winner == Side.me, foe = m.opponent, title = r.event.title;
+    _learn(m, r);
     live = null;
     final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null);
     r.played.add(match);

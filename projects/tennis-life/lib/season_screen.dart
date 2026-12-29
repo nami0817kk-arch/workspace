@@ -1903,6 +1903,22 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 18),
         ..._timeline(s),
         const SizedBox(height: 18),
+        Text(tr('特性', 'Traits'), style: bold(18)),
+        if (s.knacks.isEmpty) Text(tr('まだ無い。試合で起きたことで付く。', 'None yet. They come from what happens in matches.'), style: _note),
+        for (final k in s.knacks)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                color: k.good ? const Color(0xff2470ba) : const Color(0xffb4532a),
+                child: Text('${k.label}', style: bold(13)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text('${k.note}', style: _note)),
+            ]),
+          ),
+        const SizedBox(height: 18),
         Text(tr('能力（${s.style.label}）', 'Abilities (${s.style.label})'), style: bold(18)),
         for (final a in Ability.values)
           ...[
