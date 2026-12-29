@@ -8,6 +8,7 @@ import 'grew.dart';
 import 'match_screen.dart';
 import 'name.dart';
 import 'save.dart';
+import 'schedule.dart';
 import 'shelf_screen.dart';
 import 'text.dart';
 import 'theme.dart';
@@ -39,13 +40,15 @@ class _LifeScreenState extends State<LifeScreen> {
 
   void _do(VoidCallback act) {
     if (_wait?.isActive ?? false) return;
-    final before = _key;
+    final before = _key, was = life.step;
     setState(() {
       act();
       _beat = 0;
     });
     if (_key != before) _hold();
     Save.update(life);
+    // プロの年は、体の過ごし方を決める前に、1年の予定を見せる
+    if (life.tour && life.step == Step.care && was != Step.care) _next(ScheduleScreen(life));
   }
 
   /// 会話を [to] まで進める。最後の1つでは、押すものが選択肢に替わる。
@@ -394,7 +397,7 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.year > 0) Text(cupLength(life.dayCount), style: bold(14, turf)),
       const Rule(),
       _calendar(),
-      const SizedBox(height: 10),
+      const SizedBox(height: 4),
       if (life.isStory) Text(say(life.scene.choices[life.said].after, life)) else Text(cupStake(life), style: bold(14, gold)),
       if (life.tiring && life.card.isEmpty) Text(tiringText(life.tired), style: bold(14, life.tired >= Life.tiredMax ? clay : turf)),
       if (taskTexts[life.task] case final t?) Text('$taskHeading　$t', style: bold(15, gold)),
@@ -553,7 +556,15 @@ class _LifeScreenState extends State<LifeScreen> {
   }
 
   /// 1年の大会の並び。今の大会だけ、色が付く。
-  Widget _calendar() => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+  Widget _calendar() => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _next(ScheduleScreen(life)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          _months(),
+          Padding(padding: const EdgeInsets.only(top: 3), child: Row(mainAxisSize: MainAxisSize.min, children: [Text(scheduleOpen, style: bold(13, turf)), const Icon(Icons.chevron_right, size: 18, color: turf)])),
+        ]),
+      );
+  Widget _months() => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
         for (final (month, name, now, done) in calendarFor(life))
           Expanded(
             child: DecoratedBox(
@@ -748,6 +759,6 @@ class _LifeScreenState extends State<LifeScreen> {
     ]);
   }
 
-  /// 名前を決めるまでは、この人生が残っている。
+  /// 新しい人生では、名前を決めるまで、この人生が残っている。
   void _next(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 }

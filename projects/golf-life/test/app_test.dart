@@ -161,6 +161,14 @@ void main() {
             expect(find.text(easeUp(powerTexts[y % 3].$1)), findsOneWidget);
             await tap(tester, find.text(continueLabel));
           case Step.care:
+            // プロの年は、先に年間スケジュールが出る。大会は4つで、次の大会に印
+            expect(find.text(scheduleTitle), at.tour ? findsOneWidget : findsNothing);
+            if (at.tour) {
+              for (var i = 0; i < 4; i++) {
+                await tester.scrollUntilVisible(find.text(cupName(cupOn(at, i)!)), 60, scrollable: find.byType(Scrollable).last);
+              }
+              await tap(tester, find.text(scheduleClose));
+            }
             // 体の過ごし方と、みがく技。どちらも1回押すだけ
             for (final c in careTexts) {
               expect(tester.getRect(find.text(c.$1)).bottom, lessThan(size.height));
@@ -800,6 +808,8 @@ void main() {
       ..leg = 2
       ..results.add([0, 0, 7, 2, 12, 0, 38, 0, 2, 0]);
     expect(calendarFor(after)[1], (7, '世界', false, placeLabel(7)));
+    expect([for (var i = 0; i < 4; i++) cupOn(after, i)!.isStory], [false, true, false, false]);
+    expect([cupName(cupOn(after, 1)!), cupName(cupOn(after, 2)!)], [cupNames[12], cupName(after)]);
     // 0.46 までのプロの途中は、物語の大会の前から続く
     final old = Life.fromJson((Life(family: 'a', given: 'b', female: false)..year = 12).toJson()..remove('at')..remove('leg'));
     expect((old.age, old.leg, old.isStory), (38, 1, true));

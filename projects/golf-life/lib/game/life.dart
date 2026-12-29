@@ -467,6 +467,11 @@ class Life {
   /// 今年のコース（コースの番号と、打つ3ホール）。
   int get course => !isStory ? openCourse(age, leg) : _courseOf(year);
   int _courseOf(int year) => (gen > 1 ? heirCourses[gen % 2][year] : null) ?? years[year].holes.first ~/ 3;
+  /// 今年の、ほかの大会の前にいるとした人生（予定を見せるときだけ使う）。
+  Life on(int year, int leg) => Life.fromJson(toJson())
+    ..year = year
+    ..leg = leg;
+
   /// [age]歳の、物語の大会（[years] の番号）。無い年は null。
   int? storyAt(int age) => path.where((y) => y > 9 && years[y].age == age).firstOrNull;
 
