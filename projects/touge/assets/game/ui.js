@@ -6,7 +6,7 @@
   let s = null, scene = null, wake = null, race = null, r = null;
 
   /* ---------- 乱数と途中保存 ---------- */
-  const VER = 33; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
+  const VER = 34; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
@@ -597,7 +597,7 @@
       const draw = () => {
         const o = l[on], S = sp.find(x => x.who === use), D = S && K.SPELL[S.id], box = $('ask'); box.replaceChildren(); box.className = 'tight'; six(rep.l); posBar(ps, i => { ps = i; note = 1; l = Q.options(r, ps); draw(); });
         picks3(box, l.map((o, i) => { const u = el('u'), n = Math.round(Q.toll(r, { ...o, who: who[i], pos: ps })); u.append(o.who ? whoTag(who[i], o.k) : '全員'); u.append(el('i', n > 0 ? '' : 'plus', o.k === 'home' ? '休む' : n > 0 ? '脚 約−' + n : n ? '脚 約＋' + -n : '脚 そのまま')); return { n: o.n, t: o.t, side: u, tag: o.who && [...(r.lock ? [] : [hear(C.hears(s, r, who[i]))]), ...fxTags(who[i], o.k).slice(0, 1)] }; }), on, i => { on = i; use = ''; note = 0; draw(); });
-        if (sp.length) { const row = el('div', 'sps'); row.append(...sp.map(x => { const b = button(K.SPELL[x.id].n, 'sp', () => { use = x.who; on = -1; draw(); }); b.append(el('small', '', call(x.who) + 'の必殺・あと' + r.left + '回')); b.setAttribute('aria-pressed', use === x.who); return b; })); box.append(row); }
+        if (sp.length) { const lots = sp.length > 2, row = el('div', lots ? 'sps lots' : 'sps'); if (lots) row.append(el('i', '', '必殺 あと' + r.left + '回')); row.append(...sp.map(x => { const b = button(K.SPELL[x.id].n, 'sp', () => { use = x.who; on = -1; draw(); }); b.append(el('small', '', call(x.who) + (lots ? '' : 'の必殺・あと' + r.left + '回'))); b.setAttribute('aria-pressed', use === x.who); return b; })); box.append(row); const f = row.querySelector('[aria-pressed=true]'); if (f) row.scrollLeft = f.offsetLeft - row.offsetLeft - 90; }
         if (D) crew(use, D.t + '。ただし、' + D.w); else if (note) crew('mori', '「' + Q.POS[ps].n + 'は、' + Q.POS[ps].t + '」'); else crew(rep.k, '「' + rep.text + '」'); squad(o ? o.men : [], S ? use : o ? who[on] : '', k => { who[on] = k; draw(); });
         const go = button(D ? '必殺を使う' : !o ? '指示を選ぶ' : o.who ? call(who[on]) + (o.k === 'home' ? 'を戻す' : o.k === 'fetch' ? 'を下げる' : 'に行かせる') : 'これで行く', 'go', () => { clearTimeout(hide); quiet(); posPick = ps; res(D ? ['s', use, ps] : [on, who[on], ps]); }); go.disabled = !D && !o; box.append(go); fitDeck();
       };
@@ -608,11 +608,20 @@
   const LAST = [['残り5km', 'だれで勝負する？'], ['残り1km', 'いつ出る？'], ['残り200m', '最後の一手']];
   function lastOrder(l) {
     return new Promise(res => {
-      showRace(); const i = r.step - 1, d = r.duel, foe = d && d[0]; let on = -1; $('rk').textContent = LAST[i][0]; $('rkm').textContent = LAST[i][1]; drawRoad(); pack(); $('ask').className = ''; if (i && foe) duel(foe); else six([]);
-      crew(i ? r.hero : 'mori', !i ? '「最後の5kmです。' + (race.house || !C.Q.inn(r).length ? '' : ['集団の後ろからなので、苦しい始まりです。', '', '集団の前から始められます。'][r.pos]) + '脚を残した人に、みんなが力を渡します」' : i === 1 && foe ? r.S(foe) + (r.men[r.hero].x > r.sch[foe].x ? 'が、後ろから追ってくる。' : r.men[r.hero].x < r.sch[foe].x ? 'が、前にいる。' : 'が、すぐ横にいる。') + '脚は…' + mood(r.sch[foe]) + '。' : T.RIDE[r.hero].one);
-      const draw = () => { const box = $('ask'); box.replaceChildren(); picks3(box, l.map(o => { const u = !i && o.who && el('u'); if (u) u.append(whoTag(o.who, 'final')); return { n: o.n, t: o.t, pic: !i && o.who, side: u, tag: u && fxTags(o.who, 'final') }; }), on, x => { on = x; draw(); }); squad([], i ? r.hero : l[on]?.who); const go = button(on < 0 ? '1つ選ぶ' : i < 2 ? 'これで行く' : 'ゴールへ', 'go', () => { quiet(); res(on); }); go.disabled = on < 0; box.append(go); fitDeck(); }; draw();
+      showRace(); const i = r.step - 1, d = r.duel, foe = d && d[0], sg = i ? C.Q.sign(r) : null, B = C.Q.BEAT, lose = k => Object.keys(B).find(x => B[x] === k), tri = o => sg && B[o.k] ? [el('span', 'fx bl', '○' + C.Q.HAND[B[o.k]]), el('span', 'fx red', '×' + C.Q.HAND[lose(o.k)])] : null; let on = -1; $('rk').textContent = LAST[i][0]; $('rkm').textContent = sg ? '相手の手を読む（○に強く、×に弱い）' : LAST[i][1]; drawRoad(); pack(); $('ask').className = ''; if (i && foe) duel(foe); else six([]);
+      crew(!i ? 'mori' : sg ? sg.k : r.hero, !i ? '「最後の5kmです。' + (race.house || !C.Q.inn(r).length ? '' : ['集団の後ろからなので、苦しい始まりです。', '', '集団の前から始められます。'][r.pos]) + '脚を残した人に、みんなが力を渡します」' : sg ? '「' + sg.text + '」' : T.RIDE[r.hero].one);
+      const draw = () => { const box = $('ask'); box.replaceChildren(); picks3(box, l.map(o => { const u = !i && o.who && el('u'); if (u) u.append(whoTag(o.who, 'final')); return { n: o.n, t: o.t, pic: !i && o.who, side: u, tag: u ? fxTags(o.who, 'final') : tri(o) }; }), on, x => { on = x; draw(); }); squad([], i ? r.hero : l[on]?.who); const go = button(on < 0 ? '1つ選ぶ' : i < 2 ? 'これで行く' : 'ゴールへ', 'go', () => { quiet(); res(on); }); go.disabled = on < 0; box.append(go); fitDeck(); }; draw();
     });
   }
+  /* 読み合いの結果。[自分の手][相手の手] {m}=うち {f}=相手 */
+  const CLASH = {
+    go: { go: '{m}と{f}が、同時に腰を上げた。', hold: '{f}は、まだ動かない。{m}だけが、前へ出ていく。', tail: '{m}が出た。でも、{f}が、すぐ後ろにいる。' },
+    hold: { go: '{f}が、先に出た。待っていた{m}は、追いかける形になった。', hold: 'どちらも、動かない。', tail: '{f}は後ろについたまま、出られない。{m}は、その間に息を整えた。' },
+    tail: { go: '{f}が出た。{m}は、その後ろにぴたりと入った。', hold: '{f}も、動かない。後ろにいる{m}だけが、出る時を失っていく。', tail: 'お互いに、後ろを取り合う。速さが、すこし落ちた。' },
+    kick: { kick: '{m}と{f}が、同時に踏み切った。', side: '{f}が並ぶより先に、{m}が踏み切った。', jump: '{m}が踏み切った。その真後ろから、{f}が来る。' },
+    side: { kick: '並ぼうとした、その前に、{f}が踏み切っていた。', side: '2人のハンドルが、並んだ。', jump: '{f}が差しに来た。{m}は横に並んで、前に出させない。' },
+    jump: { kick: '{f}が踏み切った。{m}は、その後ろから横へ出た。', side: '{f}が横に並んだ。{m}は、出る場所がない。', jump: 'どちらも、後ろを取りたい。一瞬、にらみ合いになった。' } };
+  const clash = (d, k, h) => CLASH[k][d.k].replaceAll('{m}', call(h)).replaceAll('{f}', r.sch[d.n].id ? call(r.sch[d.n].id) : d.n), WON = { 1: '読み勝った！', '-1': '読まれた！' };
   /* 区間ごとの景色（way.js の KIND） */
   const LAND = { 川沿いの横風: 'river', 濡れた市街地: 'town', にらみ合い: 'town', 川沿いの一本道: 'river', 裏の峠の入り口: 'forest', '1つ目の峠': 'forest', 最後の峠の入り口: 'forest', 砂の浮いた下り: 'down', 最後の登り: 'last', 石だたみの坂: 'town', 細くなる道: 'town', 海ぞいの長い道: 'river', つづら折りの下り: 'down', パンクの音: 'forest', '2つ目の峠': 'forest', 最後の直線の手前: 'town', 海風の橋: 'river', 最後の直線: 'town' };
   /* 横から見た道の様子。毎コマ way.js が読む */
@@ -673,8 +682,8 @@
         const l = Q.cards(r), i = r.step; if (!l.length) { C.last(s, r, null); await log('ゴールを争える部員が、もう残っていなかった。'); break; }
         const c = must(l, await input(() => lastOrder(l))), v = C.last(s, r, c), h = r.hero; if (replay()) continue; $('race').classList.add('run'); pack();
         if (i === 1) { const pal = v.gave.reduce((a, k) => !a || C.bond(s, k, h) > C.bond(s, a, h) ? k : a, ''), duo = pal && h === line.ace && C.bond(s, pal, h) >= C.DUO; await cutin(duo ? pal : h, duo ? P[pal].duo : pal ? '託された' : '1人で行く', duo ? call(pal) + P[pal].last : pal ? v.gave.map(call).join('・') + 'が、残りの脚を全部、' + call(h) + 'の前で使った。' : call(h) + T.RIDE[h].one); }
-        if (i === 2) { const t = c.k === 'tail' ? call(h) + 'は、後ろから離れない。' : c.k === 'go' ? call(h) + 'が、出た！' : call(h) + 'は、まだ待つ。'; if (v.said && v.said === F.school) await cutin(F.key, '先に動いた！', r.S(v.said) + 'が、腰を上げた。' + t, { pic: F.pic, color: dot(v.said) }); else await log((v.said ? v.said + 'が、先に動いた。' : '') + t); }
-        if (i === 3) { if (c.k === 'bolt') await cutin(h, skill(K.SPELL.bolt), call(h) + K.SPELL.bolt.say, { cls: 'spell', p: 'low' }); else if (!scene) await cutin(h, { kick: '踏み切った！', side: '並んだ！', jump: '差しにいく！' }[c.k], 'ゴールの線が見える。もう、だれも声を出していない。'); if (r.held) await cutin(r.hero, '前のまま、来た！', '前で逃げていた' + call(r.hero) + 'が、' + call(r.held) + 'より先に、最後の直線へ入ってきた。', { p: 'low' }); }
+        if (v.duel) { const d = v.duel, t = clash(d, c.k, h); if (d.w) await cutin(h, WON[d.w], t, d.w > 0 ? { p: 'low' } : { cls: 'dim', p: 'tired', look: 'sad' }); else await log(t); } if (i === 2 && (!v.duel || v.said)) { const t = v.duel ? '' : c.k === 'tail' ? call(h) + 'は、後ろから離れない。' : c.k === 'go' ? call(h) + 'が、出た！' : call(h) + 'は、まだ待つ。'; if (v.said && v.said === F.school) await cutin(F.key, '先に動いた！', r.S(v.said) + 'が、腰を上げた。' + t, { pic: F.pic, color: dot(v.said) }); else await log((v.said ? v.said + 'が、先に動いた。' : '') + t); }
+        if (i === 3) { if (v.duel?.w) {} else if (c.k === 'bolt') await cutin(h, skill(K.SPELL.bolt), call(h) + K.SPELL.bolt.say, { cls: 'spell', p: 'low' }); else if (!scene) await cutin(h, { kick: '踏み切った！', side: '並んだ！', jump: '差しにいく！' }[c.k], 'ゴールの線が見える。もう、だれも声を出していない。'); if (r.held) await cutin(r.hero, '前のまま、来た！', '前で逃げていた' + call(r.hero) + 'が、' + call(r.held) + 'より先に、最後の直線へ入ってきた。', { p: 'low' }); }
         $('race').classList.remove('run'); cap(''); redraw();
       }
     }
