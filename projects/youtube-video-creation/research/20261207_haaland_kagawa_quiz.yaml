@@ -1,0 +1,144 @@
+# 取材メモ（2026年12月7日）ハーランドが、クリエイターのセリーヌ・デプトのクイズ動画で「K」と「W」の入る選手として「カガワ（香川真司）」と答えた（ニュースのショート。見せ方 Y＝ハーランド本人の一言から始める）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 元の動画の特定（入口はまとめサイト footballnet 60161575。そこから引用元の記事と、記事が埋め込んだ投稿まで辿った）:
+#   ・媒体: ベルギー出身のクリエイター、セリーヌ・デプト（Céline Dept、@celine.dept）のインスタグラムのリール。
+#       https://www.instagram.com/reel/Dgfej4Zux0F/ （スポーティングニュース日本版の記事に埋め込まれている投稿のアドレス）。公開は12月4日（THE ANSWER「4日、自身のインスタグラムを更新」）。
+#   ・何のクイズか: ハーランドとデプトがアルファベットを1文字ずつ挙げ、その2文字が両方とも名前に入るサッカー選手を先に答えるゲーム（スポーティングニュース・THE ANSWER・サッカー批評の3つが同じ説明）。
+#   ・何の問いへの答えか: 「K」と「W」の組み合わせ。ハーランドが「KAGAWA」と答えた。日本人選手に限ったお題ではない（スポーティングニュース）。
+#   ・流れ（サッカー批評 112391 の1ページ目・2ページ目）: 「H」と「L」で HAALAND →「E」と「O」で ETO'O →「P」と「C」で PERISIC。ここまではデプトが答えてハーランドは3連敗 →
+#       「K」と「W」でハーランドが「KAGAWA！」と答えて初勝利 → そのあと「H」と「O」で HOJLUND、「R」と「L」で RONALDO。最後は握手して終わる。
+#   ・確かめられなかったこと: インスタグラムの投稿そのものは、ログインなしの requests では本文も映像も読めなかった（埋め込みページに説明文が出ない）。
+#       デプトの YouTube チャンネル（@celinedept）のショートに「Who Can Build A Player First? (ft. Haaland) 😳」（y7II6VfXbbI、12/3 08:30 太平洋時間＝日本時間 12/4 01:30 公開、79秒）があり、
+#       日付と出演者が合うので同じ動画と思われるが、字幕が取れず中身は確かめていない。→ 台本では「インスタグラムで公開」とだけ言い、YouTube の題は使わない。
+#       まとめサイトのスレに貼られた YouTube のアドレス（Induai7M8oM）は別の動画（oembed で確かめた。関係のない日本の動画）なので使わない。
+#       まとめサイト自身の要約にある「Kで始まる選手は？と聞かれ」「間髪入れず」「ワシントンと答えて訂正」は、3つの記事に無いので使わない。
+# そのほかの出どころ:
+#   ・スポーティングニュース日本版（12/4、山口弘剛）: 香川は2010〜2012年と2014〜2019年にドルトムントに在籍、クロップ監督のもとでブンデスリーガ連覇。ハーランドの加入は香川が去ったあとの2020年1月で、一緒にプレーしたことはない。
+#   ・Wikipedia 英語版 Shinji Kagawa（通算成績の表）: ドルトムント 2010–11 リーグ戦18試合8得点。2019年にベシクタシュへ期限付き移籍、2019〜2020年はサラゴサ。
+#   ・ハーランドは2000年7月21日生まれ → ドルトムントがリーグを連覇した2011年5月は10歳、2012年5月は11歳（私の計算）。
+#   ・ESPN: 12/5 ブレントフォード 1-1 マンチェスター・シティ。次は 12/12 ホームのチェルシー戦。
+# 本人の言葉: あり（クイズの答え「KAGAWA！」の一言だけ）。Y。それ以外にハーランドが香川について語った言葉は無い。作らない。
+# 気をつけた点:
+#   ・ハーランドがなぜ香川を挙げたのかは、本人が語っていない。台本は「2人をつなぐのはドルトムント」という事実までで、理由を言い切らない。
+#   ・前の回 20261203_haaland_178_city（通算178点）と重ならないよう、得点の数字は言わない。
+#   ・香川の今の所属（J1）は扱わない（Jリーグは扱わない決まり）。
+# 写真（目で見た）: 3枚とも Wikimedia Commons（portrait で被写体とライセンスを確かめて取得）。
+#   assets/images/20261207_haaland_kagawa_quiz/01＝ハーランド（2024年、マンチェスター・シティの水色。CC BY-SA 4.0 / Hameltion）、_hd/01＝ハーランド（2020年、ドルトムントの黄色。CC BY-SA 3.0 / Vyacheslav Evdokimov。363x631 と小さく、ショートでは約3倍に伸びる。ドルトムント時代の話の行にだけ使う）、
+#   _kb/01＝香川真司（2011年、ドルトムントの黄色い上着。CC BY-SA 2.0 / Axel Schwenke）。
+#   外した: サッカー批評の主写真（画像の中に撮影者の透かし。切ると別の選手が主役になる）、スポーティングニュース（Getty）、THE ANSWER（ロイター）、
+#   Commons の2023年のハーランド（顔のアップで、縦に切ると目元だけになる）、子どもの顔が大きく写る香川の写真、2018年の日本代表の香川（372x556）。
+#   クイズ動画そのものの画面・X の投稿の画像は使っていない。
+# 反応: 1件（実在の投稿。まとめサイトに埋め込まれた X の投稿の全文）。
+#   https://twitter.com/c_mob0/status/2128533286574289011 「ハーランドから香川出てくるのアツすぎるだろ」（12/4、個人）
+#   外したもの: サッカー批評の公式（媒体）、森田泰史さん（記者）の投稿。まとめサイトの掲示板の書き込みは、動画の中身ではなく香川の昔話が中心なので引かない。
+slot: premier
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [ハーランド, 香川真司, マンチェスター・シティ, ドルトムント, セリーヌ・デプト]
+
+short_style: Y
+short_hook_quote: カガワ！
+short_photos:
+  - assets/images/20261207_haaland_kagawa_quiz/01_v.jpg
+  - assets/images/20261207_haaland_kagawa_quiz_kb/01_v.jpg
+  - assets/images/20261207_haaland_kagawa_quiz_hd/01_v.jpg
+short_question: KとWが入る選手、あなたなら誰の名前を挙げますか。
+short_telops: []
+
+theme:
+  id: haaland_kagawa_quiz
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: ハーランドが香川真司の名前を挙げた。どんなクイズの、どの問いだったのか
+  hook: ""
+  question: ハーランドは、どんなクイズのどの問いで香川真司の名前を挙げたのか
+  takeaway: お題は「KとWが入る選手」。日本人に限らない問いで、ハーランドは香川と答えた。2人はドルトムントで一緒にプレーしていない。香川が連覇した2011年と2012年、ハーランドは10歳と11歳だった
+
+thumbnail:
+  layout: face
+  line1: ハーランドがクイズで
+  line2: 答えは「カガワ！」
+  tags: [ハーランド, 香川真司]
+  photo: assets/images/20261207_haaland_kagawa_quiz/01_w.jpg
+  short_photo: assets/images/20261207_haaland_kagawa_quiz/01_v.jpg
+
+answer: 2人が1文字ずつ出し、両方が入る選手を答えるクイズ。「K」と「W」でハーランドが香川と答えた
+watch: 12月12日、ホームのチェルシー戦
+
+sections:
+  - id: what
+    main: true
+    heading: ハーランドは、どんなクイズで香川真司の名前を挙げたのか
+    tier: 報道
+    telop: ハーランド「カガワ！」 お題は「KとWが入る選手」
+    say:
+      - text: マンチェスター・シティのハーランドが、クイズ動画で日本人の名前を挙げました。
+        image: assets/images/20261207_haaland_kagawa_quiz/01_w.jpg
+      - voice: ハーランド
+        text: カガワ！
+        emph: true
+      - text: 元日本代表の、香川真司のことです。
+        image: assets/images/20261207_haaland_kagawa_quiz_kb/01_w.jpg
+      - text: 動画を出したのは、ベルギー出身の人気クリエイター、セリーヌ・デプト。
+      - text: 12月4日に、インスタグラムで公開しました。
+      - text: ルールは、2人がアルファベットを1文字ずつ出すこと。
+        image: assets/images/20261207_haaland_kagawa_quiz/01_w.jpg
+      - text: 両方が名前に入る選手を、先に答えたほうの勝ちです。
+        image: assets/images/20261207_haaland_kagawa_quiz_hd/01_w.jpg
+      - text: HとLでハーランド、EとOでエトー、PとCでペリシッチ。
+      - text: ここまでは全部デプトが先に答え、ハーランドは3連敗でした。
+        image: assets/images/20261207_haaland_kagawa_quiz/01_w.jpg
+      - text: そして4問目が、KとW。ここでハーランドが答えたのが、香川です。
+        image: assets/images/20261207_haaland_kagawa_quiz_kb/01_w.jpg
+        emph: true
+      - text: 日本人に限ったお題ではありません。世界中の選手が答えになりうる問いでした。
+    official: false
+    sources:
+      - https://www.sportingnews.com/jp/soccer/news/2026-12-04-haaland-shinji-kagawa-quiz/6d43d03b690750f4890ef305
+      - https://www.instagram.com/reel/Dgfej4Zux0F/
+      - https://news.infoseek.co.jp/article/theanswer_760530/
+      - https://soccerhihyo.futabanet.jp/articles/-/112391
+  - id: dortmund
+    heading: ハーランドと香川真司は、どこでつながっているのか
+    tier: 背景
+    telop: 2人をつなぐのはドルトムント。ただし一緒にはプレーしていない
+    say:
+      - text: 2人をつなぐのは、ドイツのドルトムントです。
+        image: assets/images/20261207_haaland_kagawa_quiz_kb/01_w.jpg
+      - text: 香川は2010年に加入し、1年目にリーグ戦18試合で8得点。
+      - text: ブンデスリーガ連覇の主力でした。
+      - text: マンチェスター・ユナイテッドを経て2014年に戻り、2019年まで在籍しています。
+      - text: 一方、ハーランドがドルトムントに来たのは2020年1月。
+        image: assets/images/20261207_haaland_kagawa_quiz_hd/01_w.jpg
+      - text: 2人が一緒にプレーしたことはありません。
+    official: false
+    sources:
+      - https://www.sportingnews.com/jp/soccer/news/2026-12-04-haaland-shinji-kagawa-quiz/6d43d03b690750f4890ef305
+      - https://en.wikipedia.org/wiki/Shinji_Kagawa
+  - id: view
+    viewpoint: true
+    heading: 一緒にプレーしていない香川真司の名前が、なぜ出てくるのか
+    tier: 背景
+    telop: 香川が連覇した2011年と2012年、ハーランドは10歳と11歳
+    say:
+      - text: 見立てです。香川がドルトムントでリーグを連覇したのは、2011年と2012年。
+      - text: 2000年生まれのハーランドは、そのとき10歳と11歳でした。
+      - text: チームメイトとしてではありません。
+      - text: 子どものころに見た選手、クラブの先輩として、知っていておかしくない年回りです。
+    official: false
+    sources:
+      - https://www.sportingnews.com/jp/soccer/news/2026-12-04-haaland-shinji-kagawa-quiz/6d43d03b690750f4890ef305
+      - https://en.wikipedia.org/wiki/Shinji_Kagawa
+  - id: voices
+    heading: ネットの反応
+    tier: 未確認
+    telop: ネットの反応
+    say:
+      - voice: ネット民
+        text: ハーランドから香川出てくるのアツすぎるだろ
+        short_voice: true
+    official: false
+    sources:
+      - https://twitter.com/c_mob0/status/2128533286574289011
