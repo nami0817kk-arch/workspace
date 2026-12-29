@@ -134,7 +134,8 @@
     const M = r.men, g = r.g, Q = r.sch, sp = 'sprint';
     if (r.step === 1) {
       for (const n of rivals(r)) Q[n].v = worth(Q[n], Q[n].ab[r.end], Q[n].ab.sprint) + g() * 6 + 8 + Q[n].legs * .2; for (const x of r.rest) x.v = worth({ x: x.out ? -30 : 0, legs: 50 }, x.c, x.c) + g() * 6 + 8; r.duel = foes(r); r.n = live(r).filter(k => M[k].x > -6).length; if (!c) { r.v = -99; r.hero = ''; r.step = 4; return finish(r); }
-      r.hero = c.who; r.work[c.who].duel = 1; const h = M[c.who], gave = live(r).filter(k => k !== c.who && M[k].x === h.x); r.leg = h.legs; for (const k of gave) { h.legs = clamp(h.legs + M[k].legs * .22 * (r.work[k].part ? 1.35 : 1)); r.work[k].gave = c.who; if (!(r.spell(k) === 'bolt' && ready(r, k))) M[k].legs = Math.min(M[k].legs, 5); } // 渡した人の脚は、もう残っていない
+      r.hero = c.who; r.work[c.who].duel = 1; const h = M[c.who], give = k => M[k].legs * .22 * (r.work[k].part ? 1.35 : 1) * (r.slot[k] === 'lead' ? 1.6 : 1), gave = live(r).filter(k => k !== c.who && M[k].x === h.x).sort((a, b) => give(b) - give(a)).slice(0, 3); r.leg = h.legs; for (const k of gave) { h.legs = clamp(h.legs + give(k)); // 最後の列車は3人まで。発射台は多く渡せる
+        r.work[k].gave = c.who; if (!(r.spell(k) === 'bolt' && ready(r, k))) M[k].legs = Math.min(M[k].legs, 5); } // 渡した人の脚は、もう残っていない
       r.v = mine(r, c.who) - (placed(r) ? 0 : 5); r.step = 2; r.log.push(['最後の5km', r.call(r.hero) + 'で勝負に出た']); return { gave };
     }
     const h = M[r.hero], A = k => r.A(r.hero, k, 'final'), top = r.duel[0];
