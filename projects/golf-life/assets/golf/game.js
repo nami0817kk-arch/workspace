@@ -22,7 +22,7 @@ const over0 = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '±0';
 const dirOf = (x, f) => atan2(x - b.x, f - b.f), dPin = (o = b) => hypot(pin[0] - o.x, pin[1] - o.f);
 const lie = () => shots ? surf(b.x, b.f) : 'tee';
 const can = i => lie() === 'green' ? i === PUTT : i === PUTT ? lie() === 'fair' && dPin() < 34 : !(i === 0 && shots) && !(i < 3 && lie() === 'sand');
-const reach = i => i === PUTT ? clamp(dPin() * 1.8, 4, 40) : CLUBS[i].d * farK(A(), i, lie(), b.sink);
+const reach = i => i === PUTT ? clamp((dPin() + max(0, climb(b, pin))) * 1.8, 4, 40) : CLUBS[i].d * farK(A(), i, lie(), b.sink);
 const placeFlag = () => { flag.position.set(pin[0], height(...pin), -pin[1]); cupAt.value.set(pin[0], -pin[1]); paintFlag(max(0, HOLES.indexOf(HOLE)) % 3 + (cfg.start ? 16 : 1)); };
 const swap = t => { Object.assign(P[turn], { b, shots }); turn = t; ({ b, shots } = P[t]); };
 
@@ -127,7 +127,8 @@ function lieUI() {
 const big = () => .8 + .025 * (players[turn].lv?.[0] ?? 8); // 飛距離が伸びるほど、大きく振る
 // 足元の傾き。いちばん効くものを1つ、ひと言で
 function leanText() {
-  if (lie() === 'tee' || club === PUTT) return ''; const [nx, nf] = slope(b.x, b.f), toe = (nx * cos(base) - nf * sin(base)) * LEAN, rise = (nx * sin(base) + nf * cos(base)) * LEAN;
+  if (club === PUTT) { const k = climb(b, pin), n = round(abs(k)); return n ? k > 0 ? `のぼり：${n}ヤード分、強く` : `くだり：${n}ヤード分、弱く` : ''; }
+  if (lie() === 'tee') return ''; const [nx, nf] = slope(b.x, b.f), toe = (nx * cos(base) - nf * sin(base)) * LEAN, rise = (nx * sin(base) + nf * cos(base)) * LEAN;
   if (max(abs(toe), abs(rise)) < .045) return ''; return abs(toe) >= abs(rise) ? toe > 0 ? 'つま先上がり：左へ曲がる' : 'つま先下がり：右へ曲がる' : rise > 0 ? 'のぼり坂：高く上がる' : 'くだり坂：低く出る';
 }
 // 相手の振り上げ。上げきって、間をおいて、振り下ろす

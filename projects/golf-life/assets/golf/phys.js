@@ -185,7 +185,7 @@ const stretch = (h, k) => {
 for (const [i, k] of Object.entries(LONG)) HOLES[i] = stretch(HOLES[i], k);
 // 女子の大会は、前のティーから。同じホールを、手前だけ縮める（k は長さの割合）
 const FULL = [...HOLES], setTees = (k = 1) => FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k));
-let HOLE, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
+let HOLE, WAVE, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
 
 const wob = (o, a) => 1 + .08 * sin(3 * a + o.x) + .05 * sin(5 * a + o.f);
 const rad = (o, x, f) => { const u = (x - o.x) / o.rx, v = (f - o.f) / o.rf; return hypot(u, v) / wob(o, atan2(v, u)); }; // 1がふち
@@ -201,6 +201,21 @@ const roadD = (x, f) => { let m = 1e9; for (const p of road) m = min(m, (p[0] - 
 let roadXs, treeAt; // 道の真ん中（1ヤードごと）と、木の升目（8ヤードごと）
 const roadX = f => { const i = clamp(f - LAND.f0, 0, roadXs.length - 1.01), k = floor(i); return lerp(roadXs[k], roadXs[k + 1], i - k); };
 
+// グリーンの起伏。0 二段、1 尾根、2 谷、3 こぶとくぼみ、4 三段。u は起伏の向き、v はその横（グリーンの真ん中から、ヤード）
+// 転がりの抵抗から、傾きが0.22を超えると球が止まれない（雪と夕方は0.18）。段の坂は、もとの傾きと合わせて0.17まで
+const KINDS = 5, hump = (u, s) => Math.exp(-u * u / s / s), step = (u, w) => smooth(-w / 2, w / 2, u) - .5;
+const swell = ({ kind, a, o }, dx, df) => { const u = dx * sin(a) + df * cos(a) - o, v = dx * cos(a) - df * sin(a); return [() => .85 * step(u, 8.5), () => .85 * hump(u, 5.4), () => -.85 * hump(u, 5.4), () => .8 * hump(hypot(u - 8, v), 5) - .7 * hump(hypot(u + 8, v), 5), () => .62 * (step(u + 5.5, 6.4) + step(u - 5.5, 6.4))][kind](); };
+const GRADE = .45, lay = (h, w, dx, df) => GRADE * (h.tilt[0] * dx + h.tilt[1] * df) + .04 * sin(dx * .33 + 1) * cos(df * .3) + swell(w, dx, df);
+// 向きと位置は、3つの旗のまわりがなだらかで、旗どうしに高さの差が付くものを選ぶ（ホールごとに、いつも同じ）。種類はホールの順に回し、旗のまわりが0.085より急になるなら次の種類にする
+const WAVES = [];
+const waveOf = i => WAVES[i] ??= (() => {
+  const h = HOLES[i]; let best = null, low = 1e9, steep = 1;
+  for (let k = 0; k < KINDS && steep > .085; k++) for (let n = 0; n < 24; n++) for (let o = -4; o <= 4; o++) {
+    const w = { kind: (i + k * 3) % KINDS, a: n / 24 * 2 * PI, o }, at = h.pins.map(p => { const x = p[0] - h.green.x, f = p[1] - h.green.f, y = (dx, df) => lay(h, w, x + dx, f + df); let m = 0; for (const [dx, df] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) m = max(m, hypot(y(dx + .2, df) - y(dx - .2, df), y(dx, df + .2) - y(dx, df - .2)) / .4); return [m, y(0, 0)]; });
+    const ys = at.map(v => v[1]), worst = max(...at.map(v => v[0])), cost = max(.065, worst) * 12 - min(.6, max(...ys) - min(...ys)) * .5; if (cost < low) { low = cost; best = w; steep = worst; }
+  }
+  return best;
+})();
 function height(x, f) {
   let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045);
   h += HOLE.look.rise * smooth(38, 92, abs(x - roadX(f)));
@@ -208,7 +223,7 @@ function height(x, f) {
   h += (HOLE.tee - h) * (1 - smooth(9, 74, hypot(x * 1.1, f)));
   for (const l of LAKES) if (!l.run) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
   const g = rad(GREEN, x, f);
-  if (g < 2) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + HOLE.tilt[0] * dx + HOLE.tilt[1] * df + .13 * sin(dx * .33 + 1) * cos(df * .3), 1 - smooth(1.08, 2, g)); }
+  if (g < 2) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + lay(HOLE, WAVE, dx, df), 1 - smooth(1.08, 2, g)); }
   for (const s of SANDS) { const r = rad(s, x, f); if (r < 1) h -= 1.25 * (1 - r ** 4); }
   const e = min(x - LAND.x0, LAND.x1 - x, f - LAND.f0, LAND.f1 - f); // 海のコースは、ふちが海へ落ちる。ほかは丘で囲む
   if (e <= 34) h = lerp(HOLE.look.edge, h, smooth(0, 34, e + 3 * sin(x * .09) + 3 * sin(f * .08)));
@@ -236,7 +251,7 @@ const plant = () => {
 // ティーから道の始まりまでの線からの近さ。ここには木を植えない
 const nearTee = (x, f) => { const [a, b] = ROAD[0], t = clamp((x * a + f * b) / (a * a + b * b), 0, 1); return hypot(x - a * t, f - b * t); };
 function setHole(i) {
-  HOLE = HOLES[i]; const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
+  HOLE = HOLES[i]; WAVE = waveOf(i); const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
   ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = [...HOLE.lakes, ...HOLE.coves ?? []]; // coves は海の入り江
   SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
   road = smoothRoad();
@@ -307,6 +322,8 @@ function launch(b, a, club, p, k, side, back, wind, lie = 'tee', high = 0, lean 
   const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean, 5 * deg, 62 * deg), S = spinCap(S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), own), vh = v * cos(th);
   return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(th), w: S * v, tilt: clamp(side * .2 - toe * lean * .9, -.6, .6), thin, wind, hd: [sin(a), cos(a)], hops: 0, air: true, t: 0, v0: v, th, top: 0 };
 }
+// のぼりは強く、くだりは弱く。高さの差を、平らな所の何ヤード分かに直す
+const HILL = G * .72, climb = (b, pin) => (height(...pin) - height(b.x, b.f)) * HILL / FRICTION.green;
 const roll = (b, a, dist) => { const v = sqrt(2 * FRICTION.green * dist); return { x: b.x, y: b.y, f: b.f, vx: sin(a) * v, vf: cos(a) * v, vy: 0, putt: true, air: false, w: 0, hops: 0, t: 0 }; };
 
 // 芝とのこすれ。逆回転で球の下の面が前へ滑るぶん、うしろへ引かれ、回転は減る
@@ -341,7 +358,7 @@ function advance(s, dt, pin) {
     if (v < 4.4) return 'cup';
     if (!s.lip) { s.lip = true; const k = (s.x - pin[0]) * s.vf - (s.f - pin[1]) * s.vx > 0 ? .55 : -.55;[s.vx, s.vf] = [s.vx * .45 + k * s.vf, s.vf * .45 - k * s.vx]; return 'lip'; }
   }
-  const fr = FRICTION[g] * (g === 'rough' ? .6 + deep(s.x, s.f) * .9 : 1), hill = s.line ? 0 : G * .72, pull = hypot(nx, nf) * hill;
+  const fr = FRICTION[g] * (g === 'rough' ? .6 + deep(s.x, s.f) * .9 : 1), hill = s.line ? 0 : HILL, pull = hypot(nx, nf) * hill;
   if (v < .16 && pull < fr && !(s.w > 1)) return dPin < CUP + .07 ? 'cup' : 'stop'; // ふちに乗って止まったら、コロンと落ちる
   s.vx -= nx * hill * dt; s.vf -= nf * hill * dt;
   if (s.w > .5) scrub(s, TURF[g]?.[2] * WET * G * dt || 0, 1.6);
@@ -392,9 +409,10 @@ const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'
 function plan(b, tee, pin, wind, A) {
   const lie = tee ? 'tee' : surf(b.x, b.f), d = hypot(pin[0] - b.x, pin[1] - b.f), dir = atan2(pin[0] - b.x, pin[1] - b.f); let best = { score: 1e9 };
   if (lie === 'green') {
-    for (let da = -.45; da <= .46; da += .05) for (const m of [1.08, 1.3]) {
-      const s = roll(b, dir + da, d * m); let e, near = 99; while (!['stop', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
-      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2; if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: d * m };
+    const D = max(d * .35, d + climb(b, pin));
+    for (let da = -.6; da <= .61; da += .05) for (const m of [1.08, 1.3]) {
+      const s = roll(b, dir + da, D * m); let e, near = 99; while (!['stop', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
+      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2; if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: D * m };
     }
     return best;
   }
