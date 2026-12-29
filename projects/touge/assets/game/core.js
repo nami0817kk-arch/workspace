@@ -407,7 +407,7 @@
   function start(s, id, line, rng, pre = survey(s, id, rng), gear = 'light') {
     const C = course(s, id), r = { id, line, gear, C, tune: s.f.tune || 0, env: pre.env, beats: pre.beats, power: pre.power, link: link(s, line), slot: {}, legs: {}, work: {}, segs: [], log: [], woke: [], us: US };
     for (const k in SLOT) if (line[k]) { r.slot[line[k]] = k; r.legs[line[k]] = clamp(Math.round(108 - by(s, line[k]).fatigue * .5), 40, 100); r.work[line[k]] = { id: line[k], acts: [], spent: 0, ahead: 0, part: perks(by(s, line[k])).some(p => p.part) }; }
-    const F = C.house ? trio(s) : field(C, r.power), who = k => by(s, k); Object.assign(r, F, { g: rng, i: 0, step: 0, left: Q.MAX, rate: C.rate || SIX / r.beats.length, used: {}, end: C.end, men: Object.fromEntries(Object.keys(r.slot).map(k => [k, { legs: r.legs[k], x: 0, ace: r.slot[k] === 'ace' }])), call: k => T.PEOPLE[k].call, S: n => n === C.foe.school ? n + 'の' + C.foe.call : n, title: k => K.SPELL[k].n, spell: k => who(k).style,
+    const F = C.house ? trio(s) : field(C, r.power), who = k => by(s, k); Object.assign(r, F, { g: rng, i: 0, step: 0, pos: 1, left: Q.MAX, rate: C.rate || SIX / r.beats.length, used: {}, end: C.end, men: Object.fromEntries(Object.keys(r.slot).map(k => [k, { legs: r.legs[k], x: 0, ace: r.slot[k] === 'ace' }])), call: k => T.PEOPLE[k].call, S: n => n === C.foe.school ? n + 'の' + C.foe.call : n, title: k => K.SPELL[k].n, spell: k => who(k).style,
       A: (k, a, how) => force(s, r, k, a, how) - F.mid, fx: (k, a, how) => who(k).tr.filter(t => { const p = K.TRAIT[t]; return (p.add || p.cut) && works(s, r, k, p, a, how); }), /* その場面で力か脚に効く特性。画面の印に使う */ cost: (k, a, how) => perks(who(k)).reduce((x, p) => x * (p.cut && works(s, r, k, p, a, how) ? p.cut : 1), 1) * (role(r.slot[k], a, how) ? .85 : 1) * wear(r, a), mark: (k, a) => 'GFEDCBAS'[clamp(Math.floor(ab(who(k), a) / 10) - 2, 0, 7)] });
     Q.enter(r); return r;
   }
@@ -436,7 +436,7 @@
   /* 指示を出して1区間走る。o は options の1つか、必殺 { spell, who }。聞かなければ、出るはずの人が残り、残るはずの人が飛び出す */
   function order(s, r, o, rng) {
     const m = o.who && by(s, o.who), S = o.spell && K.SPELL[o.spell]; let q = S ? { ...o, k: S.cmd } : o, heard = true;
-    if (m && !S && !r.lock) { heard = rng() < hears(s, r, o.who); if (heard) lift(m, 'trust', .8); else { r.work[o.who].bold = 1; q = ['send', 'home'].includes(o.k) || o.at === 'front' ? { k: 'wait', who: '', deaf: o.who } : { k: 'send', who: o.who, deaf: o.who }; } }
+    if (m && !S && !r.lock) { heard = rng() < hears(s, r, o.who); if (heard) lift(m, 'trust', .8); else { r.work[o.who].bold = 1; q = ['send', 'home'].includes(o.k) || o.at === 'front' ? { k: 'wait', who: '', deaf: o.who, pos: o.pos } : { k: 'send', who: o.who, deaf: o.who, pos: o.pos }; } }
     const ev = Q.run(r, q); for (const e of ev) if (e.t === 'fell' && e.last) { lift(by(s, e.who), 'trust', 2); lift(by(s, e.who), 'mood', 4); } return { ev, heard };
   }
   /* 区間の頭の出来事と、目覚め。1つの大会に1人まで。最初の大きな大会では、最後の区間で必ず1人（三枝が走っていれば三枝）。目覚めた1回は、使える回数に入れない */
