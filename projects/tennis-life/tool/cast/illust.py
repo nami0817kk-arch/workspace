@@ -10,7 +10,7 @@ PLACES=dict(town=(5,0),club=(5,1),school=(5,2),academy=(5,3),kitchen=(6,0),locke
   room=(15,0),flat=(15,1),sea=(15,2),hill=(15,3),south=(16,0),winter=(16,1),studio=(16,2),shelf=(16,3),old=(17,0),hers=(17,1),garage=(17,2),hall=(17,3))
 PEOPLE=dict(gust=(3,0),mother=(3,1),noa_kid=(3,2),aki_kid=(3,3),trainer=(4,0),aki=(4,1),claire=(4,2),frida=(4,3),dante=(7,1),kosaka=(10,0),viktor=(10,1),chihiro=(10,2),sasha=(10,3),kid=(8,0),
   foe_power=(12,0),foe_grinder=(12,1),foe_net=(12,2),foe_allRound=(12,3),trainer2=(13,0),elder=(13,1),foe_cap=(13,2),foe_grin=(13,3),
-  me=(14,0),me1=(14,1),me2=(14,2),me3=(14,3),ten=(18,0),ten1=(18,1),ten2=(18,2),ten3=(18,3))    # 普段着（me）とテニスウェア（ten）の主人公。右を向く
+  me=(14,0),me1=(14,1),me2=(14,2),me3=(14,3),ten=(18,0),ten1=(18,1),ten2=(18,2),ten3=(18,3),camera=(20,0),son=(20,1),son1=(20,2),son2=(20,3))    # 普段着（me）とテニスウェア（ten）の主人公。右を向く
 def cell(n,i):
     m=Image.open(f'{SRC}/gem{n}.jpg').convert('RGB');w,h=m.width//2,m.height//2;x,y=i%2*w,i//2*h
     m=m.crop((x+7,y+7,x+w-7,y+h-7))
