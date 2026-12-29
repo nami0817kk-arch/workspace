@@ -24,6 +24,11 @@ void main(List<String> args) {
             l
               ..answer(l.daily.choices.indexWhere((c) => c.power.index == want))
               ..leaveDaily();
+          case Step.care:
+            // 半分の人は鍛えて、疲れがたまったら休む。もう半分は、技を整える
+            l.takeCare(n.isEven ? (l.tired < Life.tiredMax ? Care.push : Care.rest) : Care.tune);
+          case Step.train:
+            l.learn(l.offers[rng.nextInt(l.offers.length)]);
           case Step.scene:
             l.choose(l.scene.choices.indexWhere((c) => c.power.index == k));
           case Step.home when l.year > 0:

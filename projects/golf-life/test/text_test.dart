@@ -60,6 +60,8 @@ void main() {
     }
     expect([dailies[heirDailies.first].$3.title, dailies[heirDailies.last].$3.title], ['サインの列', 'はじめての質問']);
     expect(taskTexts.keys, tasks.keys);
+    expect(wazaTexts.keys, wazas);
+    expect(careTexts, hasLength(Care.values.length));
     expect(foeLevels.keys, route);
     for (final s in [...scenes.values, ...heirScenes.values, for (final d in dailies) d.$3]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);

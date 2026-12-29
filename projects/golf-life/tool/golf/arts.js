@@ -1,0 +1,5 @@
+// 技ごとの得を測る。node tool/golf/arts.js [回数] [腕のばらつき（ミリ秒）]。技が無いときより、3ホールで何打少ないか（低い球と高い球は、測る打ち手が打つ所を変えないので出ない）
+const fs = require('fs'), src = f => fs.readFileSync(require('path').join(__dirname, '../..', f), 'utf8'), m = src('tool/golf/measure.js'), hole = m.slice(m.indexOf('function hole('), m.indexOf('const av = '));
+new Function('N', 'sd', src('assets/golf/phys.js') + `const tally = () => {}; ${hole}
+LEAN = 1.02; const run = arts => { let t = 0; for (let j = 0; j < N; j++) { let z = j * 7919 + 1; Math.random = () => { z = z * 48271 % 2147483647; return z / 2147483647; }; const h0 = j % 20 * 3, A = { ...plain, tight: 1.35, spin: 1.3, wild: 1.6, read: .25 + .3 * (arts.read ?? 0), touch: .2, arts, wind: 6.8 }; let was = 0; for (let k = 0; k < 3; k++) { A.final = k === 2; A.sad = was > 0; t += was = hole(h0 + k, A, sd, { gauge: 0, ults: 0, day: [0, 0, 0] }); } } return t / N; };
+const base = run({}); console.log('技なし', base.toFixed(2)); for (const k of ['easy', 'slope', 'sand', 'dig', 'read', 'lag', 'short', 'back', 'last']) console.log(k, [1, 2].map(n => (run({ [k]: n }) - base).toFixed(2)).join(' '));`)(+process.argv[2] || 1000, +process.argv[3] || 100);

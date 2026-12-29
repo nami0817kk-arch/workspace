@@ -136,6 +136,18 @@ void main() {
             expect(find.text(easeUp(powerTexts[y % 3].$1)), findsOneWidget);
             await tap(tester, find.text(continueLabel));
           }
+          // 体の過ごし方と、みがく技。どちらも1回押すだけ
+          expect(Save.read()!.step, Step.care);
+          for (final c in careTexts) {
+            expect(tester.getRect(find.text(c.$1)).bottom, lessThan(size.height));
+          }
+          await tap(tester, find.text(careTexts[y % 3].$1));
+          final offers = Save.read()!.offers;
+          expect(offers, hasLength(3));
+          for (final w in offers) {
+            expect(tester.getRect(find.text(wazaTexts[w]!.$1)).bottom, lessThan(size.height));
+          }
+          await tap(tester, find.text(wazaTexts[offers.first]!.$1));
         }
         final life = Save.read()!;
         expect((life.year, life.step, life.female), (y, Step.scene, female));
@@ -185,11 +197,14 @@ void main() {
       final old = Save.read()!;
       await tap(tester, find.text(endHeir));
       await tap(tester, find.text(genders[female ? 0 : 1]));
+      final art = old.mastered.first;
+      await tap(tester, find.text(wazaTexts[art]!.$1));
       await tap(tester, find.text(gearTexts[old.heirlooms.first]!.$1));
       await tap(tester, find.text(nameDone));
       final heir = Save.read()!;
       expect((heir.gen, heir.family, heir.year, heir.female, heir.mother), (2, old.family, 0, !female, female));
       expect(heir.elders, [old.story]);
+      expect([heir.waza, heir.carry], [{art: 2}, [art]]);
       expect(heir.use, contains(old.heirlooms.first));
       expect(heir.grown[old.forte.index], Life.gift + (heir.trait!.lean == old.forte ? Life.born : 0));
       // 2代目からの物語も、会話で進む
@@ -334,7 +349,12 @@ void main() {
           expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
           l.leaveDaily();
         }
+        expect(l.step, Step.care);
+        l.takeCare(Care.rest);
+        expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
+        l.learn(l.offers.first);
         expect(l.step, Step.scene);
+        expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
       }
     }
     expect(l.seen.toSet(), hasLength(32)); // 1つの人生で、同じ出来事は出ない
@@ -438,6 +458,59 @@ void main() {
     expect(sd([1, 1]), lessThan(sd([])));
     expect(sd([2]), sd([]));
     expect(sd([1, 2, 2, 2]), greaterThan(sd([])));
+  });
+
+  test('技は、覚えて、極めて、3つまで持っていける。整えた年は、1年で極まる', () {
+    final l = Life(family: 'a', given: 'b', female: false, random: Random(3))..year = 6;
+    l.takeCare(Care.push);
+    final first = l.offers.first;
+    l.learn(first);
+    expect([l.waza, l.carry, l.step], [{first: 1}, [first], Step.scene]);
+    for (var n = 0; l.waza.length < 4; n++) {
+      l.takeCare(Care.tune);
+      expect(l.offers, n == 0 ? contains(first) : hasLength(3)); // 覚えかけは、また出る
+      l.learn(l.offers.firstWhere((w) => w != first));
+    }
+    expect(l.mastered, hasLength(3));
+    expect(l.carry, hasLength(Life.carryMax));
+    expect(l.carry, isNot(contains(l.fresh)));
+    l.toggle(l.fresh!); // いっぱいなら入らない
+    expect(l.carry, hasLength(Life.carryMax));
+    l
+      ..toggle(first)
+      ..toggle(l.fresh!);
+    expect((l.match()['me'] as Map)['arts'], {for (final w in l.carry) w: 2});
+    while (l.step != Step.train || l.offers.isNotEmpty) {
+      l.takeCare(Care.tune);
+      if (l.offers.isEmpty) break; // 全部極めたら、選ばずに次へ
+      l.learn(l.offers.first);
+    }
+    expect([l.step, l.mastered], [Step.scene, wazas]);
+  });
+
+  test('けがは、疲れがいっぱいのまま鍛えたときだけ。鍛えてきた人は、衰えが遅い', () {
+    final l = Life(family: 'a', given: 'b', female: false)..year = 9;
+    final well = l.drive;
+    for (var i = 1; i <= Life.tiredMax; i++) {
+      l.takeCare(Care.push);
+      expect((l.tired, l.hurt, l.drive), (i, false, well));
+    }
+    l.takeCare(Care.push);
+    expect((l.hurt, l.tired, l.pushUp), (true, 1, 0));
+    expect(l.drive, lessThan(well));
+    l.takeCare(Care.rest);
+    expect((l.hurt, l.tired, l.drive), (false, 0, well));
+    expect((l..year = 11).faded, 0);
+    l.year = 13;
+    final slow = (l..trained = 4).drive, fast = (l..trained = 0).drive;
+    expect(slow - fast, greaterThan(6));
+    expect((l.match()['me'] as Map)['near'], closeTo(.6, .01));
+  });
+
+  test('0.45 までの人生は、通った大会の数だけ、技を覚えている', () {
+    final l = Life(family: 'a', given: 'b', female: false)..results.addAll([for (var i = 0; i < 7; i++) [12, 13, 1, 0, route[i], 0]]);
+    final old = Life.fromJson(l.toJson()..removeWhere((k, _) => const ['waza', 'carry', 'offers', 'fresh', 'care', 'tired', 'trained', 'hurt'].contains(k)));
+    expect([old.waza, old.carry, old.tired], [{'slope': 1, 'read': 1}, ['slope', 'read'], 0]);
   });
 
   Life cup(Life l, List<List<int>> card, int place, {Map<String, Object> more = const {}, List<int> day = const [0, 0, 0]}) => l
