@@ -89,11 +89,11 @@ void main() {
     var s = Season(heroes.first, random: Random(5));
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (x) => s = x!));
     await tap(find.byType(NextButton).first);
-    expect(find.byType(Figure), findsOneWidget); // 人も場所も絵。3D には頼まない
+    expect(find.byType(Figure), findsNWidgets(2)); // 主人公と相手が並ぶ。人も場所も絵で、3D には頼まない
     expect(place(), 'b_locker');
     final talk = s.talk!, line = find.bySemanticsLabel('次のせりふへ');
     for (final l in talk.lines) {
-      expect(tester.widget<Figure>(find.byType(Figure)).near, l.shot == 'close');
+      expect(tester.widgetList<Figure>(find.byType(Figure)).last.near, l.shot == 'close');
       if (l != talk.lines.last) await tap(line);
     }
     await tap(find.text('${talk.replies.first.say}'));
