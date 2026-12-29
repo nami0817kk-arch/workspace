@@ -413,14 +413,15 @@ class Roster {
   static const _rivalYears = <double>[64.0, 69.4, 73, 76.5, 80, 83, 85, 87, 88, 88, 88, 87.5, 87, 86, 84, 82, 79, 76, 73];
   static const rivalLast = 35;
 
-  Pro rival(int now) {
+  /// [more] は、あなたに負け続けたぶんの意地。
+  Pro rival(int now, [double more = 0]) {
     if (now < 0) {
       // 15歳からは、18歳の強さへ向けてゆっくり上がる
       return Pro(rivalId, rivalName, rivalStyle, now < -3 * calendar.length ? min(63, 45 + juniorStep * (now / calendar.length + 6)) : 61 + (now / calendar.length + 3), rivalHabits, age: 18 + yearOf(now));
     }
     final year = min(now ~/ calendar.length, rivalLast - 18), t = (now - year * calendar.length) / calendar.length;
     final gift = (seed % 7 - 3) * min(1.0, year / 6);
-    return Pro(rivalId, rivalName, rivalStyle, _rivalYears[year] + (_rivalYears[year + 1] - _rivalYears[year]) * min(1.0, t) + gift, rivalHabits, age: 18 + year);
+    return Pro(rivalId, rivalName, rivalStyle, _rivalYears[year] + (_rivalYears[year + 1] - _rivalYears[year]) * min(1.0, t) + gift + more, rivalHabits, age: 18 + year);
   }
 
   static List<Habit> _twoHabits(Random rng) => ([...Habit.values]..shuffle(rng)).take(2).toList();

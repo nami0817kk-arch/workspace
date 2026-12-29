@@ -98,6 +98,8 @@ void main() {
       hands = [for (var y = 0; y < 20; y++) [for (final l in lives) if (l.hands.length > y) l.hands[y]].fold(0, (a, b) => a + b) / max(1, lives.where((l) => l.hands.length > y).length)];
       // ignore: avoid_print
       print('  自分の試合 ${[for (final h in hands) h.toStringAsFixed(1)].join(' ')} 計 ${lives.map((l) => l.hands.fold(0, (a, b) => a + b)).fold(0, (a, b) => a + b) ~/ n}');
+      final beat = avg((s) => s.rivalWins) / avg((s) => s.rivalWins + s.rivalLosses);
+      expect(beat, inInclusiveRange(.5, .72), reason: 'ノアは、最後まで競り合う相手');
       expect(top[n ~/ 2], inInclusiveRange(2, 15), reason: '考えて選べば、世界の上位には届く');
       expect(lives.where((l) => l.s.bestRank == 1).length / n, inInclusiveRange(.1, .5), reason: '世界1位は、誰でもなれるものではない');
       expect(hands.take(12), everyElement(inInclusiveRange(3.5, 10)), reason: '自分で戦うのは、年に5つほど');

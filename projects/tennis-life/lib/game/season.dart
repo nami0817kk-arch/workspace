@@ -327,6 +327,7 @@ class Season {
     rivalPoints = of('rivalPoints');
     rivalWins = of('rivalWins');
     rivalLosses = of('rivalLosses');
+    noaFire = n['noaFire'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
     flawLeft = of('flawLeft');
@@ -514,6 +515,7 @@ class Season {
           'rivalPoints': rivalPoints,
           'rivalWins': rivalWins,
           'rivalLosses': rivalLosses,
+          'noaFire': noaFire,
           'exposure': exposure,
           'calm': calm,
           'flawLeft': flawLeft,
@@ -945,6 +947,10 @@ class Season {
   /// 相手ごとの（勝ち, 負け）。
   Map<int, (int, int)> met = {};
   int rivalPoints = 97, rivalWins = 0, rivalLosses = 0;
+
+  /// ノアの意地。続けて負けるほど、あなたとの試合でだけ強くなる。勝つと、半分ほど静まる。
+  int noaFire = 0;
+  static const fireMost = 6, firePower = 1.5;
 
   /// 子どもの頃からの、ノアとの通算。[rivalWins] はプロになってからのもの。
   (int, int) get lifeRival => met[Roster.rivalId] ?? (rivalWins, rivalLosses);
@@ -1678,7 +1684,7 @@ class Season {
     final rng = Random(r.seed + r.round * 7919);
     final day = rng.nextInt(5) - 2.0;
     final target = r.target + _lift - (_unmet ? 4 : 0), seen = {for (final p in r.played) p.foeId};
-    final pro = r.rivalNext ? roster.rival(now) : (junior ? null : roster.faceNear(target, r.seed + r.round, seen, year)) ?? roster.near(target, rng, seen, year);
+    final pro = r.rivalNext ? roster.rival(now, junior ? 0 : noaFire * firePower) : (junior ? null : roster.faceNear(target, r.seed + r.round, seen, year)) ?? roster.near(target, rng, seen, year);
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
@@ -1838,6 +1844,11 @@ class Season {
     }
     if (foe.id == Roster.rivalId) {
       won ? rivalWins++ : rivalLosses++;
+      if (!junior) {
+        if (!won && noaFire >= 3) news.add(const Say('握手のとき、ノアがやっと笑った。「長かったよ」', 'At the handshake Noa finally smiled. "That took a while."'));
+        noaFire = won ? min(fireMost, noaFire + 1) : noaFire ~/ 2;
+        if (won && noaFire >= 2 && !farewell && age < Roster.rivalLast) news.add(noaFires[(rivalWins + rivalLosses) % noaFires.length]);
+      }
       rivalJust = won ? 1 : -1;
       warm(Who.noa, 1);
       if (won) _first(First.rival, title, m.foe.name);
@@ -1994,7 +2005,7 @@ class Season {
           2 => const Say('優勝すれば、第1コートへ', 'Win it and Court One is yours'),
           _ => const Say('決勝まで進めば、上のコートへ', 'Reach the final and you move up a court'),
         },
-      if (e == noaAt) _lastMeeting ? const Say('ノアと、最後の対戦になる', 'Your last match against Noa') : const Say('ノアが出る', 'Noa will be there'),
+      if (e == noaAt) _lastMeeting ? const Say('ノアと、最後の対戦になる', 'Your last match against Noa') : noaFire >= 2 ? const Say('ノアが、借りを返しに来る', 'Noa is coming to settle the score') : const Say('ノアが出る', 'Noa will be there'),
       if (marks[e.town] case final m?) m.label(now, way),
       if (e.trait == Trait.heat && load.index >= Load.heavy.index) const Say('重い体に、この暑さはこたえる', 'Hard on heavy legs in this heat'),
       if (wildFor(e)) const Say('主催者の推薦で、本戦から出られる', 'Invited straight into the main draw'),
@@ -2431,7 +2442,7 @@ class Season {
     goal = first;
     results = [...rookie];
     wins = losses = titles = events = earned = spent = 0;
-    rivalWins = rivalLosses = 0;
+    rivalWins = rivalLosses = noaFire = 0;
     money = 6000;
     rankBefore = bestRank = yearBest = startRank;
     since = _sums;

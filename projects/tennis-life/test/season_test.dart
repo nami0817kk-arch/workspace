@@ -435,6 +435,42 @@ void main() {
     expect(lost, greaterThan(5));
   });
 
+  test('ノアは負け続けるほど強くなって戻り、勝つと静まる。保存しても残る', () {
+    final s = Season(heroes[0], random: Random(1))..noaFire = 4;
+    expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).noaFire, 4);
+    expect(s.roster.rival(40, 4 * Season.firePower).level, s.roster.rival(40).level + 6);
+    // 勝ち負けのどちらでも、決まりどおりに動く
+    var met = 0;
+    for (var i = 0; i < 40 && met < 12; i++) {
+      final t = Season(heroes[i % 4], random: Random(i));
+      var fire = 0, w = 0, l = 0;
+      while (!t.finished) {
+        t.cards.clear();
+        if (t.run != null) {
+          t.run!.over ? t.leave() : t.skip();
+          if (t.rivalWins + t.rivalLosses == w + l + 1) {
+            fire = t.rivalWins > w ? min(Season.fireMost, fire + 1) : fire ~/ 2;
+            expect(t.noaFire, fire);
+            met++;
+          }
+          (w, l) = (t.rivalWins, t.rivalLosses);
+          fire = t.noaFire;
+        } else if (t.story != null) {
+          t.answer(true);
+        } else if (t.talk case final k?) {
+          t.reply(k.replies.first);
+        } else if (t.needsCare) {
+          t.decideCare(Care.guard);
+        } else if (t.out > 0) {
+          t.plan(Practice.rest, null);
+        } else {
+          t.plan(Practice.rest, pickEvent(t));
+        }
+      }
+    }
+    expect(met, greaterThan(5));
+  });
+
   test('過ごし方のすすめは、理由があるときだけ出て、続けて鍛えろとは言わない', () {
     final s = Season(heroes[0], random: Random(1))..talk = null;
     s
