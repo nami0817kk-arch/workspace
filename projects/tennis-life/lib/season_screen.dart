@@ -1250,14 +1250,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
               // 能力の中の3つ。この強さで伸びる所だけ明るく
               if (p != Practice.flaw)
                 for (final a in growing)
-                  Text.rich(
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text.rich(
                       TextSpan(children: [
                         for (final f in Facet.inside(a))
                           TextSpan(
-                              text: '${f == Season.favored(a, _effort) ? '▲' : ''}${growing.length > 1 ? '${f.label}'.replaceFirst(RegExp('^(フォア|バック)の'), '') : f.label} ${s.facet(f)}　',
+                              text: '${f == Season.favored(a, _effort) ? '▲' : ''}${'${f.label}'.replaceFirst(RegExp('^(フォア|バック)の'), '')} ${s.facet(f)}　',
                               style: f == Season.favored(a, _effort) ? bold(12, const Color(0xff8fe0ff)) : null),
                       ]),
-                      style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4))),
+                      style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4)))),
               if (p == Practice.flaw)
                 Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
