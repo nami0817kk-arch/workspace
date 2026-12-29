@@ -106,7 +106,7 @@ class _TalkViewState extends State<TalkView> {
     final role = switch (_talk.who) { Who.trainer when s.way == Way.school && s.junior => tr('チームの仲間　', 'Teammate '), Who.trainer when s.junior => tr('同室の仲間　', 'Roommate '), Who.coach when s.way == Way.school && s.junior => '', Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), Who.elder => '${s.elder!.kin!.elder} ', _ => '' };
     return Stack(children: [
       poster(
-        back: [if (_drawn) Backdrop(_scene, still: still) else IgnorePointer(child: _stage.view(still)), if (_drawn) Figure(_body, mood: _mood, near: _near), shade(.2), sink(deepColor, _drawn ? .46 : .36, .74)],
+        back: [if (_drawn) Backdrop(_scene, still: still) else IgnorePointer(child: _stage.view(still)), if (_drawn) ...duo(_body, mood: _mood, near: _near, phone: _talk.place == Place.phone), shade(.2), sink(deepColor, _drawn ? .46 : .36, .74)],
         top: SizedBox(width: double.infinity, child: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
         bottom: _over
             ? [
