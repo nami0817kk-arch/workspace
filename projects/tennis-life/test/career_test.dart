@@ -44,9 +44,16 @@ int mid(List<int> v) => (v..sort())[v.length ~/ 2];
 (Practice, Event?, Effort) gentle(Season s) =>
     (s.fatigue > 30 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.fatigue > 50 ? null : pickEvent(s), Effort.normal);
 
+/// 過ごし方を、練習の画面に出る一言（`Season.paceTip`）のとおりに選ぶ。
+(Practice, Event?, Effort) advised(Season s) {
+  final p = careful(s).$1;
+  return (p, pickEvent(s), s.paceTip(p)?.$1 ?? Effort.normal);
+}
+
 void main() {
   final kinds = <String, (Plan, Care)>{
     '考えて選ぶ': (careful, Care.guard),
+    '画面のすすめどおり': (advised, Care.guard),
     '体を大事に': (gentle, Care.rest),
     '無理ばかり': (ways['試合に出るだけ']!.$1, Care.play),
     '試合に出るだけ': (ways['試合に出るだけ']!.$1, Care.guard),
@@ -57,7 +64,7 @@ void main() {
   };
 
   test('一生の数字', () {
-    final peak = <String, double>{}, end = <String, int>{};
+    final peak = <String, double>{}, end = <String, int>{}, titles = <String, double>{};
     late List<double> hands;
     for (final MapEntry(:key, value: (plan, care)) in kinds.entries) {
       final n = key == '考えて選ぶ' || key == 'ふつうだけ' ? 300 : 120;
@@ -73,6 +80,7 @@ void main() {
       double avg(num Function(Season) f) => lives.map((l) => f(l.s)).fold(0.0, (a, b) => a + b) / n;
       // 真ん中の1人では差が出ないので、全員の最高位を倍率でならす
       peak[key] = exp(avg((s) => log(s.bestRank)));
+      titles[key] = avg((s) => s.titles);
       end[key] = mid([for (final l in lives) l.s.age]);
       final top = [for (final l in lives) l.s.bestRank]..sort();
       // ignore: avoid_print
@@ -97,6 +105,7 @@ void main() {
     for (final other in ['休むだけ', '課題を無視', '無理ばかり', '試合に出るだけ', 'ふつうだけ', '鍛えるだけ']) {
       expect(peak['考えて選ぶ'], lessThan(peak[other]!), reason: '「$other」が一番良い手になっている');
     }
+    expect(titles['画面のすすめどおり']!, greaterThan(titles['ふつうだけ']! * 1.15), reason: 'すすめに従っても、選ばないのと変わらない');
     expect(end['体を大事に']!, greaterThan(end['考えて選ぶ']!));
     expect(end['考えて選ぶ']!, greaterThanOrEqualTo(end['無理ばかり']!));
   }, timeout: const Timeout(Duration(minutes: 8)));

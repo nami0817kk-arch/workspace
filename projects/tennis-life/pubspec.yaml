@@ -1,7 +1,7 @@
 name: tennis_life
 description: "テニス人生：プロ選手育成シミュレーション（Tennis Life Story: Career Sim）"
 publish_to: 'none'
-version: 0.35.3+43
+version: 0.36.0+44
 
 environment:
   sdk: ^3.13.2

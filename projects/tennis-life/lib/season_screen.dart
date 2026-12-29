@@ -1303,6 +1303,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     : tr('体は、いま「${s.load.label}」→ 大会の前「${s.loadAfter(p, _effort).label}」', 'Body: ${s.load.label} now, ${s.loadAfter(p, _effort).label} before the event'),
                 style: const TextStyle(fontSize: 14, height: 1.4)),
           ),
+          if (s.paceTip(p) case (final f, final why)? when !(_effort == Effort.hard && s.drilled))
+            Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('${f.pace}：$why', '${f.pace}: $why'), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.4))),
         ],
         if (p == Practice.rest)
           Text(tr('体が軽くなる', 'Your body recovers'), textAlign: TextAlign.center, style: bold(15, Colors.white))
