@@ -298,3 +298,9 @@ test('毎年また起きる小さな話は、だれがいる年でも全員に�
   for (let y = 1; y < 9; y++) assert.equal(l.filter(e => e.if({ y, t: 10, team: Array(9).fill({ fatigue: 60, hurt: 1 }), results: [{ good: 1 }] })).length, 4, y);
   const s = C.newGame('青木', 'climb', () => .5); s.t = 10; for (const x of s.team) x.fatigue = 60; C.settle(s, T.SMALL.find(e => e.id === 'tired2'), T.SMALL.find(e => e.id === 'tired2').opts[0]); assert(s.team.every(x => x.fatigue === 46));
 });
+
+test('6校の狙いは、どれか1つだけが強すぎたり、いつも後ろだったりしない', () => {
+  const o = {}, fin = C.finish; C.finish = (s, r, g) => { const x = fin(s, r, g); if (s.y > 1 && r.id !== 'nat') x.order.forEach((n, i) => { if (R.SCHOOL[n]) (o[R.SCHOOL[n]] ??= []).push(i + 1); }); return x; };
+  try { for (let i = 1; i <= 25; i++) years(i, 'smart', 3); } finally { C.finish = fin; }
+  for (const k in R.STYLE) { const a = o[k].reduce((x, y) => x + y, 0) / o[k].length; assert(a > 2.8 && a < 6, k + ' ' + a); }
+});
