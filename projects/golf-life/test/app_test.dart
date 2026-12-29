@@ -192,6 +192,9 @@ void main() {
       expect(heir.elders, [old.story]);
       expect(heir.use, contains(old.heirlooms.first));
       expect(heir.grown[old.forte.index], Life.gift + (heir.trait!.lean == old.forte ? Life.born : 0));
+      // 2代目からの物語も、会話で進む
+      expect(isTalk(sceneText(heir)), isTrue);
+      await read(tester);
       await tap(tester, find.text(say(heir.scene.choices[0].say, heir)));
       await tap(tester, find.text(goCup));
       final foe = web.plays.last['foe'] as Map;
