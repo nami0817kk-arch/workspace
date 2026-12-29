@@ -64,7 +64,7 @@ void main() {
       }
 
       // 引退したあとと、次の人生
-      final old = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), woman: true, likes: Surface.clay, spurt: 13), heroes.first, random: Random(5))
+      final old = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), likes: Surface.clay, spurt: 13), heroes.first, random: Random(5))
         ..talk = null
         ..year = 15
         ..slot = calendar.length
@@ -160,7 +160,7 @@ void main() {
       await snap('1e_small');
 
       // 12〜14歳
-      const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), woman: true, likes: Surface.clay, spurt: 13);
+      const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), likes: Surface.clay, spurt: 13);
       Season kid() => Season.child(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
       await shot('k0_cover', kid(), cover: true);
       await shot('k1_home', kid());

@@ -23,6 +23,7 @@ class _TalkViewState extends State<TalkView> {
   late final Talk _talk = widget.season.talk!;
   late final String _body = widget.season.bodyOf(_talk.who);
   late final bool _drawn = painted(_body);
+  late final Map<String, Object> _scene;
   String _mood = 'warm';
   bool _near = false;
   Reply? _reply;
@@ -38,7 +39,8 @@ class _TalkViewState extends State<TalkView> {
   void initState() {
     super.initState();
     final l = _lines.first, s = widget.season;
-    _stage.scene(this, {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': _body, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood, if (_drawn) 'bare': true});
+    _scene = {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': _body, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood, if (_drawn) 'bare': true};
+    if (!_drawn) _stage.scene(this, _scene);
     _act();
   }
 
@@ -104,7 +106,7 @@ class _TalkViewState extends State<TalkView> {
     final role = switch (_talk.who) { Who.trainer when s.way == Way.school && s.junior => tr('チームの仲間　', 'Teammate '), Who.trainer when s.junior => tr('同室の仲間　', 'Roommate '), Who.coach when s.way == Way.school && s.junior => '', Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), Who.elder => '${s.elder!.kin!.elder} ', _ => '' };
     return Stack(children: [
       poster(
-        back: [IgnorePointer(child: _stage.view(still)), if (_drawn) Figure(_body, mood: _mood, near: _near), shade(.2), sink(deepColor, _drawn ? .46 : .36, .74)],
+        back: [if (_drawn) Backdrop(_scene, still: still) else IgnorePointer(child: _stage.view(still)), if (_drawn) Figure(_body, mood: _mood, near: _near), shade(.2), sink(deepColor, _drawn ? .46 : .36, .74)],
         top: SizedBox(width: double.infinity, child: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
         bottom: _over
             ? [

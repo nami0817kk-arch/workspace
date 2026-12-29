@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'cast.dart';
 import 'game/data.dart';
 import 'game/season.dart';
-import 'house_view.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
@@ -208,7 +207,7 @@ class LetterView extends StatelessWidget {
     return poster(
       key: ValueKey('letter$id'),
       back: [
-        Backdrop(houseScene(season, const Life('', 'read', 'night', [])), still: art('home', alignment: const Alignment(0, -.7))),
+        Backdrop({'kind': 'home', 'surface': season.groundSurface.name, 'venue': homeOf(season.ground, season.month, eve: true), 'bare': true}, still: art('home', alignment: const Alignment(0, -.7))),
         shade(.2),
         sink(const Color(0xf2071a2c), .5, .86),
       ],

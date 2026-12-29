@@ -17,7 +17,7 @@ final artNames = [
   'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'eyes', 'shoe', 'line',
   // 女子の世界
   'w_reach', 'w_serve', 'w_win', 'w_practice', 'w_trainer', 'w_phone', 'w_rival', 'w_home', 'w_impact', 'w_smash', 'w_volley', 'w_back', 'w_run', 'w_fist', 'w_slump', 'w_noa', 'w_eyes',
-  ...castArt, ...kitArt, ...heroArt,
+  ...castArt, ...kitArt, ...heroArt, ...placeArt,
   // 予定の画面の、土地の絵（3D の会場を写したもの）
   'cal_home', 'cal_altitude', 'cal_heat', 'cal_wind', 'cal_indoor', for (final l in ['field', 'tour', 'city']) for (final s in Surface.values) 'cal_${l}_${s.name}',
   // オフの札（3D の場面を小さく写したもの）
@@ -31,8 +31,8 @@ String courtArt(Surface s, Trait? t) => t == Trait.indoor ? 'indoor' : s.name;
 /// 大きな会場に立つ絵。
 String get stageArt => herTour ? 'indoor' : 'cover';
 
-/// 主人公が子どもか。女子かどうかは [herTour]。
-bool kidLook = false;
+/// 主人公が子どもか。女子かどうかは [herTour]。[peerAge] は、相手も若い17歳まで。
+bool kidLook = false, peerAge = false;
 
 /// 主人公の年ごろ。24歳から2、33歳から3。`dressAs` が決める。
 int heroAge = 1;
@@ -40,9 +40,14 @@ int heroAge = 1;
 /// 主人公や相手が写っている絵のうち、女子の絵があるもの。
 const _hers = {'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'rival', 'eyes', 'reach', 'serve', 'win', 'practice', 'phone', 'trainer', 'off_rest', 'off_trip', 'off_back', 'off_clay', 'off_grass', 'off_camp', 'off_hobby'};
 
-/// いまの主人公に合う絵。子どもの絵は無いので、人の写っていない絵にする。
+/// 打つ・走る・喜ぶ場面で、子どもの頃は壁打ちの絵にするもの。
+const _kids = {'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'noa', 'practice', 'serve'};
+
+/// いまの主人公に合う絵。子どもの絵が無いものは、人の写っていない絵にする。
 String lookArt(String name) => !_hers.contains(name)
     ? name
+    : kidLook && !herTour && _kids.contains(name)
+    ? 'kid_wall'
     : kidLook
         ? const {'run', 'noa', 'trainer', 'eyes', 'practice'}.contains(name) ? 'shoe' : 'line'
         : herTour
@@ -60,8 +65,8 @@ Map<String, Object> kitLook = const {};
 
 /// 服の色が変わる絵。重ね絵は tool/cast/kit.py が作る。
 const _dyed = ['home', 'slump', 'fist', 'impact', 'smash', 'volley', 'back', 'run'];
-final dyed = {for (final n in _dyed) ...[n, 'w_$n'], ...heroCuts};
-List<String> _partsOf(String file) => ['shirt', 'shorts', 'trim', if (!file.contains(RegExp('run|cup'))) 'frame']; // 走る絵と、優勝杯を持つ絵にラケットは無い
+final dyed = {for (final n in _dyed) ...[n, 'w_$n'], ...heroCuts, 'p_kid'};
+List<String> _partsOf(String file) => ['shirt', 'shorts', if (file != 'p_kid') 'trim', if (!file.contains(RegExp('run|cup'))) 'frame']; // 走る絵と、優勝杯を持つ絵にラケットは無い
 List<String> kitNames(String file) => [for (final p in _partsOf(file)) 'kit_${file}_$p'];
 final kitArt = [for (final n in _dyed) ...[...kitNames(n), ...kitNames('w_$n')]];
 

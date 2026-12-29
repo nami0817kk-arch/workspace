@@ -73,6 +73,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 874);
     addTearDown(tester.view.reset);
+    String place() => [for (final i in tester.widgetList<Image>(find.byType(Image))) (i.image as AssetImage).assetName.split('/').last].firstWhere((n) => n.startsWith('b_')).replaceAll('.webp', '');
     String shown() => calls.lastWhere((c) => !c.startsWith('stage.sound'));
     Future<void> tap(Finder f) async {
       await tester.ensureVisible(f);
@@ -86,8 +87,8 @@ void main() {
     var s = Season(heroes.first, random: Random(5));
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (x) => s = x!));
     await tap(find.byType(NextButton).first);
-    expect(calls.where((c) => c.contains('"kind":"talk"')).single, allOf(contains('"who":"noa"'), contains('"bare":true')));
-    expect(find.byType(Figure), findsOneWidget); // 近くで映る人は絵。3D は後ろの景色だけ
+    expect(find.byType(Figure), findsOneWidget); // 人も場所も絵。3D には頼まない
+    expect(place(), 'b_locker');
     final talk = s.talk!, line = find.bySemanticsLabel('次のせりふへ');
     for (final l in talk.lines) {
       expect(tester.widget<Figure>(find.byType(Figure)).near, l.shot == 'close');
@@ -98,18 +99,18 @@ void main() {
       await tap(line);
     }
     await tap(find.text('話を終える'));
-    expect(shown(), allOf(contains('"kind":"home"'), contains('"land":"home","size":3,"season":"opening","eve":true')));
+    expect(place(), 'b_town');
     await tap(find.text('練習'));
-    expect(shown(), 'stage.stop()'); // 練習は絵だけで見せる
     await tap(find.widgetWithText(InkWell, Practice.serve.label.ja));
     await tap(find.byType(NextButton));
-    expect(shown(), contains('"kind":"home"'));
+    expect(place(), 'b_town');
     await tap(find.text('大会へ'));
     // めくると、その大会の会場に替わる
-    expect(shown(), allOf(contains('"kind":"venue"'), contains('"land":"heat","size":0,"title":"コーラルベイ杯"')));
+    expect(place(), 'b_academy');
     await tap(find.byTooltip('次の大会'));
-    expect(shown(), allOf(contains('"land":"altitude"'), contains('アルタ高原杯')));
+    expect(place(), 'b_field_clay');
     await tap(find.byTooltip('前の大会'));
+    expect(calls.where((c) => c.startsWith('stage.scene')), isEmpty); // ここまで、試合の外で 3D は一度も映らない
     await tap(find.byType(NextButton));
     expect(shown(), allOf(contains('"kind":"lesson"'), contains('"drill":"serve"')));
     await tap(find.text('練習を終える'));
@@ -118,7 +119,8 @@ void main() {
     }
     // 大会の週まで進む場面を飛ばす
     await tap(find.byType(PassView));
-    expect(shown(), allOf(contains('"kind":"versus"'), contains('"land":"heat"')));
+    expect(place(), 'b_academy');
+    expect(find.byType(Figure), findsOneWidget);
     await tap(find.text('試合をする'));
     expect(calls.where((c) => c.startsWith('stage.open')).single, contains('"style":"${s.opponent.player.style.name}"'));
     expect(shown(), isNot('stage.stop()'));
@@ -132,7 +134,7 @@ void main() {
       await tap(find.text('年表に刻む'));
     }
     // 勝てば次の相手、負ければ結果の絵
-    expect(shown(), s.run!.over ? 'stage.stop()' : contains('"kind":"versus"'));
+    expect(shown(), 'stage.stop()');
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -164,7 +166,7 @@ void main() {
     });
     Future<String> pose(double age, String pose, String mood, {bool calm = false}) async {
       dressAs(Season(heroes.first).me, age);
-      await tester.pumpWidget(MaterialApp(home: Stack(children: heroAt({'kind': 'home', 'pose': pose, 'mood': mood, 'calm': calm}, const SizedBox()))));
+      await tester.pumpWidget(MaterialApp(home: Stack(children: heroAt({'kind': 'home', 'surface': 'hard', 'venue': homeOf(0, 4), 'pose': pose, 'mood': mood, 'calm': calm}, const SizedBox()))));
       final name = (tester.widget<Image>(find.descendant(of: find.byType(Figure), matching: find.byType(Image)).first).image as AssetImage).assetName;
       return name.split('/').last.replaceAll(RegExp('cut_|w_|.webp'), '');
     }
@@ -186,12 +188,15 @@ void main() {
     }
   });
 
-  testWidgets('絵の無い人との話は、せりふごとの身ぶりを 3D に送る', (tester) async {
+  testWidgets('女子の主人公（前の保存）は、絵の無い人との話を 3D で続けられる', (tester) async {
     tester.view
       ..physicalSize = const Size(402, 874)
       ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final s = Season(heroes.first, random: Random(5))..talk = talks.firstWhere((t) => t.who == Who.mother);
+    addTearDown(() {
+      tester.view.reset();
+      herTour = false;
+    });
+    final s = Season.child(const Me(woman: true), heroes.first, random: Random(5))..talk = talks.firstWhere((t) => t.who == Who.mother);
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (_) {}));
     await tester.tap(find.byType(NextButton).first);
     await tester.pump(const Duration(seconds: 1));
@@ -199,5 +204,28 @@ void main() {
     final said = calls.lastWhere((c) => !c.startsWith('stage.sound'));
     expect(said, allOf(startsWith('stage.talk('), contains('"pose":"${s.talk!.lines.first.pose}"')));
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('場所と人の絵が全部あり、会話に出る人はみな絵がある', (tester) async {
+    for (final n in placeArt) {
+      expect(File(artPath(n)).existsSync(), isTrue, reason: n);
+    }
+    final s = Season(heroes.first);
+    for (kidLook in [false, true]) {
+      for (final w in Who.values) {
+        if (w == Who.coach && s.coach == Coach.alone) continue;
+        expect(painted(s.bodyOf(w)), isTrue, reason: '$w');
+      }
+    }
+    for (final c in Coach.values.where((c) => c != Coach.alone)) {
+      expect(painted(c.name), isTrue, reason: '$c');
+    }
+    for (final who in ['kosaka', 'viktor', 'chihiro', 'sasha', 'gust', 'trainer2']) {
+      expect(painted(who), isTrue, reason: who);
+    }
+    for (final l in [for (final surface in Surface.values) for (var size = 0; size < 9; size++) {'kind': 'home', 'surface': surface.name, 'venue': {'land': 'field', 'size': size}, 'bare': true}]) {
+      expect(pictureOf(l), isNotNull);
+    }
+    kidLook = false;
   });
 }

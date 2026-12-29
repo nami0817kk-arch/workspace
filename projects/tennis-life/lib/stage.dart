@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
+import 'cast.dart';
+
 const _soundKey = 'sound';
 
 /// 試合の見せ場と、本拠地・練習・対戦前の背景（assets/match.html）。3D を読むのに時間がかかるので、1つを使い回す。
@@ -182,7 +184,7 @@ class Stage {
       );
 }
 
-/// 画面の後ろで動く3D。[scene] が変わると映し替える。動かない端末では [still] の絵のまま。
+/// 画面の後ろの場面。絵がある場面は絵（`pictureOf`）、まだ無い場面は 3D で映す。[scene] が変わると映し替える。3D の動かない端末では [still] の絵のまま。
 class Backdrop extends StatefulWidget {
   const Backdrop(this.scene, {super.key, required this.still});
   final Map<String, Object> scene;
@@ -194,18 +196,25 @@ class Backdrop extends StatefulWidget {
 
 class _BackdropState extends State<Backdrop> {
   final _stage = Stage.instance;
+  Widget? _picture;
+
+  /// 絵が無い場面だけ、3D に頼む。
+  void _show() {
+    _picture = pictureOf(widget.scene);
+    _picture == null ? _stage.scene(this, widget.scene) : _stage.stop(this);
+  }
 
   @override
   void initState() {
     super.initState();
-    _stage.scene(this, widget.scene);
+    _show();
   }
 
   @override
   void didUpdateWidget(Backdrop old) {
     super.didUpdateWidget(old);
     // 入れ子の中身まで比べる
-    if (jsonEncode(old.scene) != jsonEncode(widget.scene)) _stage.scene(this, widget.scene);
+    if (jsonEncode(old.scene) != jsonEncode(widget.scene)) _show();
   }
 
   @override
@@ -215,5 +224,5 @@ class _BackdropState extends State<Backdrop> {
   }
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(child: _stage.view(widget.still));
+  Widget build(BuildContext context) => IgnorePointer(child: _picture ?? _stage.view(widget.still));
 }
