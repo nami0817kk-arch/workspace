@@ -318,3 +318,8 @@ test('就任の日の部内の競走：成績に残らず、だれかを前で�
   const go = how => { let w = 0, sum = 0; for (let i = 1; i <= 300; i++) { const g = gen(i), s = C.newGame('青木', 'climb', g), r = C.house(s, g); ride(s, r, how, g); assert(r.out.rank >= 1 && r.out.rank <= 4 && r.segs.length === 2 && Object.values(r.men).every(m => m.legs >= 0)); assert(!s.results.length && !s.clips.length && !s.f.woke); w += r.out.rank === 1; sum += r.out.rank; } return [w / 300, sum / 300]; };
   const l = Object.fromEntries(['wise', 'rough', 'wait', 'pull', 'send'].map(k => [k, go(k)])); assert(l.pull[0] > .6 && l.pull[0] < .95 && l.send[0] > l.wait[0] + .2 && l.wait[0] < .35 && l.rough[0] < .35, JSON.stringify(l));
 });
+
+test('大会の画面に出す特性の印は、その場面で効くものだけ', () => {
+  const [s, r] = race(1), id = Object.values(r.line).find(Boolean), m = C.by(s, id); m.tr = ['climb', 'dash', 'voice'];
+  assert.deepEqual(r.fx(id, 'climb', 'wait'), ['climb']); assert.deepEqual(r.fx(id, 'flat', 'send'), ['dash']); assert.deepEqual(r.fx(id, 'flat', 'wait'), []);
+});
