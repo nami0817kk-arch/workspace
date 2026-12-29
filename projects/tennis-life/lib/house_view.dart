@@ -55,7 +55,7 @@ class HouseView extends StatefulWidget {
   State<HouseView> createState() => _HouseViewState();
 }
 
-enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip, closet }
+enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip, closet, phone }
 
 class _HouseViewState extends State<HouseView> {
   /// 来たときに決める。家具を替えても、この間は同じ一瞬のまま。
@@ -72,6 +72,9 @@ class _HouseViewState extends State<HouseView> {
   Skill? _book;
   Museum _hall = Museum.hut;
 
+  /// 電話の相手。
+  Entry? _call;
+
   Season get _s => widget.season;
 
   void _to(_Mode m) => setState(() {
@@ -83,6 +86,7 @@ class _HouseViewState extends State<HouseView> {
         _keep = _s.keeps.lastOrNull;
         _book = _s.nextOf(_ability);
         _hall = _s.museum == null ? Museum.hut : Museum.museum;
+        _call = _callers.firstOrNull;
       });
 
   void _pick(Spot p) => setState(() {
@@ -105,12 +109,14 @@ class _HouseViewState extends State<HouseView> {
       _Mode.elder => _placeScene(s, s.elder!.museum!.name, titles: s.elder!.cups.length, look: true, time: 'dusk', alone: true),
       _Mode.closet => ritualScene(s.ritual ?? Ritual.bounce, s.groundSurface, s.ground, s.month, look: '${s.shirt.name}${s.frame.name}'),
       _Mode.trip => {'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': 'fore', 'noa': false},
+      _Mode.phone => {...houseScene(s, const Life('', 'sit', 'night', [])), 'call': ?_call?.who},
       _ => houseScene(s, _life, house: _look, set: [...s.set]..[_spot.index] = goods ? _try : s.set[_spot.index], look: switch (_mode) { _Mode.goods => _spot.name, _Mode.keeps || _Mode.learn => 'keep', _ => '' }),
     };
     return poster(
       back: [
         _mode == _Mode.trip ? Push(art('impact', alignment: const Alignment(0, -.6))) : Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
+        if (_mode == _Mode.keeps && !_giving) IgnorePointer(child: _shelf()),
         IgnorePointer(child: _mode == _Mode.keeps && _giving || _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf2071a2c), .3, .62) : sink(const Color(0xf2071a2c), .56, .84)),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -121,10 +127,10 @@ class _HouseViewState extends State<HouseView> {
       top: Row(children: [
         RoundBack(_mode == _Mode.live ? widget.onBack : () => _to(_Mode.live)),
         const SizedBox(width: 10),
-        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.closet => tr('クローゼット', 'Closet'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
+        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.closet => tr('クローゼット', 'Closet'), _Mode.phone => tr('電話', 'Phone'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
         Text(widget.usd(s.money), style: digits(24, Colors.white)),
       ]),
-      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip(), _Mode.closet => _closet() },
+      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip(), _Mode.closet => _closet(), _Mode.phone => _phone() },
     );
   }
 
@@ -160,6 +166,7 @@ class _HouseViewState extends State<HouseView> {
       ),
       const SizedBox(height: 8),
       _row([
+        if (_callers.isNotEmpty) _door(Icons.phone_outlined, tr('電話', 'Phone'), _Mode.phone),
         _door(Icons.chair_outlined, tr('家具', 'Furniture'), _Mode.goods),
         _door(Icons.checkroom, tr('服', 'Closet'), _Mode.closet),
         _door(Icons.home_outlined, tr('家', 'Homes'), _Mode.houses),
@@ -171,6 +178,49 @@ class _HouseViewState extends State<HouseView> {
         if (_s.elder?.museum != null) _door(Icons.history, tr('先代の館', 'Legacy'), _Mode.elder),
       ]),
     ];
+  }
+
+  /// 電話をかけられる人。手帳にいて、いま言うことのある人。一緒に暮らす人は、家にいる。
+  List<Entry> get _callers => [
+        for (final e in entries)
+          if (e.id != 'haru' && e.face == null && e.met(_s) && e.word(_s) != null && painted(e.who) && !(_s.together && e.id == _s.love!.name)) e,
+      ];
+
+  /// かけても、かけなくても、何も変わらない。
+  List<Widget> _phone() {
+    final e = _call;
+    return [
+      _row([for (final c in _callers) _chip(tr(c.name(_s).ja.split('・').first, c.name(_s).en.split(' ').first), '${c.role}', c == e, () => setState(() => _call = c), width: 128)]),
+      const SizedBox(height: 8),
+      if (e != null) ConstrainedBox(constraints: const BoxConstraints(minHeight: 66), child: Text(e.id == 'noa' ? rivalVoice('${e.word(_s)}') : '${e.word(_s)}', style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow))),
+    ];
+  }
+
+  /// 棚に並ぶ物。「初めて」の球、優勝のカップ、もらった物。
+  Widget _shelf() {
+    Widget item(IconData icon, Color color, String label) => SizedBox(
+          width: 104,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 44, color: color, shadows: const [Shadow(color: Color(0x99000000), blurRadius: 6, offset: Offset(0, 3))]),
+            Container(
+              margin: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              color: Colors.white,
+              child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: bold(11).copyWith(height: 1.2)),
+            ),
+          ]),
+        );
+    final s = _s, cups = s.trophies.length > 6 ? s.trophies.sublist(s.trophies.length - 6) : s.trophies;
+    return SafeArea(
+      child: Align(
+        alignment: const Alignment(0, -.5),
+        child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 14, children: [
+          for (final f in s.firsts) item(Icons.sports_baseball, const Color(0xffd6e446), '${f.title}'),
+          for (final c in cups) item(Icons.emoji_events, const Color(0xffe8b83c), '$c'),
+          for (final k in s.keeps.toList().reversed.take(3)) item(Icons.card_giftcard, Colors.white, '${k.label}'),
+        ]),
+      ),
+    );
   }
 
   /// 家の中の行き先。
