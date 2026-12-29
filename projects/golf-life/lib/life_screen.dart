@@ -11,6 +11,7 @@ import 'save.dart';
 import 'shelf_screen.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'waza.dart';
 
 /// 1年ずつ進む画面。場面 → 大会の前 → 結果 → クラブ → 力。
 class LifeScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
             // 間の場面は大会より前の話なので、歳と月を出さない
-            [if (life.step != Step.season && life.step != Step.between && life.step != Step.daily) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
+            [if (life.step != Step.season && life.step != Step.between && life.step.index > Step.train.index) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
             walked: life.walked,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
@@ -86,6 +87,8 @@ class _LifeScreenState extends State<LifeScreen> {
                   Step.season => _season(),
                   Step.between => _between(),
                   Step.daily => _daily(),
+                  Step.care => _care(),
+                  Step.train => _train(),
                   Step.scene => _scene(),
                   Step.home => _home(),
                   Step.plan => _plan(),
@@ -233,6 +236,75 @@ class _LifeScreenState extends State<LifeScreen> {
         ]),
       );
 
+  /// 体の過ごし方。疲れと、けがのおそれは、押す前に見せる。
+  Widget _care() {
+    final yards = life.drive, young = (yards / (1 - life.faded)).round(), full = life.tired >= Life.tiredMax;
+    return _page('garden', height: _short ? .1 : .32, [
+      Text(careTitle, style: title(28)),
+      const Rule(),
+      Row(children: [
+        Text('$tiredHeading　', style: bold(16)),
+        for (var i = 0; i < Life.tiredMax; i++) Padding(padding: const EdgeInsets.only(right: 4), child: Icon(i < life.tired ? Icons.circle : Icons.circle_outlined, size: 18, color: i < life.tired ? clay : sub)),
+      ]),
+      if (full) Text(tiredFull, style: bold(15, clay)),
+      const SizedBox(height: 8),
+      Text(careAge(life.age)),
+      if (life.faded > 0) Text(careFaded(young - yards), style: bold(15, clay)),
+      if (life.sage > 0) Text(careSage((Life.sageRead * life.sage * 100).round(), (Life.sageNear * life.sage * 100).round()), style: bold(15, turf)),
+    ], [
+      for (final (i, (name, note, cost)) in careTexts.indexed)
+        Panel(
+          onTap: () => _do(() => life.takeCare(Care.values[i])),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, style: bold(17, navy)),
+                Text(note, style: small),
+                if (i == 0 && life.age > 18) const Text(careLater, style: small),
+                Text(i == 0 && full ? pushHurts : cost, style: bold(13, i == 0 ? clay : turf)),
+              ]),
+            ),
+            const Icon(Icons.chevron_right, color: turf),
+          ]),
+        ),
+    ]);
+  }
+
+  /// 今年みがく技を、3つから1つ。
+  Widget _train() => _page('studio', height: _short ? .1 : .32, [
+        Text(trainTitle, style: title(28)),
+        const Rule(),
+        Text(life.care == Care.tune ? trainFast : trainText),
+      ], [
+        for (final w in life.offers)
+          Panel(
+            onTap: () => _do(() => life.learn(w)),
+            child: Row(children: [
+              Expanded(child: WazaLine(w, life.waza.containsKey(w) || life.care == Care.tune ? 2 : 1, tag: life.waza.containsKey(w) ? wazaMore : wazaNew)),
+              const Icon(Icons.chevron_right, color: turf),
+            ]),
+          ),
+      ]);
+
+  /// 持っていく技。押すと、入れ替える画面へ。
+  Widget _carry() => Panel(
+        onTap: () async {
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WazaScreen(life)));
+          if (mounted) setState(() {});
+        },
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(carryHeading, style: small),
+              Text(life.carry.map((w) => wazaTexts[w]!.$1).join(separator), style: bold(16)),
+              if (life.fresh case final w?) Text(wazaLearned(wazaTexts[w]!.$1, life.waza[w] == 2), style: bold(13, gold)),
+            ]),
+          ),
+          Text(carryOpen, style: bold(14, turf)),
+          const Icon(Icons.chevron_right, color: turf),
+        ]),
+      );
+
   String _style() => styleTexts[life.style?.index ?? 3];
 
   Widget _scene() {
@@ -294,12 +366,15 @@ class _LifeScreenState extends State<LifeScreen> {
   /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
   String get _foeArt => life.now.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.year == route.last && !life.female ? 'rival_old' : artOf(foeArts[life.now.foe], life.female);
 
+  /// 背の低い iPhone（SE など）。絵を低くして、文を見せる。
+  bool get _short => MediaQuery.sizeOf(context).height < 740;
+
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
     final learned = life.grew != null && Learned.of(life, life.grew!).isNotEmpty;
     // 背の低い iPhone では、クラブの札が相手と力の表を押し出すので、文と一緒に動かす
-    final short = MediaQuery.sizeOf(context).height < 740;
+    final short = _short;
     final clubs = [
       if (life.have.length > 3 && life.ult == null) const Text(clubsHint, style: small),
       IntrinsicHeight(
@@ -347,17 +422,19 @@ class _LifeScreenState extends State<LifeScreen> {
   }
 
   /// 大会の作戦。力の数字と、コースとの相性を見て選ぶ。キャディのすすめが当たるかは、組んだ年の長さで変わる。
-  Widget _plan() => _page(placeArts[life.course], height: .2, [
+  Widget _plan() => _page(placeArts[life.course], height: _short ? .1 : .2, [
         Text(planTitle, style: title(28)),
         const Rule(),
         Text(courseTexts[life.course], style: bold(17)),
         const SizedBox(height: 6),
         // 遊び方の説明は、はじめの2回だけ
         if (life.gen == 1 && life.results.length < 3) const Text(planText),
+        if (life.hurt) Text(hurtText, style: bold(14, clay)),
         if (life.year > 10 && !life.seat) Text(noSeatText, style: bold(14, clay)),
         const SizedBox(height: 10),
         Text(adviceText(life), style: bold(16, turf)),
         Text(caddieNote(life), style: small),
+        if (life.waza.isNotEmpty) ...[const SizedBox(height: 8), _carry()],
       ], [
         for (final p in Power.values)
           Panel(
@@ -593,6 +670,7 @@ class _LifeScreenState extends State<LifeScreen> {
       else
         GrewView(life, p),
       const SizedBox(height: 8),
+      if (life.pushUp > 0) Text(pushedText, style: bold(15, turf)),
       if (life.met case final t?) Text(taskMet(powerTexts[tasks[t]!.index].$1), style: bold(15, gold)),
       if (life.stir == 1) Text(wakeNear(traitTexts[life.trait!.id]!.$3, Life.wakeAt - life.xp), style: bold(13, turf)),
       if (life.met != null || life.stir > 0) const SizedBox(height: 8),

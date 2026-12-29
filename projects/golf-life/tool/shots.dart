@@ -14,6 +14,7 @@ import 'package:golf_life/name.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/shelf_screen.dart';
 import 'package:golf_life/text.dart';
+import 'package:golf_life/waza.dart';
 
 void main() {
   final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1', small = Platform.environment['SMALL'] == '1';
@@ -48,6 +49,12 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots${small ? '_small' : ''}/${'${n++}'.padLeft(2, '0')}_$name.png'));
     }
 
+    final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..tired = 3..step = Step.care;
+    spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
+    spent.carry.addAll(['slope', 'read', 'last']);
+    await shot('care_tired', LifeScreen(spent));
+    await shot('waza', WazaScreen(spent));
+    await shot('plan_hurt', LifeScreen(spent..takeCare(Care.push)..learn('low')..choose(0)..leaveHome()));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
     final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3], random: Random(5));
@@ -69,6 +76,10 @@ void main() {
           if (l.asked == 2) await now();
           l.leaveDaily();
         }
+        await now();
+        l.takeCare(l.year.isEven ? Care.push : l.tired > 1 ? Care.rest : Care.tune);
+        await now();
+        l.learn(l.offers.first);
         await now();
       }
       l.choose(l.year < 7 ? 0 : 1);

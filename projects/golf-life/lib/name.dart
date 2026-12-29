@@ -8,6 +8,7 @@ import 'life_screen.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'waza.dart';
 
 /// 男子か女子かと、名前を決める。候補から選んでも、打ち込んでもよい。[parent] があれば、その子になる。名字は同じで、クラブを1本もらう。
 class NameScreen extends StatefulWidget {
@@ -22,6 +23,7 @@ class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
   bool _female = false;
   late Trait _trait = _someTrait();
+  late String? _art = widget.parent?.mastered.lastOrNull;
   late String? _club = widget.parent?.heirlooms.lastOrNull;
   late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
   late final _family = TextEditingController(text: widget.parent?.family ?? _families.first), _given = TextEditingController(text: _givens.first);
@@ -42,7 +44,7 @@ class _NameScreenState extends State<NameScreen> {
 
   void _begin() {
     final given = _given.text.trim(), parent = widget.parent;
-    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female, trait: _trait) : Life.heirOf(parent, given: given, female: _female, club: _club, trait: _trait);
+    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female, trait: _trait) : Life.heirOf(parent, given: given, female: _female, club: _club, art: _art, trait: _trait);
     Save.update(life);
     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)), (r) => r.isFirst);
   }
@@ -125,6 +127,15 @@ class _NameScreenState extends State<NameScreen> {
                 const SizedBox(height: 14),
                 if (parent == null) _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
                 _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),
+                if (parent != null && _art != null) ...[
+                  Text(heirArt, style: title(17)),
+                  const SizedBox(height: 8),
+                  for (final w in parent.mastered.reversed) ...[
+                    Panel(selected: _art == w, onTap: () => setState(() => _art = w), child: WazaLine(w, 2)),
+                    const SizedBox(height: 8),
+                  ],
+                  const SizedBox(height: 6),
+                ],
                 if (parent != null && _club != null) ...[
                   Text(heirClub, style: title(17)),
                   const SizedBox(height: 8),

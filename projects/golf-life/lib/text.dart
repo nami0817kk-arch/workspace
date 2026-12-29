@@ -66,7 +66,45 @@ const ultTexts = [
   ('一本道', '風にも坂にも、流されない', '流されず、輪の合う間も長い'),
   ('水切り', '池は水面を1回跳ね、芝ではぴたりと止まる', '池は水面を3回跳ね、芝ではぴたりと止まる'),
 ];
-const skillHeading = '新しい技', ultHeading = '必殺技を覚えた', ultUpHeading = '必殺技が強くなった';
+
+// みがく技。名前、覚えたとき、極めたときの効き目。鍵は life.dart の wazas
+const wazaTexts = {
+  'low': ('低い球', '球の上を打つと、風の影響が半分になる', '球の上を打つと、風にほとんど流されない'),
+  'high': ('高い球', '球の下を打つと、もっと高く上がって止まる', '球の下を打つと、とても高く上がって、すぐ止まる'),
+  'easy': ('8割で打つ', '8割までの力なら、輪が合いやすい', '8割までの力なら、輪がとても合いやすい'),
+  'slope': ('坂に負けない', '足元の傾きの影響が、半分になる', '足元の傾きの影響を、ほとんど受けない'),
+  'sand': ('砂から寄せる', '砂から、輪が合いやすく、力もそろう', '砂から、輪がとても合いやすく、力もそろう'),
+  'dig': ('埋まった球', '深く埋まっても、半分沈んだ球のように打てる', '深く埋まっても、浮いた球のように打てる'),
+  'fringe': ('外からパター', 'グリーンの外の短い芝でも、パターの球がよく転がる', 'グリーンの外の短い芝でも、パターの球がグリーンのように転がる'),
+  'read': ('坂を読む', 'パットの曲がる道筋が、もっと先まで見える', 'パットの曲がる道筋が、ずっと先まで見える'),
+  'lag': ('長いパット', '10ヤードより遠いパットで、ちょうど良い強さが分かる', '5ヤードより遠いパットで、ちょうど良い強さが、細かく分かる'),
+  'short': ('短いパット', '3ヤードまでのパットで、輪が合いやすい', '3ヤードまでのパットで、輪がとても合いやすい'),
+  'back': ('立て直す', '打数を落とした次のホールで、輪が合いやすい', '打数を落とした次のホールで、輪がとても合いやすい'),
+  'last': ('大詰め', '最後のホールで、輪が合いやすい', '最後のホールで、輪がとても合いやすい'),
+};
+const wazaKinds = ['遠くへ', '寄せ', 'パット', '心'];
+const trainTitle = '今年みがく技', trainText = '1つ選ぶ。2回選ぶと、極まって強くなる。', trainFast = '体を整えたので、今年は1年で極まる。';
+const wazaNew = '新しい技', wazaMore = '極める', wazaOne = '覚えた', wazaTwo = '極めた';
+const carryHeading = '持っていく技', carryTitle = '持っていく技', carryText = '3つまで。押すと、入れたり外したりできる。';
+const carryOpen = '入れ替える', carryDone = 'これで行く';
+String carryLeft(int n) => n > 0 ? 'あと$nつ、入る' : 'いっぱい。替えるには、先に1つ外す';
+String wazaLearned(String name, bool two) => '「$name」を、${two ? '極めた' : '覚えた'}';
+
+// 体と年齢
+const careTitle = '体の過ごし方';
+const careTexts = [
+  ('鍛える', '大会のあと、力が余分に伸びる', '疲れが1つたまる'),
+  ('整える', '今年みがく技が、1年で極まる', '疲れは、そのまま'),
+  ('休む', '体を休めて、次の年に備える', '疲れが2つ抜ける'),
+];
+const careLater = '年を取っても、飛距離が落ちにくくなる';
+const tiredHeading = '疲れ', tiredFull = '疲れがいっぱい。このまま鍛えると、けがをする', pushHurts = 'けがをして、この大会で1打目が短くなる';
+String careAge(int age) => age < 25 ? '$age歳の大会へ。体は、まだ育っている。' : age <= Life.slowAt ? '$age歳の大会へ。体が、いちばん元気な歳。' : '$age歳の大会へ。34歳から、球は少しずつ飛ばなくなる。';
+String careFaded(int yards) => '年を取った分、1打目が約$yardsヤード短い';
+String careSage(int read, int near) => '年の功で、パットの道筋が$read%先まで見え、寄せの散らばりが$near%減る';
+const hurtText = 'けがを抱えて出る。1打目は、いつもより短い';
+const pushedText = '鍛えた分、余分に伸びた';
+const skillHeading = 'いつも効く力', ultHeading = '必殺技を覚えた', ultUpHeading = '必殺技が強くなった';
 String ultLabel(String name) => '必殺技　$name';
 const ultHow = '会心3回で、1打だけ使える';
 const gradeMarks = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
@@ -137,7 +175,7 @@ const planTexts = [('長いホールで攻める', '飛ばして稼ぐ。日に�
 String planSkill(String power, int score) => '$power $score';
 const planSuits = 'このコースに合う', planStyle = '自分の型';
 String adviceText(Life l) => '${caddieName(l)}「${const ['ここは、飛ばした人が勝ちます', '曲げなければ、勝てます', '寄せで、差がつきます'][l.advice.index]}」';
-const noSeatText = '今年の権利が無く、予選会から勝ち上がって出る。その分、疲れがある';
+const noSeatText = '今年の権利が無く、予選会から勝ち上がって出る。その分、少し不利になる';
 String boardTitle(Life l) => l.cut == null ? (l.dayCount < 3 ? '2日目、残り3ホール' : '最終日、残り3ホール') : '2日目、残り3ホール';
 String totalLabel(int over) => over > 0 ? '通算$overオーバー' : over < 0 ? '通算${-over}アンダー' : '通算パーと同じ';
 String scoreOf(int over) => over == missedCut ? '予選落ち' : over > 0 ? '+$over' : over < 0 ? '−${-over}' : '0';
@@ -439,7 +477,7 @@ const endAgain = 'ちがう家で、もう一度';
 // 子に継ぐ
 String heirTitle(int gen) => '$gen代目は、どんな子？';
 const heirText = '6年たった。16歳の春、明日から高校2年になる。';
-const heirClub = 'ゆずるクラブ';
+const heirClub = 'ゆずるクラブ', heirArt = 'ゆずる技';
 String heirPower(String name) => '$nameは、親ゆずり。はじめから少し伸びている';
 String genLabel(int gen) => '$gen代目';
 const familyHeading = '家の歩み';
