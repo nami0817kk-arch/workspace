@@ -417,7 +417,7 @@ const girlWords = {
   '「引き分けだな」と氷室': '「引き分けだね」と氷室',
   '「結局、追いつかれなかったな」と氷室': '「結局、追いつかれなかったね」と氷室',
 };
-String say(String text, Life life) => [if (life.female) girlWords, if (life.mother) motherWords]
+String say(String text, Life life) => [if (life.female) girlWords, if (life.mother) motherWords, {kidName: kidOf(life.gen)}]
     .expand((words) => words.entries)
     .fold(text, (t, e) => t.replaceAll(e.key, e.value));
 
@@ -704,11 +704,65 @@ final dailies = <(int, String, Scene)>[
     Choice(Power.pow, '海に向かって、1球だけ打とうとして、やめる', 'かわりに、砂浜を1時間走った。球は、ポケットで鳴っていた。'),
     Choice(Power.tight, 'まくら元に置いて、寝る', '久しぶりに、朝まで1度も起きなかった。'),
   ])),
+
+  // 2代目からの分（heirDailies）。親は、プロだった人
+  (0, 'house', Scene('サインの列', 'スーパーの前で、父がサインを求められた。\n待っているあいだ、かごを持たされている。', [
+    Choice(Power.tight, '列が終わるまで、息を数えて待つ', '「お待たせ」\n父の息も、同じ速さだった。'),
+    Choice(Power.pow, '米の袋も、まとめて持つ', '帰り道、父が袋を1つ取ろうとした。渡さなかった。'),
+    Choice(Power.spin, 'かごの卵を、割らずに運ぶ', '10個とも、無事だった。父が、ふたを開けて数えていた。'),
+  ])),
+  (0, 'house', Scene('古い手袋', '押し入れから、父の古い手袋が出てきた。\n手のひらの所だけ、穴があいている。', [
+    Choice(Power.tight, '自分の手袋と、並べて比べる', '穴の場所が、1つだけちがった。次の日から、握る強さを、いつも同じにした。'),
+    Choice(Power.pow, 'はめて、思い切り振ってみる', '2回目で、ぬい目がほどけた。\n「よく持ったよ」と、父は笑った。'),
+    Choice(Power.spin, 'はめたまま、短い球を打つ', '穴から、指の先が出る。じかにさわると、寄せの強さが、よく分かった。'),
+  ])),
+  (0, 'garden', Scene('後ろのいす', '父が、練習場の後ろのいすに座っている。\n今日も、「もう1球」しか言わない。', [
+    Choice(Power.pow, '言われる前に、次の球を打つ', '50球、続けて打った。父の「もう1球」が、間に合わなくなった。'),
+    Choice(Power.tight, '言われるまで、次の球を置かない', '父も、急がなかった。1時間で、30球。どれも、同じ音がした。'),
+    Choice(Power.spin, 'いすのすぐ横へ、球を寄せる', '父は、足をどけなかった。球は、くつの前で止まった。'),
+  ])),
+  (1, 'house', Scene('家からの荷物', '家から、箱が届いた。米と、くつ下と、父の字の紙が1枚。\n「体に気をつけて」', [
+    Choice(Power.pow, '米を炊いて、腹いっぱい食べる', '食べすぎて、苦しくなった。次の日の1打目は、今月でいちばん飛んだ。'),
+    Choice(Power.tight, '紙を、いつも見る所にはる', '出かける前に、1度だけ見る。それが、1日の始まりの合図になった。'),
+    Choice(Power.spin, 'くつ下を丸めて、空の箱へ投げ入れる', '下からそっと投げると、はねない。6足とも入った。'),
+  ])),
+  (1, 'studio', Scene('そっくり', '練習場で、年上の選手に言われた。\n「今の打ち方、親にそっくりだね」', [
+    Choice(Power.pow, 'もっと大きく振って、ちがう所を見せる', '「そこは、似ていないね」\n球は、練習場の奥の網にささった。'),
+    Choice(Power.tight, 'お礼を言って、いつもの順番で打つ', '似ていると言われても、手が乱れなくなっていた。'),
+    Choice(Power.spin, '「どこが、似ていますか」と聞く', '「打つ前に、1度だけ芝をさわる所」\n自分では、気づいていなかった。'),
+  ])),
+  (1, 'night', Scene('日曜の電話', '日曜の夜、父から電話が来た。\n天気の話しか、しない。', [
+    Choice(Power.tight, '毎週、同じ時間にかけ直す', '父は、いつも2回目の音で出た。1週間に、形ができた。'),
+    Choice(Power.spin, '今週の寄せを、1つだけ話す', '「それは、怖いね」\n点数より先に、そう言ってくれた。'),
+    Choice(Power.pow, '話しながら、片足で立っている', '天気の話は、長かった。次の日、足の内がわが痛かった。'),
+  ])),
+  (2, 'garden', Scene('庭のグリーン', '実家の庭に、父が小さなグリーンを作っていた。\n芝は、まだらだ。', [
+    Choice(Power.spin, 'まだらの所を選んで、転がす', '球は、思わないほうへ曲がった。\n「そこ、直さないでおくよ」と、父が言った。'),
+    Choice(Power.pow, '土を運ぶのを、手伝う', '1日で、30ぱい。夜、風呂でそのまま寝そうになった。'),
+    Choice(Power.tight, '父と、同じ速さで草をぬく', '日が暮れるまで、2人とも、ほとんど話さなかった。急がない1日だった。'),
+  ])),
+  (2, 'campus', Scene('親子の大会', '親子で組む、お祭りの大会にさそわれた。\n父は、もう、くつをはいて待っている。', [
+    Choice(Power.pow, '1打目を、全部まかせてもらう', '遠くへ飛ばすたびに、父が拍手をした。客より、長かった。'),
+    Choice(Power.tight, '父の歩く速さに、合わせて回る', 'ゆっくり歩くと、芝の色まで見えた。4位だった。'),
+    Choice(Power.spin, '寄せを、全部まかせてもらう', '「それ、教えていないよ」と、父が言った。\n「見てたから」と、返した。'),
+  ])),
+  (2, 'house', Scene('はじめての質問', '夕食のあと、父が急に聞いた。\n「その寄せ、どうやるの」\n\n打ち方を聞かれたのは、初めてだった。', [
+    Choice(Power.spin, '台所の床で、やって見せる', '父は、3回まねをして、3回とも笑った。見せると、自分の順番がはっきりした。'),
+    Choice(Power.tight, '「もう1球」と返す', '父が、声を出して笑った。言ってみて、分かった。待つほうも、急がないのが大事だ。'),
+    Choice(Power.pow, '「それより、飛ばす所を見てて」と庭へ出る', '父は、いすを持って出てきた。「もう1球」と、30回言われた。'),
+  ])),
 ];
+
+/// 2代目からの人生にだけ、毎年1つずつ出る分。
+const heirDailies = {43, 44, 45, 46, 47, 48, 49, 50, 51};
 
 /// 続きの出来事と、その前の出来事。前のほうを選んでいた人生にだけ出る。
 const sequels = {30: kidDaily, 31: kidDaily, 32: 8, 33: 8, 34: 14, 35: 2, 36: 2};
 const kidDaily = 6, kidName = '小沢';
+
+/// 教えた小学生は、代ごとに別の子。
+const kidNames = [kidName, '杉本', '及川'];
+String kidOf(int gen) => kidNames[(gen - 1) % kidNames.length];
 String _kid1(Life l) => _said(l.kept[kidDaily], const ['「『1、2』で、まだ打っています」', '「思い切り振りすぎて、窓を割りました」', '「入れっこは、もう負けません」']);
 String _kid2(Life l) => _said(l.kept[kidDaily], const ['「『1、2』、今も数えてます」', '「まず、思い切り振ってます。今も」', '「入れっこ、あのとき本気でしたよね」']);
 String _shop1(Life l) => _said(l.kept[8], const ['\n砂から出すための、古い1本だった。', '\n握る所に巻く、新しい革だった。', '\n重りの付いた、練習用の棒だった。']);
@@ -872,6 +926,13 @@ const heirAfter = <int, (String, String, String)>{
 
 T _tale<T>(Life l, Map<int, T> heir, T first) => l.gen > 1 ? heir[l.year] ?? first : first;
 Scene sceneOf(Life l) => _tale(l, heirScenes, scenes[l.year]!);
+/// 2代目からの、予選の線で戦った年にだけ、うしろに付く続き（落ちても通っても合う文）。勝ち負けの文が出ないので、話の締めをここで出す。
+const heirTales = {
+  10: '夕方、氷室が、駐車場まで追いかけてきた。\n\n氷室：次は、最後の日に、同じ組で。\n\n自分：……うん。約束。',
+  11: '家に帰ると、玄関に明かりがついていた。\n\n留守番電話が、1つ入っている。\n\n父：見てたよ。\n……いつもどおりの、いい球だった。',
+  12: '帰る前に、更衣室へ寄った。壁に、新しい名前が2つ彫られていた。氷室と、自分。\n\n氷室：出た人は、みんな彫ってもらえるんだって。\n\n4つの名前を、2人で、しばらく見ていた。',
+  13: '最後の日の夕方、グリーンの横に、いすが2つ残っていた。\n父と、氷室の親だった。\n\n父：……長い間、よく打ったね。\n\n自分：うん。楽しかった。\n\nその前を、10歳の子が走ってきた。',
+};
 String sceneText(Life l) => say(sceneOf(l).text.replaceAll('[コース]', placeNames[l.course]).replaceAll('{}', sceneOf(l).echo?.call(l) ?? ''), l);
 String memoryOf(Life l) => say(_tale(l, heirMemories, memories[l.year]!)[l.said], l);
 
@@ -880,8 +941,9 @@ String memoryOf(Life l) => say(_tale(l, heirMemories, memories[l.year]!)[l.said]
 
 /// 大会のあとのひとこと。[champion] は 0 自分、1 相手、2から ほかの選手。
 String afterOf(Life l, int champion) {
-  final tale = l.gen > 1 || !cupTales.containsKey(l.year) ? '' : '\n\n${cupTales[l.year]}';
-  if (l.cut != null) return cutAfter(l.sums[0] == missedCut) + tale;
+  final more = l.gen < 2 ? cupTales[l.year] : l.cut == null ? null : heirTales[l.year];
+  final tale = more == null ? '' : '\n\n$more';
+  if (l.cut != null) return say(cutAfter(l.sums[0] == missedCut) + tale, l);
   final (won, lost, other) = _tale(l, heirAfter, (cupAfter[l.year]!.$1, cupAfter[l.year]!.$2, cupOther[l.year]!));
   return say((champion == 0 ? won : champion == 1 ? lost : other) + tale, l);
 }

@@ -489,7 +489,7 @@ class Life {
   /// 大会に出る全員の名前。はじめの6人が上手い。昔教えた小学生が、プロになって入ることがある。
   List<String> get _names {
     final all = rivalsOf(year);
-    if (stageOf(year) == 2 && kept.containsKey(kidDaily)) all[1] = kidName;
+    if (stageOf(year) == 2 && kept.containsKey(kidDaily)) all[1] = kidOf(gen);
     final more = [for (final n in crowdNames) if (n != family) n];
     return [...all, for (var i = 0; i < crowd - 6; i++) more[(year * 17 + i) % more.length]];
   }
@@ -840,9 +840,12 @@ class Life {
   /// 間の場面のあと、日々の出来事が3つ（1年ごとの第2章は2つ）。この人生でまだ出ていないものから選ぶ。
   void leaveBetween() {
     final all = [for (final (i, d) in dailies.indexed) if (d.$1 == stageOf(year)) i]..shuffle(_random);
-    // 前に会った人の続きがあれば、3つ目に1つ
-    final more = all.where((i) => sequels.containsKey(i) && kept.containsKey(sequels[i]) && !seen.contains(i)).take(1).toList();
-    all.removeWhere(sequels.containsKey);
+    // 2代目からは、親とのことを1つ。前に会った人の続きがあれば、最後に1つ
+    final more = [
+      ...all.where((i) => gen > 1 && heirDailies.contains(i) && !seen.contains(i)).take(1),
+      ...all.where((i) => sequels.containsKey(i) && kept.containsKey(sequels[i]) && !seen.contains(i)).take(1),
+    ];
+    all.removeWhere((i) => sequels.containsKey(i) || heirDailies.contains(i));
     asks = [...[...all.where((i) => !seen.contains(i)), ...all.where(seen.contains)].take((pace == 2 ? 2 : 3) - more.length), ...more];
     asked = 0;
     told = null;

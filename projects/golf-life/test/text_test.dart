@@ -42,7 +42,7 @@ void main() {
     // 100人の名前は、足りていて、だれとも重ならない。同じ名字の主人公のときは1つ減る
     expect(crowdNames.toSet(), hasLength(crowdNames.length));
     expect(crowdNames.length, greaterThan(crowd - 6));
-    expect({...crowdNames}.intersection({...foeNames, ...rivalNames, kidName, '沢田', '大西', '倉田'}), isEmpty);
+    expect({...crowdNames}.intersection({...foeNames, ...rivalNames, ...kidNames, '沢田', '大西', '倉田'}), isEmpty);
     expect([courseTexts.length, suits.length], [placeNames.length, placeNames.length]);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
     expect(traitTexts.keys, [for (final t in traits) t.id]);
@@ -54,10 +54,17 @@ void main() {
     for (final MapEntry(:key, :value) in sequels.entries) {
       expect(dailies[value].$1, lessThan(dailies[key].$1));
     }
+    // 2代目からの分は、時期ごとに、その時期の年の数だけある。末尾に足しても、番号はずれない
+    for (final stage in [0, 1, 2]) {
+      expect(heirDailies.where((i) => dailies[i].$1 == stage).length, greaterThanOrEqualTo(route.where((y) => y > 0 && y < 14 && stageOf(y) == stage).length));
+    }
+    expect([dailies[heirDailies.first].$3.title, dailies[heirDailies.last].$3.title], ['サインの列', 'はじめての質問']);
     expect(taskTexts.keys, tasks.keys);
     expect(foeLevels.keys, route);
     for (final s in [...scenes.values, ...heirScenes.values, for (final d in dailies) d.$3]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
+      // 見出しは、親が母でも言い換えない
+      expect(s.title, isNot(contains('父')));
     }
     final arts = {...foeArts, ...faces.values, 'daichi_old', 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2, for (final d in dailies) d.$2};
     for (final a in arts) {
@@ -132,7 +139,7 @@ void main() {
 
   test('物語は、どの代も、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
     final names = RegExp(r'^([^「」、。\n]{1,6})：');
-    for (final m in [...cupTales.values, for (final y in route) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]],
+    for (final m in [...cupTales.values, ...heirTales.values, for (final y in route) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]],
       for (final b in heirBetween.values) b.$3(Life(family: 'a', given: 'b', female: false)..gen = 2), for (final s in heirScenes.values) s.text.replaceAll('{}', '氷室：a'), for (final (a, b, c) in heirAfter.values) ...[a, b, if (c.isNotEmpty) c]]) {
       expect(isTalk(m), isTrue, reason: m);
       for (final p in m.split('\n')) {

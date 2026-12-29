@@ -498,6 +498,36 @@ void main() {
     }
   });
 
+  test('2代目からは、毎年1つ、親とのことが出る。教えた子の名前は代で変わり、予選の線の年も話が締まる', () {
+    for (final gen in [1, 2, 3]) {
+      final l = Life(family: 'a', given: 'b', female: false)
+        ..gen = gen
+        ..mother = gen == 3
+        ..kept[kidDaily] = 1;
+      for (final y in l.path.skip(1)) {
+        l
+          ..year = y
+          ..leaveBetween();
+        expect(l.asks.where(heirDailies.contains), hasLength(gen > 1 ? 1 : 0));
+        expect(l.asks.toSet(), hasLength(l.pace == 2 ? 2 : 3));
+        while (l.step == Step.daily) {
+          if (l.asks[l.asked] == 31) expect(dailyText(l), contains(kidOf(gen)));
+          l
+            ..answer(0)
+            ..leaveDaily();
+        }
+      }
+      l.year = 11;
+      expect(l.rivals, contains(kidOf(gen)));
+      l
+        ..year = 13
+        ..cut = 0
+        ..sums = [missedCut, 0];
+      expect(afterOf(l, 2), contains('10歳の子が走ってきた'));
+      expect(afterOf(l, 2).contains('父'), gen < 3);
+    }
+  });
+
   test('氷室は、こちらの型に備えた力を伸ばしてくる', () {
     final l = Life(family: 'a', given: 'b', female: false)..year = 6;
     expect(l.counter, isNull);
