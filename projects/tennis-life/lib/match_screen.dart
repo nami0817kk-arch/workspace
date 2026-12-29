@@ -396,7 +396,8 @@ class _MatchScreenState extends State<MatchScreen> {
   List<Widget> _askPanel(Moment m) => [
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${m.title}', style: bold(26, Colors.white).copyWith(height: 1.2))),
         const SizedBox(height: 4),
-        Text(
+        if (!m.foe)
+          Text(
             m.shot == null
                 ? tr('決め技は、もう使い切った。', 'Your signature shots are spent.')
                 : tr('勝負をかけると取りやすくなるが、体力を使う。この試合であと${_m.goLeft}回。', 'Going for it helps, but costs energy. ${_m.goLeft} left this match.'),
@@ -411,7 +412,7 @@ class _MatchScreenState extends State<MatchScreen> {
         if (_m.canSpecial)
           _askTile(tr('必殺技「${m.shot!.arts[_m.stageOf(m.shot!)]}」', 'Special: ${m.shot!.arts[_m.stageOf(m.shot!)]}'),
               tr('1試合に1回。決まれば次の2点も流れが来る。外せば相手に渡る', 'Once a match. Land it and the next two points lean your way. Miss and they lean theirs'), _m.oddsOf(go: true, special: true), () => _hit(true, special: true), hot: true),
-        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: true),
+        if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: !_m.canSpecial),
         _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
         SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),
       ];
