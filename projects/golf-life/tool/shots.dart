@@ -12,6 +12,7 @@ import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
 import 'package:golf_life/save.dart';
+import 'package:golf_life/schedule.dart';
 import 'package:golf_life/shelf_screen.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/waza.dart';
@@ -65,6 +66,7 @@ void main() {
         if (!show) return;
         final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}';
         await shot(name, LifeScreen(l));
+        if (l.step == Step.home || (l.tour && l.step == Step.care)) await shot('${name}_schedule', ScheduleScreen(l));
         // 会話は、1つずつ全部撮る
         final text = switch (l.step) { Step.between => betweenOf(l)!.$3, Step.scene => sceneText(l), Step.result => afterOf(l, Life.championOf(l.results.last)), _ => '' };
         for (var i = 1; isTalk(text) && i < beatsOf(text).length + (l.step == Step.result ? 1 : 0); i++) {

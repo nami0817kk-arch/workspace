@@ -165,7 +165,7 @@ String cupNote(Life l) => l.isStory ? _cupNotes[l.year]! : l.leg > 2 ? _cupNotes
 String cupStake(Life l) => l.leg > 2
     ? '今年の、しめくくり。賞金の順位が、ここで決まる'
     : l.finalist
-        ? '年間最終戦には、もう出られる。賞金の順位を上げる大会'
+        ? '年間最終戦には、もう出られる'
         : !l.seat
             ? '優勝すれば、年間最終戦に出られる'
             : '5位までに入ると、年間最終戦に出られる';
@@ -181,7 +181,11 @@ int cupAgeOf(int i, List<int> r) => r.length > 6 ? r[6] : years[Life.yearOf(i, r
 
 /// 今年の大会の並び（月、名前、今の大会か、終わった大会の成績）。プロの年は、毎年4つ。
 List<(int, String, bool, String?)> calendarFor(Life l) {
-  if (!l.tour) return [for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year, null)];
+  if (!l.tour) {
+    return [
+      for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year, y == l.year ? null : l.results.where((r) => r.elementAtOrNull(4) == y).map(_placed).lastOrNull),
+    ];
+  }
   // 物語の大会が終わると [Life.year] は先へ進むので、歳から引く
   final story = l.storyAt(l.age);
   return [
@@ -196,8 +200,33 @@ List<(int, String, bool, String?)> calendarFor(Life l) {
 }
 String _doneLabel(Life l, int leg, int? story) {
   final r = l.results.where((r) => r.length > 7 && r[6] == l.age && (r[7] > 0 ? r[7] - 1 : slots[story]) == leg).firstOrNull;
-  return r == null ? '休み' : Life.wonOf(r) ? '優勝' : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r));
+  return r == null ? scheduleOff : _placed(r);
 }
+String _placed(List<int> r) => Life.yearOf(0, r) == 0 && !Life.wonOf(r) ? lostHeadline : Life.wonOf(r) ? wonHeadline(Life.yearOf(0, r)) : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r));
+// 年間スケジュール
+const scheduleTitle = '年間スケジュール', scheduleClose = '閉じる', scheduleNext = '次', scheduleOff = '休み', scheduleOpen = '年間スケジュールを見る';
+String scheduleHow(int tired) => '1つ目は、疲れない。2つ目からは、出るたびに疲れが1つたまる（今 $tired／${Life.tiredMax}）。';
+
+/// 今年の [i] 番目の大会の前にいるとした人生。自分で出ない大会なら null。
+Life? cupOn(Life l, int i) {
+  final year = l.tour ? (i == slots[l.storyAt(l.age)] ? l.storyAt(l.age) : null) ?? l.year : calendarOf(l.year, l.female)[i].$3;
+  return year == null ? null : l.on(year, i);
+}
+
+/// 自分で打たない大会。
+String sideCup(String name) => name.endsWith('次') ? '$nameテスト' : name;
+const sideNote = '話の中で進む。自分では打たない';
+
+/// まだ終わっていない大会に、出られるか。
+String cupEntry(Life l) => l.isStory
+        ? '大事な大会。必ず出る'
+        : l.leg < 3
+            ? '出るかどうかは、自分で決める'
+            : l.finalist
+                ? 'もう、出られる'
+                : l.seat
+                    ? '今年5位までに入れば、出られる'
+                    : '今年優勝すれば、出られる';
 int cupMonthOf(Life l) => calendarFor(l).firstWhere((c) => c.$3).$1;
 const autoLabel = '任せる', passLabel = '出ない';
 const goSelf = '自分で打つ', autoNote = '力は伸びにくい', passNote = '次の大会へ進む';
@@ -222,7 +251,7 @@ String monthLabel(int month) => '$month月';
 /// その年の、大会の並び。月、名前、自分で打つ大会なら years の番号。高校・プロテスト・ツアーの、実際の時期に合わせてある。
 /// プロテストとツアーは、男子と女子で時期が違う。
 List<(int, String, int?)> calendarOf(int year, bool female) => year < 9
-    ? const [(4, '親子勝負', 0), (6, '県予選', 6), (8, '夏の全国', 8), (11, '地区大会', null), (3, '春の全国', 7)]
+    ? const [(4, '親子勝負', 0), (6, '県予選', 6), (11, '地区大会', null), (3, '春の全国', 7), (8, '夏の全国', 8)]
     : year == 9
         ? female
             ? const [(8, '1次', null), (10, '2次', null), (11, '最終', 9), (12, '予選会', null)]
