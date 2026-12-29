@@ -40,8 +40,8 @@ const addUniforms = (s, ...o) => Object.assign(s.uniforms, ...o);
 /* ---------- 地面 ---------- */
 const cupAt = { value: new T.Vector2(1e6, 0) }; // 穴の場所。ここだけ地面を抜く
 const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
-  addUniforms(s, land, mood, { cupAt, sunDir }); s.vertexShader = 'varying vec3 vP; attribute float soft; varying float vSoft;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vSoft = soft;'); // soft は砂の皿だけ 1。壁を岩にしない
-  s.fragmentShader = `varying vec3 vP; varying float vSoft; uniform vec2 cupAt; uniform vec3 sunDir;\n` + LANDS + s.fragmentShader.replace('#include <map_fragment>', `
+  addUniforms(s, land, mood, { cupAt, sunDir }); s.vertexShader = 'varying vec3 vP, vN; attribute float soft; varying float vSoft;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vN = normal; vSoft = soft;'); // soft は砂の皿だけ 1。壁を岩にしない
+  s.fragmentShader = `varying vec3 vP, vN; varying float vSoft; uniform vec2 cupAt; uniform vec3 sunDir;\n` + LANDS + s.fragmentShader.replace('#include <map_fragment>', `
     vec2 q = vP.xz; if (distance(q, cupAt) < ${CUP.toFixed(3)}) discard;
     vec3 a = texture2D(grassMap, q * .5).rgb / mean, b = texture2D(grassMap, vec2(q.y, -q.x) * .17 + .3).rgb / mean, m = texture2D(grassMap, q * .021).rgb / mean, m2 = texture2D(grassMap, q.yx * .006).rgb / mean, c = texture2D(grassMap, q * 1.25 + .5).rgb / mean, fine = texture2D(grassMap, vec2(q.x * .8 - q.y * .6, q.x * .6 + q.y * .8) * 2.6).rgb / mean;
     float up = texture2D(grassMap, vec2(q.x * .8 - q.y * .6, q.x * .6 + q.y * .8) * 2.6 + vec2(.004, .006)).g / mean.g, crisp = 1. - smoothstep(.004, .03, fwidth(q.x) + fwidth(q.y));
@@ -51,6 +51,7 @@ const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
     grassy *= 1. + clamp((fine.g - up) * 2.6, -.4, .5) * crisp * (1. - rough * .4) * (1. - green * .6); // 日の当たる側だけ明るくして、葉を立たせる
     float big = clamp((m.g - 1.) * .5 + (m2.g - 1.) * .9, -.3, .3) * (1. - green * .8 - fair * .45); grassy *= vec3(1. + big * .42, 1. + big * .24, 1. + big * .1);
     { float w = snow * rough, sp = fract(sin(dot(floor(q * 38.), vec2(12.99, 78.23))) * 43758.5); grassy = mix(grassy, vec3(1. + (m.g - 1.) * .1 + (b.g - 1.) * .07 + (a.g - 1.) * .05) + step(.994, sp) * .5 * (1. - smoothstep(.01, .05, fwidth(q.x) + fwidth(q.y))), w); } // 雪は、なめらかに積もって、ところどころ光る
+    { vec2 S = normalize(sunDir.xz + vec2(-sunDir.z, sunDir.x) * .5); vec2 n = normalize(vN).xz; grassy *= 1. + clamp(dot(n, S) * 3.6 - max(0., length(n) - .05) * .8, -.44, .36) * (green + fair * .3); } // グリーンの起伏は、本物の日の当たり方だと見分けられない。日に向いた面と、かげる面の差を強める
     float ru = q.x * 15. + q.y * 8. + sin(q.y * .55 + q.x * .2) * 3.2 + sin(q.x * .8 - q.y * .3) * 1.4, rk = 1. - smoothstep(.5, 2.2, fwidth(ru)), sp = fract(sin(dot(floor(q * 90.), vec2(12.99, 78.23))) * 43758.5), near = 1. - smoothstep(.25, .9, fwidth(q.x) * 90. + fwidth(q.y) * 30.); // くま手の筋と、砂つぶ
     vec3 grit = vec3(1. + (fine.g - 1.) * .1 + (a.g - 1.) * .05 + (b.g - 1.) * .05) * (1. + rk * (.075 * sin(ru) + .035 * sin(ru * 2. + .6)) * (.7 + .3 * a.g)) * (1. + near * (sp - .5) * .2);
     diffuseColor.rgb *= mix(grassy, grit, sand);

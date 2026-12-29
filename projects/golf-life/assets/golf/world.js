@@ -45,16 +45,16 @@ function paintGround() {
 const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; return t; };
 function buildGround() {
   const geo = new T.PlaneGeometry(LW, LF, round(LW * .75), round(LF * .75)), p = geo.attributes.position; geo.rotateX(-PI / 2);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f) - (SANDS.some(s => rad(s, x, f) < 1) ? .8 : 0), -f); }
-  geo.computeVertexNormals(); for (const s of SANDS) buildBowl(s);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f) - (SANDS.some(s => rad(s, x, f) < 1) || rad(GREEN, x, f) < 1 ? .8 : 0), -f); }
+  geo.computeVertexNormals(); for (const s of SANDS) buildBowl(s); buildBowl(GREEN);
   readLand(ground, kinds); const mesh = new T.Mesh(geo, groundMat); mesh.userData.keep = true; mesh.receiveShadow = true; hole.add(mesh);
 }
 
-// 砂のくぼみ。地面の網は粗いので、ここだけ細かい皿を重ねる。ふちは芝が少し盛り上がり、土の段で砂へ落ちる
+// 砂のくぼみと、グリーンの起伏。地面の網は粗いので、ここだけ細かい皿を重ねる。砂のふちは芝が少し盛り上がり、土の段で砂へ落ちる
 function buildBowl(o) {
-  const A = 72, far = 1 + 2.6 / min(o.rx, o.rf), rings = [0, .3, .5, .65, .76, .84, .9, .94, .97, .99, 1.012, 1.03, 1.08, 1.16, (1.16 + far) / 2, far], P = [], ix = [];
-  for (const [n, k] of rings.entries()) for (let i = 0; i <= A; i++) { const a = i / A * 2 * PI, w = wob(o, a) * k, x = o.x + cos(a) * w * o.rx, f = o.f + sin(a) * w * o.rf; P.push(x, height(x, f) + .012 + (k > 1 ? .1 * (1 - smooth(1.03, far, k)) : 0), -f); if (n && i) { const c = n * (A + 1) + i, d = c - A - 1; ix.push(d - 1, c - 1, d, d, c - 1, c); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('soft', new T.Float32BufferAttribute(new Float32Array(P.length / 3).fill(1), 1)); g.setIndex(ix); g.computeVertexNormals();
+  const lawn = o === GREEN, A = lawn ? 110 : 72, far = 1 + 2.6 / min(o.rx, o.rf), rings = lawn ? [...Array.from({ length: 21 }, (_, i) => i / 20), 1.08, far] : [0, .3, .5, .65, .76, .84, .9, .94, .97, .99, 1.012, 1.03, 1.08, 1.16, (1.16 + far) / 2, far], P = [], ix = [];
+  for (const [n, k] of rings.entries()) for (let i = 0; i <= A; i++) { const a = i / A * 2 * PI, w = wob(o, a) * k, x = o.x + cos(a) * w * o.rx, f = o.f + sin(a) * w * o.rf; P.push(x, height(x, f) + (lawn ? .004 - (SANDS.some(s => rad(s, x, f) < 1) ? .8 : 0) : .012) + (k > 1 && !lawn ? .1 * (1 - smooth(1.03, far, k)) : 0), -f); if (n && i) { const c = n * (A + 1) + i, d = c - A - 1; ix.push(d - 1, c - 1, d, d, c - 1, c); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('soft', new T.Float32BufferAttribute(new Float32Array(P.length / 3).fill(lawn ? 0 : 1), 1)); g.setIndex(ix); g.computeVertexNormals();
   const N = g.attributes.normal; for (let n = 0; n < rings.length; n++) { const a = n * (A + 1), b = a + A, v = [0, 1, 2].map(k => N.array[a * 3 + k] + N.array[b * 3 + k]), l = hypot(...v) || 1; for (const c of [a, b]) N.setXYZ(c, v[0] / l, v[1] / l, v[2] / l); }
   const m = new T.Mesh(g, groundMat); m.userData.keep = true; m.receiveShadow = true; hole.add(m);
 }
@@ -183,7 +183,7 @@ function buildGrid() {
 }
 const tmp = new T.Object3D();
 // 粒は、坂が急なほど長い筋になる
-function moveBeads(t) { beadAt.forEach(([x, f, sx, sf], i) => { const s = hypot(sx, sf) || 1, k = (t * s * 11 + i * .37) % 1.4 - .7, X = x + sx / s * k, F = f + sf / s * k; const u = sin((k + .7) / 1.4 * PI) ** .6; tmp.position.set(X, height(X, F) + .05, -F); tmp.rotation.y = -atan2(sx, sf); tmp.scale.set(u * .75, u * .5, u * (1 + min(1.8, s * 26))); tmp.updateMatrix(); beads.setMatrixAt(i, tmp.matrix); }); beads.instanceMatrix.needsUpdate = true; }
+function moveBeads(t) { beadAt.forEach(([x, f, sx, sf], i) => { const s = hypot(sx, sf) || 1, k = (t * s * 11 + i * .37) % 1.4 - .7, X = x + sx / s * k, F = f + sf / s * k; const u = sin((k + .7) / 1.4 * PI) ** .6; tmp.position.set(X, height(X, F) + .05, -F); tmp.rotation.y = -atan2(sx, sf); tmp.scale.set(u * .75, u * .5, u * (1 + min(2.4, s * 18))); tmp.updateMatrix(); beads.setMatrixAt(i, tmp.matrix); }); beads.instanceMatrix.needsUpdate = true; }
 
 /* ---------- 地図 ---------- */
 const mapC = $('map').getContext('2d'); let MK = 1, mapBase;
