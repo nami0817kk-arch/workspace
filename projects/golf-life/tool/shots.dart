@@ -124,6 +124,26 @@ void main() {
       await talk('heir_${k.age}_between', k..step = Step.between, betweenOf(k)!.$3);
       await talk('heir_${k.age}_scene', k..step = Step.scene, sceneText(k));
       await shot('heir_${k.age}_home', LifeScreen(k..choose(2)));
+      // 大会のあと：勝ち・負け・ほかの優勝と、予選の線の年
+      for (final (i, r) in [[-9, -5, 1, 0], [-3, -8, 4, 1], [-3, -5, 6, 2], if (heirTales.containsKey(y)) [missedCut, -5, 70, 2]].indexed) {
+        k
+          ..step = Step.result
+          ..cut = i == 3 ? 0 : null
+          ..sums = [r[0], r[1]]
+          ..results.add([...r, y, 0]);
+        final n = beatsOf(afterOf(k, r[3])).length;
+        for (var b = 0; b <= n; b++) {
+          await shot('heir_${k.age}_after${i}_$b', LifeScreen(k, beat: b));
+        }
+      }
+    }
+    for (final i in heirDailies) {
+      final k = Life.heirOf(l, given: '光', female: !girl)
+        ..year = [6, 9, 11][dailies[i].$1]
+        ..step = Step.daily
+        ..asks = [i];
+      await shot('heir_daily_$i', LifeScreen(k));
+      await shot('heir_daily_${i}_told', LifeScreen(k..answer(i % 3)));
     }
     Save.update(kid);
     Save.records
