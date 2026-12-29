@@ -45,7 +45,7 @@
   const shown = m => perks(m).some(p => p.hide) ? m.fatigue * .6 : m.fatigue; // 画面に出す疲れ
   /* 力の上限。得意は高く、苦手は低い。人ごとに少しちがう */
   const caps = (P, rng, plus = 0) => Object.fromEntries(Object.keys(AB).map(k => [k, Math.round(clamp((P.gift.includes(k) ? 94 : P.weak === k ? 60 : 77) + plus + (rng() - .5) * 12, 50, 99))])), walls = m => m.broke ? [] : Object.keys(AB).filter(k => m.base[k] >= m.cap[k] && m.cap[k] < 99);
-  const mate = o => ({ style: null, big: 0, kn: {}, luck: {}, slip: {}, over: 0, broke: null, eager: 0, fatigue: 10, hurt: 0, did: {}, menu: AIM[o.aim].plan[0], out: 0, ...o });
+  const mate = o => ({ style: null, big: 0, kn: {}, luck: {}, slip: {}, over: 0, broke: null, eager: 0, fatigue: 10, hurt: 0, did: {}, menu: AIM[o.aim].plan[0], out: 0, rec: [], from: { ...o.base }, ...o }); // from=4月の力（伸びを見せる） rec=出た大会
   function newGame(name, spec, rng = () => .5) {
     return { name, spec, y: 1, ch: 0, folk: {}, past: [], t: 0, fame: 10, team: T.TEAM.map(m => mate({ ...m, base: { ...m.base }, tr: [...T.PEOPLE[m.id].tr], cap: caps(T.PEOPLE[m.id], rng) })), left: [], bond: { 'ace-iguchi': 55, 'asahina-kijima': 30 }, cards: [], power: 'mid', results: [], log: [{ t: -1, x: '選手を引退し、母校の監督になる' }], f: {}, tool: {}, clips: [], done: [], ways: { pref: 'own', nat: 'own', rookie: 'own', spring: 'own' }, vs: {}, capt: 'ace', talk: {}, hand: [], road: [], day: null, pair: null, p: 0, set: 0, fork: {}, host: {}, hall: [], tip: 0 };
   }
@@ -143,7 +143,7 @@
       s.folk[id] = f; const told = s.done.filter(d => d.startsWith('n-' + f.nat)); if (told.length > 3) s.done = s.done.filter(d => !told.includes(d)); const aim = c.type;
       s.team.push(mate({ id, grade: 1, base: Object.fromEntries(Object.keys(AB).map((b, i) => [b, clamp(c.lv + Y.a[i] + rng() * 6 - 3, 15, 80)])), cap: caps(Y, rng, (c.q || 0) * 4), tr: f.red ? [Y.tr[f.tr], f.red] : [Y.tr[f.tr]], trust: c.by ? 44 : 34, mood: 62, aim })); if (c.by && by(s, c.by)) s.bond[pair(id, c.by)] = 45; list.push(id);
     };
-    for (const m of s.team) Object.assign(m, { grade: m.grade + 1, fatigue: 10, hurt: 0, off: 0, ache: 0, out: 0, eager: 0, fell: 0, sat: 0, row: 0, last: null, did: {}, slip: {}, mood: m.mood + (60 - m.mood) * .5 });
+    for (const m of s.team) Object.assign(m, { grade: m.grade + 1, fatigue: 10, hurt: 0, off: 0, ache: 0, out: 0, eager: 0, fell: 0, sat: 0, row: 0, last: null, did: {}, slip: {}, from: { ...m.base }, mood: m.mood + (60 - m.mood) * .5 });
     Object.assign(s, { t: 0, p: 0, set: 0, skip: 0, day: null, cards: [], hand: [], road: [], fork: {}, host: {}, drillAt: null, hw: null, results: [], power: 'mid', log: [{ t: -1, x: '監督' + y + '年目が始まる' }], f: { woke: s.f.woke } }); if (s.pair && !s.pair.every(id => by(s, id))) s.pair = null; if (!by(s, s.capt)) s.capt = s.team.reduce((a, m) => m.grade > a.grade || (m.grade === a.grade && m.trust > a.trust) ? m : a, s.team[0])?.id;
     for (const k in s.said || {}) s.said[k][1] = -1; s.done = s.done.filter(id => !id.startsWith('quit-') && !T.SMALL.some(e => e.id === id && !e.need)); // 部員に結びつかない小さな話は、毎年また起きる
     const seats = FULL - s.team.length; for (const c of s.asked || []) if (rng() < c.p && out.came.length < seats) put(c, out.came); else out.not.push(c.call);
@@ -465,6 +465,7 @@
     }
     if (C.big) for (const m of s.team) { m.fell = +!!r.work[m.id]?.fell; m.sat = +!rode.has(m.id); if (rode.has(m.id)) m.big = (m.big || 0) + 1; }
     for (const id of out.line) if (C.big || id === r.hero || r.work[id].acts.length) after(s, r, id, out, rng); beside(r.line).forEach(([a, b]) => near(s, a, b, 9));
+    for (const k of ORDER) { const m = r.line[k] && by(s, r.line[k]); if (m) (m.rec ||= []).push({ y: s.y, t: s.t, id: r.id, k, n }); }
     renown(s, (out.good ? C.fame : 0) + (n === 1 ? 6 : 0)); if (C.keep && n <= KEEP) s.f.keep = true; if (r.id === 'pref' && n <= NAT) s.f.nat = true;
     if (C.big) { homeUp(s); const h = s.hw; if (h) { if (!h.done[1] && R.TASK[h.k].ok(out, h)) { h.done[1] = 1; praise(s); } out.old = h; } out.hw = s.hw = homework(s, out); }
     const x = T.news(out, { goal: C.goal, big: C.big, first: !s.ch && C.keep && n <= KEEP && !s.f.kept, top: out.work.length ? out.work.reduce((a, w) => w.acts.length > a.acts.length ? w : a).id : '', grade: id => by(s, id)?.grade }); if (C.keep && n <= KEEP) s.f.kept = 1; if (x) { out.clip = { t: s.t, y: s.y, ...x }; s.clips.push(out.clip); }
