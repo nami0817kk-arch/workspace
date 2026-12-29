@@ -133,7 +133,7 @@
     const M = r.men, g = r.g, Q = r.sch, sp = 'sprint';
     if (r.step === 1) {
       for (const n of rivals(r)) Q[n].v = worth(Q[n], Q[n].ab[r.end], Q[n].ab.sprint) + g() * 6 + 8 + Q[n].legs * .2; for (const x of r.rest) x.v = worth({ x: x.out ? -30 : 0, legs: 50 }, x.c, x.c) + g() * 6 + 8; r.duel = foes(r); r.n = live(r).filter(k => M[k].x > -6).length; if (!c) { r.v = -99; r.hero = ''; r.step = 4; return finish(r); }
-      r.hero = c.who; const h = M[c.who], gave = live(r).filter(k => k !== c.who && M[k].x === h.x); r.leg = h.legs; for (const k of gave) { h.legs = clamp(h.legs + M[k].legs * .22 * (r.work[k].part ? 1.35 : 1)); r.work[k].gave = 1; if (!(r.spell(k) === 'bolt' && ready(r, k))) M[k].legs = Math.min(M[k].legs, 5); } // 渡した人の脚は、もう残っていない
+      r.hero = c.who; r.work[c.who].duel = 1; const h = M[c.who], gave = live(r).filter(k => k !== c.who && M[k].x === h.x); r.leg = h.legs; for (const k of gave) { h.legs = clamp(h.legs + M[k].legs * .22 * (r.work[k].part ? 1.35 : 1)); r.work[k].gave = c.who; if (!(r.spell(k) === 'bolt' && ready(r, k))) M[k].legs = Math.min(M[k].legs, 5); } // 渡した人の脚は、もう残っていない
       r.v = mine(r, c.who) - (placed(r) ? 0 : 5); r.step = 2; r.log.push(['最後の5km', r.call(r.hero) + 'で勝負に出た']); return { gave };
     }
     const h = M[r.hero], A = k => r.A(r.hero, k, 'final'), top = r.duel[0];
@@ -144,7 +144,7 @@
     for (const n of rivals(r)) { const q = Q[n]; q.v += (q.ab.sprint - 56) * .14 + (q.legs - 40) * .04 + g() * 2; }
     if (c.k === 'bolt') { spend(r, c.who); r.hero = c.who; r.v = Math.max(r.v, mine(r, c.who)); const over = [...Object.values(Q), ...r.rest].map(q => q.v).filter(v => v > r.v).sort((a, b) => a - b); if (over.length) r.v = over[Math.min(1, over.length - 1)] + .3; r.log.push(['残り200m', r.call(c.who) + 'の「' + r.title('bolt') + '」']); }
     else r.v += c.k === 'kick' ? h.legs * .07 + (A(sp) - 50) * .06 : c.k === 'side' ? (top && h.legs > Q[top].legs ? 5 : -2) : (A(sp) - 52) * .22 + (r.tail ? 4.5 : 0);
-    r.step = 4; const o = best(ahead(r).filter(k => k !== r.hero && !r.work[k].gave), k => mine(r, k)); if (o && mine(r, o) * .8 > r.v) { r.v = mine(r, o) * .8; r.hero = o; } return finish(r); // 前で逃げていた人が、そのまま先に着くこともある
+    r.step = 4; const o = best(ahead(r).filter(k => k !== r.hero && !r.work[k].gave), k => mine(r, k)); if (o && mine(r, o) * .8 > r.v) { r.log.push(['残り200m', '前にいた' + r.call(o) + 'が、' + r.call(r.hero) + 'より先に来た']); r.v = mine(r, o) * .8; r.held = r.hero; r.hero = o; r.work[o].held = 1; } return finish(r); // 前で逃げていた人が、そのまま先に着くこともある
   }
   /* 順位は、5人のうちいちばん先に着いた人。order=着いた順の学校 */
   function finish(r) { const l = [...rivals(r).map(n => [n, r.sch[n].v]), ...r.rest.map(x => [x.n, x.v])], up = l.filter(x => x[1] >= r.v); return r.out = { rank: up.length + 1, order: [...l, [r.us, r.v]].sort((a, b) => b[1] - a[1] || (a[0] === r.us) - (b[0] === r.us)) }; }
