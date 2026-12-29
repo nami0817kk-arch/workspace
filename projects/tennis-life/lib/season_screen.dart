@@ -1269,6 +1269,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                           ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
                           : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
               style: bold(14, s.wanted?.$2 == c ? const Color(0xff8fe0ff) : Colors.white).copyWith(height: 1.45)),
+        if (p != Practice.flaw && p.abilities.isNotEmpty)
+          Text(tr('${s.junior ? _effort.label : _effort.pace}なら、とくに伸びる所：${[for (final a in p.abilities) Season.favored(a, _effort).label].join('・')}', '${s.junior ? _effort.label : _effort.pace} sharpens: ${[for (final a in p.abilities) Season.favored(a, _effort).label].join(', ')}'), style: bold(14).copyWith(height: 1.45)),
         if (p != Practice.flaw && [for (var i = 0; i < p.abilities.length; i++) s.honeOf(p, i)].any((h) => h > 0))
           Text(tr('仕上げれば、次の大会で冴える', 'Tune up: sharper at the next event'), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.45)),
         if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
@@ -1894,7 +1896,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 18),
         Text(tr('能力（${s.style.label}）', 'Abilities (${s.style.label})'), style: bold(18)),
         for (final a in Ability.values)
-          _line('${a.label}$_dot${tr('伸び', 'Growth')} ${_talent(s, a)}', '${s.abilities[a.index]}'),
+          ...[
+            _line('${a.label}$_dot${tr('伸び', 'Growth')} ${_talent(s, a)}', '${s.abilities[a.index]}'),
+            Padding(
+              padding: const EdgeInsets.only(left: 10, bottom: 6),
+              child: Text([for (final f in Facet.inside(a)) '${f.label} ${s.facet(f)}'].join(tr('　', '  ·  ')), style: _note),
+            ),
+          ],
         const SizedBox(height: 10),
         Text('${tr('決め技：', 'Signature shots: ')}${s.signatures.map((x) => '${x.label}').join(tr('、', ', '))}'),
       ],

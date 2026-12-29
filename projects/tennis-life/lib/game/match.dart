@@ -349,7 +349,9 @@ class TennisMatch {
   /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
     final able = (hero[s.uses[0]] * 2 + hero[s.uses[1]]) / 3 - hero.overall;
-    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03) + (polished.contains(s) ? .005 : 0);
+    // 磨いた所が合う手と、相手の弱い所を突く手は少し通りやすい
+    final sharp = (hero.tiltOf(s.facets[0]) * 2 + hero.tiltOf(s.facets[1])) / 3 - (opponent.tiltOf(s.tests[0]) * 2 + opponent.tiltOf(s.tests[1])) / 4;
+    return (able * .002 + sharp * .0015 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03) + (polished.contains(s) ? .005 : 0);
   }
 
   /// 次の1点を取る割合。

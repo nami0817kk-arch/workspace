@@ -249,6 +249,8 @@ class Season {
         born = hero.style,
         abilities = [...hero.abilities] {
     lean[hero.style] = 12;
+    final to = const {Style.power: 0, Style.grinder: 1, Style.net: 2}[hero.style];
+    if (to != null) tilt = [for (var i = 0; i < 24; i++) i % 3 == to ? 2 : -1];
     signatures = [Shot.specialOf(hero.style)];
     roster = Roster(_rng.nextInt(1 << 30), born);
     talents = _bornWith(hero.style);
@@ -301,6 +303,7 @@ class Season {
         me = j['me'] == null ? const Me() : Me.fromJson(j['me'] as Map<String, dynamic>),
         abilities = _ints(j['abilities']) {
     roster = Roster(j['world'] as int, born);
+    if (j['tilt'] != null) tilt = _ints(j['tilt']);
     talents = [for (final i in _ints(j['talents'])) Talent.values[i]];
     signatures = [for (final n in j['signatures'] as List) Shot.values.byName(n as String)];
     final n = j['numbers'] as Map<String, dynamic>;
@@ -490,6 +493,7 @@ class Season {
         'teamIn': teamIn,
         'court': court,
         'abilities': abilities,
+        'tilt': tilt,
         'world': roster.seed,
         'talents': [for (final t in talents) t.index],
         'signatures': [for (final s in signatures) s.name],
@@ -654,6 +658,22 @@ class Season {
   Goal goal;
   final Me me;
   final List<int> abilities;
+
+  /// [Facet] ごとの、能力からのずれ。能力ごとの3つの合計はいつも0（能力そのものは変えない）。
+  List<int> tilt = List.filled(24, 0);
+  int facet(Facet f) => (abilities[f.of.index] + tilt[f.index]).clamp(1, 99);
+
+  /// 練習の強さで、3つのうち伸びる所が変わる。追い込む＝攻め、軽く＝確かさ、ふつう＝技。
+  static Facet favored(Ability a, Effort e) => Facet.inside(a)[const [1, 2, 0][e.index]];
+
+  void _hone(Facet f) {
+    final all = Facet.inside(f.of);
+    if (tilt[f.index] > 4 || all.any((x) => x != f && tilt[x.index] < -5)) return;
+    for (final x in all) {
+      tilt[x.index] += x == f ? 2 : -1;
+    }
+  }
+
   late final Roster roster;
   late final List<Talent> talents;
 
@@ -1294,7 +1314,7 @@ class Season {
     }
     return null;
   }
-  Player get hero => Player(me.family, style, abilities);
+  Player get hero => Player(me.family, style, abilities, tilt: tilt);
 
   /// 大会に出るときの順位。長く休んだあとは、前の順位でも出られる。
   int get entryRank => protectedLeft > 0 ? min(rank, protectedRank) : rank;
@@ -1619,6 +1639,7 @@ class Season {
     }
     for (final g in gains) {
       _grow(g.ability, g.amount);
+      if (g.amount > 0) _hone(favored(g.ability, effort));
     }
     if (p == Practice.sparring && open.contains(Who.noa)) {
       final seen = known[Roster.rivalId] ?? {}, hidden = roster.rivalHabits.where((h) => !seen.contains(h)).firstOrNull;
@@ -1636,6 +1657,8 @@ class Season {
     // 負けて見つけた課題を越えたときだけ、才能の天井を少し破れる
     final v = abilities[a.index], by = min(junior ? 5 : v < 70 ? 7 : v < 80 ? 4 : 2, max(0, capOf(a) + 5 - v));
     _grow(a, by);
+    // 課題を越えると、3つのうち一番低い所が埋まる
+    if (by > 0) _hone(Facet.inside(a).reduce((x, y) => tilt[y.index] < tilt[x.index] ? y : x));
     gains = [if (by > 0) Gain(a, by)];
     _feel(1);
     news.add(Say('課題を克服した。「${flawOf(a).ja}」は、もう過去のこと。', 'Flaw fixed: "${flawOf(a).en}" is behind you.'));
@@ -1767,7 +1790,7 @@ class Season {
             for (final a in Ability.values)
               // 背が伸びている間は、足がもつれる
               abilities[a.index] + honed.where((h) => h.ability == a).fold<int>(0, (n, h) => n + h.amount) - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
-          ]);
+          ], tilt: tilt);
     return TennisMatch(
       mine,
       foe,
