@@ -38,17 +38,17 @@ const years = [
   Year(holes: [12, 13, 14], pow: .93, foe: 2, sd: 54, slip: 1.4, foePow: 1.0, art: 'woods', after: ('win', 'night'), sky: 'rain', field: -0.05, age: 16),
   Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, slip: 1.4, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2], age: 17),
   Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 54, slip: 1.1, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.25, known: [4], age: 18),
-  Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, slip: 1.2, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.55, age: 19),
+  Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, slip: 1.2, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.7, age: 19),
   Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.56, known: [3], age: 23),
   Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.6, known: [2], age: 30),
-  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.42, age: 38),
-  Year(holes: [24, 25, 26], pow: 1.02, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.33, age: 45),
+  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.55, age: 38),
+  Year(holes: [24, 25, 26], pow: 1.02, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.5, age: 45),
   // ここから5つは、第2章（20・21・22・24・25歳）。途中保存が番号で持つので、表では後ろに足してある。通る順は [route]
-  Year(holes: [27, 28, 29], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'tea', after: ('win', 'walk'), sky: 'noon', field: -0.45, known: [2], age: 20),
-  Year(holes: [30, 31, 32], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'sunflower', after: ('win', 'night'), sky: 'wind', field: -0.52, known: [3], age: 21),
+  Year(holes: [27, 28, 29], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'tea', after: ('win', 'walk'), sky: 'noon', field: -0.53, known: [2], age: 20),
+  Year(holes: [30, 31, 32], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'sunflower', after: ('win', 'night'), sky: 'wind', field: -0.62, known: [3], age: 21),
   Year(holes: [33, 34, 35], pow: 1.01, foe: 3, sd: 48, slip: 1, foePow: 1.12, art: 'bamboo', after: ('win', 'bench'), sky: 'dusk', field: -0.78, known: [], age: 22),
-  Year(holes: [21, 22, 23], pow: 1.02, foe: 4, sd: 46, slip: 1, foePow: 1.13, art: 'isle', after: ('win', 'walk'), sky: 'noon', field: -0.85, known: [2], age: 24),
-  Year(holes: [6, 7, 8], pow: 1.02, foe: 2, sd: 46, slip: 1, foePow: 1.08, art: 'maple', after: ('win', 'night'), sky: 'dusk', field: -0.78, known: [4], age: 25),
+  Year(holes: [21, 22, 23], pow: 1.02, foe: 4, sd: 46, slip: 1, foePow: 1.13, art: 'isle', after: ('win', 'walk'), sky: 'noon', field: -0.93, known: [2], age: 24),
+  Year(holes: [6, 7, 8], pow: 1.02, foe: 2, sd: 46, slip: 1, foePow: 1.08, art: 'maple', after: ('win', 'night'), sky: 'dusk', field: -0.9, known: [4], age: 25),
 ];
 
 /// 人生で通る年（[years] の番号）。9 からがプロ。順は年齢のとおりで、番号の順ではない。1〜5 は、10歳から始まっていた 0.29 までの大会で、もう通らない。前に取ったカップと戦績のために、表と名前だけ残してある。
