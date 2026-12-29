@@ -15,6 +15,42 @@ enum Ability {
   final Say label;
 }
 
+/// 能力の中の3つ。[Ability] の順に3つずつで、並びは「攻め・確かさ・技」。**並びは保存に使うので変えない**
+enum Facet {
+  servePace(Say('1本目の速さ', 'First-serve pace')),
+  serveSecond(Say('2本目の確かさ', 'Second-serve safety')),
+  servePlace(Say('コースの打ち分け', 'Serve placement')),
+  returnAttack(Say('攻めるリターン', 'Attacking return')),
+  returnBlock(Say('返す確かさ', 'Return consistency')),
+  returnReact(Say('速い球への反応', 'Reaction to pace')),
+  forePower(Say('フォアの威力', 'Forehand power')),
+  foreSteady(Say('フォアの安定', 'Forehand consistency')),
+  foreAngle(Say('フォアの角度', 'Forehand angles')),
+  backPower(Say('バックの威力', 'Backhand power')),
+  backSteady(Say('バックの安定', 'Backhand consistency')),
+  backSlice(Say('スライス', 'Slice')),
+  netSmash(Say('スマッシュ', 'Smash')),
+  netVolley(Say('ボレー', 'Volley')),
+  netApproach(Say('前へ出る判断', 'Approach sense')),
+  footSpeed(Say('走る速さ', 'Speed')),
+  footReach(Say('守りの広さ', 'Court coverage')),
+  footBalance(Say('体のバランス', 'Balance')),
+  bodyPower(Say('体力', 'Endurance')),
+  bodyRecover(Say('回復', 'Recovery')),
+  bodyTough(Say('けがへの強さ', 'Durability')),
+  mindClutch(Say('勝負強さ', 'Clutch play')),
+  mindFocus(Say('集中', 'Focus')),
+  mindReset(Say('切り替え', 'Bouncing back'));
+
+  const Facet(this.label);
+  final Say label;
+  Ability get of => Ability.values[index ~/ 3];
+
+  /// 組み立て（`Scheme` の順）ごとに、相手が試される2つ。
+  static const tested = [footReach, returnBlock, mindFocus, bodyPower, returnReact, backPower, netApproach, servePlace, footBalance, mindReset];
+  static List<Facet> inside(Ability a) => values.sublist(a.index * 3, a.index * 3 + 3);
+}
+
 enum Surface {
   hard(Say('ハードコート', 'Hard court'), 0xff3a86bd, 0xff2f6f9f),
   clay(Say('土のコート', 'Clay court'), 0xffc9683f, 0xffb2573a),
@@ -43,12 +79,17 @@ enum Style {
 }
 
 class Player {
-  const Player(this.name, this.style, this.abilities);
+  const Player(this.name, this.style, this.abilities, {this.tilt = const []});
   final Say name;
   final Style style;
 
   /// [Ability] の順に8つ。1〜100。
   final List<int> abilities;
+
+  /// [Facet] ごとの、能力からのずれ。無ければ0。
+  final List<int> tilt;
+  int tiltOf(Facet f) => f.index < tilt.length ? tilt[f.index] : 0;
+  int at(Facet f) => (abilities[f.of.index] + tiltOf(f)).clamp(1, 99);
 
   int operator [](Ability a) => abilities[a.index];
   double get overall => abilities.reduce((a, b) => a + b) / abilities.length;
@@ -104,6 +145,15 @@ class Opponent {
   /// 顔ぶれの中の番号。何度も当たる。
   final int id;
   final List<Habit> habits;
+
+  int get _n => id < 0 ? player.name.en.length : id;
+
+  /// 強い所と弱い所。何度当たっても同じ。
+  ///
+  /// どちらも、どれかの組み立てが試す所（[Facet.tested]）から、別々の組み立てのものを選ぶ。読めば必ず手が決まる。
+  Facet get soft => Facet.tested[_n % 5 * 2 + _n ~/ 5 % 2];
+  Facet get strong => Facet.tested[(_n % 5 + 1 + _n % 4) % 5 * 2 + _n ~/ 3 % 2];
+  int tiltOf(Facet f) => f == strong ? 6 : f == soft ? -6 : 0;
 
   /// 弱い側。何度当たっても同じ。
   Target get weak => habits.contains(Habit.shallowBack) || (id < 0 ? player.name.en.length : id) % 5 < 3 ? Target.back : Target.fore;

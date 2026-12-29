@@ -18,6 +18,16 @@ enum Scheme {
   final int length;
   final double mine, theirs;
 
+  /// 自分が使う2つ（前が重い）と、相手が試される2つ。
+  List<Facet> get facets => switch (this) {
+        attack => const [Facet.forePower, Facet.servePace],
+        grind => const [Facet.foreSteady, Facet.footReach],
+        net => const [Facet.netVolley, Facet.netApproach],
+        counter => const [Facet.backSteady, Facet.returnBlock],
+        mix => const [Facet.backSlice, Facet.foreAngle],
+      };
+  List<Facet> get tests => Facet.tested.sublist(index * 2, index * 2 + 2);
+
   List<Scheme> get beats => switch (this) {
         attack => const [grind, mix],
         grind => const [mix, counter],

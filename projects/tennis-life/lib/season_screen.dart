@@ -1247,6 +1247,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
                         text: p.abilities.length > 1 || p == Practice.flaw ? '${a.label} ' : tr('今 ', 'Now '),
                         children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: p != Practice.flaw && s.honeOf(p, growing.indexOf(a)) > 0 ? '' : '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
+              // 能力の中の3つ。この強さで伸びる所だけ明るく
+              if (p != Practice.flaw)
+                for (final a in growing)
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text.rich(
+                      TextSpan(children: [
+                        for (final f in Facet.inside(a))
+                          TextSpan(
+                              text: '${f == Season.favored(a, _effort) ? '▲' : ''}${'${f.label}'.replaceFirst(RegExp('^(フォア|バック)の'), '')} ${s.facet(f)}　',
+                              style: f == Season.favored(a, _effort) ? bold(12, const Color(0xff8fe0ff)) : null),
+                      ]),
+                      style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4)))),
               if (p == Practice.flaw)
                 Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
@@ -1894,7 +1905,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 18),
         Text(tr('能力（${s.style.label}）', 'Abilities (${s.style.label})'), style: bold(18)),
         for (final a in Ability.values)
-          _line('${a.label}$_dot${tr('伸び', 'Growth')} ${_talent(s, a)}', '${s.abilities[a.index]}'),
+          ...[
+            _line('${a.label}$_dot${tr('伸び', 'Growth')} ${_talent(s, a)}', '${s.abilities[a.index]}'),
+            Padding(
+              padding: const EdgeInsets.only(left: 10, bottom: 6),
+              child: Text([for (final f in Facet.inside(a)) '${f.label} ${s.facet(f)}'].join(tr('　', '  ·  ')), style: _note),
+            ),
+          ],
         const SizedBox(height: 10),
         Text('${tr('決め技：', 'Signature shots: ')}${s.signatures.map((x) => '${x.label}').join(tr('、', ', '))}'),
       ],

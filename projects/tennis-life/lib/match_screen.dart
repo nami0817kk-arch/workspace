@@ -531,6 +531,17 @@ class _Bench extends StatelessWidget {
     );
   }
 
+  /// 相手の強い所・弱い所と、それが効く組み立て。
+  List<String> _edges() {
+    final o = m.opponent;
+    Scheme on(Facet f) => Scheme.values[Facet.tested.indexOf(f) ~/ 2];
+    final hit = on(o.soft), wall = on(o.strong);
+    return [
+      tr('弱い所は「${o.soft.label}」。「${hit.label}」が通りやすい', 'Weak spot: ${o.soft.label}. ${hit.label} gets through'),
+      tr('強い所は「${o.strong.label}」。「${wall.label}」は通りにくい', 'Strength: ${o.strong.label}. ${wall.label} is harder'),
+    ];
+  }
+
   List<String> _heard() => [
         if (m.studied case final s?)
           tr('あなたの「${s.label}」を覚えて、備えてきた。「${s.beaters[0].label}」か「${s.beaters[1].label}」で来そうだ', 'They have studied your ${s.label}. Expect ${s.beaters[0].label} or ${s.beaters[1].label}')
@@ -538,6 +549,7 @@ class _Bench extends StatelessWidget {
           tr('ふだんは「${s.label}」で来る', 'Usually plays: ${s.label}')
         else
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
+        if (!m.novice) ..._edges(),
         if (m.novice)
           if (m.advice case final s?)
             tr('それなら「${s.label}」が効く。効かなくなったら、相手が手を替えた合図。その時は替えよう', '${s.label} beats that. If it stops working, they have changed plans, so change yours')
