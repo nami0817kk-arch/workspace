@@ -2681,9 +2681,8 @@ class Season {
         album.add(Photo(Snap.love, age, months.length - 1, null, Say('25歳の冬。${n.ja}に会いに行った夜。', 'The winter you were 25. The night you went to see ${n.en}.'), who: bodyOf(t.who), base: ground));
         timeline.add((_stamp, Say('${n.ja}と生きていくと決めた', 'Chose a life with ${n.en}')));
       case Act.child:
-        final girl = Random(roster.seed).nextBool(), names = girl ? me.nation.girls : me.nation.boys;
-        // 自分と同じ名前にはしない
-        kid = Child(year + 1, girl, [for (final n in names) if (n.ja != me.given.ja) n][roster.seed % 3]);
+        // 女子の主人公は絵がそろうまで外しているので、息子だけ。自分と同じ名前にはしない
+        kid = Child(year + 1, false, [for (final n in me.nation.boys) if (n.ja != me.given.ja) n][roster.seed % 3]);
       case Act.stay:
         bonds[t.who.index] = 0;
       case Act.leave:

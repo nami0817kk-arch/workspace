@@ -4,6 +4,10 @@ bool english = false;
 /// 女子の世界か、何代目の人生か。同い年のライバルと10歳下の若手の名前だけが替わる。文と保存は、どれも同じものを使う。
 /// 次の人生のライバルは、前のライバルの子にあたる。3代で一巡りする。
 bool herTour = false;
+
+/// 前の主人公が女性か。母が、前の人生で選んだ人のときは、その人の名前。
+bool elderHer = false;
+String? momLook;
 int generation = 1;
 
 const _rivals = [

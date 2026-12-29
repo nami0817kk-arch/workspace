@@ -1,7 +1,9 @@
 import 'dart:math';
+import 'dart:ui' show ImageFilter, TileMode;
 
 import 'package:flutter/material.dart';
 
+import 'game/data.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
@@ -38,7 +40,7 @@ const _lids = <String, Rect>{
 const _calmEyes = {'calm': .353, 'calm2': .320, 'calm3': .325, 'w_calm': .305, 'w_calm2': .3125, 'w_calm3': .301};
 
 /// 立ち姿 [pose] の、いまの性別と年ごろの絵。沈んだ姿は年ごろで分けていない。
-String heroFile(String pose) => '${herTour ? 'w_' : ''}$pose${heroAge > 1 && pose != 'slump' ? heroAge : ''}';
+String heroFile(String pose) => kidLook && !herTour ? 'p_kid' : '${herTour ? 'w_' : ''}$pose${heroAge > 1 && pose != 'slump' ? heroAge : ''}';
 const heroPoses = ['home', 'good', 'calm', 'cup'];
 final heroCuts = [..._lids.keys, ..._calmEyes.keys];
 List<String> _heroFiles(String n) => ['cut_$n', if (_lids.containsKey(n)) 'cut_${n}_shut', ...kitNames(n)];
@@ -55,16 +57,98 @@ final castArt = [
   for (final n in _faces.keys) ...['cut_$n', 'cut_${n}_shut', for (final m in _moods) 'cut_${n}_$m'],
 ];
 
-String _file(String who) => switch (who) { 'noa' => herTour ? 'w_rival' : 'rival', _ => who };
+/// 立ち姿の絵が1枚ある人（`p_名前`）。元は Gemini の絵で、tool/cast/illust.py が切り抜く。
+const _folk = {'gust', 'mother', 'noa_kid', 'aki', 'aki_kid', 'claire', 'frida', 'dante', 'kosaka', 'viktor', 'chihiro', 'sasha', 'trainer', 'trainer2', 'elder', 'foe_power', 'foe_grinder', 'foe_net', 'foe_allRound', 'foe_cap', 'foe_grin'};
 
-/// 近くで映るとき、絵がある人か。子どもの頃の絵はまだ無いので、その間は 3D のまま。
-bool painted(String who) => !kidLook && _faces.containsKey(_file(who));
+String _file(String who) => switch (who) {
+      'noa' when kidLook && !herTour => 'p_noa_kid',
+      'noa' => herTour ? 'w_rival' : 'rival',
+      'aki' when kidLook => 'p_aki_kid',
+      'mother' when momLook != null => 'p_$momLook',
+      _ => _folk.contains(who) ? 'p_$who' : who,
+    };
+
+/// 近くで映るとき、絵がある人か。女子の主人公（前の保存だけ）と、年を取った女性2人の絵は無いので、3D のまま。
+bool painted(String who) => herTour
+    ? !kidLook && _faces.containsKey(_file(who))
+    : who == 'noa' || (_folk.contains(who) || _faces.containsKey(who)) && !(who == 'mother' && grandma) && !(who == 'elder' && elderHer);
+
+/// 場所の絵（`b_名前`）。会場は、大きさ（field・tour・city）とコートの種類で分ける。
+const _homes = ['town', 'club', 'field_clay', 'town', 'school', 'academy'];
+const _fields = {'hard': 'academy', 'clay': 'field_clay', 'grass': 'tour_grass'};
+const _rooms = {'home': 'kitchen', 'phone': 'kitchen', 'locker': 'locker', 'clinic': 'clinic', 'bakery': 'bakery', 'airport': 'airport', 'atelier': 'atelier'};
+final placeArt = [
+  for (final n in {..._homes, ..._rooms.values, ..._fields.values, 'indoor', for (final l in ['tour', 'city']) for (final s in Surface.values) '${l}_${s.name}'}) 'b_$n',
+  for (final n in _folk) 'p_$n',
+  'p_kid', 'kid_wall', ...kitNames('p_kid'),
+];
+
+String _venueArt(Map venue, Object? surface) => switch (venue['size'] as int) {
+      final s when s > 2 => _homes[s - 3],
+      _ when venue['land'] == 'home' => 'town',
+      _ when venue['land'] == 'indoor' => 'indoor',
+      0 => _fields[surface]!,
+      final s => '${s == 1 ? 'tour' : 'city'}_$surface',
+    };
+
+/// 相手の姿。型で決まり、4人に1人は型と関係ない顔。18歳までは、若く見える人だけ。
+String _foe(int id, Object? style) => peerAge
+    ? 'foe_${const ['net', 'allRound', 'grin', 'cap'][id % 4]}'
+    : 'foe_${id % 4 == 0 ? id % 8 == 0 ? 'cap' : 'grin' : style}';
+
+/// 場所の絵。[soft] は、手前に人が立つときのぼかし。
+Widget _place(String name, {bool soft = false, bool eve = false, double at = .2}) {
+  Widget w = Image.asset(artPath('b_$name'), fit: BoxFit.cover, alignment: Alignment(0, at), gaplessPlayback: true, excludeFromSemantics: true);
+  if (soft) w = ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5, tileMode: TileMode.clamp), child: w);
+  return ColoredBox(color: deepColor, child: eve ? ColorFiltered(colorFilter: const ColorFilter.mode(Color(0xffffd2b0), BlendMode.modulate), child: w) : w);
+}
+
+/// 3D の場面の言葉（`tool/match3d` の kind）を、場所の絵と、立つ人の絵に替える。まだ絵の無い場面は null。`bare` のときは人を立てない。
+Widget? pictureOf(Map<String, Object> scene) {
+  if (herTour) return null;
+  final venue = scene['venue'] as Map?, who = '${scene['who']}', bare = scene['bare'] == true;
+  Widget with_(String place, Widget? person) => Stack(fit: StackFit.expand, children: [_place(place, soft: true, eve: venue?['eve'] == true), if (!bare) ?person]);
+  switch (scene['kind']) {
+    case 'home':
+      return with_(_venueArt(venue!, scene['surface']), Figure.hero(_poseOf(scene), mood: '${scene['mood']}'));
+    case 'talk' when painted(who):
+      return with_(_rooms[scene['place']] ?? _venueArt(venue!, scene['surface']), Figure(who, key: ValueKey(who), mood: '${scene['mood']}'));
+    case 'cheer':
+      return with_(scene['home'] == true ? 'kitchen' : _venueArt(venue!, scene['surface']), Figure(who));
+    case 'venue':
+      // 字は下に来るので、客席とコートを上に寄せる
+      return Align(alignment: Alignment.topCenter, child: FractionallySizedBox(heightFactor: .62, widthFactor: 1, child: _place(_venueArt(venue!, scene['surface']), at: .9)));
+    case 'versus':
+      // 子どもの相手の絵は無いので、12〜14歳は自分が立つ
+      return with_(_venueArt(venue!, scene['surface']), scene['noa'] == true ? const Figure('noa') : kidLook ? const Figure.hero('home') : Figure(_foe(scene['foe'] as int, scene['style'])));
+    case 'tv':
+      return Stack(fit: StackFit.expand, children: [
+        _place('kitchen', soft: true, eve: true),
+        Align(
+          alignment: const Alignment(0, -.45),
+          child: FractionallySizedBox(
+            widthFactor: .86,
+            child: AspectRatio(
+              aspectRatio: 1.5,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(color: Color(0xff14181d), boxShadow: [BoxShadow(color: Color(0x99bfe4ff), blurRadius: 40)]),
+                child: Padding(padding: const EdgeInsets.all(8), child: _place('city_${scene['surface']}')),
+              ),
+            ),
+          ),
+        ),
+      ]);
+    case 'ritual' when '${scene['look']}'.isNotEmpty:
+      return with_(_venueArt(venue!, scene['surface']), const Figure.hero('home', mood: 'warm'));
+  }
+  return null;
+}
 
 /// 3D の表情の名前を、絵の表情に替える。
 String _moodOf(String mood) => switch (mood) { 'shout' => 'joy', 'regret' => 'worry', 'smile' => 'warm', 'grit' => 'focus', _ => mood };
 
-/// 主人公が立つ場面の後ろ。景色だけを 3D で映し、人は絵で手前に立てる。
-List<Widget> heroAt(Map<String, Object> scene, Widget still) => kidLook
+/// 主人公が立つ場面。後ろの場所と、手前の主人公。
+List<Widget> heroAt(Map<String, Object> scene, Widget still) => kidLook && herTour
     ? [Backdrop(scene, still: still)]
     : [
         Backdrop({...scene, 'bare': true}, still: art('court')),
@@ -126,7 +210,7 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  Widget _image(String name) => Image.asset(artPath(name), fit: BoxFit.fill, gaplessPlayback: true, excludeFromSemantics: true);
+  Widget _image(String name) => Image.asset(artPath(name), fit: name.startsWith('p_') ? BoxFit.fitWidth : BoxFit.fill, alignment: Alignment.topCenter, gaplessPlayback: true, excludeFromSemantics: true);
 
   @override
   Widget build(BuildContext context) {
@@ -136,13 +220,16 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
         final w = box.maxWidth, h = box.maxHeight;
         // 主人公は腰から上が、話す人は胸から上が、字の上に来る
         final Rect at;
-        if (widget.hero) {
+        if (name == 'p_kid') {
+          final wide = h * .6, tall = wide * 954 / 836; // 絵の大きさどおり。頭は上から2割の所
+          at = Rect.fromLTWH((w - wide) / 2, h * .34 - tall * .2, wide, tall);
+        } else if (widget.hero) {
           final tall = h * (widget.who == 'slump' ? 1.0 : 1.12), wide = tall * 756 / 1344;
           final head = switch (name) { 'home' => .315, 'w_home' => .2, _ => widget.who == 'slump' ? .09 : (_lids[name]?.center.dy ?? _calmEyes[name]!) - (herTour ? .107 : .09) };
           at = Rect.fromLTWH((w - wide) / 2, h * .34 - tall * head, wide, tall);
         } else {
           final side = min(w * 1.36, h * .64);
-          at = Rect.fromLTWH((w - side) / 2, h * .73 - side, side, side);
+          at = Rect.fromLTWH((w - side) / 2, h * .73 - side, side, side * (name.startsWith('p_') ? 1.3 : 1));
         }
         return Stack(clipBehavior: Clip.none, children: [
           Positioned.fromRect(
@@ -171,7 +258,7 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
   Widget _whole(String name, Size size) {
     final face = _faces[name] ?? _lids[name], mood = _moodOf(widget.mood);
     return Stack(fit: StackFit.expand, children: [
-      _image('cut_$name'),
+      _image(name.startsWith('p_') ? name : 'cut_$name'),
       if (widget.hero) ...kitOn(name),
       if (face != null)
         Positioned(

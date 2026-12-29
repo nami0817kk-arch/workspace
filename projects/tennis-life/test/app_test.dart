@@ -24,7 +24,7 @@ final _kana = RegExp('[ぁ-んァ-ヶ一-龠（）「」：・、。]');
 /// 名前を決めて12歳から始め、プロの1年目の終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
 Future<void> playYear(WidgetTester tester, {required bool en, required Size size}) async {
   english = en;
-  addTearDown(() => english = herTour = kidLook = false);
+  addTearDown(() => english = herTour = kidLook = peerAge = false);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
@@ -48,16 +48,15 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
 
   Finder t(String ja, String e) => find.text(tr(ja, e));
   await tap(t('新しい人生を始める', 'Start a new life'));
-  // 女子・フランス・自分で書いた名前・左利き
-  await tap(t('女子', 'Women'));
+  // フランス・自分で書いた名前・左利き
   await tap(find.text('${Nation.france.label}'));
   await tester.enterText(find.byType(TextField).first, 'Mio');
   await tap(find.byType(NextButton));
   await tap(find.text('${Spark.tv.label}'));
   await tap(find.text('${Hand.left.label}'));
   await tap(find.text('${groundOf(Surface.clay)}'));
-  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
-  expect((herTour, kidLook), (true, true));
+  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, false, true, Nation.france, 'Mio', Surface.clay));
+  expect((herTour, kidLook), (false, true));
   var matches = 0, asked = 0, offs = 0, passed = 0;
   for (var i = 0; i < 3000 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
@@ -102,7 +101,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('これにする', 'This is mine'));
       await tap(t('プロになる', 'Turn pro'));
       expect(kept!.ritual, Ritual.sky);
-      expect((kept!.age, kept!.junior, kidLook, herTour), (18, false, false, true));
+      expect((kept!.age, kept!.junior, kidLook, herTour), (18, false, false, false));
       expect(matches, greaterThan(0));
       matches = 0;
     } else if (s.finished && s.junior && s.talk == null) {
@@ -329,7 +328,7 @@ void main() {
           final s = rich()
             ..love = w
             ..kid = const Child(-6, true, Say('ベアトリーチェ', 'Beatrice'));
-          await tester.pumpWidget(MaterialApp(home: CheerView(cheerOf(s, const {}, Surface.hard, here: here)!, key: UniqueKey(), onNext: () {})));
+          await tester.pumpWidget(MaterialApp(home: CheerView(cheerOf(s, const {'land': 'field', 'size': 1}, Surface.hard, here: here)!, key: UniqueKey(), onNext: () {})));
           expect(tester.takeException(), isNull);
         }
       }

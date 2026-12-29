@@ -69,7 +69,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   // 始める前に決めること
   int _step = 0;
-  bool _woman = false;
   Nation _nation = Nation.japan;
   late Say _family = _nation.families.first, _given = _nation.boys.first;
   late final _familyBox = TextEditingController(text: '$_family'), _givenBox = TextEditingController(text: '$_given');
@@ -143,7 +142,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final later = heroArt.toSet();
+    final later = {...heroArt, ...placeArt};
     for (final n in artNames) {
       if (!later.contains(n)) precacheImage(AssetImage(artPath(n)), context);
     }
@@ -153,9 +152,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
   String _warm = '';
   void _warmUp() {
     final now = heroFile('home');
-    if (now == _warm || kidLook) return;
+    if (now == _warm || kidLook && herTour) return;
     _warm = now;
-    for (final n in heroNow) {
+    for (final n in kidLook ? ['p_kid', 'kid_wall', ...kitNames('p_kid')] : heroNow) {
       precacheImage(AssetImage(artPath(n)), context);
     }
   }
@@ -171,7 +170,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   Widget build(BuildContext context) {
     final s = _s;
-    dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover, elder: s == null ? _elder : s.elder, kit: s?.kit);
+    dressAs(s?.me ?? Me(lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover, elder: s == null ? _elder : s.elder, kit: s?.kit);
     _warmUp();
     if (_cover) return _coverView(s);
     if (s == null) return _startView();
@@ -314,13 +313,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (e == null) return;
     if (e.kin == Kin.child) {
       _nation = e.me.nation;
-      _woman = e.kid?.girl ?? _woman;
     }
     _suggest();
     if (e.kin == Kin.pupil || e.me.given.ja.isEmpty) return;
     _family = e.me.family;
     _familyBox.text = '$_family';
-    if (e.kid case final k?) _givenBox.text = '${_given = k.name}';
+    if (e.kid case final k? when !k.girl) _givenBox.text = '${_given = k.name}';
   }
 
   /// 国と性別に合う名前の候補を、1つ入れる。
@@ -328,7 +326,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final n = Random();
     T one<T>(List<T> v) => v[n.nextInt(v.length)];
     _family = one(_nation.families);
-    _given = one(_woman ? _nation.girls : _nation.boys);
+    _given = one(_nation.boys);
     _familyBox.text = '$_family';
     _givenBox.text = '$_given';
   }
@@ -371,14 +369,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     style: _note),
                 const SizedBox(height: 14),
               ],
-              Row(children: [
-                for (final w in const [false, true])
-                  Expanded(child: _pick(w ? tr('女子', 'Women') : tr('男子', 'Men'), on: w == _woman, onTap: () => setState(() {
-                        _woman = w;
-                        _suggest();
-                      }))),
-              ]),
-              const SizedBox(height: 14),
               Text(tr('生まれた国', 'Where you were born'), style: bold(18)),
               const SizedBox(height: 8),
               LayoutBuilder(
@@ -470,12 +460,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
       Me(
         family: _family,
         given: _given,
-        woman: _woman,
         nation: _nation,
         lefty: _hand == Hand.left,
         likes: likes,
-        tall: (_woman ? 162 : 174) + n.nextInt(19),
-        spurt: (_woman ? 12.0 : 12.5) + n.nextDouble() * 1.8,
+        tall: 174 + n.nextInt(19),
+        spurt: 12.5 + n.nextDouble() * 1.8,
       ),
       childOf(_spark, _hand, likes),
       elder: _elder,
@@ -1238,7 +1227,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return poster(
       key: ValueKey('practice${s.slot}'),
       back: [
-        if (kidLook)
+        if (kidLook && herTour)
           Backdrop({'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': _drill(p, s.flaw), 'noa': p == Practice.prepare && s.noaAround}, still: _practicePic(s, p))
         else
           _practicePic(s, p),
@@ -1734,7 +1723,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ]);
           return Stack(children: [
             Positioned.fill(
-              child: _playing || rival && !kidLook
+              child: _playing || rival && herTour && !kidLook
                   ? still
                   : Backdrop({
                       'kind': 'versus',
