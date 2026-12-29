@@ -40,9 +40,9 @@ const years = [
   Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 54, slip: 1.1, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: 0.1, known: [4], age: 18),
   Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, slip: 1.2, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.5, age: 19),
   Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.36, known: [3], age: 23),
-  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 42, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.25, known: [2], age: 30),
-  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 44, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.35, age: 38),
-  Year(holes: [24, 25, 26], pow: 1.02, foe: 2, sd: 42, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.3, age: 45),
+  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 38, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.55, known: [2], age: 30),
+  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 40, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.65, age: 38),
+  Year(holes: [24, 25, 26], pow: 1.02, foe: 2, sd: 38, foePow: 1.09, art: 'family', after: ('farewell', 'farewell'), sky: 'snow', field: -0.6, age: 45),
   // ここから5つは、第2章（20・21・22・24・25歳）。途中保存が番号で持つので、表では後ろに足してある。通る順は [route]
   Year(holes: [27, 28, 29], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'tea', after: ('win', 'walk'), sky: 'noon', field: -0.25, known: [2], age: 20),
   Year(holes: [30, 31, 32], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'sunflower', after: ('win', 'night'), sky: 'wind', field: -0.42, known: [3], age: 21),

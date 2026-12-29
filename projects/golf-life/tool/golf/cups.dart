@@ -31,8 +31,8 @@ void main(List<String> args) {
             l.learn(l.offers[rng.nextInt(l.offers.length)]);
           case Step.scene:
             l.choose(l.scene.choices.indexWhere((c) => c.power.index == k));
-          // 物語の無い大会は、年に1つだけ出る。測るのは、物語の大会と、その前の年の1つ
-          case Step.home when !l.isStory && l.places.isNotEmpty:
+          // 出るのは年に1つ（2つ出ると疲れがたまり、けがで測れない）。物語の年は物語の大会、ほかの年は春。測るのは、物語の大会と、その前の年の1つ
+          case Step.home when !l.isStory && (l.places.isNotEmpty || l.age == l.now.age):
             l.skip();
           case Step.home when l.year > 0:
             l.leaveHome();

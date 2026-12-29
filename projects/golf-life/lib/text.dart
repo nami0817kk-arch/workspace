@@ -139,6 +139,8 @@ const placeNames = ['町のコース', '海のコース', '紅葉の山のコー
 const placeArts = ['garden', 'sea', 'maple', 'river', 'meadow', 'dunes', 'lake', 'isle', 'snow', 'tea', 'sunflower', 'bamboo', 'volcano', 'falls', 'lavender', 'pagoda', 'castle', 'glacier', 'canyon', 'desert'];
 /// 物語の無い、プロの大会。1年の何番目か（[Life.leg]）で決まる。
 const openCups = ['春の開幕戦', '夏の大会', '秋の大会', '年間最終戦'];
+/// 第2章の物語の大会は、場面の文に月が書いてある。
+const _storyMonth = {14: 9, 15: 8, 16: 9, 17: 8, 18: 9};
 const _openShort = ['開幕戦', '夏', '秋', '最終戦'], _storyShort = {10: '開幕戦', 11: '日本一', 12: '世界', 13: '最終戦', 14: '新人大会', 15: '招待', 16: '竹林', 17: '南の島', 18: '紅葉の山'};
 String cupName(Life l) => l.isStory ? cupNames[l.year] : openCups[l.leg];
 
@@ -149,7 +151,10 @@ int cupAgeOf(int i, List<int> r) => r.length > 6 ? r[6] : years[Life.yearOf(i, r
 /// 今年の大会の並び（月、名前、今の大会か）。プロの年は、毎年4つ。
 List<(int, String, bool)> calendarFor(Life l) => !l.tour
     ? [for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year)]
-    : [for (final (i, m) in (l.female ? const [3, 8, 10, 11] : const [4, 7, 10, 12]).indexed) (m, l.age == l.now.age && i == slots[l.year] ? _storyShort[l.year]! : _openShort[i], i == l.leg)];
+    : [
+        for (final (i, m) in (l.female ? const [3, 8, 10, 11] : const [4, 7, 10, 12]).indexed)
+          if (l.age == l.now.age && i == slots[l.year]) (_storyMonth[l.year] ?? m, _storyShort[l.year]!, i == l.leg) else (m, _openShort[i], i == l.leg),
+      ];
 int cupMonthOf(Life l) => calendarFor(l).firstWhere((c) => c.$3).$1;
 const autoLabel = '任せる', passLabel = '出ない';
 const autoNote = '任せると、キャディと力どおりに回る。自分で打たない大会では、力は伸びにくい';
