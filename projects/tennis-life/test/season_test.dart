@@ -435,6 +435,69 @@ void main() {
     expect(lost, greaterThan(5));
   });
 
+  test('ノアは負け続けるほど強くなって戻り、勝つと静まる。保存しても残る', () {
+    final s = Season(heroes[0], random: Random(1))..noaFire = 4;
+    expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).noaFire, 4);
+    expect(s.roster.rival(40, 4 * Season.firePower).level, s.roster.rival(40).level + 6);
+    // 勝ち負けのどちらでも、決まりどおりに動く
+    var met = 0;
+    for (var i = 0; i < 40 && met < 12; i++) {
+      final t = Season(heroes[i % 4], random: Random(i));
+      var fire = 0, w = 0, l = 0;
+      while (!t.finished) {
+        t.cards.clear();
+        if (t.run != null) {
+          t.run!.over ? t.leave() : t.skip();
+          if (t.rivalWins + t.rivalLosses == w + l + 1) {
+            fire = t.rivalWins > w ? min(Season.fireMost, fire + 1) : fire ~/ 2;
+            expect(t.noaFire, fire);
+            met++;
+          }
+          (w, l) = (t.rivalWins, t.rivalLosses);
+          fire = t.noaFire;
+        } else if (t.story != null) {
+          t.answer(true);
+        } else if (t.talk case final k?) {
+          t.reply(k.replies.first);
+        } else if (t.needsCare) {
+          t.decideCare(Care.guard);
+        } else if (t.out > 0) {
+          t.plan(Practice.rest, null);
+        } else {
+          t.plan(Practice.rest, pickEvent(t));
+        }
+      }
+    }
+    expect(met, greaterThan(5));
+  });
+
+  test('伸びきった能力の練習は、次の大会の間だけ冴える', () {
+    var tuned = 0;
+    for (var i = 0; i < 20; i++) {
+      final s = Season(heroes[0], random: Random(i))
+        ..talk = null
+        ..flaw = null;
+      expect(s.honeOf(Practice.serve, 0), 0, reason: 'まだ伸びるうちは、仕上げない');
+      s.abilities[Ability.serve.index] = 94;
+      s.plan(Practice.serve, s.stops.first);
+      // つかんだ日は、天井を少し越えて伸びる
+      if (s.gains.isNotEmpty) {
+        expect(s.honed, isEmpty);
+        continue;
+      }
+      expect(s.abilities[Ability.serve.index], 94);
+      if (s.lesson!.day == Day.off) {
+        expect(s.honed, isEmpty);
+        continue;
+      }
+      tuned++;
+      expect(s.honed.single.amount, 7);
+      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).honed.single.amount, 7);
+      if (!s.run!.over) expect(s.newMatch().hero[Ability.serve], 101);
+    }
+    expect(tuned, greaterThan(8));
+  });
+
   test('過ごし方のすすめは、理由があるときだけ出て、続けて鍛えろとは言わない', () {
     final s = Season(heroes[0], random: Random(1))..talk = null;
     s
@@ -591,7 +654,7 @@ void main() {
         for (final e in s.stops) {
           final why = s.reasonsFor(e);
           expect(why.length, inInclusiveRange(1, 2));
-          if (e == s.noaAt) expect(why.first.ja, 'ノアが出る');
+          if (e == s.noaAt) expect(why.first.ja, s.noaFire >= 2 ? 'ノアが、借りを返しに来る' : 'ノアが出る');
           if (s.marks[e.town] case final m?) {
             expect(why.map((w) => w.ja), contains(m.label(s.now).ja));
             back++;

@@ -327,8 +327,10 @@ class Season {
     rivalPoints = of('rivalPoints');
     rivalWins = of('rivalWins');
     rivalLosses = of('rivalLosses');
+    noaFire = n['noaFire'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
+    honed = [for (final h in j['honed'] as List? ?? const []) Gain(Ability.values[(h as List)[0] as int], h[1] as int)];
     flawLeft = of('flawLeft');
     firstLosses = of('firstLosses');
     noOffer = of('noOffer');
@@ -514,6 +516,7 @@ class Season {
           'rivalPoints': rivalPoints,
           'rivalWins': rivalWins,
           'rivalLosses': rivalLosses,
+          'noaFire': noaFire,
           'exposure': exposure,
           'calm': calm,
           'flawLeft': flawLeft,
@@ -542,6 +545,7 @@ class Season {
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
+        'honed': [for (final h in honed) [h.ability.index, h.amount]],
         if (wanted case (final foe, final mine)) 'wanted': [foe.index, mine.index],
         if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
         'met': {for (final e in met.entries) '${e.key}': [e.value.$1, e.value.$2]},
@@ -946,6 +950,10 @@ class Season {
   Map<int, (int, int)> met = {};
   int rivalPoints = 97, rivalWins = 0, rivalLosses = 0;
 
+  /// ノアの意地。続けて負けるほど、あなたとの試合でだけ強くなる。勝つと、半分ほど静まる。
+  int noaFire = 0;
+  static const fireMost = 6, firePower = 1.5;
+
   /// 子どもの頃からの、ノアとの通算。[rivalWins] はプロになってからのもの。
   (int, int) get lifeRival => met[Roster.rivalId] ?? (rivalWins, rivalLosses);
 
@@ -1207,6 +1215,14 @@ class Season {
   // 直前の予定の結果。保存しない
   Lesson? lesson;
   List<Gain> gains = [];
+
+  /// もう伸びない能力の仕上がり。次の大会の間だけ、[Gain.amount] ぶん冴える。
+  List<Gain> honed = [];
+
+  /// 練習 [p] の [i] 番目の能力が伸びきっているときの、仕上がりの大きさ。まだ伸びるなら 0。
+  /// 1つに絞る練習は深く、2つ鍛える練習は浅く。どれかが得になりすぎないように。
+  int honeOf(Practice p, int i, [Effort effort = Effort.normal]) =>
+      junior || gainOf(p.abilities[i], second: i > 0) > 0 ? 0 : (i > 0 ? 3 : p.abilities.length > 1 ? 5 : 7) + effort.gain;
   Gap? gap;
 
   /// 型が変わった直後だけ入る。
@@ -1588,6 +1604,12 @@ class Season {
       for (final (i, a) in p.abilities.indexed)
         if (gainOf(a, second: i > 0, effort: effort) + day.gain case final g when g > 0) Gain(a, g),
     ];
+    // 天井に届いた能力は、次の大会へ向けて仕上げる。噛み合わない日は冴えない
+    honed = [
+      for (final (i, a) in p.abilities.indexed)
+        if (day != Day.off && !tooTired && !gains.any((g) => g.ability == a))
+          if (honeOf(p, i, effort) case final h when h > 0) Gain(a, h),
+    ];
     for (final (i, a) in worked.indexed) {
       final by = 3 + _bonus(effort) + (_focus.contains(a) ? 1 : 0) + (junior && way == Way.academy && court <= 2 ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && open.contains(Who.noa) ? 2 : 0);
       _reach(a, max(1, by) * day.reach, l!);
@@ -1678,7 +1700,7 @@ class Season {
     final rng = Random(r.seed + r.round * 7919);
     final day = rng.nextInt(5) - 2.0;
     final target = r.target + _lift - (_unmet ? 4 : 0), seen = {for (final p in r.played) p.foeId};
-    final pro = r.rivalNext ? roster.rival(now) : (junior ? null : roster.faceNear(target, r.seed + r.round, seen, year)) ?? roster.near(target, rng, seen, year);
+    final pro = r.rivalNext ? roster.rival(now, junior ? 0 : noaFire * firePower) : (junior ? null : roster.faceNear(target, r.seed + r.round, seen, year)) ?? roster.near(target, rng, seen, year);
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
@@ -1739,12 +1761,12 @@ class Season {
 
   TennisMatch _match(Opponent foe, {Set<Habit> known = const {}, Random? random}) {
     final r = run, guard = care == Care.guard ? pain : null;
-    final mine = guard == null && !growing
+    final mine = guard == null && !growing && honed.isEmpty
         ? hero
         : Player(hero.name, style, [
             for (final a in Ability.values)
               // 背が伸びている間は、足がもつれる
-              abilities[a.index] - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
+              abilities[a.index] + honed.where((h) => h.ability == a).fold<int>(0, (n, h) => n + h.amount) - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
           ]);
     return TennisMatch(
       mine,
@@ -1838,6 +1860,11 @@ class Season {
     }
     if (foe.id == Roster.rivalId) {
       won ? rivalWins++ : rivalLosses++;
+      if (!junior) {
+        if (!won && noaFire >= 3) news.add(const Say('握手のとき、ノアがやっと笑った。「長かったよ」', 'At the handshake Noa finally smiled. "That took a while."'));
+        noaFire = won ? min(fireMost, noaFire + 1) : noaFire ~/ 2;
+        if (won && noaFire >= 2 && !farewell && age < Roster.rivalLast) news.add(noaFires[(rivalWins + rivalLosses) % noaFires.length]);
+      }
       rivalJust = won ? 1 : -1;
       warm(Who.noa, 1);
       if (won) _first(First.rival, title, m.foe.name);
@@ -1994,7 +2021,7 @@ class Season {
           2 => const Say('優勝すれば、第1コートへ', 'Win it and Court One is yours'),
           _ => const Say('決勝まで進めば、上のコートへ', 'Reach the final and you move up a court'),
         },
-      if (e == noaAt) _lastMeeting ? const Say('ノアと、最後の対戦になる', 'Your last match against Noa') : const Say('ノアが出る', 'Noa will be there'),
+      if (e == noaAt) _lastMeeting ? const Say('ノアと、最後の対戦になる', 'Your last match against Noa') : noaFire >= 2 ? const Say('ノアが、借りを返しに来る', 'Noa is coming to settle the score') : const Say('ノアが出る', 'Noa will be there'),
       if (marks[e.town] case final m?) m.label(now, way),
       if (e.trait == Trait.heat && load.index >= Load.heavy.index) const Say('重い体に、この暑さはこたえる', 'Hard on heavy legs in this heat'),
       if (wildFor(e)) const Say('主催者の推薦で、本戦から出られる', 'Invited straight into the main draw'),
@@ -2431,7 +2458,7 @@ class Season {
     goal = first;
     results = [...rookie];
     wins = losses = titles = events = earned = spent = 0;
-    rivalWins = rivalLosses = 0;
+    rivalWins = rivalLosses = noaFire = 0;
     money = 6000;
     rankBefore = bestRank = yearBest = startRank;
     since = _sums;

@@ -520,3 +520,14 @@ enum Face {
 
 const noaUp = Say('「対戦の数は、数えていない。……数えると、負けているのがわかるからな」', '"I never counted our matches. ...If I did, I would know I was behind."');
 const noaDown = Say('「戦績では勝っている。だが、いちばん思い出すのは、負けた試合のほうだ」', '"I\'m ahead on paper. But the ones I think about are the ones I lost."');
+
+/// あなたに負け続けているノアの、うわさ。
+const noaFires = [
+  Say('ノアが、朝の練習を1時間早めたらしい。', 'They say Noa now starts practice an hour earlier.'),
+  Say('ノアのコートの灯りが、夜まで消えないという。', 'The lights on Noa\'s court stay on into the night, I hear.'),
+  Say('ノアが、あなたの試合を毎晩見ているという。', 'Noa watches your matches every night, they say.'),
+  Say('ノアの打つ球の音が、変わったらしい。', 'Word is the ball sounds different off Noa\'s racket.'),
+  Say('ノアの部屋の壁には、あなたの写真が1枚だけ貼ってあるという。', 'There\'s one picture on Noa\'s wall, they say. It\'s of you.'),
+  Say('「次は勝つ」。ノアは、記者にそれだけ言って帰った。', '"Next time I win." That was all Noa told the reporters.'),
+  Say('ノアが、休みの日を練習に替えたという。', 'Noa has given up days off to practice, they say.'),
+];

@@ -183,6 +183,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           art: _practiceArt(l.practice, l.ability),
           noa: l.practice == Practice.prepare && s.noaAround || l.practice == Practice.sparring && s.open.contains(Who.noa),
           gains: s.gains,
+          honed: s.honed,
           strip: !_passing,
           onDone: () => setState(() => s.lesson = null));
     }
@@ -1255,7 +1256,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 Text.rich(
                     TextSpan(
                         text: p.abilities.length > 1 || p == Practice.flaw ? '${a.label} ' : tr('今 ', 'Now '),
-                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
+                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: p != Practice.flaw && s.honeOf(p, growing.indexOf(a)) > 0 ? '' : '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
               if (p == Practice.flaw)
                 Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
@@ -1279,6 +1280,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                           ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
                           : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
               style: bold(14, s.wanted?.$2 == c ? const Color(0xff8fe0ff) : Colors.white).copyWith(height: 1.45)),
+        if (p != Practice.flaw && [for (var i = 0; i < p.abilities.length; i++) s.honeOf(p, i)].any((h) => h > 0))
+          Text(tr('仕上げれば、次の大会で冴える', 'Tune up: sharper at the next event'), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.45)),
         if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
         const SizedBox(height: 10),
         SingleChildScrollView(
