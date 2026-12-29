@@ -3,7 +3,7 @@
 /// 立体の試合の中の文だけは assets/golf/game.js と index.html にある。
 library;
 
-import 'game/life.dart' show Life, Power, crowd, missedCut, rivalFoe, route;
+import 'game/life.dart' show Life, Power, crowd, missedCut, rivalFoe, route, slots, years;
 
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
@@ -137,6 +137,37 @@ const cupNames = ['親子の3ホール', '町の子ども大会', '県の小学�
 const placeNames = ['町のコース', '海のコース', '紅葉の山のコース', '桜の川のコース', '高原のコース', '風の丘のコース', '湖のコース', '南の島のコース', '雪の山のコース', '茶畑のコース', 'ひまわりのコース', '竹林のコース', '火山のコース', '滝の谷のコース', 'ラベンダーのコース', '五重の塔のコース', '古城のコース', '氷河のコース', '赤い岩のコース', '砂漠のコース'];
 /// 大会の前に見せる、コースの絵。[placeNames] と同じ並び。
 const placeArts = ['garden', 'sea', 'maple', 'river', 'meadow', 'dunes', 'lake', 'isle', 'snow', 'tea', 'sunflower', 'bamboo', 'volcano', 'falls', 'lavender', 'pagoda', 'castle', 'glacier', 'canyon', 'desert'];
+/// 物語の無い、プロの大会。1年の何番目か（[Life.leg]）で決まる。
+const openCups = ['春の開幕戦', '夏の大会', '秋の大会', '年間最終戦'];
+const _openShort = ['開幕戦', '夏', '秋', '最終戦'], _storyShort = {10: '開幕戦', 11: '日本一', 12: '世界', 13: '最終戦', 14: '新人大会', 15: '招待', 16: '竹林', 17: '南の島', 18: '紅葉の山'};
+String cupName(Life l) => l.isStory ? cupNames[l.year] : openCups[l.leg];
+
+/// 結果の行（[Life.results]）の、大会の名前と歳。
+String cupNameOf(int i, List<int> r) => r.length > 7 && r[7] > 0 ? openCups[r[7] - 1] : cupNames[Life.yearOf(i, r)];
+int cupAgeOf(int i, List<int> r) => r.length > 6 ? r[6] : years[Life.yearOf(i, r)].age;
+
+/// 今年の大会の並び（月、名前、今の大会か）。プロの年は、毎年4つ。
+List<(int, String, bool)> calendarFor(Life l) => !l.tour
+    ? [for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year)]
+    : [for (final (i, m) in (l.female ? const [3, 8, 10, 11] : const [4, 7, 10, 12]).indexed) (m, l.age == l.now.age && i == slots[l.year] ? _storyShort[l.year]! : _openShort[i], i == l.leg)];
+int cupMonthOf(Life l) => calendarFor(l).firstWhere((c) => c.$3).$1;
+const autoLabel = '任せる', passLabel = '出ない';
+const autoNote = '任せると、キャディと力どおりに回る。自分で打たない大会では、力は伸びにくい';
+const autoDone = '任せた大会。最後の3ホールも、キャディと回った';
+String tiringText(int tired) => tired >= Life.tiredMax ? '疲れがいっぱい。出ると、けがをする' : '出ると、疲れが1つたまる（今 $tired／${Life.tiredMax}）';
+const growOn = 'その日の手ごたえを忘れずに、次の大会まで打ち続けた';
+String openAfter(Life l, int champion) => champion == 0
+    ? 'カップは、思ったより軽かった。\n帰りの車で、キャディと、次の大会の話をした。'
+    : champion == 1
+        ? '${l.foeName}が、最後のパットを沈めた。\n握手をして、荷物をまとめる。次の大会は、もう決まっている。'
+        : '優勝したのは、ちがう組の選手だった。\n荷物をまとめて、次の町へ向かう。';
+
+/// 物語の無い大会での、相手の言葉。声があるように、物語の大会の言葉から拾う。
+final openTalks = {
+  2: {...foeTalks[6]!, 'bad': foeTalks[8]!['bad']!, 'own': foeTalks[10]!['own']!, 'oops': foeTalks[10]!['oops']!},
+  3: {...foeTalks[16]!, 'good': foeTalks[9]!['good']!, 'oops': foeTalks[9]!['oops']!},
+  4: {...foeTalks[7]!},
+};
 String ageLabel(int age) => '$age歳';
 String monthLabel(int month) => '$month月';
 
@@ -194,7 +225,7 @@ String seasonSpan(int from, int to) => from == to ? '$from歳' : '$from歳から
 const seasonHeads = ['', '試合', '優勝', '最高', '賞金'];
 String rankLabel(int n) => '$n位';
 const seasonNoSeat = '予選会から';
-const seasonHow = '賞金の順位が50位までなら、次の年の大会に出られる。下なら、予選会からやり直し';
+const seasonHow = '賞金の順位が50位までなら、次の年の大会に出られる。下なら、予選会からやり直し。\n年間最終戦に出られるのは、前の年に30位まで、またはその年に5位までに入った人';
 String seasonNow(bool seat) => seat ? '次の年の、出る権利がある' : '出る権利が無い。次の年は、予選会から';
 String endTour(int wins, int best) => 'プロの年間成績は、通算$wins勝、賞金の順位は最高$best位';
 String resumeCup(int holes) => holes < 3 ? '大会に戻る（あと${3 - holes}ホール）' : '大会に戻る（延長戦）';
@@ -979,6 +1010,7 @@ String memoryOf(Life l) => say(_tale(l, heirMemories, memories[l.year]!)[l.said]
 
 /// 大会のあとのひとこと。[champion] は 0 自分、1 相手、2から ほかの選手。
 String afterOf(Life l, int champion) {
+  if (!l.isStory) return say(l.cut != null ? cutAfter(l.sums[0] == missedCut) : openAfter(l, champion), l);
   final more = l.gen < 2 ? cupTales[l.year] : l.cut == null ? null : heirTales[l.year];
   final tale = more == null ? '' : '\n\n$more';
   if (l.cut != null) return say(cutAfter(l.sums[0] == missedCut) + tale, l);
