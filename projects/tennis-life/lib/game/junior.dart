@@ -105,7 +105,7 @@ enum Spark {
 enum Hand {
   right(Say('右手', 'The right hand')),
   left(Say('左手', 'The left hand')),
-  switched(Say('左利きだけど、右手を選んだ', 'You are left-handed, but you chose the right'));
+  switched(Say('左利きだけど、右手を選んだ', 'You\'re left-handed, but you chose the right'));
 
   const Hand(this.label);
   final Say label;

@@ -79,7 +79,7 @@ class _TalkViewState extends State<TalkView> {
     return switch (r.act) {
       Act.teach => tr('${w.ja}から、決め技「${s.lessonLeft!.label.ja}」を教わった。', '${w.en} taught you a signature shot: ${s.lessonLeft!.label.en}.'),
       Act.open => switch (_talk.who) {
-          Who.noa => tr('試合形式の練習で、ノアと打てるようになった。互いの癖も、知られていく。', 'You can now train with Noa on practice set days. You will learn each other\'s habits.'),
+          Who.noa => tr('試合形式の練習で、ノアと打てるようになった。互いの癖も、知られていく。', 'You can now train with Noa on practice set days. You\'ll learn each other\'s habits.'),
           Who.mother => tr('決勝と4大大会に、母が来てくれるようになった。', 'Mom will come to watch your finals and grand slams.'),
           _ => tr('${w.ja}が、痛みの前ぶれに気づいてくれるようになった。', '${w.en} will now look out for early signs of pain.'),
         },
@@ -93,7 +93,7 @@ class _TalkViewState extends State<TalkView> {
           : r.warm == 1
               ? tr('${w.ja}は、あなたの言葉を覚えている。', '${w.en} will remember what you said.')
               : r.warm == 0
-                  ? tr('${w.ja}は、それ以上聞かなかった。', '${w.en} did not ask any further.')
+                  ? tr('${w.ja}は、それ以上聞かなかった。', '${w.en} didn\'t ask any further.')
                   : tr('${w.ja}は、少しさびしそうに見えた。', '${w.en} looked a little sad.'),
     };
   }

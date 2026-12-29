@@ -95,16 +95,16 @@ enum Rule {
           'The 104 best-ranked entrants go straight into the grand slam main draw. That means about the top 100. In return, skipping one leaves a zero on your record for a year.')),
   seed(Say('シード', 'Seeding'),
       Say('4大大会では、上位32人にシードが付く。シード同士は、3回戦まで当たらない。',
-          'At a grand slam the top 32 are seeded. Seeds cannot meet each other before the third round.')),
+          'At a grand slam the top 32 are seeded. Seeds can\'t meet each other before the third round.')),
   duty(Say('出る義務', 'Required events'),
       Say('ツアー1000の本戦に入れる順位になると、出る義務ができる。けがでも、休むと0点が1年残る。順位に数える大会は18。0点の枠が、その1つを埋めてしまう。',
-          'Once you rank high enough for the Tour 1000 main draws, you are required to play them. Miss one, even injured, and a zero fills one of your 18 counted events for a year.')),
+          'Once you rank high enough for the Tour 1000 main draws, you\'re required to play them. Miss one, even injured, and a zero fills one of your 18 counted events for a year.')),
   protect(Say('守られた順位', 'Protected ranking'),
       Say('長いけがで休んだ人は、休む前の順位で大会に申し込める。使えるのは、戻ってから9大会まで。シードには使えない。',
           'After a long injury you may enter events with the ranking you had before it. It lasts for nine events, and never earns you a seed.')),
   finals(Say('年末の最終戦', 'The season finals'),
       Say('今年いちばん点を取った8人だけの大会。ここの点は、数える18大会に上乗せされる。はじめの3試合は総当たりで、負けても次がある。2勝すれば準決勝へ進む。',
-          'Only the eight best of the year play here, and the points come on top of your 18 events. You start with three group matches, so one loss does not end it. Win two to reach the semifinals.'));
+          'Only the eight best of the year play here, and the points come on top of your 18 events. You start with three group matches, so one loss doesn\'t end it. Win two to reach the semifinals.'));
 
   const Rule(this.title, this.text);
   final Say title, text;

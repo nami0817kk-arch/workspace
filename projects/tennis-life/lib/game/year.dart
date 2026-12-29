@@ -23,7 +23,7 @@ bool slamAt(int slot) => peakOf(slot).tier == Tier.slam;
 /// 出られない4大大会を、家のテレビで見る。回ごとに1つ。
 const broadcasts = <int, Say>{
   0: Say('テレビの向こうは、真夏だった。画面の選手が、ひざに手をつく。さっきまでの自分と、同じ姿だった。',
-      'It is midsummer on the other side of the screen. A player bends over, hands on knees. You were standing just like that a while ago.'),
+      'It\'s midsummer on the other side of the screen. A player bends over, hands on knees. You were standing just like that a while ago.'),
   3: Say('赤い土の上の、長い打ち合い。母は湯のみを持ったまま動かない。「あなたも、あそこに立つの？」',
       'A long rally on red clay. Mom has forgotten the cup in her hands. "Will you stand there one day?"'),
   4: Say('芝のコートでは、誰も声を出さない。音を消したのかと思った。球の音だけが、部屋に響いた。',

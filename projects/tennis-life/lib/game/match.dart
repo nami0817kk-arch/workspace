@@ -615,7 +615,7 @@ class TennisMatch {
                     Say('大事な所で、1本目が入った。', 'The first serve lands when it matters. You hold.'),
                   ]
             : const [
-                Say('ブレーク。相手の足が止まった。', 'You break. Their legs stopped.'),
+                Say('ブレーク。相手の足が止まった。', 'You break. Their legs have gone.'),
                 Say('ブレーク成功。客席がわいた。', 'You break serve and the crowd roars.'),
                 Say('深いリターンで押し込み、ブレーク。', 'Deep returns pin them back. You break.'),
                 Say('ブレーク。相手がラケットを見つめている。', 'You break. They stare at their racket.'),

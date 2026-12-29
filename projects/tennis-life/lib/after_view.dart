@@ -161,7 +161,7 @@ class _AfterViewState extends State<AfterView> {
             s,
             tr('壁に掛けたラケット', 'The racket on the wall'),
             tr('ラケットは、町のコートの壁に掛けた。名前は書かなかった。雨の日に、だれかがそっと拭いてくれているらしい。',
-                'You hung the racket on the wall of the town court. You did not sign it. On rainy days, they say, someone wipes it dry.'),
+                'You hung the racket on the wall of the town court. You didn\'t sign it. On rainy days, they say, someone wipes it dry.'),
             tr('この人生を閉じる', 'Close this life')),
       };
 }

@@ -565,7 +565,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               Text(
                   s.way == Way.academy
                       ? tr('空港のロビーで、名札をかばんの底にしまった。\n\n3年ぶりの町は、思っていたより小さかった。母は、思っていたよりよくしゃべった。\n\n次に出発するときは、もう生徒ではない。',
-                          'In the airport you put the tag at the very bottom of your bag.\n\nAfter three years, the town was smaller than you remembered. Mom talked more than you remembered.\n\nThe next time you leave, you will not be a student.')
+                          'In the airport you put the tag at the very bottom of your bag.\n\nAfter three years, the town was smaller than you remembered. Mom talked more than you remembered.\n\nThe next time you leave, you won\'t be a student.')
                       : tr('コートの鍵を、後輩の手にのせた。まだ、少し温かかった。\n\n3人で撮った写真は、部室の壁のいちばん端に貼った。となりは、来年のために空けてある。\n\n次に打つ相手は、名前も知らない大人たちだ。',
                           'You put the key to the court in a younger kid\'s hand. It was still a little warm.\n\nThe photo of the three of you went up at the very end of the wall. The space beside it is for next year.\n\nThe next people you play will be grown-ups you have never met.'),
                   style: const TextStyle(fontSize: 17, height: 1.8)),
@@ -588,7 +588,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               _back(0),
             ],
             children: [
-              Text(tr('誰と戦うか', 'Who is in your corner?'), style: bold(28)),
+              Text(tr('誰と戦うか', 'Who\'s in your corner?'), style: bold(28)),
               Text(tr('1年契約。給料は大会のたびにかかる。残高 ${_usd(6000)}', 'A one-year deal, paid at every stop. You have ${_usd(6000)}.'), style: _note),
               const SizedBox(height: 14),
               for (final c in s.partners) _coachTile(c),
@@ -607,7 +607,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               Flexible(child: Text(tr('サーブの前のしぐさ', 'Before every serve'), style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
             ]),
             bottom: [
-              Text(tr('サーブの前に、必ずやること。\n一生、変わらない。', 'The one thing you do before every serve.\nIt will stay with you for life.'), style: bold(18, Colors.white).copyWith(height: 1.5)),
+              Text(tr('サーブの前に、必ずやること。\n一生、変わらない。', 'The one thing you do before every serve.\nIt\'ll stay with you for life.'), style: bold(18, Colors.white).copyWith(height: 1.5)),
               const SizedBox(height: 10),
               for (final r in Ritual.values) Tile(title: '${r.label}', note: '${r.note}', selected: r == _ritual, onTap: () => setState(() => _ritual = r)),
               NextButton(tr('これにする', 'This is mine'), () => setState(() => _step = 3)),
@@ -723,7 +723,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       ],
       children: [
         Text(tr('次に、誰と戦うか', 'Who comes next?'), style: bold(28)),
-        Text(tr('残高 ${_usd(s.money)}。別れたコーチは、もう戻らない。', 'You have ${_usd(s.money)}. A coach who left will not return.'), style: _note),
+        Text(tr('残高 ${_usd(s.money)}。別れたコーチは、もう戻らない。', 'You have ${_usd(s.money)}. A coach who left won\'t return.'), style: _note),
         const SizedBox(height: 14),
         for (final c in next) _coachTile(c),
       ],
@@ -919,7 +919,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           _line(tr('かかるお金', 'Cost'), _usd(t.cost)),
           _line(tr('払ったあとの残高', 'Balance after'), _usd(s.money - t.cost)),
           const SizedBox(height: 8),
-          Text(tr('強さは変わらない。見える景色が変わる。', 'It will not make you stronger. It changes what you see every day.'), style: _note),
+          Text(tr('強さは変わらない。見える景色が変わる。', 'It won\'t make you stronger. It changes what you see every day.'), style: _note),
         ],
         if (t == Story.familyMoney) Text(tr('仕送り：${_usd(s.familyHelp)}', 'They can send ${_usd(s.familyHelp)}'), style: bold(18, blueColor)),
         if (t == Story.sponsor) ...[
@@ -967,7 +967,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   ? tr('${_healer(s)}が眉をひそめた。「前にも言ったよ。このままだと、大きなけがになる」。',
                       '${_healer(s)} frowns. "I warned you before. Keep this up and it will be serious."')
                   : tr('${_healer(s)}が押すと、鈍い痛みが走る。「今なら軽い。どうする？」',
-                      '${_healer(s)} presses, and a dull pain answers. "It is still minor. What do you want to do?"'),
+                      '${_healer(s)} presses, and a dull pain answers. "It\'s still minor. What do you want to do?"'),
               style: const TextStyle(fontSize: 17, height: 1.75)),
           const SizedBox(height: 14),
           for (final c in Care.values)
@@ -1344,17 +1344,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
     }
     if (s.tooYoung) {
       return (
-        s.growing ? tr('背が伸びている。今は、追い込んでも身につかない', 'You are growing. Going all out will not sink in right now.') : tr('体が重い。追い込んでも身につかない', 'Heavy legs. Going all out will not sink in.'),
+        s.growing ? tr('背が伸びている。今は、追い込んでも身につかない', 'You\'re growing. Going all out won\'t sink in right now.') : tr('体が重い。追い込んでも身につかない', 'Heavy legs. Going all out won\'t sink in.'),
         false
       );
     }
-    if (s.stuck == p) return (tr('前に噛み合わなかった練習。今度は越えられる', 'It would not click last time. Now it will.'), true);
+    if (s.stuck == p) return (tr('前に噛み合わなかった練習。今度は越えられる', 'It wouldn\'t click last time. Now it will.'), true);
     final (grasp, off) = s.chancesOf(p);
     if (off > .2) {
       return (
         s.load == Load.heavy
             ? tr('体が重い。噛み合わない日になるかも', 'Heavy legs. It may not click today.')
-            : tr('気持ちが乗らない。噛み合わない日になるかも', 'You are not in the mood. It may not click today.'),
+            : tr('気持ちが乗らない。噛み合わない日になるかも', 'You aren\'t in the mood. It may not click today.'),
         false
       );
     }
@@ -1520,7 +1520,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (!s.junior && s.canEnter(e)) _aroundLine(s, e),
         if (fit != 0) Text(fit > 0 ? tr('得意なコート', 'This surface suits you') : tr('苦手なコート', 'A poor fit for your style')),
         if (e.trait case final t?) Text('${t.label}${tr('：', ': ')}${t.note}'),
-        if (s.rank <= e.tier.seeds) Text(tr('シードが付く', 'You are seeded')),
+        if (s.rank <= e.tier.seeds) Text(tr('シードが付く', 'You\'re seeded')),
         if (s.mustPlay(e)) Text(tr('出る義務がある。休むと0点が1年残る', 'Required. Skipping leaves a zero for a year')),
         if (e.surface == s.me.likes) Text(tr('足が喜ぶコート', 'The court your feet love')),
         if (s.junior) ...[
@@ -1531,7 +1531,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           else if (e.tier == Tier.teamNation && !s.teamIn)
             Text(tr('6月の地区予選を抜けた年だけ出られる', 'Only if you come through the June district round'), style: bold(15, const Color(0xffffa58c)))
           else if (s.mustAsk(e))
-            Text(tr('遠いので、親の許しがいる', 'It is far. You need permission'), style: bold(15, const Color(0xffffa58c))),
+            Text(tr('遠いので、親の許しがいる', 'It\'s far. You need permission'), style: bold(15, const Color(0xffffa58c))),
         ] else if (!s.canEnter(e))
           Text(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), style: bold(15, const Color(0xffffa58c)))
         else if (!s.inMain(e))
@@ -1823,7 +1823,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (s.marked case final m? when m.kind != Memory.settled)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(m.loved ? tr('この町は、あなたの名前を忘れない。', 'This town will not forget your name.') : tr('この町のことは、しばらく忘れられそうにない。', 'You will not forget this town for a while.'), style: bold(16, blueColor)),
+          child: Text(m.loved ? tr('この町は、あなたの名前を忘れない。', 'This town won\'t forget your name.') : tr('この町のことは、しばらく忘れられそうにない。', 'You won\'t forget this town for a while.'), style: bold(16, blueColor)),
         ),
       if (s.fame.heard case (final who, final what))
         Padding(
@@ -1854,7 +1854,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final word = s.rank == 1
         ? tr('世界でいちばん上に、あなたの名前がある。', 'Your name is at the very top of the world.')
         : s.rank <= 10
-        ? tr('世界の10人に、あなたがいる。', 'You are one of the ten best in the world.')
+        ? tr('世界の10人に、あなたがいる。', 'You\'re one of the ten best in the world.')
         : s.rank <= Wall.slamMain.rank
         ? tr('4大大会の本戦に、予選なしで立てる場所にいる。', 'You walk straight into the grand slams.')
         : s.rank <= Tier.t250.mainRank
@@ -1864,8 +1864,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
             : s.rank < s.since[6]
                 ? tr('少しずつ、世界が近づいている。', 'Step by step, the world is getting closer.')
                 : s.age < 28
-                    ? tr('壁は厚かった。それでも、まだ${s.age}歳だ。', 'The tour hit back hard. But you are only ${s.age}.')
-                    : tr('順位は下がった。それでも、まだコートに立っている。', 'The ranking slipped. But you are still on court.');
+                    ? tr('壁は厚かった。それでも、まだ${s.age}歳だ。', 'The tour hit back hard. But you\'re only ${s.age}.')
+                    : tr('順位は下がった。それでも、まだコートに立っている。', 'The ranking slipped. But you\'re still on court.');
     return page(
       key: const ValueKey('end'),
       banner: Scenery(s.trophies.isNotEmpty ? 'fist' : stageArt,

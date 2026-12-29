@@ -501,7 +501,7 @@ class _Bench extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(first ? tr('最初の作戦', 'Opening plan') : m.bench ? tr('ベンチ', 'On the bench') : tr('手を替える', 'Change tactics'), style: bold(24, Colors.white).copyWith(height: 1.2)),
-            Text(first ? tr('${m.foe.name}と3セット。相手に強い手を当てる', 'Best of three against ${m.foe.name}. Pick what beats them') : '${tr('対 ', 'vs ')}${m.foe.name}　${m.scoreText}${m.bench ? '' : '（${m.pointText}）'}',
+            Text(first ? tr('${m.foe.name}と3セット。相手に強い手を当てる', 'Best of three against ${m.foe.name}. Pick what beats them') : '${tr('対 ', 'vs ')}${m.foe.name}${tr('　', '  ')}${m.scoreText}${m.bench ? '' : tr('（${m.pointText}）', ' (${m.pointText})')}',
                 style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
           ]),
         ),
@@ -558,13 +558,13 @@ class _Bench extends StatelessWidget {
           Coach.dante => [
               m.foe[Ability.stamina] < m.foe.overall - 4
                   ? tr('体力が無い。「粘る」で走らせれば、足が止まる', 'Poor stamina. Grind, and their legs will go')
-                  : tr('体力はある。長引いても落ちない', 'Good stamina. Long matches will not break them'),
+                  : tr('体力はある。長引いても落ちない', 'Good stamina. Long matches won\'t break them'),
             ],
           Coach.yuna || Coach.elder => [
               if (m.advice case final s?)
                 tr('あなたなら「${s.label}」でいける', 'For you, ${s.label} should work')
               else
-                tr('この相手に強い手は、まだ覚えていない', 'You have not learned a plan that beats them yet'),
+                tr('この相手に強い手は、まだ覚えていない', 'You haven\'t learned a plan that beats them yet'),
             ],
           _ => const <String>[],
         },
@@ -582,7 +582,7 @@ class _Bench extends StatelessWidget {
   List<String> _seen() => [
         if (m.read case final s?) tr('相手は${s.seen}（${s.label}）', '${s.seen} (${s.label})') else tr('相手が動きを変えた。まだ読めない', 'They changed something. Hard to read yet'),
         '${_stand()}',
-        if (m.cover case final c?) tr('${c.label}側で待ち始めた', 'They are guarding the ${'${c.label}'.toLowerCase()}'),
+        if (m.cover case final c?) tr('${c.label}側で待ち始めた', 'They\'re guarding the ${'${c.label}'.toLowerCase()}'),
         ..._habits(),
         tr('足は、あなたが${Load.of(m.fatigue - 8).label}、相手は${Load.of(m.foeFatigue - 8).label}', 'Legs: you ${'${Load.of(m.fatigue - 8).label}'.toLowerCase()}, them ${'${Load.of(m.foeFatigue - 8).label}'.toLowerCase()}'),
       ];

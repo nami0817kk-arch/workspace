@@ -120,8 +120,8 @@ enum Day {
 /// 出来事。起きたときだけ出て、2つから選ぶ。
 enum Story {
   wall(
-      Say('噛み合わなかった練習', 'The practice that would not click'),
-      Say('ノートを開いても、うまくいかなかった理由が書けない。もう一度同じ練習に戻るか、いったん離れるか。', 'You open your notebook but cannot write down why it went wrong. Go back to the same practice, or step away?'),
+      Say('噛み合わなかった練習', 'The practice that wouldn\'t click'),
+      Say('ノートを開いても、うまくいかなかった理由が書けない。もう一度同じ練習に戻るか、いったん離れるか。', 'You open your notebook but can\'t write down why it went wrong. Go back to the same practice, or step away?'),
       Say('向き合う（次は越えられる）', 'Face it again (it will click)'),
       Say('いったん離れる（気持ちが軽くなる）', 'Step away (your mood lifts)')),
   sponsor(
@@ -132,9 +132,9 @@ enum Story {
       Say('今は断る', 'Not now')),
   familyMoney(
       Say('家からの電話', 'A call from home'),
-      Say('残高が心細い。母は何も聞かずに言った。「少しなら、送れるよ」', 'Money is running out. Your mother does not ask. "We can send you a little," she says.'),
+      Say('残高が心細い。母は何も聞かずに言った。「少しなら、送れるよ」', 'Money is running out. Your mother doesn\'t ask. "We can send you a little," she says.'),
       Say('仕送りを受け取る', 'Accept the money'),
-      Say('自分で何とかする（メンタル +2）', 'I will manage (Mental +2)')),
+      Say('自分で何とかする（メンタル +2）', 'I\'ll manage (Mental +2)')),
   familyLosing(
       Say('負けが続いた夜', 'A night after another loss'),
       Say('「一度、帰っておいで。ごはん作っておくから」。母の声は、いつもより明るかった。', '"Come home for a few days. Dinner will be ready." Your mother sounds brighter than usual.'),
@@ -148,7 +148,7 @@ enum Story {
       800),
   school(
       Say('先生からの電話', 'A call from your teacher'),
-      Say('「宿題が、もう何週間も出ていません」。母は電話を切って、長いこと黙っていた。「次の大会は、お休み。約束だったでしょう」', '"The homework has not come in for weeks." Mom hangs up and says nothing for a long time. "No tournament next time. That was the deal."'),
+      Say('「宿題が、もう何週間も出ていません」。母は電話を切って、長いこと黙っていた。「次の大会は、お休み。約束だったでしょう」', '"The homework hasn\'t come in for weeks." Mom hangs up and says nothing for a long time. "No tournament next time. That was the deal."'),
       Say('机に向かう（成績を取り戻す）', 'Hit the books (your grades recover)'),
       Say('部屋で素振りを続ける（メンタル +2）', 'Keep swinging in your room (Mental +2)')),
   club(
@@ -166,7 +166,7 @@ enum Story {
       4000),
   own(
       Say('自分のコート', 'A court of your own'),
-      Say('丘の上の空き地を、ゆずってもいいという人がいた。コートを1面作れる広さで、町も海も見える。', 'Someone is willing to sell an empty lot on the hill. There is room for one court, with a view of the town and the sea.'),
+      Say('丘の上の空き地を、ゆずってもいいという人がいた。コートを1面作れる広さで、町も海も見える。', 'Someone is willing to sell an empty lot on the hill. There\'s room for one court, with a view of the town and the sea.'),
       Say('自分のコートを作る', 'Build your court'),
       Say('まだ早い', 'Too soon'),
       25000);
@@ -194,7 +194,7 @@ Say flawOf(Ability a) => switch (a) {
 enum First {
   win(
       Say('プロ初勝利', 'First win as a pro'),
-      Say('握手のあと、しばらく動けなかった。{e}の小さなコートで、{f}に勝った。', 'After the handshake you could not move for a while. On a small court at the {e}, you beat {f}.'),
+      Say('握手のあと、しばらく動けなかった。{e}の小さなコートで、{f}に勝った。', 'After the handshake you couldn\'t move for a while. On a small court at the {e}, you beat {f}.'),
       Say('{n}歳の新人、プロ初白星', '{n}-year-old rookie earns first pro win')),
   champion(
       Say('初優勝', 'First title'),
@@ -222,7 +222,7 @@ enum First {
       Say('長い離脱から、{e}で復帰', 'After a long absence, a return at the {e}')),
   debut(
       Say('生まれて初めての1勝', 'The first win of your life'),
-      Say('{e}。最後の球がラインの外に落ちて、{f}がこちらへ歩いてきた。勝ったのだと、それでわかった。', 'The {e}. The last ball lands out and {f} walks toward you. That is how you know you won.'),
+      Say('{e}。最後の球がラインの外に落ちて、{f}がこちらへ歩いてきた。勝ったのだと、それでわかった。', 'The {e}. The last ball lands out and {f} walks toward you. That\'s how you know you won.'),
       Say('{e}、{n}歳が初戦を突破', '{n}-year-old wins opening match at the {e}')),
   meet(
       Say('知らない子', 'A kid you had never seen'),

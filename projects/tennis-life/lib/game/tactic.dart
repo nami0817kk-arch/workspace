@@ -39,7 +39,7 @@ enum Scheme {
 
   /// 相手がこれをしているときの見え方。
   Say get seen => switch (this) {
-        attack => const Say('強打で攻めてきている', 'They are swinging hard'),
+        attack => const Say('強打で攻めてきている', 'They\'re swinging hard'),
         grind => const Say('下がって粘っている', 'They sit back and chase'),
         net => const Say('前に詰めてきている', 'They keep closing in on the net'),
         counter => const Say('こちらの強い球を待っている', 'They wait for your pace'),
@@ -132,7 +132,7 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
           ])
         : of([
             Say('$jaへ打つと、いい球が返ってくる', 'Their $en answers with a good ball'),
-            Say('$jaは、苦手ではなさそうだ', 'The $en does not look like a weakness'),
+            Say('$jaは、苦手ではなさそうだ', 'The $en doesn\'t look like a weakness'),
             Say('$jaから、気持ちよく打たれた', 'They swung freely from the $en'),
           ]),
     Why.body => won ? const Say('体の正面へ。相手が詰まった', 'Into the body. They were jammed') : const Say('正面の球を、楽に打たれた', 'Straight at them, and they hit it freely'),
@@ -144,7 +144,7 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
       ]),
     Why.open => of([
         Say('待っていた逆、$ja側ががら空き', 'They guarded the other side. The $en was open'),
-        Say('逆を突いた。$ja側へ、動けなかった', 'Wrong-footed. They could not get back to the $en'),
+        Say('逆を突いた。$ja側へ、動けなかった', 'Wrong-footed. They couldn\'t get back to the $en'),
       ]),
     Why.habit => switch (habit!) {
         Habit.slowForward => const Say('短い球へ、一歩目が遅れた', 'Late off the mark to a short ball'),
@@ -173,11 +173,11 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
         ? const [
             Say('相手の足が、もう止まっている', 'Their legs are gone'),
             Say('相手が、球を見送った', 'They watched the ball go by'),
-            Say('相手の肩で息。追ってこない', 'They are breathing hard and let it go'),
+            Say('相手の肩で息。追ってこない', 'They\'re breathing hard and let it go'),
           ]
         : const [
             Say('あと一歩、足が出ない', 'One step short. Your legs are heavy'),
-            Say('追いついたが、振り切れなかった', 'You got there, but could not finish the swing'),
+            Say('追いついたが、振り切れなかった', 'You got there, but couldn\'t finish the swing'),
             Say('足が重い。戻りが遅れた', 'Heavy legs. Late getting back'),
             Say('長い打ち合いで、息が切れた', 'Out of breath in a long rally'),
           ]),
@@ -187,8 +187,8 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
     Why.skill => Say('練習した「${skill!.label.ja}」が決まった', 'Practice paid off: ${skill.label.en}'),
     Why.go => won ? const Say('勝負をかけた1本が決まった', 'You went for it, and it came off') : const Say('勝負をかけたが、取れなかった', 'You went for it, and it got away'),
     Why.ace => of(won
-        ? const [Say('サービスエース', 'Ace'), Say('サーブだけで取った', 'The serve does it alone')]
-        : const [Say('サービスエースを取られた', 'They serve an ace'), Say('サーブに、触れなかった', 'You could not touch the serve')]),
+        ? const [Say('サービスエース', 'Ace'), Say('サーブだけで取った', 'Won on the serve alone')]
+        : const [Say('サービスエースを取られた', 'They serve an ace'), Say('サーブに、触れなかった', 'You couldn\'t touch the serve')]),
     Why.fault => won ? const Say('相手のダブルフォルト', 'They double-fault') : const Say('ダブルフォルト', 'Double fault'),
     Why.none => won
         ? const [Say('相手の球が、わずかに外れた', 'Their shot just missed'), Say('打ち合いを制した', 'You won the rally'), Say('ライン際に決まった', 'It caught the line')][turn % 3]
@@ -228,22 +228,22 @@ List<Say> _pushing(Scheme my) => switch (my) {
       Scheme.grind => const [Say('走って、返して、相手がミスした', 'Run, return, repeat. They missed'), Say('長くなるほど、こちらのものだ', 'The longer it goes, the more it is yours')],
       Scheme.net => const [Say('前に立つと、相手の打つ所が消えた', 'At the net, you left them nowhere to hit'), Say('短く触って、終わらせた', 'One soft touch, and it was over')],
       Scheme.counter => const [Say('相手の力を借りて、逆へ返した', 'You borrowed their pace and sent it the other way'), Say('待っていた球が来た', 'The ball you were waiting for')],
-      Scheme.mix => const [Say('高い球のあとの短い球に、つんのめった', 'High, then short. They stumbled forward'), Say('同じ球が来ないので、振り切れない', 'Never the same ball twice, and they could not commit')],
+      Scheme.mix => const [Say('高い球のあとの短い球に、つんのめった', 'High, then short. They stumbled forward'), Say('同じ球が来ないので、振り切れない', 'Never the same ball twice, and they couldn\'t commit')],
     };
 
 List<Say> _pushed(Scheme foe) => switch (foe) {
-      Scheme.attack => const [Say('強打が続いて、受けきれなかった', 'Hit after hit, until you could not hold'), Say('先に打たれて、後手に回った', 'They struck first, and you were chasing')],
-      Scheme.grind => const [Say('決めたはずの球が、また返ってきた', 'The winner you hit came back again'), Say('何本打っても終わらず、こちらがミスした', 'It would not end, and you missed')],
+      Scheme.attack => const [Say('強打が続いて、受けきれなかった', 'Hit after hit, until you couldn\'t hold'), Say('先に打たれて、後手に回った', 'They struck first, and you were chasing')],
+      Scheme.grind => const [Say('決めたはずの球が、また返ってきた', 'The winner you hit came back again'), Say('何本打っても終わらず、こちらがミスした', 'It wouldn\'t end, and you missed')],
       Scheme.net => const [Say('前に立たれて、打つ所が無い', 'They stood at the net, and there was no gap'), Say('ネットの前で、軽く落とされた', 'A soft touch at the net, and it died')],
       Scheme.counter => const [Say('強く打つほど、速く返ってくる', 'The harder you hit, the faster it returns'), Say('打たされていた', 'They let you do the hitting')],
-      Scheme.mix => const [Say('短い球に、つんのめった', 'You stumbled onto a short ball'), Say('毎回違う球で、振り切れない', 'Every ball is different. You could not commit')],
+      Scheme.mix => const [Say('短い球に、つんのめった', 'A short ball left you stumbling'), Say('毎回違う球で、振り切れない', 'Every ball is different. You couldn\'t commit')],
     };
 
 /// 決め手のない1点。相手が何をしているかの手がかりになる。
 List<Say> _doing(Scheme foe) => switch (foe) {
-      Scheme.attack => const [Say('相手が早めに強打してきた', 'They pulled the trigger early'), Say('相手は振り抜いてくる', 'They are swinging freely')],
+      Scheme.attack => const [Say('相手が早めに強打してきた', 'They pulled the trigger early'), Say('相手は振り抜いてくる', 'They\'re swinging freely')],
       Scheme.grind => const [Say('相手は深く下がって返すだけ', 'They just send it back from deep'), Say('相手がどこまでも拾ってくる', 'They chase everything down')],
       Scheme.net => const [Say('相手がネットへ詰めてきた', 'They charged the net'), Say('相手は前に出たがっている', 'They want to come forward')],
-      Scheme.counter => const [Say('相手はこちらの強打を待っている', 'They are waiting for your big shot'), Say('相手は打たずに、待って返した', 'They held back and redirected')],
+      Scheme.counter => const [Say('相手はこちらの強打を待っている', 'They\'re waiting for your big shot'), Say('相手は打たずに、待って返した', 'They held back and redirected')],
       Scheme.mix => const [Say('短い球と高い球を混ぜてきた', 'They mixed short balls with high ones'), Say('相手が球の長さを変えてくる', 'They keep changing the depth')],
     };

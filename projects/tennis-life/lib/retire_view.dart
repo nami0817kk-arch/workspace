@@ -26,9 +26,9 @@ class DecideView extends StatelessWidget {
             left > 4
                 ? tr('${s.trainerName}が、足を長いこと見ていた。「まだまだ走れる足だよ」。', '${s.trainerName} studies your legs for a long time. "Plenty of running left in these."')
                 : left > 1
-                    ? tr('${s.trainerName}が、足を長いこと見ていた。「走れるよ。ただ、何年もは約束できない」。', '${s.trainerName} studies your legs for a long time. "They will run. But I cannot promise you many years."')
+                    ? tr('${s.trainerName}が、足を長いこと見ていた。「走れるよ。ただ、何年もは約束できない」。', '${s.trainerName} studies your legs for a long time. "They\'ll run. But I can\'t promise you many years."')
                     : left == 1
-                        ? tr('${s.trainerName}が、静かに言った。「もってあと1年だ。それ以上は、わたしが止める」。', '${s.trainerName} speaks quietly. "One more year at most. After that, I will stop you myself."')
+                        ? tr('${s.trainerName}が、静かに言った。「もってあと1年だ。それ以上は、わたしが止める」。', '${s.trainerName} speaks quietly. "One more year at most. After that, I\'ll stop you myself."')
                         : tr('${s.trainerName}が、首を横に振った。「よくここまでもった。もう、休ませてやろう」。', '${s.trainerName} shakes their head. "It lasted longer than anyone could ask. Let it rest now."'),
             style: const TextStyle(fontSize: 17, height: 1.75)),
         const SizedBox(height: 14),
@@ -90,7 +90,7 @@ class _RetireViewState extends State<RetireView> {
                   ? tr('最後の1球が、線の上に落ちた。握手のあと、しばらく誰もコートを出ようとしなかった。母が、客席でいちばん最後まで立っていた。',
                       'The last ball landed on the line. After the handshake nobody wanted to leave the court. Mom was the last one in the stands still on her feet.')
                   : tr('最後の1球は、ネットにかかった。悔しくて、笑ってしまった。負けて笑ったのは、12歳から数えて初めてだった。',
-                      'The last ball hit the net. It stung, and you laughed. You had not laughed after a loss since you were twelve.'),
+                      'The last ball hit the net. It stung, and you laughed. You hadn\'t laughed after a loss since you were twelve.'),
               End.last => tr('最後の1年が終わった。どの町でも、知らない人が「おつかれさま」と言ってくれた。',
                   'The last year is over. In every town, strangers stopped you to say thank you.'),
               End.limit => tr('体が、先に答えを出した。まだ打ちたい球が残っている。それでいい、と思えた。',

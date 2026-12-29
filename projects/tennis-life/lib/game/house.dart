@@ -79,7 +79,7 @@ final lives = <Life>[
     (_n, const Say('寝言で「もう1球」と言った。', 'You mumble in your sleep: "One more ball."')),
   ]),
   Life('dark', 'window', 'night', [
-    (_n, const Say('明かりを消すと、外のほうが明るかった。', 'With the lights off, it is brighter outside than in.')),
+    (_n, const Say('明かりを消すと、外のほうが明るかった。', 'With the lights off, it\'s brighter outside than in.')),
     (_n, const Say('ガラスに映った自分が、\n少しだけ大人に見えた。', 'Your reflection in the glass\nlooks a little more grown-up.')),
   ]),
   Life('quiet', 'hold', 'day', [
@@ -120,8 +120,8 @@ final lives = <Life>[
     (_n, const Say('指の先が、かたくなっている。\nラケットのまめとは、ちがう場所だ。', 'Your fingertips have hardened.\nNot in the same places as your racket calluses.')),
   ], when: (s) => _hob(s, _guitar, 1)),
   Life('strum3', 'strum', 'night', [
-    (_n, const Say('窓の外で、誰かが立ち止まった。\n曲が終わるまで、動かなかった。', 'Someone stopped outside the window.\nThey did not move until the song was over.')),
-    (_n, const Say('自分で作った曲に、\nまだ題は無い。', 'The song is your own.\nIt does not have a name yet.')),
+    (_n, const Say('窓の外で、誰かが立ち止まった。\n曲が終わるまで、動かなかった。', 'Someone stopped outside the window.\nThey didn\'t move until the song was over.')),
+    (_n, const Say('自分で作った曲に、\nまだ題は無い。', 'The song is your own.\nIt doesn\'t have a name yet.')),
   ], when: (s) => _hob(s, _guitar, 2)),
   Life('snap2', 'snap', 'day', [
     (_n, const Say('ピントが、狙った所に合う。\n球を見る目と、同じ使い方だった。', 'The focus lands where you want it.\nIt takes the same eye as watching a ball.')),
@@ -137,19 +137,19 @@ final lives = <Life>[
   ], when: (s) => _hob(s, _rod, 1) && s.noaPlays),
   Life('mend3', 'mend', 'day', [
     (_n, const Say('両手を広げても、足りない魚だった。\n誰も信じてくれない。', 'It was longer than your arms could reach.\nNobody believes you.')),
-    (_n, const Say('写真は、無い。\n放してから、思い出した。', 'There is no photo.\nYou remembered only after letting it go.')),
+    (_n, const Say('写真は、無い。\n放してから、思い出した。', 'There\'s no photo.\nYou remembered only after letting it go.')),
   ], when: (s) => _hob(s, _rod, 2)),
   Life('read2', 'read', 'night', [
     (_n, const Say('100冊目。\nしおりは、昔の搭乗券だ。', 'Book one hundred.\nYour bookmark is an old boarding pass.')),
     (_n, const Say('負けた日に読んだ本ほど、\nよく覚えている。', 'You remember best\nthe ones you read on days you lost.')),
   ], when: (s) => _hob(s, _books, 1)),
   Life('read3', 'read', 'dusk', [
-    (_n, const Say('自分でも、書いてみることにした。\n1行目で、もう2時間たっている。', 'You decided to write one yourself.\nTwo hours in, you are still on line one.')),
+    (_n, const Say('自分でも、書いてみることにした。\n1行目で、もう2時間たっている。', 'You decided to write one yourself.\nTwo hours in, you\'re still on line one.')),
     (_n, const Say('「その日、町のコートには誰もいなかった。」', '"That day, there was no one on the old town court."')),
   ], when: (s) => _hob(s, _books, 2)),
   Life('brew2', 'hold', 'day', [
     (_n, const Say('豆の名前を、町の名前で覚えている。\nこれは、初めて予選を抜けた町のだ。', 'You know the beans by their towns.\nThis one is where you first got through qualifying.')),
-    (_n, const Say('苦くない。\nやっと、苦くない。', 'It is not bitter.\nAt last, it is not bitter.')),
+    (_n, const Say('苦くない。\nやっと、苦くない。', 'It isn\'t bitter.\nAt last, it isn\'t bitter.')),
   ], when: (s) => _hob(s, _coffee, 1)),
   Life('brew3', 'hold', 'dusk', [
     (_n, const Say('「店を出せばいいのに」と、\nもう4人に言われた。', '"You should open a café."\nThat makes four people now.')),
@@ -157,19 +157,19 @@ final lives = <Life>[
   ], when: (s) => _hob(s, _coffee, 2)),
   Life('strum', 'strum', 'night', [
     (_n, const Say('同じ所で、また指が止まった。\nでも、昨日より1つ先だ。', 'Your fingers stumble at the same spot.\nBut one note later than yesterday.')),
-    (_n, const Say('下手なのは、自分がいちばん知っている。\nだから、楽しい。', 'Nobody knows better how bad you are.\nThat is why it is fun.')),
+    (_n, const Say('下手なのは、自分がいちばん知っている。\nだから、楽しい。', 'Nobody knows better how bad you are.\nThat\'s why it is fun.')),
   ], when: (s) => _hob(s, _guitar, 0)),
   Life('snap', 'snap', 'dusk', [
     (_n, const Say('かしゃ。\n……まぶしすぎて、何も写っていなかった。', 'Click.\n...Too bright. Nothing came out.')),
     (_n, const Say('試合の写真は山ほどある。\n自分で撮ったのは、これが最初だ。', 'There are mountains of photos of your matches.\nThis is the first you took yourself.')),
   ], when: (s) => _hob(s, _camera, 0)),
   Life('mend', 'mend', 'day', [
-    (_n, const Say('糸を巻き直す。\nグリップを巻くのと、似ている。', 'You wind the line again.\nIt is a lot like wrapping a grip.')),
-    (_n, const Say('この前は、4時間で0匹。\n魚は、順位を知らない。', 'Last time: four hours, no fish.\nFish do not care about rankings.')),
+    (_n, const Say('糸を巻き直す。\nグリップを巻くのと、似ている。', 'You wind the line again.\nIt\'s a lot like wrapping a grip.')),
+    (_n, const Say('この前は、4時間で0匹。\n魚は、順位を知らない。', 'Last time: four hours, no fish.\nFish don\'t care about rankings.')),
   ], when: (s) => _hob(s, _rod, 0)),
   Life('read', 'read', 'day', [
     (_n, const Say('先の1行を、うっかり見てしまった。\n……犯人は、執事だった。', 'You peek ahead by accident.\n...It was the butler.')),
-    (_n, const Say('飛行機で読むつもりだった本を、\nもう読み終えてしまう。', 'This was meant for the plane.\nYou are nearly done with it already.')),
+    (_n, const Say('飛行機で読むつもりだった本を、\nもう読み終えてしまう。', 'This was meant for the plane.\nYou\'re nearly done with it already.')),
   ], when: (s) => _hob(s, _books, 0)),
   Life('brew', 'hold', 'day', [
     (_n, const Say('豆をひく音で、朝が始まる。\n今日のは、少し苦い。', 'The day starts with the sound of the grinder.\nA little bitter today.')),
@@ -190,17 +190,17 @@ final lives = <Life>[
   ], when: (s) => s.car != null),
   Life('car_night', 'car', 'night', [
     (_n, const Say('負けて帰った夜は、\nしばらく車から降りられない。', 'On nights you come home beaten,\nit takes a while to get out of the car.')),
-    (_n, const Say('エンジンを止めると、\n静かすぎて、もう一度かけた。', 'You turn off the engine.\nIt is too quiet, so you start it again.')),
+    (_n, const Say('エンジンを止めると、\n静かすぎて、もう一度かけた。', 'You turn off the engine.\nIt\'s too quiet, so you start it again.')),
   ], when: (s) => s.car != null),
 
   // ---- ふたり ----
   Life('car_two', 'car', 'dusk', [
-    (Voice.love, const Say('どこに行くか、決めないで出かけよう。', 'Let us just drive, and not decide where.')),
-    (_n, const Say('決めなかったのに、\n着いたのは、いつもの海だった。', 'You did not decide,\nand still ended up at the usual beach.')),
+    (Voice.love, const Say('どこに行くか、決めないで出かけよう。', 'Let\'s just drive, and not decide where.')),
+    (_n, const Say('決めなかったのに、\n着いたのは、いつもの海だった。', 'You didn\'t decide,\nand still ended up at the usual beach.')),
   ], mate: 'car', when: (s) => s.car != null),
   Life('side', 'sit', 'dusk', [
     (Voice.love, const Say('今日は、どこにも行かない日だね。', 'Today is a stay-home day, then.')),
-    (_n, const Say('{n}は返事を待たずに、\n肩に頭をのせた。', '{n} does not wait for an answer,\nand rests against your shoulder.')),
+    (_n, const Say('{n}は返事を待たずに、\n肩に頭をのせた。', '{n} doesn\'t wait for an answer,\nand rests against your shoulder.')),
   ], mate: 'sit', when: (s) => s.set[Spot.sofa.index] > 0),
   Life('bench', 'sit', 'dusk', [
     (Voice.love, const Say('このいす、2人だとせまいね。', 'This bench is too small for two.')),
@@ -212,14 +212,14 @@ final lives = <Life>[
   ], mate: 'window'),
   Life('hush', 'doze', 'day', [
     (_n, const Say('{n}が、足音を立てずに歩いている。', '{n} is walking without a sound.')),
-    (Voice.love, const Say('……寝てていいよ。\n次の飛行機は、あさってだから。', '...Sleep.\nYour next flight is not until the day after tomorrow.')),
+    (Voice.love, const Say('……寝てていいよ。\n次の飛行機は、あさってだから。', '...Sleep.\nYour next flight isn\'t until the day after tomorrow.')),
   ], mate: 'tHips'),
   Life('talk', 'hold', 'night', [
     (Voice.love, const Say('それで、そのとき何て言ったの？', 'And then? What did you say?')),
     (_n, const Say('負けた試合の話なのに、\n2人で笑っていた。', 'It was a story about a match you lost,\nand you were both laughing.')),
   ], mate: 'tOpen'),
   Life('picnic', 'floor', 'day', [
-    (Voice.love, const Say('外は雨だから、床でピクニック。', 'It is raining out, so: a picnic on the floor.')),
+    (Voice.love, const Say('外は雨だから、床でピクニック。', 'It\'s raining out, so: a picnic on the floor.')),
     (_n, const Say('サンドイッチの半分が、\nいつのまにか無くなっていた。', 'Half the sandwiches\nhad somehow disappeared.')),
   ], mate: 'floor'),
   Life('listen', 'strum', 'dusk', [
@@ -232,18 +232,18 @@ final lives = <Life>[
   ], mate: 'sit', when: (s) => _is(s, Spot.hobby, _coffee)),
   Life('pose', 'snap', 'day', [
     (Voice.love, const Say('こっちじゃなくて、外を撮りなよ。', 'Not me. The view is out there.')),
-    (_n, const Say('かしゃ。\n外は、写っていない。', 'Click.\nThe view is not in the picture.')),
+    (_n, const Say('かしゃ。\n外は、写っていない。', 'Click.\nThe view isn\'t in the picture.')),
   ], mate: 'tCross', when: (s) => _is(s, Spot.hobby, _camera)),
   Life('aki_bread', 'hold', 'day', [
     (Voice.love, const Say('焼きたて。\n端っこ、食べる？', 'Fresh out of the oven.\nWant the crusty end?')),
     (_n, const Say('端っこは、いつも2つある。\nそういう形に、焼いてあるらしい。', 'There are always two crusty ends.\nApparently it is baked that way.')),
   ], mate: 'tOpen', when: (s) => s.love == Who.aki),
   Life('aki_early', 'doze', 'night', [
-    (Voice.love, const Say('もう、店に下りるね。\n……3時だよ。寝てて。', 'I am heading down to the shop.\n...It is three. Go back to sleep.')),
-    (_n, const Say('毛布が1枚、増えていた。', 'There is one more blanket on you now.')),
+    (Voice.love, const Say('もう、店に下りるね。\n……3時だよ。寝てて。', 'I\'m heading down to the shop.\n...It\'s three. Go back to sleep.')),
+    (_n, const Say('毛布が1枚、増えていた。', 'There\'s one more blanket on you now.')),
   ], mate: 'tHips', when: (s) => s.love == Who.aki && s.house == House.hers),
   Life('claire_words', 'read', 'dusk', [
-    (Voice.love, const Say('その言葉、辞書には無いんです。\n……私が、今つくりました。', 'You will not find that word in a dictionary.\n...I just made it up.')),
+    (Voice.love, const Say('その言葉、辞書には無いんです。\n……私が、今つくりました。', 'You won\'t find that word in a dictionary.\n...I just made it up.')),
     (_n, const Say('2人の間だけで通じる言葉が、\nもう12個ある。', 'There are twelve words now\nthat only the two of you understand.')),
   ], mate: 'tChest', when: (s) => s.love == Who.claire),
   Life('claire_keys', 'window', 'night', [
@@ -251,7 +251,7 @@ final lives = <Life>[
     (_n, const Say('2人とも家にいるのは、\n今月、これが初めてだった。', 'It was the first time this month\nthat you were both home.')),
   ], mate: 'window', when: (s) => s.love == Who.claire),
   Life('frida_paint', 'sit', 'dusk', [
-    (Voice.love, const Say('動かないで。\n……今、いい顔してる。', 'Do not move.\n...You have a good face on right now.')),
+    (Voice.love, const Say('動かないで。\n……今、いい顔してる。', 'Don\'t move.\n...You have a good face on right now.')),
     (_n, const Say('のぞいたら、\n描いていたのは海だった。', 'You sneaked a look.\nIt was a painting of the sea.')),
   ], mate: 'brush', when: (s) => s.love == Who.frida),
   Life('frida_color', 'hold', 'day', [
@@ -293,11 +293,11 @@ final lives = <Life>[
     (_n, const Say('「自分で取りにいくものだよ」と言ったら、\n棚によじ登りはじめた。', '"You have to go and win it yourself," you say.\nThe climbing starts at once.')),
   ], mate: 'tCross', kid: 'tPump', when: (s) => s.set[Spot.shelf.index] > 0 && s.titles > 0),
   Life('car_kid', 'car', 'day', [
-    (Voice.kid, const Say('ぼーしかぶった！\nおみずもった！　しゅっぱつ！', 'Hat on!\nWater ready! Let us go!')),
-    (Voice.love, const Say('まだ、朝の5時だよ。', 'It is five in the morning.')),
+    (Voice.kid, const Say('ぼーしかぶった！\nおみずもった！　しゅっぱつ！', 'Hat on!\nWater ready! Let\'s go!')),
+    (Voice.love, const Say('まだ、朝の5時だよ。', 'It\'s five in the morning.')),
   ], mate: 'car', kid: 'car', when: (s) => s.car != null),
   Life('tall', 'hold', 'dusk', [
-    (Voice.kid, const Say('きょうね、一回も、まけなかった！', 'I did not lose even once today!')),
+    (Voice.kid, const Say('きょうね、一回も、まけなかった！', 'I didn\'t lose even once today!')),
     (Voice.love, const Say('壁が相手だけどね。', 'The opponent was a wall, mind you.')),
   ], mate: 'tOpen', kid: 'tPump', when: (s) => s.kidAge >= 6),
 ];
