@@ -184,8 +184,8 @@ const stretch = (h, k) => {
 };
 for (const [i, k] of Object.entries(LONG)) HOLES[i] = stretch(HOLES[i], k);
 // 女子の大会は、前のティーから。同じホールを、手前だけ縮める（k は長さの割合）
-const FULL = [...HOLES], setTees = (k = 1) => FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k));
-let HOLE, WAVE, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
+const FULL = [...HOLES], setTees = (k = 1) => { HUMPS.length = 0; FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k)); };
+let HOLE, WAVE, HILLS, APRON, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
 
 const wob = (o, a) => 1 + .08 * sin(3 * a + o.x) + .05 * sin(5 * a + o.f);
 const rad = (o, x, f) => { const u = (x - o.x) / o.rx, v = (f - o.f) / o.rf; return hypot(u, v) / wob(o, atan2(v, u)); }; // 1がふち
@@ -216,14 +216,25 @@ const waveOf = i => WAVES[i] ??= (() => {
   }
   return best;
 })();
+// 道の丘。高さ・間隔・ずれ・ななめ具合が、ホールごとに違う（いつも同じ）。池の水より低くならないよう、上へだけ盛る
+// 丘の並び（ずれ）は、2打目を打つ所から旗がいちばん見えるものを選ぶ。旗の手前の丘は低くする
+const HUMPS = [], hillOf = i => HUMPS[i] ??= (() => {
+  const make = at => [2.6 + i * .37 % 1 * 1.8, 2 * PI / (95 + i * .61 % 1 * 55), at, (i * .83 % 1 - .5) * .07]; if (PAR < 4) return make(i * 2.4); let best = null, low = 1e9;
+  for (let n = 0; n < 12; n++) {
+    HILLS = make(i * 2.4 + n / 12 * 2 * PI); let cost = n * .01;
+    for (const p of road) { const d = hypot(GREEN.x - p[0], GREEN.f - p[1]); if (d < 60 || d > 230) continue; const y0 = height(...p) + 2.3, y1 = 5 + (HOLE.high ?? 0); for (let k = 6; k < d - 14; k += 6) if (height(lerp(p[0], GREEN.x, k / d), lerp(p[1], GREEN.f, k / d)) > lerp(y0, y1, k / d)) { cost++; break; } }
+    if (cost < low) { low = cost; best = HILLS; }
+  }
+  return best;
+})();
 function height(x, f) {
-  let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045);
+  const [up, k, at, skew] = HILLS; let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045) + up * (.5 + .5 * sin(f * k + at + x * skew)) * LAKES.reduce((m, l) => m * smooth(1, 2, rad(l, x, f)), smooth(10, 150, hypot(x - GREEN.x, f - GREEN.f)));
   h += HOLE.look.rise * smooth(38, 92, abs(x - roadX(f)));
   if (HOLE.look.dune) h += HOLE.look.dune * sin(x * .11 + f * .05) * cos(f * .083 - x * .03) * smooth(10, 34, abs(x - roadX(f)));
   h += (HOLE.tee - h) * (1 - smooth(9, 74, hypot(x * 1.1, f)));
   for (const l of LAKES) if (!l.run) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
   const g = rad(GREEN, x, f);
-  if (g < 2) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + lay(HOLE, WAVE, dx, df), 1 - smooth(1.08, 2, g)); }
+  if (g < APRON) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + lay(HOLE, WAVE, dx, df), 1 - smooth(1.08, APRON, g)); }
   for (const s of SANDS) { const r = rad(s, x, f); if (r < 1) h -= 1.25 * (1 - r ** 4); }
   const e = min(x - LAND.x0, LAND.x1 - x, f - LAND.f0, LAND.f1 - f); // 海のコースは、ふちが海へ落ちる。ほかは丘で囲む
   if (e <= 34) h = lerp(HOLE.look.edge, h, smooth(0, 34, e + 3 * sin(x * .09) + 3 * sin(f * .08)));
@@ -254,8 +265,9 @@ function setHole(i) {
   HOLE = HOLES[i]; WAVE = waveOf(i); const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
   ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = [...HOLE.lakes, ...HOLE.coves ?? []]; // coves は海の入り江
   SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
+  APRON = 2 + (HOLE.high ?? 0) * .17; if (LAKES.some(l => hypot(l.x - GREEN.x, l.f - GREEN.f) < max(l.rx, l.rf) + max(GREEN.rx, GREEN.rf) * APRON)) APRON = 2; // 高い所のグリーンは、坂を長くして崖にしない。池が近ければ、池を埋めないよう短いまま
   road = smoothRoad();
-  roadXs = Array.from({ length: LAND.f1 - LAND.f0 + 2 }, (_, k) => { let b = road[0]; for (const p of road) if (abs(p[1] - k - LAND.f0) < abs(b[1] - k - LAND.f0)) b = p; return b[0]; });
+  roadXs = Array.from({ length: LAND.f1 - LAND.f0 + 2 }, (_, k) => { let b = road[0]; for (const p of road) if (abs(p[1] - k - LAND.f0) < abs(b[1] - k - LAND.f0)) b = p; return b[0]; }); HILLS = hillOf(i);
   TREES = plant(); treeAt = new Map();
   for (const t of TREES) for (const c of new Set([-4.3, 0, 4.3].flatMap(dx => [-4.3, 0, 4.3].map(df => cell(t.x + dx, t.f + df))))) treeAt.set(c, [...treeAt.get(c) ?? [], t]);
 }
