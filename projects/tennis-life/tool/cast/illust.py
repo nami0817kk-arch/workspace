@@ -10,7 +10,7 @@ PLACES=dict(town=(5,0),club=(5,1),school=(5,2),academy=(5,3),kitchen=(6,0),locke
   room=(15,0),flat=(15,1),sea=(15,2),hill=(15,3),south=(16,0),winter=(16,1),studio=(16,2),shelf=(16,3),old=(17,0),hers=(17,1),garage=(17,2),hall=(17,3))
 PEOPLE=dict(gust=(3,0),mother=(3,1),noa_kid=(3,2),aki_kid=(3,3),trainer=(4,0),aki=(4,1),claire=(4,2),frida=(4,3),dante=(7,1),kosaka=(10,0),viktor=(10,1),chihiro=(10,2),sasha=(10,3),kid=(8,0),
   foe_power=(12,0),foe_grinder=(12,1),foe_net=(12,2),foe_allRound=(12,3),trainer2=(13,0),elder=(13,1),foe_cap=(13,2),foe_grin=(13,3),
-  me=(14,0),me1=(14,1),me2=(14,2),me3=(14,3))    # 普段着の主人公。右を向く
+  me=(14,0),me1=(14,1),me2=(14,2),me3=(14,3),ten=(18,0),ten1=(18,1),ten2=(18,2),ten3=(18,3))    # 普段着（me）とテニスウェア（ten）の主人公。右を向く
 def cell(n,i):
     m=Image.open(f'{SRC}/gem{n}.jpg').convert('RGB');w,h=m.width//2,m.height//2;x,y=i%2*w,i//2*h
     m=m.crop((x+7,y+7,x+w-7,y+h-7))
@@ -47,3 +47,9 @@ for n,p in PEOPLE.items():
     a=cut(cell(*p),44 if n=='me2' else 10);top=np.where((a[...,3]>128).sum(1)>4)[0][0];a=a[max(0,top-12):]
     save(a,'p_'+n);print(n,a.shape)
     if n=='kid':kit(a,'p_kid')
+# 棚に並ぶ品（i_名前）。背景は赤紫。品のまわりだけに切りつめる
+for i,n in enumerate(['ball','cup','plate','gift']):
+    a=np.asarray(cell(19,i)).astype(float);r,g,b=a[...,0],a[...,1],a[...,2];o=np.minimum(r,b)
+    al=np.clip(1-(o-g-40)/90,0,1);k,_=nd.label(al>.5);al*=nd.binary_dilation(k==np.bincount(k.ravel())[1:].argmax()+1,iterations=3)
+    ys,xs=np.where(al>.5);m=Image.fromarray(np.dstack([np.minimum(r,g+60),g,np.minimum(b,g+60),al*255]).astype('uint8')).crop((xs.min()-4,ys.min()-4,xs.max()+5,ys.max()+5))
+    m.thumbnail((260,260),Image.LANCZOS);save(m,'i_'+n)
