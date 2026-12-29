@@ -35,7 +35,7 @@ class _LifeScreenState extends State<LifeScreen> {
   Timer? _wait;
   void _hold() => _wait = Timer(const Duration(milliseconds: 350), () {});
 
-  Object get _key => (life.year, life.step, life.asked, life.told);
+  Object get _key => (life.year, life.age, life.leg, life.step, life.asked, life.told);
 
   void _do(VoidCallback act) {
     if (_wait?.isActive ?? false) return;
@@ -70,7 +70,7 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
             // 間の場面は大会より前の話なので、歳と月を出さない
-            [if (life.step != Step.season && life.step != Step.between && life.step.index > Step.train.index) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
+            [if (life.step != Step.season && life.step != Step.between && life.step.index > Step.train.index) ...[ageLabel(life.age), monthLabel(cupMonthOf(life))], schoolLabel(life.age), life.name],
             walked: life.walked,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
@@ -364,13 +364,13 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
-  String get _foeArt => life.now.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.year == route.last && !life.female ? 'rival_old' : artOf(foeArts[life.now.foe], life.female);
+  String get _foeArt => life.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.foe == rivalFoe && life.age > 42 && !life.female ? 'rival_old' : artOf(foeArts[life.foe], life.female);
 
   /// 背の低い iPhone（SE など）。絵を低くして、文を見せる。
   bool get _short => MediaQuery.sizeOf(context).height < 740;
 
   Widget _home() {
-    final foe = life.now.foe;
+    final foe = life.foe;
     final (won, lost) = life.duel(foe);
     final learned = life.grew != null && Learned.of(life, life.grew!).isNotEmpty;
     // 背の低い iPhone では、クラブの札が相手と力の表を押し出すので、文と一緒に動かす
@@ -383,13 +383,14 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.ult case final u?) _ult(u),
     ];
     return _page(placeArts[life.course], height: short || life.ult != null || life.have.length > 3 || learned ? .1 : .17, [
-      Text(cupNames[life.year], style: title(24)),
-      Text('${placeNames[life.course]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
+      Text(cupName(life), style: title(24)),
+      Text('${placeNames[life.course]}　${skyLabel(life.sky)}', style: bold(14, turf)),
       if (life.year > 0) Text(cupLength(life.dayCount), style: bold(14, turf)),
       const Rule(),
       _calendar(),
       const SizedBox(height: 10),
-      Text(say(life.scene.choices[life.said].after, life)),
+      if (life.isStory) Text(say(life.scene.choices[life.said].after, life)) else const Text(autoNote, style: small),
+      if (life.tiring && life.card.isEmpty) Text(tiringText(life.tired), style: bold(14, life.tired >= Life.tiredMax ? clay : turf)),
       if (taskTexts[life.task] case final t?) Text('$taskHeading　$t', style: bold(15, gold)),
       const SizedBox(height: 10),
       Row(children: [
@@ -418,6 +419,20 @@ class _LifeScreenState extends State<LifeScreen> {
         ),
         Expanded(child: FilledButton(onPressed: life.direct ? _play : () => _do(life.leaveHome), child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length)))),
       ]),
+      // プロの大会は、任せることも、出ないこともできる（物語の大会は、出る）
+      if (life.tour && life.card.isEmpty)
+        Row(spacing: 8, children: [
+          if (!life.isStory) Expanded(child: OutlinedButton(onPressed: () => _do(life.skip), child: Text(passLabel, style: bold(15, turf)))),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () {
+                _do(life.auto);
+                Save.keep(() => Save.records.cup(life, null));
+              },
+              child: Text(autoLabel, style: bold(15, turf)),
+            ),
+          ),
+        ]),
     ]);
   }
 
@@ -530,17 +545,17 @@ class _LifeScreenState extends State<LifeScreen> {
 
   /// 1年の大会の並び。今の大会だけ、色が付く。
   Widget _calendar() => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
-        for (final (month, name, year) in calendarOf(life.year, life.female))
+        for (final (month, name, now) in calendarFor(life))
           Expanded(
             child: DecoratedBox(
-              decoration: BoxDecoration(color: year == life.year ? turf : card, borderRadius: BorderRadius.circular(9), border: Border.all(color: year == life.year ? turf : line)),
+              decoration: BoxDecoration(color: now ? turf : card, borderRadius: BorderRadius.circular(9), border: Border.all(color: now ? turf : line)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Column(children: [
-                    Text(monthLabel(month), style: bold(13, year == life.year ? Colors.white : sub)),
-                    Text(name, style: small.copyWith(fontSize: 12, color: year == life.year ? Colors.white : sub)),
+                    Text(monthLabel(month), style: bold(13, now ? Colors.white : sub)),
+                    Text(name, style: small.copyWith(fontSize: 12, color: now ? Colors.white : sub)),
                   ]),
                 ),
               ),
@@ -584,8 +599,8 @@ class _LifeScreenState extends State<LifeScreen> {
     final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now, after = afterOf(life, champion), talk = isTalk(after);
     final leave = FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel));
     // 成績を見てから、会話へ
-    if (talk && _beat > 0) return _talk(life.year == route.last ? 'snow' : y.art, cupNames[life.year], after, [leave], from: 1);
-    return _page(won ? y.after.$1 : y.after.$2, height: .2, [
+    if (talk && _beat > 0) return _talk(life.finale ? 'snow' : y.art, cupName(life), after, [leave], from: 1);
+    return _page(!life.isStory ? placeArts[life.course] : won ? y.after.$1 : y.after.$2, height: .2, [
       Row(children: [
         if (won || Life.placeOf(r) == 2) ...[
           Image.asset(artPath(won ? 'cup_gold' : 'cup_silver'), height: 76, excludeFromSemantics: true),
@@ -593,7 +608,7 @@ class _LifeScreenState extends State<LifeScreen> {
         ],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(cupNames[life.year], style: small),
+            Text(cupName(life), style: small),
             Text(won ? wonHeadline(life.year) : y.field == null ? lostHeadline : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r)), style: title(36, won ? gold : ink)),
           ]),
         ),
@@ -603,7 +618,7 @@ class _LifeScreenState extends State<LifeScreen> {
       if (champion > 1) Text(championLabel(life.rivals[champion - 2]), style: small),
       const SizedBox(height: 8),
       if (!talk) ...[Text(after), const SizedBox(height: 10)],
-      _review(),
+      if (Life.autoOf(r)) const Text(autoDone, style: small) else _review(),
     ], [
       talk ? FilledButton(onPressed: () => setState(() => _beat = 1), child: const Text(continueLabel)) : leave,
     ]);
@@ -625,7 +640,7 @@ class _LifeScreenState extends State<LifeScreen> {
         Text(turnText(life), style: bold(14)),
         Text(slipText(life.slips), style: small),
         if (life.miss case final d? when d < 5) Text(missText(life, d), style: small),
-        if (life.next != null) Text('$taskNextHeading　${taskTexts[life.task]}', style: bold(15, gold)),
+        if (!life.finale) Text('$taskNextHeading　${taskTexts[life.task]}', style: bold(15, gold)),
       ]),
     );
   }
@@ -675,7 +690,7 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.stir == 1) Text(wakeNear(traitTexts[life.trait!.id]!.$3, Life.wakeAt - life.xp), style: bold(13, turf)),
       if (life.met != null || life.stir > 0) const SizedBox(height: 8),
       GrewLine(life, p),
-      Text(growUntil(years[life.next!].age, cupMonth(life.next!, life.female)), style: small),
+      Text(life.tour ? growOn : growUntil(years[life.next!].age, cupMonth(life.next!, life.female)), style: small),
       const SizedBox(height: 8),
       for (final q in Power.values)
         if (q != p && life.ups[q.index] > 0) Padding(padding: const EdgeInsets.only(bottom: 6), child: GrewLine(life, q)),
@@ -709,10 +724,12 @@ class _LifeScreenState extends State<LifeScreen> {
       const SizedBox(height: 14),
       Text(careerHeading, style: title(20)),
       const Rule(),
+      // 物語の無い大会は、優勝だけを並べる
       for (final (i, r) in life.results.indexed)
+        if (r.length < 8 || r[7] == 0 || Life.wonOf(r))
         Row(children: [
-          SizedBox(width: 52, child: Text(ageLabel(years[Life.yearOf(i, r)].age), style: small)),
-          Expanded(child: Text(cupNames[Life.yearOf(i, r)], style: bold(14))),
+          SizedBox(width: 52, child: Text(ageLabel(cupAgeOf(i, r)), style: small)),
+          Expanded(child: Text(cupNameOf(i, r), style: bold(14))),
           Text(Life.wonOf(r) ? wonHeadline(Life.yearOf(i, r)) : years[Life.yearOf(i, r)].field == null ? lostHeadline : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r)), style: bold(14, Life.wonOf(r) ? gold : ink)),
         ]),
       if (life.gen > 1) ...[const SizedBox(height: 14), FamilyLines(life)],

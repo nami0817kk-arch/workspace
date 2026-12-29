@@ -41,15 +41,16 @@ class Records {
     if (l.step != Step.result) return;
     final course = l.course;
     if (over != null) courses[course] = min(courses[course] ?? 99, over);
+    if (!l.isStory) return; // 棚に並ぶのは、物語の大会のカップ
     if (Life.wonOf(l.results.last)) (cups[l.year] ??= []).add(l.name);
     if (l.now.field != null && Life.placeOf(l.results.last) == 2) (silvers[l.year] ??= []).add(l.name);
-    if (l.next == null && !titles.contains(titleOf(l))) titles.add(titleOf(l));
+    if (l.finale && !titles.contains(titleOf(l))) titles.add(titleOf(l));
   }
 
   /// 記録ができる前の人生で取ったカップ。
   void past(Life l) {
     for (final (i, r) in l.results.indexed) {
-      if (Life.wonOf(r)) (cups[Life.yearOf(i, r)] ??= []).add(l.name);
+      if (Life.wonOf(r) && (r.length < 8 || r[7] == 0)) (cups[Life.yearOf(i, r)] ??= []).add(l.name);
     }
   }
 

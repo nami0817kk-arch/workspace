@@ -59,54 +59,60 @@ void main() {
     await shot('name', const NameScreen());
     final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3], random: Random(5));
     while (l.step != Step.end) {
+      // 物語の無い大会は、名前に何番目かを付ける。物語の無い年は、2つの年だけ撮る
+      final show = !l.tour || l.age == l.now.age || l.age == 28 || l.age == 44;
       Future<void> now() async {
-        await shot('${l.age}_${l.step.name}', LifeScreen(l));
+        if (!show) return;
+        final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}';
+        await shot(name, LifeScreen(l));
         // 会話は、1つずつ全部撮る
         final text = switch (l.step) { Step.between => betweenOf(l)!.$3, Step.scene => sceneText(l), Step.result => afterOf(l, Life.championOf(l.results.last)), _ => '' };
         for (var i = 1; isTalk(text) && i < beatsOf(text).length + (l.step == Step.result ? 1 : 0); i++) {
-          await shot('${l.age}_${l.step.name}_$i', LifeScreen(l, beat: i));
+          await shot('${name}_$i', LifeScreen(l, beat: i));
         }
       }
+      void play() {
+        // 首位で並ぶと延長になって、結果の画面に進まない
+        final mine = (l.start.firstOrNull ?? 0) + (lose ? 13 : 11), foe = (l.start.elementAtOrNull(1) ?? 0) + 12;
+        l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'sum': [mine, mine == foe ? foe + 1 : foe], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
+        l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
+      }
       await now();
-      if (l.step == Step.between) {
-        l.leaveBetween();
-        while (l.step == Step.daily) {
-          await now();
+      switch (l.step) {
+        case Step.season:
+          l.leaveSeason();
+        case Step.between:
+          l.leaveBetween();
+        case Step.daily:
           l.answer(0);
           if (l.asked == 2) await now();
           l.leaveDaily();
-        }
-        await now();
-        l.takeCare(l.year.isEven ? Care.push : l.tired > 1 ? Care.rest : Care.tune);
-        await now();
-        l.learn(l.offers.first);
-        await now();
-      }
-      l.choose(l.year < 7 ? 0 : 1);
-      await now();
-      if (l.year > 0) {
-        l.leaveHome();
-        await now();
-        l.go(l.advice);
-        await now();
-      }
-      // 首位で並ぶと延長になって、結果の画面に進まない
-      final mine = (l.start.firstOrNull ?? 0) + (lose ? 13 : 11), foe = (l.start.elementAtOrNull(1) ?? 0) + 12;
-      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'sum': [mine, mine == foe ? foe + 1 : foe], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
-      l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
-      await now();
-      l.leaveResult();
-      if (l.step == Step.gift) {
-        await now();
-        l.take(l.gifts.first);
-      }
-      if (l.step == Step.grow) {
-        await now();
-        l.leaveGrow();
-        if (l.step == Step.season) {
-          await now();
-          l.leaveSeason();
-        }
+        case Step.care:
+          l.takeCare(l.year.isEven ? Care.push : l.tired > 1 ? Care.rest : Care.tune);
+        case Step.train:
+          l.learn(l.offers.first);
+        case Step.scene:
+          l.choose(l.year < 7 ? 0 : 1);
+        case Step.home when l.year == 0:
+          play();
+        // 物語の無い大会は、1つ目を打ち、2つ目を任せ、あとは出ない
+        case Step.home when !l.isStory && (!show || l.places.length > 1):
+          l.skip();
+        case Step.home when !l.isStory && l.places.length == 1:
+          l.auto();
+        case Step.home:
+          l.leaveHome();
+        case Step.plan:
+          l.go(l.advice);
+        case Step.board:
+          play();
+        case Step.result:
+          l.leaveResult();
+        case Step.gift:
+          l.take(l.gifts.first);
+        case Step.grow:
+          l.leaveGrow();
+        case Step.end:
       }
     }
     for (var n = 0;; n++) {

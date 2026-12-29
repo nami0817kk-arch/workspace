@@ -31,12 +31,15 @@ void main(List<String> args) {
             l.learn(l.offers[rng.nextInt(l.offers.length)]);
           case Step.scene:
             l.choose(l.scene.choices.indexWhere((c) => c.power.index == k));
+          // 出るのは年に1つ（2つ出ると疲れがたまり、けがで測れない）。物語の年は物語の大会、ほかの年は春。測るのは、物語の大会と、その前の年の1つ
+          case Step.home when !l.isStory && (l.places.isNotEmpty || l.age == l.now.age):
+            l.skip();
           case Step.home when l.year > 0:
             l.leaveHome();
           case Step.plan:
             l.go(l.advice);
           case Step.home || Step.board:
-            (out['$who ${l.year} ${l.age}'] ??= []).add({...l.match(), 'par': l.start.isEmpty ? null : l.start, 'pts': l.grown.toList(), 'seat': l.seat, 'lately': l.seasons.isEmpty ? null : l.seasons.last.rank});
+            if (l.isStory || l.age == l.now.age - 1) (out['$who ${l.year} ${l.age}'] ??= []).add({...l.match(), 'par': l.start.isEmpty ? null : l.start, 'pts': l.grown.toList(), 'seat': l.seat, 'lately': l.seasons.isEmpty ? null : l.seasons.last.rank});
             final won = rng.nextDouble() < wins;
             l
               ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': 2, 'water': rng.nextInt(2), 'putt': 3, 'gauge': 0, 'day': [for (var p = 0; p < 3; p++) p == k ? 3 : 1], 'field': const []})
