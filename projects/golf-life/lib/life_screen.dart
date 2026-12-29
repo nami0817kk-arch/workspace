@@ -153,7 +153,7 @@ class _LifeScreenState extends State<LifeScreen> {
           child: who == null
               ? Align(alignment: Alignment.topLeft, child: Text(line, style: const TextStyle(fontSize: 17, color: ink, height: 1.6)))
               : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(artPath(artOf(faces[who]!, life.female)), width: 112, height: 112, excludeFromSemantics: true)),
+                  ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(artPath(artOf(faceOf(who, life), life.female)), width: 112, height: 112, excludeFromSemantics: true)),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

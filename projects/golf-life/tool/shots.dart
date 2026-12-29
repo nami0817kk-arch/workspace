@@ -110,12 +110,19 @@ void main() {
     await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3, title: '名高い寄せの職人'))), down: 900);
     await shot('heir', NameScreen(parent: l));
     final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
-    await shot('heir_scene', LifeScreen(kid));
+    // 会話は、1つずつ全部撮る
+    Future<void> talk(String name, Life l, String text) async {
+      for (final i in beatsOf(text).indexed) {
+        await shot('${name}_${i.$1}', LifeScreen(l, beat: i.$1));
+      }
+    }
+
+    await talk('heir_scene', kid, sceneText(kid));
     await shot('heir_home', LifeScreen(kid..choose(1)));
     for (final y in kid.path.skip(1)) {
       final k = Life.heirOf(l, given: '光', female: !girl)..year = y;
-      await shot('heir_${k.age}_between', LifeScreen(k..step = Step.between));
-      await shot('heir_${k.age}_scene', LifeScreen(k..step = Step.scene));
+      await talk('heir_${k.age}_between', k..step = Step.between, betweenOf(k)!.$3);
+      await talk('heir_${k.age}_scene', k..step = Step.scene, sceneText(k));
       await shot('heir_${k.age}_home', LifeScreen(k..choose(2)));
     }
     Save.update(kid);

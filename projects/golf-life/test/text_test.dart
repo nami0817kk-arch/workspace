@@ -59,7 +59,7 @@ void main() {
     for (final s in [...scenes.values, ...heirScenes.values, for (final d in dailies) d.$3]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
-    final arts = {...foeArts, ...faces.values, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2, for (final d in dailies) d.$2};
+    final arts = {...foeArts, ...faces.values, 'daichi_old', 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2, for (final d in dailies) d.$2};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
@@ -101,9 +101,14 @@ void main() {
           for (final said in [0, 1, 2]) {
             walk(gen, mother, won, said, (l) {
               final all = [sceneText(l), if (l.step == Step.between) betweenOf(l)!.$3, if (l.step == Step.daily) dailyText(l), if (l.step == Step.home) ...[say(l.scene.choices[said].after, l), memoryOf(l)], if (l.step == Step.result) for (final c in [0, 1, 2]) afterOf(l, c)];
-              for (final t in all) {
+              for (final t in all.where((t) => t.isNotEmpty)) {
                 expect(t, isNot(contains('{}')));
                 if (mother) expect(t, isNot(contains('父')), reason: t);
+                for (final (who, line) in beatsOf(t)) {
+                  expect(line, isNotEmpty, reason: t);
+                  if (isTalk(t)) expect(line.length, lessThan(90), reason: line);
+                  if (who != null) expect(faceOf(who, l), who == '父' && gen > 1 ? (l.year == 13 ? 'daichi_old' : 'elder') : faces[who]);
+                }
               }
               if (!mother) told[(gen, l.year, won, said)] = sceneText(l) + (betweenOf(l)?.$3 ?? '');
             });
@@ -125,9 +130,10 @@ void main() {
     }
   });
 
-  test('1代目の物語は、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
+  test('物語は、どの代も、どの道すじでも会話で進み、名前の書きまちがいが無い', () {
     final names = RegExp(r'^([^「」、。\n]{1,6})：');
-    for (final m in [...cupTales.values, for (final y in route) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]]]) {
+    for (final m in [...cupTales.values, for (final y in route) ...[scenes[y]!.text, cupAfter[y]!.$1 + (cupTales[y] ?? ''), cupAfter[y]!.$2 + (cupTales[y] ?? ''), if (y > 0) ...[cupOther[y]! + (cupTales[y] ?? ''), between[y]!.$3(Life(family: 'a', given: 'b', female: false))]],
+      for (final b in heirBetween.values) b.$3(Life(family: 'a', given: 'b', female: false)..gen = 2), for (final s in heirScenes.values) s.text.replaceAll('{}', '氷室：a'), for (final (a, b, c) in heirAfter.values) ...[a, b, if (c.isNotEmpty) c]]) {
       expect(isTalk(m), isTrue, reason: m);
       for (final p in m.split('\n')) {
         if (names.firstMatch(p) case final n?) expect(faces.keys, contains(n[1]), reason: p);
