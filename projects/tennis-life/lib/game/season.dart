@@ -330,6 +330,7 @@ class Season {
     noaFire = n['noaFire'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
+    honed = [for (final h in j['honed'] as List? ?? const []) Gain(Ability.values[(h as List)[0] as int], h[1] as int)];
     flawLeft = of('flawLeft');
     firstLosses = of('firstLosses');
     noOffer = of('noOffer');
@@ -544,6 +545,7 @@ class Season {
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
+        'honed': [for (final h in honed) [h.ability.index, h.amount]],
         if (wanted case (final foe, final mine)) 'wanted': [foe.index, mine.index],
         if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
         'met': {for (final e in met.entries) '${e.key}': [e.value.$1, e.value.$2]},
@@ -1213,6 +1215,14 @@ class Season {
   // 直前の予定の結果。保存しない
   Lesson? lesson;
   List<Gain> gains = [];
+
+  /// もう伸びない能力の仕上がり。次の大会の間だけ、[Gain.amount] ぶん冴える。
+  List<Gain> honed = [];
+
+  /// 練習 [p] の [i] 番目の能力が伸びきっているときの、仕上がりの大きさ。まだ伸びるなら 0。
+  /// 1つに絞る練習は深く、2つ鍛える練習は浅く。どれかが得になりすぎないように。
+  int honeOf(Practice p, int i, [Effort effort = Effort.normal]) =>
+      junior || gainOf(p.abilities[i], second: i > 0) > 0 ? 0 : (i > 0 ? 3 : p.abilities.length > 1 ? 5 : 7) + effort.gain;
   Gap? gap;
 
   /// 型が変わった直後だけ入る。
@@ -1594,6 +1604,12 @@ class Season {
       for (final (i, a) in p.abilities.indexed)
         if (gainOf(a, second: i > 0, effort: effort) + day.gain case final g when g > 0) Gain(a, g),
     ];
+    // 天井に届いた能力は、次の大会へ向けて仕上げる。噛み合わない日は冴えない
+    honed = [
+      for (final (i, a) in p.abilities.indexed)
+        if (day != Day.off && !tooTired && !gains.any((g) => g.ability == a))
+          if (honeOf(p, i, effort) case final h when h > 0) Gain(a, h),
+    ];
     for (final (i, a) in worked.indexed) {
       final by = 3 + _bonus(effort) + (_focus.contains(a) ? 1 : 0) + (junior && way == Way.academy && court <= 2 ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && open.contains(Who.noa) ? 2 : 0);
       _reach(a, max(1, by) * day.reach, l!);
@@ -1745,12 +1761,12 @@ class Season {
 
   TennisMatch _match(Opponent foe, {Set<Habit> known = const {}, Random? random}) {
     final r = run, guard = care == Care.guard ? pain : null;
-    final mine = guard == null && !growing
+    final mine = guard == null && !growing && honed.isEmpty
         ? hero
         : Player(hero.name, style, [
             for (final a in Ability.values)
               // 背が伸びている間は、足がもつれる
-              abilities[a.index] - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
+              abilities[a.index] + honed.where((h) => h.ability == a).fold<int>(0, (n, h) => n + h.amount) - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
           ]);
     return TennisMatch(
       mine,

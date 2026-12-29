@@ -183,6 +183,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           art: _practiceArt(l.practice, l.ability),
           noa: l.practice == Practice.prepare && s.noaAround || l.practice == Practice.sparring && s.open.contains(Who.noa),
           gains: s.gains,
+          honed: s.honed,
           strip: !_passing,
           onDone: () => setState(() => s.lesson = null));
     }
@@ -1255,7 +1256,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 Text.rich(
                     TextSpan(
                         text: p.abilities.length > 1 || p == Practice.flaw ? '${a.label} ' : tr('今 ', 'Now '),
-                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
+                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: p != Practice.flaw && s.honeOf(p, growing.indexOf(a)) > 0 ? tr('  次の大会で冴える', '  Sharper next event') : '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
               if (p == Practice.flaw)
                 Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),

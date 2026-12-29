@@ -10,11 +10,11 @@ import 'ui.dart';
 
 /// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
 class LessonView extends StatefulWidget {
-  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, this.noa = false, this.strip = true, required this.onDone});
+  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, this.honed = const [], this.noa = false, this.strip = true, required this.onDone});
   final Lesson lesson;
   final Map<String, Object> venue;
   final String drill, art;
-  final List<Gain> gains;
+  final List<Gain> gains, honed;
 
   /// ノアもコートにいる。
   final bool noa;
@@ -79,6 +79,9 @@ class _LessonViewState extends State<LessonView> {
                 const SizedBox(height: 8),
                 if (widget.gains.isNotEmpty)
                   Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xff8fe0ff))),
+                if (widget.honed.isNotEmpty)
+                  Text(tr('${widget.honed.map((g) => '${g.ability.label}').join('・')}が仕上がった。次の大会で冴える', 'Tuned up for the next event: ${widget.honed.map((g) => '${g.ability.label}').join(', ')}'),
+                      style: bold(16, const Color(0xff8fe0ff)).copyWith(height: 1.4)),
                 for (final t in l.learned)
                   Container(
                     margin: const EdgeInsets.only(top: 12),

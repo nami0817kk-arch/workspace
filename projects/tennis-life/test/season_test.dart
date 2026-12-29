@@ -471,6 +471,33 @@ void main() {
     expect(met, greaterThan(5));
   });
 
+  test('伸びきった能力の練習は、次の大会の間だけ冴える', () {
+    var tuned = 0;
+    for (var i = 0; i < 20; i++) {
+      final s = Season(heroes[0], random: Random(i))
+        ..talk = null
+        ..flaw = null;
+      expect(s.honeOf(Practice.serve, 0), 0, reason: 'まだ伸びるうちは、仕上げない');
+      s.abilities[Ability.serve.index] = 94;
+      s.plan(Practice.serve, s.stops.first);
+      // つかんだ日は、天井を少し越えて伸びる
+      if (s.gains.isNotEmpty) {
+        expect(s.honed, isEmpty);
+        continue;
+      }
+      expect(s.abilities[Ability.serve.index], 94);
+      if (s.lesson!.day == Day.off) {
+        expect(s.honed, isEmpty);
+        continue;
+      }
+      tuned++;
+      expect(s.honed.single.amount, 7);
+      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).honed.single.amount, 7);
+      if (!s.run!.over) expect(s.newMatch().hero[Ability.serve], 101);
+    }
+    expect(tuned, greaterThan(8));
+  });
+
   test('過ごし方のすすめは、理由があるときだけ出て、続けて鍛えろとは言わない', () {
     final s = Season(heroes[0], random: Random(1))..talk = null;
     s
@@ -627,7 +654,7 @@ void main() {
         for (final e in s.stops) {
           final why = s.reasonsFor(e);
           expect(why.length, inInclusiveRange(1, 2));
-          if (e == s.noaAt) expect(why.first.ja, 'ノアが出る');
+          if (e == s.noaAt) expect(why.first.ja, s.noaFire >= 2 ? 'ノアが、借りを返しに来る' : 'ノアが出る');
           if (s.marks[e.town] case final m?) {
             expect(why.map((w) => w.ja), contains(m.label(s.now).ja));
             back++;
