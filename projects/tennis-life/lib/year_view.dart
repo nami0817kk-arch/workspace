@@ -214,6 +214,9 @@ class _OffViewState extends State<OffView> {
   OffScene? _x;
   int _at = 0;
 
+  /// 優勝した年は、オフの前に撮影の仕事が1つ入る。何も変わらない。
+  late int? _shoot = _s.yearShape == YearShape.title ? 0 : null;
+
   Season get _s => widget.season;
 
   Who? _mate(OffScene x) => x.mate == 'love' ? _s.love : Who.values.where((w) => w.name == x.mate).firstOrNull;
@@ -243,7 +246,48 @@ class _OffViewState extends State<OffView> {
   }
 
   @override
-  Widget build(BuildContext context) => _x == null ? _choose() : _scene(_x!);
+  Widget build(BuildContext context) => _shoot != null ? _studio() : _x == null ? _choose() : _scene(_x!);
+
+  static const _takes = [
+    Say('目線、こっちに。……そう。\nラケットは、いつもの持ち方で。', 'Eyes over here. ...That\'s it.\nHold the racket the way you always do.'),
+    Say('笑って、と言うと固くなるね。\n決勝の最後の1点を、思い出して。', 'You stiffen up when I say smile.\nThink of the last point of the final.'),
+    Say('いい顔。優勝した人は、照明が要らない。', 'There it is. A champion doesn\'t need the lights.'),
+  ];
+
+  Widget _studio() {
+    final at = _shoot!, over = at == _takes.length;
+    return Stack(children: [
+      poster(
+        key: const ValueKey('shoot'),
+        back: [const Backdrop({'kind': 'studio'}, still: ColoredBox(color: deepColor)), shade(.2), sink(deepColor, .5, .8)],
+        top: SizedBox(width: double.infinity, child: Text(tr('${_s.age}歳の冬・広告の撮影', 'Winter, age ${_s.age}: a photo shoot'), style: bold(15, Colors.white).copyWith(shadows: inkShadow))),
+        bottom: over
+            ? [
+                Text(tr('帰り道、駅の柱に、自分の顔が貼ってあった。', 'On the way home, your face was on a pillar at the station.'), style: bold(21, Colors.white).copyWith(height: 1.45)),
+                const SizedBox(height: 16),
+                NextButton(tr('撮影を終える', 'Wrap the shoot'), () => setState(() => _shoot = null)),
+              ]
+            : [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
+                    decoration: const ShapeDecoration(color: blueColor, shape: Slant(8)),
+                    child: Text(tr('カメラマン', 'Photographer'), style: bold(15, Colors.white)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ConstrainedBox(constraints: const BoxConstraints(minHeight: 68), child: Text('${_takes[at]}', style: bold(20, Colors.white).copyWith(height: 1.55, shadows: inkShadow))),
+                const SizedBox(height: 6),
+                Text(tr('押すと次へ', 'Tap to continue'), textAlign: TextAlign.right, style: bold(14, Colors.white)),
+              ],
+      ),
+      if (!over)
+        Positioned.fill(
+          child: Semantics(button: true, label: tr('次へ', 'Next'), child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => setState(() => _shoot = at + 1))),
+        ),
+    ]);
+  }
 
   Widget _choose() {
     final s = _s, pair = s.together;

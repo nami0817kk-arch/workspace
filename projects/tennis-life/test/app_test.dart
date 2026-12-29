@@ -108,6 +108,10 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'));
     } else if (s.resting && s.talk == null) {
       offs++;
+      for (var n = 0; n < 4 && find.text('${s.offers.last.label}').evaluate().isEmpty; n++) {
+        // 優勝した年は、先に撮影の場面がある
+        await tap(t('撮影を終える', 'Wrap the shoot').evaluate().isEmpty ? find.bySemanticsLabel(tr('次へ', 'Next')) : t('撮影を終える', 'Wrap the shoot'));
+      }
       await tap(find.text('${s.offers.last.label}'));
       for (var n = 0; n < 2 && t('冬を終える', 'End the winter').evaluate().isEmpty; n++) {
         await tap(find.bySemanticsLabel(tr('次へ', 'Next')));

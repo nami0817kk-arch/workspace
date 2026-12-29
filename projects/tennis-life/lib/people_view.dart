@@ -126,6 +126,23 @@ class _NotebookViewState extends State<NotebookView> {
             Padding(padding: const EdgeInsets.only(top: 5), child: Text(t, style: bold(15, blueColor).copyWith(height: 1.45))),
           if (e != null && known.length < e.facts.length)
             Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('まだ、知らないことがある', 'There\'s more you don\'t know'), style: const TextStyle(fontSize: 16, height: 1.45, color: subColor))),
+          if (e != null && _scenes(s, e).isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(tr('思い出', 'Memories'), style: bold(14, subColor)),
+            const SizedBox(height: 4),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final t in _scenes(s, e).where((t) => s.told.contains(t.id)))
+                SizedBox(
+                  width: 150,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(height: 100, child: memoryPic(t.place.name, e.who)),
+                    Text(_caption(t), maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(13)),
+                  ]),
+                ),
+              if (_scenes(s, e).any((t) => !s.told.contains(t.id)))
+                Container(width: 150, height: 100, color: lineColor, alignment: Alignment.center, child: Text(tr('？？？', '???'), style: bold(20, Colors.white))),
+            ]),
+          ],
           if (e?.word(s) case final w?)
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -135,6 +152,15 @@ class _NotebookViewState extends State<NotebookView> {
       ],
     );
   }
+
+  /// この人との場面。見たものは絵になり、まだのものは「？？？」1枚にまとめる。
+  List<Talk> _scenes(Season s, Entry e) => [
+        for (final t in [...childhood, ...youth, ...talks, ...laters, ...decembers, ...hearts, ...heartDecembers, ...tales])
+          if (e.face == null && e.id != 'haru' && (t.id.startsWith('${e.id}_') || t.who.name == e.id && (!t.junior || e.id == 'mother' || e.id == 'noa'))) t,
+      ];
+
+  /// 場面の、最初のひとこと。
+  String _caption(Talk t) => tr(t.lines.first.ja, t.lines.first.en).split('\n').first;
 
   /// 自分で戦って分かったことと、相手に覚えられたこと。
   List<String> _seen(Season s, Entry? e) {
