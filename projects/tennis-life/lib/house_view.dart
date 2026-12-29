@@ -198,10 +198,10 @@ class _HouseViewState extends State<HouseView> {
 
   /// 棚に並ぶ物。「初めて」の球、優勝のカップ、もらった物。
   Widget _shelf() {
-    Widget item(IconData icon, Color color, String label) => SizedBox(
+    Widget item(String pic, String label) => SizedBox(
           width: 104,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 44, color: color, shadows: const [Shadow(color: Color(0x99000000), blurRadius: 6, offset: Offset(0, 3))]),
+            Image.asset(artPath('i_$pic'), height: 50, excludeFromSemantics: true),
             Container(
               margin: const EdgeInsets.only(top: 2),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -215,9 +215,9 @@ class _HouseViewState extends State<HouseView> {
       child: Align(
         alignment: const Alignment(0, -.5),
         child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 14, children: [
-          for (final f in s.firsts) item(Icons.sports_baseball, const Color(0xffd6e446), '${f.title}'),
-          for (final c in cups) item(Icons.emoji_events, const Color(0xffe8b83c), '$c'),
-          for (final k in s.keeps.toList().reversed.take(3)) item(Icons.card_giftcard, Colors.white, '${k.label}'),
+          for (final f in s.firsts) item(f == First.win || f == First.rival ? 'ball' : 'plate', '${f.title}'),
+          for (final c in cups) item('cup', '$c'),
+          for (final k in s.keeps.toList().reversed.take(3)) item('gift', '${k.label}'),
         ]),
       ),
     );
