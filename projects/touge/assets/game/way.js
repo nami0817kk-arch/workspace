@@ -57,7 +57,7 @@
   const tag = (t, x, y) => { g.font = '900 12px sans-serif'; g.textAlign = 'center'; const w = g.measureText(t).width + 12; g.fillStyle = INK; g.fillRect(x - w / 2, y - 18, w, 18); g.beginPath(); g.moveTo(x - 4, y - 1); g.lineTo(x + 4, y - 1); g.lineTo(x, y + 5); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x, y - 4.5); };
   /* 近くを走る、ほかの学校。秒の差を横の位置にする。離れた学校は、画面の外へ出ていく */
   function foes(s, dt) {
-    const l = [s.top, ...Object.keys(s.pos).filter(n => n !== s.us && n !== s.top)].slice(0, 12), pose = s.ab === 'climb' ? 'u' : 'l', y = H - LANE - ROAD * .28, h = Math.min(document.getElementById('pack').clientHeight * .78, 112);
+    const l = [s.top, ...Object.keys(s.pos).filter(n => n !== s.us && n !== s.top)].filter(n => n in s.pos).slice(0, 12), pose = s.ab === 'climb' ? 'u' : 'l', y = H - LANE - ROAD * .28, h = Math.min(document.getElementById('pack').clientHeight * .78, 112);
     l.forEach((n, i) => { const d = s.pos[n] - s.pos[s.us], to = s.alone ? (d > 0 ? W + 160 : -160) : W * (.10 + .84 * ((i * 7) % 12) / 11) + (Math.abs(d) < 7 ? d * 7 : d * 24); at[n] = at[n] === undefined ? to : at[n] + (to - at[n]) * Math.min(1, dt * 1.7); });
     l.map((n, i) => [n, i, (i * 5) % 3]).sort((a, b) => a[2] - b[2]).forEach(([n, i, z]) => {
       const x = at[n] + Math.sin(T * .9 + i * 2) * 5, b = y + z * 6 - 6; if (x < -h || x > W + h) return; const c = jersey(n, s.color[n], i, pose); if (!c) return;
