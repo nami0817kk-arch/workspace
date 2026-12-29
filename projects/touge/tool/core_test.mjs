@@ -304,3 +304,8 @@ test('6校の狙いは、どれか1つだけが強すぎたり、いつも後ろ
   try { for (let i = 1; i <= 25; i++) years(i, 'smart', 3); } finally { C.finish = fin; }
   for (const k in R.STYLE) { const a = o[k].reduce((x, y) => x + y, 0) / o[k].length; assert(a > 2.8 && a < 6, k + ' ' + a); }
 });
+test('パンクと水切れは本当に起きる。1人下げると助けられ、放っておくと遅れるか脚が減る', () => {
+  for (const k of ['wheel', 'water']) for (let i = 1; i <= 30; i++) { const go = help => { const [s, r, g] = race(i); r.i = 2; r.beats[2] = R.BEATS.find(b => b.hap === k); r.plan = Object.fromEntries(Object.keys(r.sch).map(n => [n, 'sit'])); s.f.woke = 1; r.woke = ['x']; C.stir(s, r, g); const a = r.line.ace, l = Q.options(r), o = l.find(x => x.k === 'fetch');
+    assert(o && l.length === 3 && !o.men.includes(a) && o.to === a); assert.equal(r.men[a].x < 0, k === 'wheel'); const n = r.men[o.who].legs; Q.run(r, help ? o : l.find(x => x.k === 'wait')); return { x: r.men[a].x, legs: r.men[a].legs, spent: n - r.men[o.who].legs }; };
+    const y = go(1), n = go(0); assert.equal(y.x, 0); assert(y.spent > 5 && y.spent > n.spent); if (k === 'wheel') assert(n.x <= 0); else assert(n.legs < y.legs - 10); }
+});

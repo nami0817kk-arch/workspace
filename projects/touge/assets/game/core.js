@@ -435,9 +435,9 @@
     if (m && !S && !r.lock) { heard = rng() < hears(s, r, o.who); if (heard) lift(m, 'trust', .8); else { r.work[o.who].bold = 1; q = ['send', 'home'].includes(o.k) || o.at === 'front' ? { k: 'wait', who: '', deaf: o.who } : { k: 'send', who: o.who, deaf: o.who }; } }
     const ev = Q.run(r, q); for (const e of ev) if (e.t === 'fell' && e.last) { lift(by(s, e.who), 'trust', 2); lift(by(s, e.who), 'mood', 4); } return { ev, heard };
   }
-  /* 区間の前の目覚め。1つの大会に1人まで。最初の大きな大会では、最後の区間で必ず1人（三枝が走っていれば三枝）。目覚めた1回は、使える回数に入れない */
+  /* 区間の頭の出来事と、目覚め。1つの大会に1人まで。最初の大きな大会では、最後の区間で必ず1人（三枝が走っていれば三枝）。目覚めた1回は、使える回数に入れない */
   function stir(s, r, rng) {
-    if (!r.C.big || r.woke.length || r.step) return null; const l = Q.live(r), end = r.i === r.beats.length - 1, ok = l.filter(k => { const m = by(s, k), x = r.men[k]; return !m.style && !lacks(m).length && (wakeBy(s, m) === 'push' ? (x.x < 0 || x.legs < 35 || end) && rng() < .7 : wakeBy(s, m) === 'flash' && r.i > 1 && rng() < .3); });
+    Q.hap(r); if (!r.C.big || r.woke.length || r.step) return null; const l = Q.live(r), end = r.i === r.beats.length - 1, ok = l.filter(k => { const m = by(s, k), x = r.men[k]; return !m.style && !lacks(m).length && (wakeBy(s, m) === 'push' ? (x.x < 0 || x.legs < 35 || end) && rng() < .7 : wakeBy(s, m) === 'flash' && r.i > 1 && rng() < .3); });
     const id = s.f.woke ? ok[0] : end && l.length ? (l.includes('ace') ? 'ace' : l.includes(r.line.ace) ? r.line.ace : l[0]) : null; if (!id) return null;
     const x = r.men[id]; x.legs = Math.max(45, x.legs); if (x.x < 0) x.x = 0; wakeUp(s, by(s, id)); r.woke.push(id); r.left++; r.log.push([r.beats[r.i].ti, T.PEOPLE[id].call + 'が目覚めた']); return id;
   }
