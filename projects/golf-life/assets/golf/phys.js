@@ -184,6 +184,8 @@ const stretch = (h, k) => {
   return { ...h, k: (h.k ?? 1) * k, land: [...h.land.slice(0, 3), h.land[3] + g * (k - 1)], road: h.road.map(at), aim: at(h.aim), pins: h.pins.map(at), green: { ...h.green, f: far(g) }, lakes: h.lakes.map(move), coves: h.coves?.map(move), sands: h.sands.map(move), light: at(h.light), bridge: at(h.bridge), barn: at(h.barn), fall: at(h.fall), ice: at(h.ice), tower: at(h.tower), castle: at(h.castle) };
 };
 for (const [i, k] of Object.entries(LONG)) HOLES[i] = stretch(HOLES[i], k);
+// パー3とパー4は、さらに1割ほど長く（パー3は約180ヤード、パー4は約420ヤード。短いと、グリーンを狙う1打が150ヤードで済み、半分がバーディになった）。父との最初の3ホールだけは、そのまま
+HOLES.forEach((h, i) => { if (h.par < 5 && i > 2) HOLES[i] = stretch(h, h.par > 3 ? 1.13 : 1.1); });
 // 女子の大会は、前のティーから。同じホールを、手前だけ縮める（k は長さの割合）
 const FULL = [...HOLES], setTees = (k = 1) => { HUMPS.length = 0; FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k)); };
 let HOLE, WAVE, HILLS, APRON, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
@@ -279,7 +281,7 @@ const inTree = (x, y, f) => treeAt.get(cell(x, f))?.find(t => {
 });
 
 /* ---------- 球 ---------- */
-const G = 10.7, CUP = .2, deg = PI / 180;
+const G = 10.7, CUP = .14, deg = PI / 180;
 // d は、平らな所で風なしに、いっぱいに打ったとき宙を飛ぶ距離。th は打ち出しの角度、S は回転の強さ（球の表面の速さ÷球の速さ）
 // 実際の決まりの上限と同じ14本。50度・54度・58度は、短い距離の打ち分けに使う
 // 名前、距離、打ち出しの角度、回転（球の表面の速さ÷球の速さ）。角度と回転は、女子ツアーの平均の実測値（ドライバー13.2度・毎分2600回転、7番19度・6700、ピッチング25.6度・8400）に合わせてある
@@ -368,7 +370,7 @@ function advance(s, dt, pin) {
   const g = surf(s.x, s.f), [nx, nf] = slope(s.x, s.f), v = hypot(s.vx, s.vf);
   if (g === 'water') { s.y = SEA; return 'water'; }
   if (dPin < CUP) {
-    if (v < 4.4) return 'cup';
+    if (v < 2.6) return 'cup'; // これより強い球は、ふちではじかれる
     if (!s.lip) { s.lip = true; const k = (s.x - pin[0]) * s.vf - (s.f - pin[1]) * s.vx > 0 ? .55 : -.55;[s.vx, s.vf] = [s.vx * .45 + k * s.vf, s.vf * .45 - k * s.vx]; return 'lip'; }
   }
   const fr = s.smooth && g === 'fair' ? lerp(FRICTION.fair, FRICTION.green, s.smooth) : FRICTION[g] * (g === 'rough' ? .6 + deep(s.x, s.f) * .9 : 1), hill = s.line ? 0 : HILL, pull = hypot(nx, nf) * hill;
@@ -420,7 +422,7 @@ const bell = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2, WI
 const smoothOf = A => [0, .6, .9][art(A, 'fringe')]; // 外の短い芝を、パターの球がどれだけグリーンのように転がるか
 function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A, lie, wind) { // luck は芝や砂での飛ぶ力のぶれ（-1〜1）
   const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q] * A.spin, off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1);
-  if (club === PUTT) return Object.assign(roll(b, a + off * .22 * Math.random(), reach * p * [1, .98, .94, .82][q]), { line: A.on?.k === 1, smooth: smoothOf(A) });
+  if (club === PUTT) return Object.assign(roll(b, a + off * .5 * (.5 + Math.random() * .5), reach * p * [1, .95, .88, .75][q]), { line: A.on?.k === 1, smooth: smoothOf(A) });
   const w = A.on?.k === 1 ? 0 : (A.wild ?? 0) * TIDY[q] * (club >= WEDGE ? A.near ?? 1 : 1); // near は、年の功で寄せが散らばらなくなる分
   return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
 }
@@ -430,10 +432,13 @@ function plan(b, tee, pin, wind, A) {
   const lie = tee ? 'tee' : surf(b.x, b.f), d = hypot(pin[0] - b.x, pin[1] - b.f), dir = atan2(pin[0] - b.x, pin[1] - b.f); let best = { score: 1e9 };
   if (lie === 'green') {
     const D = max(d * .35, d + climb(b, pin));
-    for (let da = -.6; da <= .61; da += .05) for (const m of [1.08, 1.3]) {
+    const tryAt = (da, m) => {
       const s = roll(b, dir + da, D * m); let e, near = 99; while (!['stop', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
-      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2; if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: D * m };
-    }
+      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2; if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: D * m, da, m };
+    };
+    for (let da = -.6; da <= .61; da += .05) for (const m of [1.08, 1.3]) tryAt(da, m);
+    // カップが小さいので、いちばん近かった線のまわりを細かく探し直す
+    if (best.score >= .1) { const { da, m } = best; for (let u = -.045; u <= .046; u += .01) for (const k of [.92, 1, 1.1]) tryAt(da + u, m * k); }
     return best;
   }
   const first = tee ? 0 : lie === 'sand' ? 4 : 1, full = i => CLUBS[i].d * farK(A, i, lie, b.sink), goals = [pin];
