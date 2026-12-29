@@ -137,27 +137,70 @@ const cupNames = ['親子の3ホール', '町の子ども大会', '県の小学�
 const placeNames = ['町のコース', '海のコース', '紅葉の山のコース', '桜の川のコース', '高原のコース', '風の丘のコース', '湖のコース', '南の島のコース', '雪の山のコース', '茶畑のコース', 'ひまわりのコース', '竹林のコース', '火山のコース', '滝の谷のコース', 'ラベンダーのコース', '五重の塔のコース', '古城のコース', '氷河のコース', '赤い岩のコース', '砂漠のコース'];
 /// 大会の前に見せる、コースの絵。[placeNames] と同じ並び。
 const placeArts = ['garden', 'sea', 'maple', 'river', 'meadow', 'dunes', 'lake', 'isle', 'snow', 'tea', 'sunflower', 'bamboo', 'volcano', 'falls', 'lavender', 'pagoda', 'castle', 'glacier', 'canyon', 'desert'];
-/// 物語の無い、プロの大会。1年の何番目か（[Life.leg]）で決まる。
-const openCups = ['春の開幕戦', '夏の大会', '秋の大会', '年間最終戦'];
+/// 物語の無い、プロの大会。1年の何番目か（[Life.leg]）で決まる。夏と秋は、開くコースの名前が付く。
+String openCup(Life l, int age, int leg) => switch (leg) { 0 => '春の開幕戦', 1 => '${_placeShort(l.openCourse(age, leg))}オープン', 2 => '${_placeShort(l.openCourse(age, leg))}選手権', _ => '年間最終戦' };
+String _placeShort(int course) => switch (course) { 1 => '海風', 6 => '湖水', _ => placeNames[course].replaceFirst('のコース', '') };
+
+/// どんな大会か。[cupNames] の番号で引く。
+const _cupNotes = {
+  0: '父と子の、3ホールだけの勝負',
+  6: '県の高校生で、一番を決める大会',
+  7: '全国の高校生が集まる、春の日本一決定戦',
+  8: '高校生の日本一を決める。高校で最後の大会',
+  9: 'これに受かれば、プロになれる',
+  10: 'プロの1年が始まる、春でいちばん大きな大会',
+  11: '日本一のプロを決める、大きな大会',
+  12: '世界の強い選手が集まる、海の向こうの大会',
+  13: 'その年に活躍した人だけが出る、最後の大会',
+  14: '若いプロだけで争う、小さな大会',
+  15: '招かれた人だけが出る、真夏の大会',
+  16: '竹林で開かれる、秋の大会',
+  17: '南の島へ渡って戦う、真夏の大会',
+  18: '紅葉の山で開かれる、秋の大会',
+};
+const _openNotes = ['プロの1年が始まる、最初の大会', '各地を回る、夏の大会', '各地を回る、秋の大会'];
+String cupNote(Life l) => l.isStory ? _cupNotes[l.year]! : l.leg > 2 ? _cupNotes[13]! : _openNotes[l.leg];
+
+/// 物語の無い大会に、何がかかっているか。
+String cupStake(Life l) => l.leg > 2
+    ? '今年の、しめくくり。賞金の順位が、ここで決まる'
+    : l.finalist
+        ? '年間最終戦には、もう出られる。賞金の順位を上げる大会'
+        : !l.seat
+            ? '優勝すれば、年間最終戦に出られる'
+            : '5位までに入ると、年間最終戦に出られる';
 /// 第2章の物語の大会は、場面の文に月が書いてある。
 const _storyMonth = {14: 9, 15: 8, 16: 9, 17: 8, 18: 9};
-const _openShort = ['開幕戦', '夏', '秋', '最終戦'], _storyShort = {10: '開幕戦', 11: '日本一', 12: '世界', 13: '最終戦', 14: '新人大会', 15: '招待', 16: '竹林', 17: '南の島', 18: '紅葉の山'};
-String cupName(Life l) => l.isStory ? cupNames[l.year] : openCups[l.leg];
+const _storyShort = {10: '開幕戦', 11: '日本一', 12: '世界', 13: '最終戦', 14: '新人大会', 15: '招待', 16: '竹林', 17: '南の島', 18: '紅葉の山'};
+String cupName(Life l) => l.isStory ? cupNames[l.year] : openCup(l, l.age, l.leg);
+String cupNext(Life l) => '次は${monthLabel(cupMonthOf(l))}の${cupName(l)}';
 
 /// 結果の行（[Life.results]）の、大会の名前と歳。
-String cupNameOf(int i, List<int> r) => r.length > 7 && r[7] > 0 ? openCups[r[7] - 1] : cupNames[Life.yearOf(i, r)];
+String cupNameOf(Life l, int i, List<int> r) => r.length > 7 && r[7] > 0 ? openCup(l, r[6], r[7] - 1) : cupNames[Life.yearOf(i, r)];
 int cupAgeOf(int i, List<int> r) => r.length > 6 ? r[6] : years[Life.yearOf(i, r)].age;
 
-/// 今年の大会の並び（月、名前、今の大会か）。プロの年は、毎年4つ。
-List<(int, String, bool)> calendarFor(Life l) => !l.tour
-    ? [for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year)]
-    : [
-        for (final (i, m) in (l.female ? const [3, 8, 10, 11] : const [4, 7, 10, 12]).indexed)
-          if (l.age == l.now.age && i == slots[l.year]) (_storyMonth[l.year] ?? m, _storyShort[l.year]!, i == l.leg) else (m, _openShort[i], i == l.leg),
-      ];
+/// 今年の大会の並び（月、名前、今の大会か、終わった大会の成績）。プロの年は、毎年4つ。
+List<(int, String, bool, String?)> calendarFor(Life l) {
+  if (!l.tour) return [for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year, null)];
+  // 物語の大会が終わると [Life.year] は先へ進むので、歳から引く
+  final story = l.storyAt(l.age);
+  return [
+    for (final (i, m) in (l.female ? const [3, 8, 10, 11] : const [4, 7, 10, 12]).indexed)
+      (
+        i == slots[story] ? _storyMonth[story] ?? m : m,
+        i == slots[story] ? _storyShort[story]! : switch (i) { 0 => '開幕戦', 3 => '最終戦', _ => _placeShort(l.openCourse(l.age, i)) },
+        i == l.leg,
+        i < l.leg ? _doneLabel(l, i, story) : null,
+      ),
+  ];
+}
+String _doneLabel(Life l, int leg, int? story) {
+  final r = l.results.where((r) => r.length > 7 && r[6] == l.age && (r[7] > 0 ? r[7] - 1 : slots[story]) == leg).firstOrNull;
+  return r == null ? '休み' : Life.wonOf(r) ? '優勝' : r[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(r));
+}
 int cupMonthOf(Life l) => calendarFor(l).firstWhere((c) => c.$3).$1;
 const autoLabel = '任せる', passLabel = '出ない';
-const autoNote = '任せると、キャディと力どおりに回る。自分で打たない大会では、力は伸びにくい';
+const goSelf = '自分で打つ', autoNote = '力は伸びにくい', passNote = '次の大会へ進む';
 const autoDone = '任せた大会。最後の3ホールも、キャディと回った';
 String tiringText(int tired) => tired >= Life.tiredMax ? '疲れがいっぱい。出ると、けがをする' : '出ると、疲れが1つたまる（今 $tired／${Life.tiredMax}）';
 const growOn = 'その日の手ごたえを忘れずに、次の大会まで打ち続けた';
@@ -230,7 +273,7 @@ String seasonSpan(int from, int to) => from == to ? '$from歳' : '$from歳から
 const seasonHeads = ['', '試合', '優勝', '最高', '賞金'];
 String rankLabel(int n) => '$n位';
 const seasonNoSeat = '予選会から';
-const seasonHow = '賞金の順位が50位までなら、次の年の大会に出られる。下なら、予選会からやり直し。\n年間最終戦に出られるのは、前の年に30位まで、またはその年に5位までに入った人';
+const seasonHow = '賞金の順位が50位までなら、次の年の大会に出られる。下なら、予選会からやり直し。\n年間最終戦に出られるのは、前の年に30位まで、またはその年に5位までに入った人。出る権利が無い年は、優勝した人だけ';
 String seasonNow(bool seat) => seat ? '次の年の、出る権利がある' : '出る権利が無い。次の年は、予選会から';
 String endTour(int wins, int best) => 'プロの年間成績は、通算$wins勝、賞金の順位は最高$best位';
 String resumeCup(int holes) => holes < 3 ? '大会に戻る（あと${3 - holes}ホール）' : '大会に戻る（延長戦）';

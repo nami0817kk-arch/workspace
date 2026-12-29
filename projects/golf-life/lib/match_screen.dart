@@ -102,7 +102,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           StatusBar(
-            widget.drill == null ? [cupName(widget.life), placeNames[widget.life.course]] : [practiceLabel, drillTexts[widget.drill]!.$1],
+            widget.drill == null ? [ageLabel(widget.life.age), cupName(widget.life), placeNames[widget.life.course]] : [practiceLabel, drillTexts[widget.drill]!.$1],
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(

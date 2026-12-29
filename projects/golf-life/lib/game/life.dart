@@ -451,7 +451,7 @@ class Life {
 
   /// 年間最終戦に出られるか。前の年の賞金の順位が [finalRank] まで、または今年5位までに入った人。
   static const finalRank = 30;
-  bool get finalist => seat && ((seasons.lastOrNull?.rank ?? 99) <= finalRank || places.any((p) => p < 6));
+  bool get finalist => places.contains(1) || seat && ((seasons.lastOrNull?.rank ?? 99) <= finalRank || places.any((p) => p < 6));
 
   /// 2つ目の大会からは、出るたびに疲れが1つたまる。
   bool get tiring => tour && places.isNotEmpty;
@@ -465,7 +465,17 @@ class Life {
   Year get now => years[year];
 
   /// 今年のコース（コースの番号と、打つ3ホール）。
-  int get course => !isStory ? _openCourses[(age * 7 + leg * 3 + gen * 5) % _openCourses.length] : (gen > 1 ? heirCourses[gen % 2][year] : null) ?? now.holes.first ~/ 3;
+  int get course => !isStory ? openCourse(age, leg) : _courseOf(year);
+  int _courseOf(int year) => (gen > 1 ? heirCourses[gen % 2][year] : null) ?? years[year].holes.first ~/ 3;
+  /// [age]歳の、物語の大会（[years] の番号）。無い年は null。
+  int? storyAt(int age) => path.where((y) => y > 9 && years[y].age == age).firstOrNull;
+
+  /// 物語の無い大会のコース。同じ年の物語の大会とは、重ならない。
+  int openCourse(int age, int leg) {
+    final story = storyAt(age), i = age * 7 + leg * 3 + gen * 5, c = _openCourses[i % _openCourses.length];
+    return story != null && c == _courseOf(story) ? _openCourses[(i + 1) % _openCourses.length] : c;
+  }
+
   List<int> get holes => [for (var i = 0; i < 3; i++) course * 3 + i];
 
   /// 次に通る年。引退の大会なら null。
