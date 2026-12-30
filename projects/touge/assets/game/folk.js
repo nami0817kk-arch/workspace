@@ -2,7 +2,7 @@
 //   新入生は s.folk[id] に顔・名前・性格・走りだけを残し、言葉は enroll() が性格のひな形から起こして story.js の表に足す。{P}=本人（起こす時に名前へ替える）
 (function (root, make) { if (typeof module === 'object') module.exports = make(require('./story.js')); else make(root.Story); })(this, function (T) {
   'use strict';
-  const FACES = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9'];
+  const FACES = Array.from({ length: 24 }, (_, i) => 'n' + (i + 1));
   const SEI = '相川 秋月 有馬 泉 今井 岩瀬 上原 江口 大野 小川 加賀 片桐 川島 菊地 黒田 小池 佐伯 榊 沢田 篠原 杉本 瀬尾 高瀬 滝 橘 千葉 津田 寺西 遠山 中里 西野 野口 長谷 浜田 早川 平野 藤井 星 松原 三浦 宮本 村瀬 森山 矢野 山科 吉岡 若林 渡会'.split(' ');
   const MEI = '蒼 樹 海斗 圭 健太 航平 悟 翔太 真 進 誠 颯 拓海 匠 剛 哲 智也 直樹 陽 隼人 光 弘樹 誠司 湊 大和 悠 雄大 陸斗 亮 蓮司'.split(' ');
   const TOWNS = ['川向こうの中学', '港町の中学', '温泉町の中学', '駅前の中学', '山の上の分校', 'りんご畑の中学', '城下町の中学', '湖のそばの中学'];
