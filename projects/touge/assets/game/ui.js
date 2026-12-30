@@ -289,7 +289,7 @@
   const seg2 = (names, on, fn) => { const d = el('div', 'dtabs'); names.forEach((n, i) => { const b = button(n, '', () => fn(i)); b.setAttribute('aria-pressed', i === on); d.append(b); }); return d; };
   /* 向いている役目（合う順に上から3つ）と、それぞれに要る力。エースは、次の大会のコースで見る */
   function jobs(m) {
-    const id = C.nextRace(s)?.id || 'pref', u = el('div', 'jobs'), l = Object.keys(C.SLOT).filter(k => !['mt2', 'w2'].includes(k)).map(k => [k, C.fit(s, id, m, k)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const id = C.nextRace(s)?.id || 'pref', u = el('div', 'fitl'), l = Object.keys(C.SLOT).filter(k => !['mt2', 'w2'].includes(k)).map(k => [k, C.fit(s, id, m, k)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     for (const [k, v] of l) { const d = el('div'), h = el('b', '', C.SLOT[k].name); h.append(mark(v)); d.append(h, el('small', '', C.SLOT[k].text), pw(m, need3(id, k))); u.append(d); } return card('向いている役目と、要る力', u);
   }
   /* 部員1人の画面。page=0 選手能力（左に7つの力、右に特性のマス）、1 成績、2 プロフィール。o=練習の外で開く時の { L 並べる部員, done 閉じた後, go ボタンの字, head 見出し } */
@@ -493,7 +493,7 @@
   const good2 = (g, b) => { const p = el('small', 'gb'); p.append(el('i', 'g1', '◎ ' + g)); if (b) p.append(el('i', 'b1', '▲ ' + b)); return p; };
   /* 布陣（0.52.0）。①エースだけ選ぶ ②ほかの7人は自動。役目を押すと、向いている順に選び直せる。「くわしく」で、並び順・機材・作戦も自分で決める lineupDeep() */
   async function lineup(id, pre) {
-    const D = C.course(s, id), all = C.riders(s, id), rec = C.lineup(s, id).ace, gear = C.bestGear(s, id, pre), plan = { climb: 'climb', sprint: 'sprint' }[D.end] || 'away'; let ace = rec, line, page = 1, box = $('lineup');
+    const D = C.course(s, id), all = C.riders(s, id), rec = C.lineup(s, id).ace, gear = C.bestGear(s, id, pre), plan = { climb: 'climb', sprint: 'sprint' }[D.end] || 'away'; let ace = rec, line, page = 1, box = $('lineup'), draw;
     const head = (n, t) => { const h = el('div', 'eh'); h.append(el('b', '', D.name.split('　')[0]), el('span', '', AIMS(D)), el('i', '', n + '／2')); return [h, el('p', 'eg', t)]; }, talk = t => { const d = el('div', 'esay'); d.append(face('mori'), el('p', '', t)); return d; };
     const row = (k, m, on, fn, tag) => { const b = button('', 'o', fn), d = el('div'), h = el('b', '', call(m.id) + ' '), [g, x] = points(id, k, m); h.append(mark(C.fit(s, id, m, k)), gr(m)); d.append(h, pw(m, need3(id, k)), good2(g, x)); b.setAttribute('aria-pressed', on); b.append(face(m.id), d); if (tag) b.append(el('em', 'rec', tag)); return b; };
     const wants = k => need3(id, k).map(a => C.AB[a]).join('と');
@@ -502,7 +502,7 @@
       l.forEach((m, i) => { const was = Object.keys(line).find(q => line[q] === m.id), b = row(k, m, line[k] === m.id, () => { const a = line[k]; if (was) line[was] = a; line[k] = m.id; o.remove(); draw(); }, was && was !== k ? 'いまは' + C.SLOT[was].name : was ? '' : '控え'); if (!i) b.classList.add('top1'); c.append(b); }); c.append(x); o.onclick = e => { if (e.target === o) o.remove(); }; o.append(c); document.body.append(o);
     }
     return new Promise(res => {
-      const draw = () => {
+      draw = () => {
         const low = el('div', 'elow'); box.className = 'scr ease'; box.scrollTop = 0;
         if (page < 2) {
           const c = el('div', 'eco'), l = [...all].sort((a, b) => C.fit(s, id, b, 'ace') - C.fit(s, id, a, 'ace')).slice(0, 3); c.append(D.text + '。', el('br'), '勝つのは ', el('b', '', wants('ace') + 'が強い人')); low.append(c, hill(D.prof), talk('「最後に勝負するエースを、1人だけ決めてください。ほかの人は、その人のために走ります」'), el('h3', '', 'エースは、だれにする？'), ...l.map(m => row('ace', m, m.id === ace, () => { ace = m.id; draw(); }, m.id === rec ? '森下のおすすめ' : '')));
@@ -588,12 +588,12 @@
   const fxTags = (k, how) => r.fx(k, nowAb(), how).map(t => el('span', 'fx ' + (K.RED[t] ? 'red' : K.GOLD[t] ? 'gd' : 'bl'), K.TRAIT[t].n));
   /* かんたんな画面（0.52.0）。いつもはこれ。「くわしく」を押すと、6校・8人の札・位置も出る（meta.deep で覚えておく） */
   const ease = () => !meta.deep && !r.lock, near = () => C.Q.snap(r).n;
-  const gap = x => x > 0 ? '　＋' + Math.ceil(x) + '秒' : x < 0 ? '　−' + Math.ceil(-x) + '秒' : '';
+  const gap = x => x > 0 ? ' ＋' + Math.ceil(x) + '秒' : x < 0 ? ' −' + Math.ceil(-x) + '秒' : '';
   /* 勝つには、の1行と、エース対いちばん手ごわい1校。相手の脚は言葉と4段の目盛りだけ */
   function aim() {
     const Q = C.Q, a = $('aim'), snap = Q.snap(r), e = r.hero || snap.e, n = r.duel?.[0] || snap.n, q = r.sch[n], fin = r.i > r.beats.length - 3, legs = Math.round(r.men[e].legs), goal = el('p', '', '勝つには：'), v = el('div', 'v1'), us = el('div', 'p1'), them = el('div', 'p1 f'), box = (k, b) => { const d = el('div'); d.append(el('span', '', k), b); return d; }, pips = el('i', 'pip4'), lv = q.legs > 65 ? 4 : q.legs > 42 ? 3 : q.legs > 20 ? 2 : 1;
     goal.append(el('b', '', r.step ? '残りの脚で、' + (q.id ? call(q.id) : n) + 'より先にゴールへ' : fin && !Q.placed(r) ? 'ここからの2区間で、1度は前へ出る' : call(e) + 'の脚を残して、最後の5kmへ')); for (let i = 1; i < 5; i++) pips.append(el('i', i > lv ? 'x' : ''));
-    const s1 = q.id ? face(q.id) : el('s', '', n.slice(0, 1)); if (!q.id) { s1.style.background = dot(n); s1.style.color = ['#ffffff', '#f2c230'].includes(dot(n)) ? '#111' : '#fff'; } us.append(face(e), box(call(e) + 'の脚 ' + legs + gap(r.men[e].x), bar(legs, legs < 25 ? 'x' : legs < 50 ? 'w' : ''))); them.append(s1, box((q.id ? call(q.id) : n) + '　' + mood(q) + gap(q.x), pips)); v.append(us, el('b', '', '対'), them); v.hidden = r.step > 1 && !!r.duel?.[0]; a.replaceChildren(goal, v);
+    const s1 = q.id ? face(q.id) : el('s', '', n.slice(0, 1)); if (!q.id) { s1.style.background = dot(n); s1.style.color = ['#ffffff', '#f2c230'].includes(dot(n)) ? '#111' : '#fff'; } us.append(face(e), box(call(e) + 'の脚 ' + legs + gap(r.men[e].x), bar(legs, legs < 25 ? 'x' : legs < 50 ? 'w' : ''))); them.append(s1, box((q.id ? call(q.id) : n) + ' ' + mood(q) + gap(q.x), pips)); v.append(us, el('b', '', '対'), them); v.hidden = r.step > 1 && !!r.duel?.[0]; a.replaceChildren(goal, v);
   }
   const sway = () => { $('race').classList.toggle('ease', ease()); if (ease()) aim(); }, deepBtn = fn => { const b = button(meta.deep ? 'かんたんに' : 'くわしく', 'dp', () => { meta.deep = meta.deep ? 0 : 1; keepMeta(); sway(); fn(); }); return b; };
   function zoneBar() { sway(); const a = nowAb(), z = $('zone'), t = el('b', '', r.step ? C.AB[a] + 'の勝負' : C.ZONE[a]); z.replaceChildren(r.step ? LAST[Math.min(r.step, 3) - 1][0] : 'この区間', t, r.step || C.ZONE[a] === C.AB[a] ? '' : '（' + C.AB[a] + '）', el('i', '', '文字は、ここでの強さ')); }
@@ -711,7 +711,7 @@
     return new Promise(res => {
       showRace(); const i = r.step - 1, d = r.duel, foe = d && d[0], sg = i ? C.Q.sign(r) : null, B = C.Q.BEAT, lose = k => Object.keys(B).find(x => B[x] === k), win = sg && sg.will, T2 = C.Q.tipLast(r, l), tri = o => ease() ? T2.hot && l[T2.i] === o ? [el('span', 'fx gd', 'チャンス')] : win && B[sg.will] === o.k ? [el('span', 'fx red', '読まれる')] : null : sg && B[o.k] ? [el('span', 'fx bl', '○' + C.Q.HAND[B[o.k]]), el('span', 'fx red', '×' + C.Q.HAND[lose(o.k)])] : null; let on = -1, tr = []; const Q = C.Q, line = () => tr.map((k, j) => Q.SPOT[r.end][j] + 'は' + call(k)).join('、'); $('rk').textContent = LAST[i][0]; $('rkm').textContent = sg ? ease() ? '相手の動きを読んで、選ぶ' : '相手の手を読む（○に強く、×に弱い）' : LAST[i][1]; drawRoad(); pack(); $('ask').className = ''; if (i && foe) duel(foe); else six([]);
       crew(!i ? 'mori' : sg ? sg.k : r.hero, !i ? '「最後の5kmです。' + (race.house || !C.Q.inn(r).length ? '' : ['集団の後ろからなので、苦しい始まりです。', '', '集団の前から始められます。'][r.pos]) + 'だれで勝負して、だれに前を引かせますか？」' : sg ? '「' + sg.text + '」' : T.RIDE[r.hero].one);
-      const draw = () => { const box = $('ask'); box.replaceChildren(); picks3(box, l.map(o => { const u = !i && o.who && el('u'); if (u) u.append(whoTag(o.who, 'final')); return { n: o.n, t: o.t, pic: !i && o.who, side: u, tag: u ? [...(ease() && l[T2.i] === o ? [el('span', 'fx gd', 'おすすめ')] : []), ...fxTags(o.who, 'final').slice(0, ease() ? 1 : 9)] : tri(o) }; }), on, x => { on = x; if (!i) tr = [...(ease() ? Q.bestTrain(r, l[x]) : l[x].train)]; draw(); }); if (i || on < 0) squad([], i ? r.hero : ''); else { const w = l[on].who; pack([...tr], true); const say = () => crew('mori', tr.length ? '「' + line() + (tr.length > 1 ? 'の順に引きます」' : 'が引きます」') + (ease() ? '' : '（名前を押すと、変えられる）') : '「' + call(w) + 'が、1人で行きます」'); say(); squad(Q.pals(r, w), [w, ...tr], k => { tr = tr.includes(k) ? tr.filter(x => x !== k) : [...tr.slice(0, Q.LINE - 1), k]; draw(); }, { ...Object.fromEntries(tr.map((k, j) => [k, j + 1])), [w]: '★' }, Object.fromEntries(tr.map((k, j) => [k, Q.PART[r.end][j]]))); } const go = button(on < 0 ? '1つ選ぶ' : i < 2 ? 'これで行く' : 'ゴールへ', 'go', () => { quiet(); res(i ? on : [on, tr]); }); go.disabled = on < 0; box.append(go); fitDeck(); }; draw();
+      const draw = () => { const box = $('ask'); box.replaceChildren(); picks3(box, l.map(o => { const u = !i && o.who && el('u'); if (u) u.append(whoTag(o.who, 'final')); return { n: o.n, t: !i && ease() ? o.t.replace(/・[^・。]+ [A-GS]$/, '') : o.t, pic: !i && o.who, side: u, tag: u ? [...(ease() && l[T2.i] === o ? [el('span', 'fx gd', 'おすすめ')] : []), ...fxTags(o.who, 'final').slice(0, ease() ? 1 : 9)] : tri(o) }; }), on, x => { on = x; if (!i) tr = [...(ease() ? Q.bestTrain(r, l[x]) : l[x].train)]; draw(); }); if (i || on < 0) squad([], i ? r.hero : ''); else { const w = l[on].who; pack([...tr], true); const say = () => crew('mori', tr.length ? '「' + line() + (tr.length > 1 ? 'の順に引きます」' : 'が引きます」') + (ease() ? '' : '（名前を押すと、変えられる）') : '「' + call(w) + 'が、1人で行きます」'); say(); squad(Q.pals(r, w), [w, ...tr], k => { tr = tr.includes(k) ? tr.filter(x => x !== k) : [...tr.slice(0, Q.LINE - 1), k]; draw(); }, { ...Object.fromEntries(tr.map((k, j) => [k, j + 1])), [w]: '★' }, Object.fromEntries(tr.map((k, j) => [k, Q.PART[r.end][j]]))); } const go = button(on < 0 ? '1つ選ぶ' : i < 2 ? 'これで行く' : 'ゴールへ', 'go', () => { quiet(); res(i ? on : [on, tr]); }); go.disabled = on < 0; box.append(go); fitDeck(); }; draw();
     });
   }
   /* 読み合いの結果。[自分の手][相手の手] {m}=うち {f}=相手 */
