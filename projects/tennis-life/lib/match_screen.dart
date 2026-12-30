@@ -852,7 +852,7 @@ Widget _summary(BuildContext context, TennisMatch m) {
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(won ? tr('勝利', 'Victory') : tr('敗戦', 'Defeat'), style: thick(14, won ? paleColor : warnColor)),
-            Text(m.scoreText, style: digits(27, Colors.white)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(m.scoreText, style: digits(27, Colors.white))),
             FittedBox(fit: BoxFit.scaleDown, child: Text('${m.opponent.round}${tr('・対 ', ' · vs ')}${m.foe.name}', style: const TextStyle(fontSize: 12.5))),
           ]),
         ),
