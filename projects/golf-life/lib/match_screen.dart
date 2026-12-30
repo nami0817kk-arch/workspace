@@ -15,11 +15,14 @@ import 'theme.dart';
 ///
 /// 1試合ごとに作って閉じる。使い回すと、前の試合の時計や音が残る。
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.life, {super.key, this.drill});
+  const MatchScreen(this.life, {super.key, this.drill, this.lesson = false});
   final Life life;
 
   /// 練習場の種目（[Life.drill]）。null なら大会。
   final String? drill;
+
+  /// 月の練習の3球か。出来は [Life.tried] に入る。
+  final bool lesson;
 
   @override
   State<MatchScreen> createState() => _MatchScreenState();
@@ -67,7 +70,7 @@ class _MatchScreenState extends State<MatchScreen> {
     switch (m['kind']) {
       case 'ready':
         _limit?.cancel();
-        _web!.runJavaScript('golf.play(${jsonEncode({...widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        _web!.runJavaScript('golf.play(${jsonEncode({...widget.lesson ? life.lessonMatch() : widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
@@ -85,6 +88,9 @@ class _MatchScreenState extends State<MatchScreen> {
         Navigator.of(context).pop();
       case 'drill':
         Save.keep(() => Save.records.drill(widget.drill!, (m['sum'] as num).toDouble()));
+      case 'ball':
+        life.tried = List<int>.from(m['marks'] as List);
+        Save.update(life);
       case 'quit':
         Navigator.of(context).pop();
     }
@@ -102,7 +108,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           StatusBar(
-            widget.drill == null ? [ageLabel(widget.life.age), cupName(widget.life), placeNames[widget.life.course]] : [practiceLabel, drillTexts[widget.drill]!.$1],
+            widget.drill == null ? [ageLabel(widget.life.age), cupName(widget.life), placeNames[widget.life.course]] : [practiceLabel, widget.lesson ? lessonTexts[widget.drill]! : drillTexts[widget.drill]!.$1],
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(

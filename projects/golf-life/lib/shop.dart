@@ -22,12 +22,15 @@ class GearLine extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(g.name, style: bold(16, navy)),
+            Text(life.gearName(id), style: bold(16, navy)),
+            if (life.nicks.containsKey(id)) Text(g.name, style: small),
             if (own && !tool) Tag(masteryLabel(lv), lv >= masteryMax ? gold : turf),
           ]),
           Text(gearNote(g), style: small),
           if (g.up.isNotEmpty) Text(masteryTop(gearTexts[id]!.$3), style: small.copyWith(fontSize: 12, color: lv >= masteryMax ? gold : turf)),
           if (own && !tool && g.price > 0) Text(masteryNext(shotsLeft(g, life.used[id] ?? 0)), style: small.copyWith(fontSize: 12)),
+          if (life.feats[id] case final f? when own) Text(gearFeat(g, f), style: bold(12.5, turf)),
+          if (life.owners[id] case final o? when own) Text(gearOwners(o), style: small.copyWith(fontSize: 12)),
         ]),
       ),
       ?end,

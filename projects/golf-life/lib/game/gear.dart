@@ -7,7 +7,8 @@ import 'life.dart';
 ///
 /// 効き目の名前：d 飛ぶ割合、tight 輪の合う間、wild 散らばり、wind 風に流される割合、side 曲げ、back 逆回転、bite 落ちてからの止まりやすさ、loft 上がる角度、
 /// tough 深い芝や砂で損をしない割合（ここまではクラブごと）、sand 砂で失わない割合、near 寄せの散らばり、tap・lag 短い・長いパットの輪、pace 強さのずれ、
-/// read 道筋の見える割合、grade 上り下りの輪、wet ぬれた日の輪、lean 坂で曲がる割合、cups 疲れずに出られる大会の数。
+/// read 道筋の見える割合、grade 上り下りの輪、wet・cold ぬれた日・雪と朝夕の輪、lean 坂で曲がる割合、cups 疲れずに出られる大会の数。
+/// 持ち味（flair.dart）だけが使うもの：clutch・rally・chase・hold 最後のホール・落としたあと・追うとき・首位のときの輪、strange 初めてのコースの散らばり、gauge はじめからたまっている必殺技。last は、相棒の最後のホールの輪。
 class Gear {
   const Gear(this.id, this.slot, this.price, this.mods, [this.up = const {}, this.parts = const []]);
   final String id;
@@ -54,22 +55,22 @@ const gears = [
   Gear('i4', 2, 15, {'tight': 1.2, 'back': -.2}, {'wild': .85}),
   Gear('i2', 2, 90, {'tough': .7, 'side': .7}, {'tight': 1.1}),
   Gear('i3', 2, 160, {'side': 1.9, 'wild': 1.12}, {'wild': .8}),
-  Gear('i1', 2, 450, {'back': .4, 'd': .96}, {'bite': 1.2}),
+  Gear('i1', 2, 450, {'back': .3, 'd': .98, 'bite': 1.25}, {'wild': .8}),
   Gear('i5', 2, 1000, {'wild': .72, 'tight': .9}, {'tight': 1.1}),
-  Gear('i6', 2, 2800, {'d': 1.05, 'wild': .88, 'back': -.1}, {'bite': 1.2}),
+  Gear('i6', 2, 2800, {'d': 1.05, 'wild': .7, 'back': -.05, 'tight': 1.08}, {'bite': 1.2}),
   // ウェッジ
   Gear('g1', 3, 10, {'sand': .25, 'near': 1.08}, {'near': .85}),
   Gear('g3', 3, 70, {'near': .8, 'loft': -3}, {'near': .85}),
   Gear('g4', 3, 200, {'tough': .55, 'back': -.15}, {'tight': 1.1}),
-  Gear('g2', 3, 480, {'loft': 4, 'bite': 1.3, 'tight': .92}, {'tight': 1.12}),
-  Gear('g5', 3, 1500, {'back': .4, 'near': .85, 'sand': -.08}, {'near': .85}),
+  Gear('g2', 3, 480, {'loft': 4, 'bite': 1.4, 'tight': .95, 'near': .85}, {'tight': 1.12}),
+  Gear('g5', 3, 1500, {'back': .4, 'near': .65, 'sand': -.08}, {'near': .85}),
   // パター
   Gear('p3', 4, 12, {'tap': 1.35, 'lag': .85}, {'pace': .8}),
   Gear('p4', 4, 75, {'lag': 1.4, 'tap': .88}, {'pace': .8}),
   Gear('p5', 4, 170, {'grade': 1.35, 'tight': .96}, {'read': .15}),
-  Gear('p2', 4, 380, {'read': .5, 'pace': 1.15}, {'read': .3}),
-  Gear('p1', 4, 800, {'tight': 1.4, 'pace': 1.2}, {'pace': .75}),
-  Gear('p6', 4, 2500, {'tight': 1.15, 'read': .2, 'pace': .75}, {'grade': 1.2}),
+  Gear('p2', 4, 380, {'read': .4, 'pace': 1.25}, {'read': .3}),
+  Gear('p1', 4, 800, {'tight': 1.5, 'pace': 1.12}, {'pace': .75}),
+  Gear('p6', 4, 2500, {'tight': 1.2, 'read': .22, 'pace': .75}, {'grade': 1.2}),
   // ボール
   Gear('b3', 5, 5, {'wet': 1.12, 'd': .985}, {'bite': 1.12}),
   Gear('b2', 5, 50, {'bite': 1.3, 'd': .98}, {'back': .1}),
@@ -104,7 +105,7 @@ int shotsFor(Gear g, int cups) => (_usual[g.slot] * cups).ceil();
 int? shotsLeft(Gear g, int n) => switch (masteryOf(g, n)) { masteryMax => null, final v => shotsFor(g, _cups[v - 1]) - n };
 
 /// 足して重ねる効き目（ほかは掛け算）と、小さいほど良い効き目。
-const addMods = {'back', 'loft', 'tough', 'sand', 'read', 'cups'}, _lessMods = {'wind', 'wild', 'near', 'pace', 'lean'};
+const addMods = {'back', 'loft', 'tough', 'sand', 'read', 'cups', 'gauge'}, _lessMods = {'wind', 'wild', 'near', 'pace', 'lean'};
 
 /// 熟練度 [lv] のときの効き目。長所は4段で3割増し、短所は8割減る。5で、その品だけの効き目が付く。
 Map<String, double> modsAt(Gear g, int lv) {
@@ -125,6 +126,9 @@ void mixMods(Map<String, double> a, Map<String, double> b) {
     a[key] = addMods.contains(key) ? (a[key] ?? 0) + value : max(.05, (a[key] ?? 1) * value);
   }
 }
+
+/// 熟練度5のクラブに名前を付けると、相棒になる。最後のホールで、輪が合いやすい。
+const buddyLast = 1.06;
 
 /// コーチの段。1年の契約金（万円）と、担当の分野を上げる点の割合。
 const coaches = [(200, .85), (800, .75), (2500, .65)];

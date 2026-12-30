@@ -5,6 +5,8 @@ library;
 
 import 'dart:math';
 
+import 'game/deal.dart';
+import 'game/flair.dart';
 import 'game/gear.dart';
 import 'game/life.dart' show Act, Area, Life, Part, Power, crowd, missedCut, rivalFoe, route, slots, toolCut, years;
 
@@ -189,7 +191,7 @@ String cupIn(int month) => '$month月';
 String monthAsk(int month) => '$month月は、何をする？';
 const lessonTitle = '何を伸ばす？';
 /// 過ごし方の名前と、説明。[Act] と同じ並び。
-const actTexts = [('練習する', '点が入り、好きな能力に振れる'), ('技をみがく', '試合で使える技が増える'), ('休む', '疲れが2つ抜け、けがも治る'), ('出かける', '')];
+const actTexts = [('練習する', '点が入る。3球打てば、もっと入る'), ('技をみがく', '試合で使える技が増える'), ('休む', '疲れが2つ抜け、けがも治る'), ('出かける', '')];
 const tiredHeading = '疲れ', tiredFull = '疲れがいっぱい。このまま練習すると、けがをする';
 const actCosts = ['疲れ＋1', '疲れない', '疲れ−2', '疲れない'];
 const pushHurts = 'けがをする';
@@ -231,14 +233,14 @@ const gearTexts = {
   'w3': ('草渡り', '深い芝からでも、よく飛ぶ。輪が少し合いにくい', '輪が合いやすくなる'),
   'w4': ('遠矢', 'よく飛ぶ。輪が合いにくい', '輪が合いやすくなる'),
   'w5': ('一直線', '散らばらず、風にも強い。少し飛ばない', '飛ぶようになる'),
-  'i1': ('鬼止め', '落ちてから、強く戻る。少し飛ばない', 'さらに早く止まる'),
+  'i1': ('鬼止め', '落ちてから、強く戻る。少し飛ばない', '球が散らばらなくなる'),
   'i2': ('草刈り', '深い芝や砂でも、あまり損をしない。曲げにくい', '輪が合いやすくなる'),
   'i3': ('曲げ師', '大きく曲がる。木をよけて狙える。球が散らばる', '球が散らばらなくなる'),
   'i4': ('大らか', '輪が合いやすい。落ちてから止まりにくい', '球が散らばらなくなる'),
   'i5': ('針の穴', '球が散らばらない。輪が合いにくい', '輪が合いやすくなる'),
-  'i6': ('白銀', 'よく飛び、散らばらない。少し止まりにくい', '早く止まるようになる'),
+  'i6': ('白銀', 'よく飛び、散らばらず、輪も合いやすい。少し止まりにくい', '早く止まるようになる'),
   'g1': ('砂かき', '砂から、よく出る。寄せが少し散らばる', '寄せが散らばらなくなる'),
-  'g2': ('ふわり', '高く上がって、すぐ止まる。輪が合いにくい', '輪が合いやすくなる'),
+  'g2': ('ふわり', '高く上がって、旗のそばで止まる。輪が少し合いにくい', '輪が合いやすくなる'),
   'g3': ('転がし', '低く出て転がる。寄せが散らばらない', 'さらに散らばらない'),
   'g4': ('草抜け', '深い芝から、よく出る。少し止まりにくい', '輪が合いやすくなる'),
   'g5': ('吸いつき', '強く戻り、旗のそばに止まる。砂は苦手', 'さらに散らばらない'),
@@ -273,7 +275,70 @@ String masteryNext(int? left) => left == null ? 'いちばん上まで、使い�
 String masteryTop(String up) => '熟練度$masteryMax：$up';
 const masteryHow = 'クラブもボールも、大会で自分で打つほど手になじむ。長所が伸びて、短所が消えていく';
 String masteryUp(String name, int lv) => '「$name」の熟練度が、$lvになった';
+const buddyReady = '持ち物の画面で、名前を付けられる。最後のホールに強くなる';
+const buddyName = '名前を付ける', buddyAgain = '名前を変える', buddyTitle = '相棒の名前', buddyHow = '名前を付けたクラブは、最後のホールで、輪が合いやすくなる。', buddyDone = '決める';
+const buddyNames = ['はやて', 'いかずち', 'ひとすじ', 'まごころ', 'こがらし', 'あけぼの', 'つばめ', 'どっしり', 'なぎさ', 'ともしび'];
+/// クラブの歩み。
+String gearFeat(Gear g, List<num?> f) => [
+      '${f[0]}大会',
+      if (f[1]! > 0) '優勝${f[1]}回',
+      if (f[2] case final v?) switch (g.slot) { < 2 => '最長$vヤード', < 4 => v == 0 ? '直接入れた' : '最短$vヤード', _ => '最長$vヤード' },
+    ].join('・');
+String gearOwners(List<String> names) => '前の持ち主　${names.join('、')}';
 const careTitle = '体のケア', careNote = '疲れが1つ抜ける。月は進まない。1年に1度だけ', careDone = '今年は、もう受けた', careFresh = '疲れていない';
+// 練習で打つ3球
+String lessonHit(String kind) => '3球打って、点を増やす（${lessonTexts[kind]}）';
+const lessonTexts = {'near': '旗に寄せる', 'putt': 'パット', 'out': '深い芝と砂', 'tee': '1打目'};
+String lessonGot(int n) => n > 0 ? '3球の練習で、点が$n増えた' : '3球の練習は、うまくいかなかった';
+
+// 持ち味
+const flairTitle = '持ち味', flairOpen = '選ぶ', flairNone = 'まだ無い。3つの能力がそろうと、身につく';
+final flairHow = '3つの能力がそろって${Life.scoreAt(flairAt[0])}になると、身につく。${Life.scoreAt(flairAt[1])}で極まり、効き目が2倍になる。付けられるのは$flairMaxつまで。まだのものを押すと「めざす」になり、おまかせで点が多く入る。';
+const flairOn = '付けている', flairPut = '付ける', flairWant = 'めざす', flairAiming = 'めざしている';
+const flairGot = '持ち味が身についた', flairMastered = '持ち味が極まった', flairSwap = '「自分」の札で、付け替えられる', flairTag = '持ち味';
+String flairName(String id, int lv) => '${flairTexts[id]!.$1}${lv > 1 ? '（極み）' : ''}';
+String flairPart(Life l, Flair f, Part p) => '${partTexts[p.index]} ${l.partScore(p)}${l.flairLack(f, p) > 0 ? '／${l.partScore(p) + l.flairLack(f, p)}' : ''}';
+String flairAim(Life l, Flair f) => 'めざす「${flairTexts[f.id]!.$1}」　${[for (final p in f.parts) if (l.flairLack(f, p) case final n when n > 0) '${partTexts[p.index]} あと$n'].join('・')}';
+/// 名前と効き目。鍵は game/flair.dart の flairs。
+const flairTexts = {
+  'far': ('ひと振りで先頭', 'ドライバーと長いクラブが、もっと飛ぶ'),
+  'second': ('2打目の名手', '長いクラブが少し飛び、輪が合いやすく、散らばらない'),
+  'iron': ('鉄の職人', 'アイアンの球が、散らばらない'),
+  'high': ('空から落とす人', 'アイアンが高く上がって、旗のそばで止まる'),
+  'fair': ('道を外さない人', 'ドライバーの球が、散らばらない'),
+  'bend': ('曲げの名人', '球が大きく曲がり、散らばらない'),
+  'wedge': ('100ヤードの主', 'ウェッジの輪が合いやすく、散らばらない'),
+  'escape': ('脱出の名人', '深い芝と砂から、力を失わない'),
+  'chip': ('外しても平気な人', '寄せが、散らばらない'),
+  'spin': ('糸を引く人', 'アイアンとウェッジの球が、戻って、旗のそばで止まる'),
+  'last': ('最後に外さない人', '短いパットと、最後のホールの輪が合いやすい'),
+  'lag': ('2回で終わる人', '長いパットの輪が合いやすく、強さがずれない'),
+  'read': ('芝と話す人', '道筋が先まで見え、のぼりとくだりに強い'),
+  'wind': ('風と歩く人', 'どのクラブも、風に流されにくい'),
+  'storm': ('荒れた日の人', '雨と雪と朝夕に、輪が合いやすい'),
+  'chase': ('逆転の人', '追っているときと、打数を落としたあとに強い'),
+  'hold': ('逃げ切る人', '首位にいるときに、輪が合いやすい'),
+  'trip': ('旅の人', '疲れずに出られる大会が1つ増え、初めてのコースに強い'),
+  'show': ('見せ場の人', '必殺技が1つたまって始まり、最後のホールに強い'),
+  'tough': ('くずれない人', 'どのクラブも、輪が少し合いやすい'),
+};
+
+// 用具の契約
+const makers = ['みどり工房', '青波ゴルフ', '山猫スポーツ', '月夜の鉄工所'];
+const dealTitle = '用具の契約', dealSee = '話を聞く', dealNo = '今年は、断る';
+const dealHow = '1年だけの約束。その用具を使って自分で打った大会だけが、数に入る。果たせなくても、先にもらったお金は返さなくていい。';
+String dealCome(int n) => '用具の契約の話が、$nつ来ている';
+String dealGoal(Deal d) => switch (d.goal) { 'play' => '${d.need}つの大会で、自分で打つ', 'top' => '5位までに、${d.need}回入る', 'win' => '1回、優勝する', _ => '会心を、${d.need}回出す' };
+String dealGear(Gear g) => '使う物　${slotLabels[g.slot]}「${g.name}」';
+const dealOwn = 'もう持っている';
+String dealBuy(int price) => 'まだ持っていない。店で${yen(price)}';
+String dealPay(Deal d) => '果たすと、あと${yen(d.bonus)}';
+String dealYes(Deal d) => '結ぶ（すぐに${yen(d.fee)}）';
+String dealNow(Deal d, int n) => n >= d.need ? '契約を果たした：${dealGoal(d)}' : '契約：${dealGoal(d)}（$n／${d.need}）';
+String dealWith(Gear g) => '「${g.name}」を使っている';
+String dealOff(Gear g, bool own) => own ? '「${g.name}」を使っていない。このままでは、数に入らない' : '「${g.name}」を、まだ買っていない';
+String dealPaid(int man) => '契約を果たして、${yen(man)}もらった';
+
 const coachHeading = 'コーチ';
 const coachNames = ['町の先生', '名のある先生', '世界を知る先生'];
 const coachHow = '今年いっぱい、1つの分野が少ない点で上がる。来てもらうのは、1年に1人';
@@ -396,11 +461,55 @@ String _cupAfter(Life l, int champion) => l.finale
         ? champion == 0 ? '父は帽子を取って、しばらく旗を見ていた。' : '父は笑って、ジュースを買ってくれた。'
         : l.year == 9
             ? '4日間が終わった。合格だ。来年から、プロになる。'
-            : champion == 0
+            : factOf(l) ?? (champion == 0
                 ? 'カップは、思ったより軽かった。'
                 : champion == 1
                     ? '${l.foeName}が、最後のパットを沈めた。'
-                    : '優勝したのは、ちがう組の選手だった。';
+                    : '優勝したのは、ちがう組の選手だった。');
+
+/// 終わったばかりの大会を、これまでの自分の成績と並べた1つ。めずらしいことほど先。何も無ければ null。
+String? factOf(Life l) {
+  if (l.results.isEmpty) return null;
+  final all = l.results, r = all.last, before = all.sublist(0, all.length - 1), won = Life.wonOf(r), place = Life.placeOf(r);
+  int age(List<int> r) => cupAgeOf(0, r);
+  final last = before.where(Life.wonOf).lastOrNull, dry = last == null ? 0 : age(r) - age(last);
+  final gap = l.start.length < 3 ? 0 : l.start[0] - l.start.skip(1).reduce(min);
+  int run(bool Function(List<int>) ok) => all.reversed.takeWhile(ok).length;
+  if (won) {
+    final wins = all.where(Life.wonOf).length, here = all.where((o) => Life.wonOf(o) && l.courseIn(o) == l.courseIn(r)).length, streak = run(Life.wonOf);
+    final buddy = l.use.take(5).where((id) => l.nicks.containsKey(id) && (l.feats[id]?[1] ?? 0) % 5 == 0).firstOrNull;
+    if (last == null) return '初めての優勝。カップを、しばらく手から放せなかった。';
+    if (streak > 2) return '$streak大会続けての優勝。記者の数が、朝から増えていた。';
+    if (dry > 1) return '$dry年ぶりの優勝。忘れかけていた重さだった。';
+    if (gap > 2) return '$gap打差を、最後の3ホールでひっくり返した。';
+    if (buddy != null) return '「${l.gearName(buddy)}」と取った、${l.feats[buddy]![1]}つ目の優勝。';
+    if (wins % 5 == 0) return 'これで$wins勝目。最初の1つを、まだ覚えている。';
+    if (here > 1) return 'このコースで勝つのは、$here回目。18番の旗が、手をふって見えた。';
+    if (streak == 2) return '続けての優勝。前より、落ち着いて握手ができた。';
+    return null;
+  }
+  final top = run((o) => Life.placeOf(o) < 6 && o[0] != missedCut), pond = l.slips[0] < 1 ? -1 : l.holes.indexWhere((h) => (l.ponds[h] ?? 0) > 1);
+  if (gap < 0) return '首位で迎えた最後の3ホールで、逃した。帰りの車で、何度も打ち直した。';
+  if (place == 2 && before.isNotEmpty && Life.placeOf(before.last) == 2) return 'また、2位だった。銀のカップだけが、増えていく。';
+  if (l.ending.length > 1 && l.ending[0] - l.ending.reduce(min) == 1) return 'あと1打、届かなかった。どの1打だったかは、分かっている。';
+  if (pond >= 0) return '${playedHoles(l)[pond]}で、また池に入れた。このホールでは、これで${l.ponds[l.holes[pond]]}回目。';
+  if (top > 2) return 'これで$top大会続けて、5位まで。優勝の背中は、見えている。';
+  if (dry > 2) return '最後に優勝してから、$dry年。練習場の灯りが消えるまで、打った。';
+  return null;
+}
+
+/// 次の大会を、これまでの自分の成績と並べた1行。
+String? hopeOf(Life l) {
+  final all = l.results.where((r) => r.length > 8).toList(), duel = [for (final r in all.reversed) if (r[8] == l.foe && r[0] != r[1]) r[0] < r[1]];
+  final here = all.where((r) => l.courseIn(r) == l.course), won = here.where(Life.wonOf).lastOrNull, wet = l.holes.indexWhere((h) => (l.ponds[h] ?? 0) > 1), run = l.results.reversed.takeWhile(Life.wonOf).length;
+  final same = duel.isEmpty ? 0 : duel.takeWhile((w) => w == duel.first).length, place = placeNames[l.course];
+  if (run > 1) return '$run大会続けて優勝している。次は、みんなが止めに来る';
+  if (won != null) return '次の$placeは、${cupAgeOf(0, won)}歳のときに優勝した場所';
+  if (same > 2) return duel.first ? '${l.foeName}に、$same連勝中。次も、同じ組だ' : '${l.foeName}に、$same連敗中。次も、同じ組だ';
+  if (wet >= 0) return '次の${wet + 16}番は、これまで${l.ponds[l.holes[wet]]}回、池に入れたホール';
+  if (here.isNotEmpty) return '次の$placeは、前に${_placed(here.last)}だった場所';
+  return null;
+}
 
 /// 物語の無い大会での、相手の言葉。声があるように、物語の大会の言葉から拾う。
 final openTalks = {
@@ -564,6 +673,9 @@ String newsOf(Life l) {
     if (s == null) return 'プロの1年目。まずは、出る権利を取る';
     if (s.age == Life.hurtAge) return '手首を痛めて、27歳の1年は出られなかった';
     return s.seat || s.rank <= Life.seatRank ? '去年の賞金の順位は${s.rank}位。${s.rank <= Life.seatRank ? '今年も、出る権利がある' : '今年は、予選会から'}' : '去年は、出る権利に届かなかった。今年も、予選会から';
+  }
+  if (l.slot == 0) {
+    if (hopeOf(l) case final t?) return t;
   }
   final lines = [
     ..._news[l.stage],

@@ -122,6 +122,11 @@ void walk(Size size, bool female) {
             expect(find.text(endWins(at.results.where(Life.wonOf).length, at.results.length)), findsOneWidget);
             await tap(tester, find.text(tabTexts[0]));
           }
+          if (at.talks.isNotEmpty && at.age % 3 == 0) {
+            await tap(tester, find.text(dealCome(at.talks.length)));
+            await tap(tester, find.text(dealYes(at.talks.last)));
+            expect(Save.read()!.deal, at.talks.last);
+          }
           // 選ぶものは、流さなくても見えている
           for (final a in [actTexts[0].$1, if (at.offers.isNotEmpty) actTexts[1].$1, actTexts[2].$1, if (at.asks.isNotEmpty) actMeet(at)]) {
             expect(tester.getRect(find.text(a)).bottom, lessThan(size.height));
@@ -138,6 +143,7 @@ void walk(Size size, bool female) {
             await tap(tester, find.text(wazaTexts[at.offers.first]!.$1));
           } else {
             await tap(tester, find.text(actTexts[0].$1));
+            if (months % 5 == 1) await tap(tester, find.text(lessonHit(at.lesson)));
             await tap(tester, find.text(areaTexts[months % 6]));
             await tap(tester, find.text(months.isEven ? spendAuto : spendAll));
             await tap(tester, find.byType(FilledButton));

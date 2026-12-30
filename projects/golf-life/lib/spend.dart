@@ -7,7 +7,7 @@ import 'theme.dart';
 
 /// 点を振る。上の札で分野を選び、能力ごとに ＋ − で決める。[budget] は振れる点、[done] には能力ごとに上げる数が届く。
 class SpendView extends StatefulWidget {
-  const SpendView(this.life, {super.key, required this.heading, required this.budget, required this.done, this.note, this.warn = false, this.back});
+  const SpendView(this.life, {super.key, required this.heading, required this.budget, required this.done, this.note, this.warn = false, this.back, this.extra});
   final Life life;
   final String heading;
   final String? note;
@@ -15,6 +15,9 @@ class SpendView extends StatefulWidget {
   final int budget;
   final void Function(List<int> add) done;
   final VoidCallback? back;
+
+  /// 見出しのすぐ下に置くもの（練習の3球）。
+  final Widget? extra;
 
   @override
   State<SpendView> createState() => _SpendViewState();
@@ -53,6 +56,7 @@ class _SpendViewState extends State<SpendView> {
                 child: Text(spendAll, style: bold(14, turf)),
               ),
             ]),
+            ?widget.extra,
             for (final row in [Area.values.take(3), Area.values.skip(3)])
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -116,7 +120,7 @@ class _SpendViewState extends State<SpendView> {
                 Flexible(child: Text('${talentMarks[life.talents[p.index]]} ${partTexts[p.index]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(14))),
                 const SizedBox(width: 6),
                 Text('${Life.scoreAt(n)}', style: bold(16, up > 0 ? gold : ink)),
-                if (life.suitsNext(p)) ...[const SizedBox(width: 6), const Tag(needNext, gold)],
+                if (life.suitsNext(p)) ...[const SizedBox(width: 6), const Tag(needNext, gold)] else if (life.aims(p)) ...[const SizedBox(width: 6), const Tag(flairTag, turf)],
               ]),
               Text(partEffect(life, p, n), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(fontSize: 12)),
               Text(full ? talentFull : costText(cost), style: bold(12, full ? gold : turf)),

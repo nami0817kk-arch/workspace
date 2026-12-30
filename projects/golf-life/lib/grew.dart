@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'flair.dart';
 import 'game/life.dart';
 import 'text.dart';
 import 'theme.dart';
@@ -26,11 +27,15 @@ class GrewPanel extends StatelessWidget {
       if (life.rose.isNotEmpty)
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final id in life.rose) Text(masteryUp(gearTexts[id]!.$1, life.levelOf(id)), style: bold(15, gold)),
+            for (final id in life.rose) ...[
+              Text(masteryUp(life.gearName(id), life.levelOf(id)), style: bold(15, gold)),
+              if (life.canName(id) && !life.nicks.containsKey(id)) const Text(buddyReady, style: small),
+            ],
           ]),
         ),
       for (final a in Area.values) if (RankUp.of(life, a)) RankUp(life, a),
       for (final (p, c) in life.reached) Learned(p, c),
+      for (final id in life.freshFlair) FlairUp(life, id),
       if (all.isNotEmpty)
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
