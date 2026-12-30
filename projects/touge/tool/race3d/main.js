@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
 import { Rider, loadKit } from './rider.js';
 import { makeChase } from './chase.js';
-import { TEAM, ACES } from '../chibi/cast.js';
+import { TEAM, ACES, PACK as MOB } from '../chibi/cast.js';
 import { looks } from './traits.js';
 import { makeWorld, PLACE as SPOTS, P, heading, grade, TRACK } from './world.js';
 
@@ -43,12 +43,13 @@ export const LOOKS = {
 /* 新入生 n1〜。髪型と色は、会話の絵と同じ表（tool/chibi/cast.js）から取る */
 const hex = c => parseInt(c.slice(1), 16);
 Object.entries(TEAM).filter(([k]) => /^n\d/.test(k)).forEach(([k, p], i) => { LOOKS[k] = { ...GREEN, cap: hex(p.helm), hair: hex(p.hair), eye: hex(p.iris), skin: hex(p.skin), style: /messy|spiky|up|curly|ahoge|buzz/.test(p.style) ? 'hairSpiky' : 'hairShort', flip: i % 2 > 0, num: String(50 + i), build: { big: .010, slim: -.004 }[p.build] || 0, tall: .96 + i % 5 * .02, ...(p.extra.includes('glasses') ? { glasses: 0x3a3d46 } : {}), shape: { eye: [{ big: 1.12, narrow: .78, sleepy: .8 }[p.eye] || .92, p.tilt / 50], brow: [{ thin: .85, mid: 1.2, thick: 2.2 }[p.brow], .002, p.tilt / 45], jaw: { big: .1, slim: -.04 }[p.build] || 0, fringe: p.style === 'buzz' ? [.12, .12] : p.style === 'up' ? [.3, .42] : [.75, 1] } }; });
+const mob = i => { const { hair, brow, skin, eye } = looks({ eye: 'half', iris: '#5a4436', extra: [], ...MOB[i % MOB.length] }); return { hair, brow, skin, eye }; }; // 集団のほかの学校は、色だけ
 for (const [k, p] of Object.entries({ ...TEAM, ...ACES })) if (LOOKS[k]) Object.assign(LOOKS[k], looks(p)); // 顔と髪の特徴は、会話の絵と同じ表から
 /* 卒業後（o.pro）は、緑だった人も青いジャージで走る */
 export const lookOf = id => { const base = id.replace('+', ''); return id.endsWith('+') ? { ...LOOKS[base], ...BLUE } : LOOKS[base]; };
 const COLOR = { kiryu: '紫', matteo: '黄色', kamishiro: '水色' };
-const PACK = [{ kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, tall: 1.03 }, { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b }, { ...PURPLE, hair: 0x202028, build: .006 },
-  { kind: 0, main: 0xf0bd2c, sub: 0x222222, dark: 0x333333, cap: 0x222222, capLine: 0xf0bd2c, frame: 0x222222, accent: 0xf0bd2c, hair: 0x33261f, tall: .97 }, { ...GREEN, hair: 0x4a3428, build: .004 }, { ...LIME, hair: 0x15161a, tall: 1.02 }], PLACE = [[-2.6, .85], [-3.2, -.95], [-4.5, .05], [-5.0, 1.45], [-5.6, -1.5], [-6.6, .6]];
+const PACK = [{ kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, tall: 1.03 }, { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec }, { ...PURPLE, build: .006 },
+  { kind: 0, main: 0xf0bd2c, sub: 0x222222, dark: 0x333333, cap: 0x222222, capLine: 0xf0bd2c, frame: 0x222222, accent: 0xf0bd2c, tall: .97 }, { ...GREEN, build: .004 }, { ...LIME, tall: 1.02 }], PLACE = [[-2.6, .85], [-3.2, -.95], [-4.5, .05], [-5.0, 1.45], [-5.6, -1.5], [-6.6, .6]];
 const CLOTHES = [[0xffffff, 0xf4a259], [0xf4a259, 0xffffff], [0x5fa8d3, 0xffffff], [0xe76f7a, 0xffe3e6], [0xf2d16b, 0xd98e2b], [0x84b86b, 0xffffff], [0xb79ad6, 0xffffff], [0x3f6fb0, 0xf2f2f2]], HAIR = [0x2b2326, 0x6b4030, 0x3a3436, 0x8a5a36, 0x1f2026, 0x4a3428, 0x2c2a33, 0x9a938c];
 
 /* ---------- 場面。act は時刻ごとの [前後のずれ(m), 横の位置]。shots は [時刻, 見せ方, だれを] ---------- */
@@ -123,7 +124,7 @@ function script(o) {
 async function make(canvas, over) {
   await loadKit(); const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .05, 4000), g = over.getContext('2d'), fans = CLOTHES.map(([main, sub], i) => new Rider({ kind: 2, main, sub, dark: [0x34455e, 0x5a5048, 0x6d7781][i % 3], hair: HAIR[i], num: '1', tall: .94 + (i % 4) * .03 }, true)), world = makeWorld(S, R, fans);
-  const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(lookOf(id)); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map(x => new Rider({ num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
+  const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(lookOf(id)); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map((x, i) => new Rider({ ...mob(i), num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
   let D = null, opt = {}, main = {}, on = false, done = null, t = 0, clock = 0, lead = 0, tail = 0, s0 = 14, finish = 1e9, run = 1, pick = 'auto', said = '', last = 0, shot = '', from = 0, anchor = null, turn = 0, W = 1, H = 1, light = 1, pace = .016, kicked = -1; const stat = [];
   const hv = x => x < D.end || !D.goal ? keys(D.hv, x) : keys([[D.end, D.hv.at(-1)[1]], [D.end + 4, 4]], x), at = (r, s, u) => { r.root.position.copy(P(s, u)); r.root.rotation.set(-grade(s), heading(s), 0, 'YXZ'); r.s = s; r.u = u; };
   const rate = () => calm ? 1 : D.goal && t > D.end - .25 && t < D.end + 1.1 ? .4 : D.slow.find(([a, b]) => t >= a && t < b)?.[2] ?? 1;

@@ -47,12 +47,12 @@ export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .
     if (uni.uBuild) s.vertexShader = bulky(s.vertexShader);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;${paint ? 'attribute vec3 _rest; varying vec3 vR;' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;${paint ? 'vR = _rest;' : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; float gBump = 0., gGloss = ${gloss.toFixed(2)};\n${NOISE}\n${paint ? 'varying vec3 vR;' : ''}\n${decl}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; vec3 gShade = vec3(1.); float gBump = 0., gGloss = ${gloss.toFixed(2)};\n${NOISE}\n${paint ? 'varying vec3 vR;' : ''}\n${decl}`)
       .replace('#include <lights_toon_pars_fragment>', CEL);
     if (paint) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n{ vec3 col = diffuseColor.rgb; ${paint} diffuseColor.rgb = col; }`);
     const was = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;';
     if (!s.fragmentShader.includes(was)) throw new Error('three.js の版が変わり、塗り方を差し込めない');
-    s.fragmentShader = s.fragmentShader.replace(was, `vec3 outgoingLight = mix(diffuseColor.rgb * uShade * uShadeK, diffuseColor.rgb * uLit, clamp(gLit, 0., 1.)) + uRim * gBack * uRimK * (.25 + diffuseColor.rgb * .6) + gSpec * gGloss;`);
+    s.fragmentShader = s.fragmentShader.replace(was, `vec3 outgoingLight = mix(diffuseColor.rgb * uShade * uShadeK * gShade, diffuseColor.rgb * uLit, clamp(gLit, 0., 1.)) + uRim * gBack * uRimK * (.25 + diffuseColor.rgb * .6) + gSpec * gGloss;`);
   };
   m.customProgramCacheKey = () => `cel${key || paint}|${gloss}|${!!sway}`;
   return m;
