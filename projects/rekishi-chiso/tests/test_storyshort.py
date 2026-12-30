@@ -590,3 +590,11 @@ def test_film_shot_needs_film_and_cut():
     k = S.lines_of(doc)[0].parts[0].shot
     doc["shots"][k] = {"kind": "film", "film": "ep"}
     assert any("cut" in e for e in S.problems(doc))
+
+
+def test_title_rows_do_not_split_the_red_mark():
+    class F:
+        getlength = staticmethod(lambda t: len(t) * 104)
+    assert S._title_rows("敵の屋敷に《逃げていない》", F) == ["敵の屋敷に", "《逃げていない》"]
+    assert S._title_rows("《逃げていない》石田三成の話", F) == ["《逃げていない》", "石田三成の話"]
+    assert S._title_rows("信長の跡継ぎは、《3歳》の子だ", F) == ["信長の跡継ぎは、", "《3歳》の子だ"]

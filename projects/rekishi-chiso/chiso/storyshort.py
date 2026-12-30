@@ -1075,8 +1075,8 @@ def _title_rows(title: str, font) -> list[str]:
     if font.getlength(plain) <= TITLE_MAX_W:
         return [title]
     i = title.find("、")
-    if i < 0:
-        i = len(title) // 2
+    if i < 0:                                        # 「、」が無ければ《 の前（題が《 で始まれば 》の後ろ）。印も無ければ真ん中
+        i = title.find("《") - 1 if title.find("《") > 0 else title.find("》") if "》" in title[:-1] else len(title) // 2
     return [title[:i + 1], title[i + 1:]]
 
 
