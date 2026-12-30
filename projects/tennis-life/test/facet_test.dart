@@ -14,7 +14,7 @@ void main() {
     double rate(Facet? f) {
       var won = 0;
       final hero = Player(heroes[3].name, heroes[3].style, heroes[3].abilities, tilt: [for (final x in Facet.values) x == f ? 30 : 0]);
-      for (var i = 0; i < 700; i++) {
+      for (var i = 0; i < 3000; i++) {
         final foe = Opponent(heroes[i % 4], Surface.values[i % 3], const Say('', ''), const Say('', ''), id: i % 40);
         final m = TennisMatch(hero, foe, random: Random(i));
         playBy(m, (m) {
@@ -24,7 +24,7 @@ void main() {
         });
         if (m.winner == Side.me) won++;
       }
-      return won / 700;
+      return won / 3000;
     }
 
     final plain = rate(null), ups = <Facet, double>{};

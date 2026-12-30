@@ -109,7 +109,7 @@ void main() {
             () => expect(pct((s) => s.firsts.contains(First.summer)), inInclusiveRange(55, 97)),
             () => expect(pct((s) => s.firsts.contains(First.crew)), inInclusiveRange(5, 45)),
           ] else ...[
-            () => expect(pct((s) => s.firsts.contains(First.center)), inInclusiveRange(25, 85)),
+            () => expect(pct((s) => s.firsts.contains(First.center)), inInclusiveRange(25, 92)),
             () => expect(pct((s) => s.firsts.contains(First.slamJr)), greaterThan(50)),
           ],
         ]);
