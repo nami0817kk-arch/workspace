@@ -45,7 +45,7 @@
   const gang = (r, o) => { const ok = helpers(r, o.who), c = [...new Set(o.crew || [])].filter(k => ok.includes(k)), tug = TUG.includes(o.k) && !o.spell; return { tug, crew: tug ? [o.who, ...c].slice(0, LINE) : c.slice(0, LINE) }; };
   /* 場面に合う3つ。学校の名前が入る */
   function options(r, p = r.pos) {
-    if (r.lock) return [{ k: 'pull', n: r.call(r.lock) + 'が引き続ける', t: 'もう1区間、同じ速さで引く。止められない', who: r.lock, men: [r.lock] }];
+    if (r.lock) return [{ k: 'pull', n: r.call(r.lock) + 'が引き続ける', t: 'もう1区間、同じ速さで引く。止められない', who: r.lock, men: [r.lock], crew: [] }];
     const F = front(r), M = ahead(r), I = inn(r), rep = report(r), know = rep.lv > 0 ? rep.l.filter(n => r.plan[n] === 'chase') : [], a = sec(r).ab, out = [], add = (k, n, t, more) => { const l = more?.men || I, who = best(l, fitFor(r, k)); if (who) out.push({ k, n, t, who, men: l, ...more }); }, wait = (n, t) => out.push({ k: 'wait', n, t: t + rest, who: '', men: [] }), rest = p < 2 && r.i > last(r) - 2 && !placed(r) ? 'うちが前に出ないまま終わると、最後は後ろから' : a === 'climb' ? '登りなので、脚は戻らない' : p > 1 ? '前にいるので、脚はほとんど戻らない' : p ? '脚が、少し戻る' : '後ろなので、脚がよく戻る';
     const pal = packed(r).filter(n => r.sch[n].legs > 35 && r.plan[n] !== 'attack').sort((x, y) => (r.plan[y] === 'chase') - (r.plan[x] === 'chase') || r.sch[y].legs - r.sch[x].legs)[0];
     if (!I.length && !M.length) wait('追い上げを信じる', '集団に、もう仲間はいない。'); else if (F.length && !M.length) {
