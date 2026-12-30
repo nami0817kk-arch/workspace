@@ -408,14 +408,15 @@ const farOf = k => k < 1.2 ? k : 1.36 - .16 * Math.exp((1.2 - k) / .16);
 const farK = (A, i, lie, sink) => (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * (farOf(A.pow * kin(A, 'd', i) * (gearOf(A, i).d ?? 1)) * (A.far ?? 1) + (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0)) * lieFar(A, i, lie, sink);
 // 芝や砂で残る飛ぶ力（1がそのまま）と、いちばん弱いとき・強いとき
 // touch は、芝や砂に負けない割合（0〜1）。sandy があれば、砂はそちら。深い芝も砂も、そのぶん短い芝に近づく
-const touchOf = (A, i, lie) => max(gearOf(A, i).tough ?? 0, min(.95, ((lie === 'sand' ? A.sandy : null) ?? A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
+const touchOf = (A, i, lie) => min(.95, 1 - (1 - (gearOf(A, i).tough ?? 0)) * (1 - min(.95, ((lie === 'sand' ? A.sandy : null) ?? A.touch ?? 0) + (skill(A, 2) ? .15 : 0)))); // 物と能力は重なる（能力が育っても、深い芝に強い物の得は消えない）
 const lieK = (A, i, lie, key, sink) => lerp(lieAt(lie, key, min(sink ?? .33, artOf(A, 'dig', .5, .25))), key === 'luck' ? 0 : 1, touchOf(A, i, lie)) * (key === 'luck' && lie === 'sand' ? artOf(A, 'sand', .5, .2) : 1);
 const lieFar = (A, i, lie, sink) => lieK(A, i, lie, lie === 'sand' && i >= WEDGE ? 'out' : 'far', sink);
 const lieRange = (A, i, lie, sink) => [-1, 1].map(k => min(1, lieFar(A, i, lie, sink) * (1 + k * lieK(A, i, lie, 'luck', sink))));
 const tightK = (A, i, lie, sink, p, d) => (A.on?.k === 1 && A.on.up ? 1.5 : 1) * A.tight * (i === PUTT ? puttK(A, d) : kin(A, 'tight', i)) * mindK(A) * (gearOf(A, i).tight ?? 1) * lieK(A, i, lie, 'tight', sink) * artTight(A, i, lie, p, d);
 // 球を打ち出す。必殺技はここで効く
 function shot(b, a, club, p, A, lie, side, back, wind) {
-  if (back < -.3) wind = wind.map(w => w * artOf(A, 'low', .5, .2)); const up = back > .3 ? art(A, 'high') : 0, g = gearOf(A, club), high = !groupOf(club) ? 0 : (club < WEDGE ? A.loft : A.lob ?? A.loft) ?? 0;
+  const g = gearOf(A, club), blow = (g.wind ?? 1) * (back < -.3 ? artOf(A, 'low', .5, .2) : 1), up = back > .3 ? art(A, 'high') : 0; wind = wind.map(w => w * blow); // 風の効き目はここ1か所。狙いを探す plan も、キャディのすすめも、同じものを読む
+  const high = !groupOf(club) ? 0 : (club < WEDGE ? A.loft : A.lob ?? A.loft) ?? 0;
   const k = A.on?.k, s = launch(b, a, club, p, farK(A, club, lie, b.sink), k === 1 ? 0 : side, back, k === 1 ? [0, 0] : wind, lie, k === 0 ? 24 * deg : 0, k === 1 ? 0 : LEAN * (A.lean ?? 1) * artOf(A, 'slope', .5, .2), lieK(A, club, lie, 'bite', b.sink) * (groupOf(club) ? A.spin : 1), (up * 4 + high + (g.loft ?? 0)) * deg); // 回転の力は、鉄のクラブならどこを打っても効く
   if (groupOf(club)) s.bite = (1 + .5 * (A.spin - 1)) * (1 + .08 * high); // 回転の力は、数字に出るほどには回転を増やさず、落ちてからの止まりやすさで効く
   if (up) s.bite = (s.bite ?? 1) * (1 + .25 * up); if (g.bite) s.bite = (s.bite ?? 1) * g.bite;
@@ -429,7 +430,7 @@ function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A
   const Q = QUALITY[q], g = gearOf(A, club), sp = [1, .8, .4, 0][q] * A.spin, off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1) * (A.miss ?? 1);
   if (club === PUTT) return Object.assign(roll(b, a + off * .5 * (.5 + Math.random() * .5), reach * p * (1 - [0, .05, .12, .25][q] * (A.pace ?? 1))), { line: A.on?.k === 1, smooth: smoothOf(A) });
   const w = A.on?.k === 1 ? 0 : (A.wild ?? 0) * kin(A, 'wild', club) * (g.wild ?? 1) * TIDY[q] * (club >= WEDGE ? A.near ?? 1 : 1); // near は、寄せの細かさと年の功で、散らばらなくなる分
-  return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) * (A.curve ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
+  return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) * (A.curve ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind);
 }
 const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
 // 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
@@ -452,7 +453,7 @@ function plan(b, tee, pin, wind, A) {
     const D = hypot(g[0] - b.x, g[1] - b.f), to = atan2(g[0] - b.x, g[1] - b.f); let a = to, dist = D;
     for (let i = 0; i < 4; i++) {
       let club = PUTT - 1; while (club > first && full(club) < dist) club--;
-      const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
+      const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, gearOf(A, club).back ?? 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
       const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0);
       if (score < best.score) best = { score, club, a, dir: a, p };
       const x = s.x - b.x, f = s.f - b.f; dist = clamp(dist + (D - (x * sin(to) + f * cos(to))) * .8, 3, 400); a -= (x * cos(to) - f * sin(to)) / max(D, 5) * .8;

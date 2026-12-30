@@ -259,5 +259,8 @@ void main() {
       expect(js, contains('$k:'));
     }
     expect(js, contains('.last'));
+    // 風の効き目は、打つときと狙いを探すときの両方が通る shot の1か所だけ（0.51 は打つときだけで、すすめどおりに狙うと外れた）
+    expect(RegExp(r'\bg\.wind').allMatches(js), hasLength(1));
+    expect(js.split('function shot(')[1].split('function fire(')[0], contains('g.wind'));
   });
 }
