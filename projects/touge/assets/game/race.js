@@ -65,7 +65,7 @@
   }
   /* 集団の中の位置 r.pos（0 後ろ・1 中・2 前。集団にいる全員がいっしょに動く。指示とは別に、毎区間選べる）。
      move=この区間に1人が使う脚（前へ上がるのと、前に居続けるのに要る）。後ろは風が来ないので脚がたまるが、速くなると切れやすく、足止めに遭う */
-  const POS = [{ n: '後ろ', t: '脚がたまる。でも、速くなると切れやすく、足止めにも遭いやすい', lack: 5, jam: .7, go: -4, end: -5 }, { n: '中', t: '脚は、ふつうに減る。たまに足止めに遭う', lack: 0, jam: .35, go: 0, end: 0 }, { n: '前', t: '脚はほとんど戻らない。でも、足止めに遭わず、切れにくい。逃がす時も速い', lack: -4, jam: 0, go: 4, end: 3 }];
+  const POS = [{ n: '後ろ', t: '脚がたまる。でも、速くなると切れやすく、足止めにも遭いやすい', lack: 5, jam: .7, go: -4, end: -5 }, { n: '中', t: '脚は、ふつうに減る。たまに足止めに遭う', lack: 0, jam: .35, go: 0, end: 0 }, { n: '前', t: '脚はほとんど戻らない。でも、足止めに遭わず、切れにくい。逃がす時も速い', lack: -4, jam: 0, go: 4, end: 6 }];
   const step = (r, p = r.pos) => Math.min(p, r.pos + 1); // 前へ上がれるのは、1区間に1段まで。下がるのは何段でも
   const move = (r, p = r.pos) => (Math.max(0, p - r.pos) + (p === 2 ? 1 : 0)) * r.rate;
   /* 足止めが起きる場面（荒れた道・細い道・下り）。斜めの列の見込み＝引く人の力と読み − 集団の学校の平均（+8 でほぼ決まる、-4 より下は決まらない） */
@@ -85,6 +85,7 @@
     if (id === 'mirage') { ev.ok = r.g() < .75; if (ev.ok) { ev.l = packed(r).sort((a, b) => r.sch[b].legs - r.sch[a].legs).slice(0, 2); for (const n of ev.l) r.sch[n].legs = clamp(r.sch[n].legs - 26); m.legs = clamp(m.legs - 8, 1); } else m.legs = clamp(m.legs - 26, 1); }
     return tell(r, ev);
   }
+  const REST = [6, 2, 0]; // 後ろ・中・前にいる時、1区間に戻る脚
   const BARE = 1.9; // だれも前にいない時、エースが風を受けて減る脚の倍率
   /* 集団についていくのに要る力。up=速さの足し rub=力が足りない時の、脚の余分な減り */
   const need = (r, up) => (sec(r).ab === 'climb' ? 50 + r.i : 42) + up * (sec(r).ab === 'climb' ? 1 : .55), rub = a => a === 'climb' ? .75 : a === 'tech' ? .5 : .3;
@@ -95,7 +96,7 @@
     const a = sec(r).ab, H = costs(r), p = step(r, o.pos), { tug, crew } = gang(r, o), out = k && k === o.who && (o.k === 'send' || o.at === 'front'), mv = out ? 0 : move(r, p), climb = a === 'climb', S = x => 1.3 - r.A(x, 'stam') * .006; if (o.k === 'home') return 0; k = k || star(r); if (!k) return 0;
     const n = WORK[Math.max(0, crew.length - 1)], up = o.k === 'pull' ? 13 + (r.A(o.who, a, 'pull') - 50) * .4 + (crew.length - 1) * 3 : 0, how = k === o.who ? o.k : 'wait', sh = k === star(r) ? shade(r, crew) : 0, rubs = out ? 0 : Math.max(0, need(r, up) - sh * 6 * climb - r.A(k, a, how)) * rub(a) * r.cost(k, a, 'wait');
     if (k === o.who || crew.includes(k)) return mv + (k === o.who ? (o.k === 'ally' ? H.share : out || o.k === 'fetch' ? H.solo : H.pull * n) : (tug ? H.pull : H.solo * .8) * n) * S(k) * r.cost(k, a, k === o.who ? o.k : 'pull') + rubs;
-    const rest = [4, 2, 0][p] + r.A(k, 'rec') * .1, sit = H.in * (p ? 1 : .8) * S(k) * (1.25 - r.A(k, 'tech') * .005) * r.cost(k, a, 'wait'); return mv + rubs + (o.k === 'wait' && !climb ? k === star(r) ? BARE * H.in * (1 - sh) - rest * sh : -rest : sit * (k === star(r) ? 1.6 - .9 * sh : 1)); // マイナスは、脚が戻る
+    const rest = REST[p] + r.A(k, 'rec') * .1, sit = H.in * (p ? 1 : .8) * S(k) * (1.25 - r.A(k, 'tech') * .005) * r.cost(k, a, 'wait'); return mv + rubs + (o.k === 'wait' && !climb ? k === star(r) ? BARE * H.in * (1 - sh) - rest * sh : -rest : sit * (k === star(r) ? 1.6 - .9 * sh : 1)); // マイナスは、脚が戻る
   }
   /* 起きた事を、1行の文にする。大事なものは r.log にも残す（結果の画面で読む） */
   function tell(r, e) {
@@ -135,7 +136,7 @@
     /* 集団の中。登りで速さに合わない人は、脚が残っていても遅れる */
     const want = need(r, up), tear = (q, lack) => climb && lack > 13 + q.legs * .12, drop = (q, x) => { q.x = -Math.round(10 + x * .4); q.fell = r.i; }, seg = { ti: S.ti, ab: a, k: o.k, id: o.who || o.deaf || '', heard: !o.deaf, hunted, fell: [], lack: 0, leg: 0 }, I = inn(r);
     for (const k of I) { if (role[k] === 'send') continue; const m = M[k], lead = role[k] && k === o.who, hand = role[k] === 'help', me = k === cap && !lead, lack = want - (me && climb ? sh * 6 : 0) - A(k, lead ? o.k : 'wait'); if (mv) m.legs = clamp(m.legs - mv, 1); seg.lack += Math.max(0, lack) / I.length; seg.leg += m.legs / I.length;
-      const safe = r.wall && r.wall !== k; if (sp === 'chase' && lead) m.legs = Math.min(m.legs, 10); else if (lead) pay(k, (o.k === 'ally' ? H.share : help ? H.solo : H.pull * (tug ? each : 1)) * stam(k) * (sp === 'engine' ? .75 : 1), o.k); else if (hand && !safe) pay(k, (tug ? H.pull : H.solo * .8) * each * stam(k), 'pull'); else if (r.wall === k) pay(k, 34 * stam(k), 'pull'); else if (o.k === 'wait' && !climb) m.legs = clamp(m.legs + ([4, 2, 0][p] + r.A(k, 'rec') * .1) * (me && !safe ? sh : 1) - (me && !safe ? BARE * H.in * (1 - sh) : 0), me ? 1 : 0); else if (!safe) pay(k, H.in * (p ? 1 : .8) * stam(k) * (1.25 - r.A(k, 'tech') * .005) * (me ? 1.6 - .9 * sh : 1), 'wait');
+      const safe = r.wall && r.wall !== k; if (sp === 'chase' && lead) m.legs = Math.min(m.legs, 10); else if (lead) pay(k, (o.k === 'ally' ? H.share : help ? H.solo : H.pull * (tug ? each : 1)) * stam(k) * (sp === 'engine' ? .75 : 1), o.k); else if (hand && !safe) pay(k, (tug ? H.pull : H.solo * .8) * each * stam(k), 'pull'); else if (r.wall === k) pay(k, 34 * stam(k), 'pull'); else if (o.k === 'wait' && !climb) m.legs = clamp(m.legs + (REST[p] + r.A(k, 'rec') * .1) * (me && !safe ? sh : 1) - (me && !safe ? BARE * H.in * (1 - sh) : 0), me ? 1 : 0); else if (!safe) pay(k, H.in * (p ? 1 : .8) * stam(k) * (1.25 - r.A(k, 'tech') * .005) * (me ? 1.6 - .9 * sh : 1), 'wait');
       if (lack > 0 && !safe) pay(k, lack * rub(a), 'wait'); if (!m.legs || (tear(m, lack + L.lack) && !safe) || (sp === 'late' && lead) || k === bad) { drop(m, Math.max(0, lack)); seg.fell.push(k); W[k].fell = 1; if (sp === 'late' && lead) { m.done = 1; m.legs = 0; } if (hand && !m.legs) { m.done = 1; push({ t: 'spent', who: k }); } else push({ t: 'fell', who: k, last: lead }); if (lead) W[k].last = 1; } }
     for (const n of packed(r)) { const q = Q[n], lack = want - q.ab[a], w = by[n]; if (w === 'pull') lose(n, H.pull, 1); else if (w === 'chase') lose(n, o.k === 'ally' && o.with === n ? H.share : H.pull * .85, 1); else if (w === 'sit' && !climb) q.legs = clamp(q.legs + 4); else lose(n, H.in); if (lack > 0) lose(n, lack * (climb ? 2 : 1.4)); if (q.legs < 8 || tear(q, lack) || cut.includes(n)) { drop(q, Math.max(0, lack)); push({ t: 'shed', n }); } }
     /* 足止め：待っている学校と、うちの2人（後ろにいるほど遭いやすい。引いている間は前なので遭わない） */
