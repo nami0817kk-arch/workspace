@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'game/gear.dart';
 import 'game/life.dart';
 import 'save.dart';
+import 'shop.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -42,18 +44,37 @@ class _KitScreenState extends State<KitScreen> {
     Save.update(widget.life);
   }
 
-  Widget _row(int mark, String name, String note, VoidCallback? swap) => Padding(
+  Widget _row(Widget line, VoidCallback? open) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Panel(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          onTap: swap == null ? null : () => _do(swap),
-          child: Row(children: [
-            Mark(mark, size: 36),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: bold(16, navy)), Text(note, style: small)])),
-            if (swap != null) const Icon(Icons.swap_horiz, color: turf),
-          ]),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          onTap: open,
+          child: Row(children: [Expanded(child: line), if (open != null) const Icon(Icons.swap_horiz, color: turf)]),
         ),
+      );
+
+  /// その枠の、持っている物から選ぶ。
+  void _choose(int slot) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .75),
+        builder: (sheet) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 18, 16, 28), children: [
+          Text(slotLabels[slot], style: title(22)),
+          const Rule(),
+          for (final id in widget.life.have)
+            if (gearOf(id).slot == slot)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Panel(
+                  selected: widget.life.use[slot] == id,
+                  onTap: () {
+                    _do(() => widget.life.equip(id));
+                    Navigator.of(sheet).pop();
+                  },
+                  child: GearLine(widget.life, id),
+                ),
+              ),
+        ]),
       );
 
   @override
@@ -68,15 +89,23 @@ class _KitScreenState extends State<KitScreen> {
               Text(kitTitle, style: title(28)),
               const Rule(),
               Text(kitClubs, style: bold(17)),
-              if (life.have.length > 3) const Text(clubsHint, style: small),
+              const Text(clubsHint, style: small),
               const SizedBox(height: 6),
-              for (final id in life.use) _row(gearOf(id).slot + 3, gearOf(id).name, gearOf(id).note, life.have.where((o) => gearOf(o).slot == gearOf(id).slot).length > 1 ? () => life.swap(gearOf(id).slot) : null),
+              for (final (slot, id) in life.use.indexed)
+                if (life.have.where((o) => gearOf(o).slot == slot).length > 1) _row(GearLine(life, id), () => _choose(slot)),
               if (life.ult case final u?) ...[
                 const SizedBox(height: 8),
                 Text(kitUlt, style: bold(17)),
                 const Text(ultHow, style: small),
                 const SizedBox(height: 6),
-                _row(6, ultTexts[u.index].$1, life.grown[u.index] >= Life.ultUpAt ? ultTexts[u.index].$3 : ultTexts[u.index].$2, Power.values.where(life.knows).length > 1 ? life.swapUlt : null),
+                _row(
+                  Row(children: [
+                    const Mark(6, size: 36),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ultTexts[u.index].$1, style: bold(16, navy)), Text(life.grown[u.index] >= Life.ultUpAt ? ultTexts[u.index].$3 : ultTexts[u.index].$2, style: small)])),
+                  ]),
+                  Power.values.where(life.knows).length > 1 ? () => _do(life.swapUlt) : null,
+                ),
               ],
               if (life.waza.isNotEmpty) ...[
                 const SizedBox(height: 8),

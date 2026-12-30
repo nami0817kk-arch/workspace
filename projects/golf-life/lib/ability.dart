@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'game/life.dart';
 import 'shelf_screen.dart';
+import 'spend.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 「自分」の札。6つの分野と、24の能力。分野を押すと、試合で何が変わるかが出る。
+/// 「自分」の札。6つの分野と、36の能力。分野を押すと、試合で何が変わるかが出る。
 class AbilityView extends StatefulWidget {
   const AbilityView(this.life, {super.key, required this.kit});
   final Life life;
@@ -45,6 +46,7 @@ class _AbilityViewState extends State<AbilityView> {
           ),
         ]),
         const SizedBox(height: 8),
+        if (life.pts > 0) ...[PointsPanel(life, changed: () => setState(() {})), const SizedBox(height: 8)],
         const Text(talentHow, style: small),
         if (life.faded > 0) Text(careFaded((life.drive / (1 - life.faded)).round() - life.drive), style: bold(13, clay)),
         if (life.sage > 0) Text(careSage((Life.sageRead * life.sage * 100).round(), (Life.sageNear * life.sage * 100).round()), style: bold(13, turf)),
@@ -74,11 +76,11 @@ class _AbilityViewState extends State<AbilityView> {
         for (final p in a.parts) ...[
           const SizedBox(height: 4),
           Row(children: [
-            SizedBox(width: 152, child: Text('${talentMarks[life.talents[p.index]]} ${partTexts[p.index]}', style: bold(13.5))),
+            SizedBox(width: 166, child: Text('${talentMarks[life.talents[p.index]]} ${partTexts[p.index]}', style: bold(13.5))),
             Expanded(child: Meter(life.partScore(p))),
-            SizedBox(width: 30, child: Text('${life.partScore(p)}', textAlign: TextAlign.right, style: bold(14, life.at(p) >= life.capOf(p) ? gold : ink))),
+            SizedBox(width: 30, child: Text('${life.partScore(p)}', textAlign: TextAlign.right, style: bold(14, life.at(p) >= Life.top ? gold : ink))),
           ]),
-          if (open) Text('${partEffect(life, p, life.at(p))}${life.at(p) >= life.capOf(p) ? '　$talentFull' : ''}', style: small),
+          if (open) Text('${partEffect(life, p, life.at(p))}${life.at(p) >= Life.top ? '　$talentFull' : ''}', style: small),
         ],
       ]),
     );

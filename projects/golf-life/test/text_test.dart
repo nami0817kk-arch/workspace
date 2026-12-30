@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
@@ -28,7 +29,7 @@ void main() {
   test('年ごとの文と絵がそろっている', () {
     expect(cupNames.length, years.length);
     expect(foeTalks.keys, route);
-    expect([areaTexts.length, partTexts.length, rankTexts.length, talentMarks.length], [Area.values.length, Part.values.length, Area.values.length, caps.length]);
+    expect([areaTexts.length, partTexts.length, rankTexts.length, talentMarks.length], [Area.values.length, Part.values.length, Area.values.length, 3]);
     expect(rankTexts.every((t) => t.length == gradeMarks.length - 2), isTrue);
     for (final (i, y) in years.indexed.where((e) => route.contains(e.$1))) {
       expect(foeTalks[i]!.keys, ['good', 'bad', 'own', 'oops', 'last']);

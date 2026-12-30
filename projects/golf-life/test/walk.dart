@@ -7,7 +7,6 @@ import 'package:golf_life/main.dart';
 import 'package:golf_life/match_screen.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/text.dart';
-import 'package:golf_life/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -24,10 +23,8 @@ Future<void> go(WidgetTester tester, [int plan = 0]) async {
 /// 大会の外の画面を、1つ進める。物語の無い大会には、出ない。月は [area] を練習し、疲れたら休む。
 void pass(Life l, [Area area = Area.far]) {
   switch (l.step) {
-    case Step.gift:
-      l.take(l.gifts.first);
     case Step.month:
-      l.tired < Life.tiredMax ? l.train(area) : l.rest();
+      l.tired < Life.tiredMax ? l.train(l.suggest(l.pts + l.dose, area)) : l.rest();
     case Step.tale:
       l.leaveTale();
     case Step.home:
@@ -99,7 +96,7 @@ void walk(Size size, bool female) {
           await read(tester);
           await tap(tester, find.text(continueLabel));
         case Step.month:
-          // 次の大会と、下の4つの札は、いつも見えている
+          // 次の大会と、下の5つの札は、いつも見えている
           expect(find.text(cupName(at)), findsOneWidget);
           expect(find.text(tabTexts.last), findsOneWidget);
           months++;
@@ -107,11 +104,21 @@ void walk(Size size, bool female) {
             await tap(tester, find.text(tabTexts[1]));
             await tester.scrollUntilVisible(find.text(areaTexts[months ~/ 9 % 2]), 60, scrollable: find.byType(Scrollable).last);
             await tap(tester, find.text(areaTexts[months ~/ 9 % 2]));
+            // 店で、買える物があれば1つ買う
             await tap(tester, find.text(tabTexts[2]));
+            final shelf = months ~/ 9 % slotLabels.length;
+            await tap(tester, find.text(slotLabels[shelf]));
+            final had = Save.read()!.cash;
+            if (find.widgetWithText(FilledButton, buyLabel).evaluate().isNotEmpty) {
+              await tap(tester, find.widgetWithText(FilledButton, buyLabel).first);
+              expect(Save.read()!.cash, lessThan(had));
+            }
+            await tap(tester, find.text(shopCoach));
+            await tap(tester, find.text(tabTexts[3]));
             for (var i = 0; at.tour && i < 4; i++) {
               await tester.scrollUntilVisible(find.text(cupName(cupOn(at, i)!)), 60, scrollable: find.byType(Scrollable).last);
             }
-            await tap(tester, find.text(tabTexts[3]));
+            await tap(tester, find.text(tabTexts[4]));
             expect(find.text(endWins(at.results.where(Life.wonOf).length, at.results.length)), findsOneWidget);
             await tap(tester, find.text(tabTexts[0]));
           }
@@ -132,6 +139,8 @@ void walk(Size size, bool female) {
           } else {
             await tap(tester, find.text(actTexts[0].$1));
             await tap(tester, find.text(areaTexts[months % 6]));
+            await tap(tester, find.text(months.isEven ? spendAuto : spendAll));
+            await tap(tester, find.byType(FilledButton));
             expect(Save.read()!.did, Act.train);
           }
         case Step.daily:
@@ -174,8 +183,6 @@ void walk(Size size, bool female) {
           }
         case Step.result:
           await tap(tester, find.text(find.text(goHome).evaluate().isEmpty ? continueLabel : goHome));
-        case Step.gift:
-          await tap(tester, find.byType(Panel).first);
         case Step.board || Step.end:
           fail('${at.step}');
       }
