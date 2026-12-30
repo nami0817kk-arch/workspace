@@ -155,7 +155,7 @@ class _NotebookViewState extends State<NotebookView> {
 
   /// この人との場面。見たものは絵になり、まだのものは「？？？」1枚にまとめる。
   List<Talk> _scenes(Season s, Entry e) => [
-        for (final t in [...childhood, ...youth, ...talks, ...laters, ...decembers, ...hearts, ...heartDecembers, ...tales])
+        for (final t in [...talks, ...laters, ...decembers, ...hearts, ...heartDecembers, ...tales])
           if (e.face == null && e.id != 'haru' && (t.id.startsWith('${e.id}_') || t.who.name == e.id && (!t.junior || e.id == 'mother' || e.id == 'noa'))) t,
       ];
 

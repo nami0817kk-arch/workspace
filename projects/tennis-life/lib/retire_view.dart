@@ -150,7 +150,7 @@ class _RetireViewState extends State<RetireView> {
         const SizedBox(height: 18),
         Text(tr('一生の年表', 'Your whole story'), style: bold(18)),
         if (s.timeline.any((t) => t.$1 < 0)) ...[
-          Padding(padding: const EdgeInsets.only(top: 12, bottom: 2), child: Text(tr('12〜17歳', 'Ages 12 to 17'), style: bold(16, blueColor))),
+          Padding(padding: const EdgeInsets.only(top: 12, bottom: 2), child: Text(tr('プロになる前', 'Before turning pro'), style: bold(16, blueColor))),
           for (final (at, t) in s.timeline)
             if (at < 0) Text('${tr('${yearOf(at) + 18}歳　', '${yearOf(at) + 18}: ')}$t', style: const TextStyle(fontSize: 14, height: 1.6)),
         ],
