@@ -19,7 +19,7 @@ List<Drill> refit(Season s, List<Drill> menu, List<Drill> coach) => [
 /// ポイント6種の、集め方と使い道。
 void openPoints(BuildContext context, Season s) => sheet(context, tr('ポイントの集め方と使い道', 'How points work'), (context) => [
       for (final p in Pts.values) ...[
-        Head('${p.label}　${s.stock[p.index]}'),
+        Head('${p.label}${tr('　', '  ')}${s.stock[p.index]}'),
         Item(tr('ためる：${[for (final d in Drill.values) if (d != Drill.special && (d.points[p] ?? 0) >= 5) d.label].join('・')}', 'Earn: ${[for (final d in Drill.values) if (d != Drill.special && (d.points[p] ?? 0) >= 5) d.label].join(', ')}')),
         Item(tr('使う：${[for (final f in Facet.values) if (f.kinds.$1 == p) f.label].join('・')}', 'Spend: ${[for (final f in Facet.values) if (f.kinds.$1 == p) f.label].join(', ')}')),
       ],
@@ -356,7 +356,7 @@ class _RaiseViewState extends State<RaiseView> {
     return '${f.when}';
   }
 
-  void _about(Facet f) => sheet(context, '${f.label}　${s.facet(f)}', (context) => [
+  void _about(Facet f) => sheet(context, '${f.label}${tr('　', '  ')}${s.facet(f)}', (context) => [
         Pair(tr('効く場面', 'When it matters'), '${f.when}'),
         Pair(tr('上限', 'Limit'), '${s.capOf(f.of)}'),
         Pair(tr('1つ上げるのに使う', 'Cost of +1'), s.capped(f) ? '−' : costLine(s.costToRaise(f))),
@@ -364,7 +364,7 @@ class _RaiseViewState extends State<RaiseView> {
         for (final c in Scheme.values.where((c) => c.facets.contains(f))) Pair(tr('効く試合の手', 'Match plan'), '${c.label}'),
         for (final x in Shot.values)
           for (final (g, n) in x.needs)
-            if (g == f) Pair(tr('必殺技「${x.arts.first}」の条件', 'For ${x.arts.first}'), '${s.facet(f)}／$n'),
+            if (g == f) Pair(tr('必殺技「${x.arts.first}」の条件', 'For ${x.arts.first}'), '${s.facet(f)}/$n'),
         if (s.lopsided(f)) Item(tr('同じ「${f.of.label}」のほかの2つを、先に上げよう', 'Raise the other two under ${f.of.label} first')),
       ]);
 
@@ -375,7 +375,7 @@ class _RaiseViewState extends State<RaiseView> {
                 ? tr('上限', 'Max')
                 : s.lopsided(f)
                     ? tr('ほかを先に', 'Others first')
-                    : '+1（${costLine(s.costToRaise(f))}）',
+                    : tr('+1（${costLine(s.costToRaise(f))}）', '+1 (${costLine(s.costToRaise(f))})'),
             s.canRaise(f) ? () => _raise(f) : null,
             key: ValueKey('$key${f.name}')),
       );
@@ -409,7 +409,7 @@ class _RaiseViewState extends State<RaiseView> {
               ),
               const SizedBox(width: 8),
               Text('${s.abilities[a.index]}', style: digits(20)),
-              SizedBox(width: 34, child: Text('／${s.capOf(a)}', style: small)),
+              SizedBox(width: 34, child: Text('/${s.capOf(a)}', style: small)),
               Icon(on ? Icons.remove : Icons.add, size: 18, color: subColor),
             ]),
           ),
@@ -425,7 +425,7 @@ class _RaiseViewState extends State<RaiseView> {
                 child: InkWell(
                   onTap: () => _about(f),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${f.label}　${s.facet(f)}', style: thick()),
+                    Text('${f.label}${tr('　', '  ')}${s.facet(f)}', style: thick()),
                     Text('${f.when}', style: small),
                     Text(tr('くわしく', 'More'), style: small.copyWith(color: blueColor, fontWeight: FontWeight.w700)),
                   ]),
@@ -467,7 +467,7 @@ class _RaiseViewState extends State<RaiseView> {
         if (_done case final t?) Padding(padding: const EdgeInsets.only(top: 10), child: Text(t, style: thick(13, blueColor))),
         Head(tr('おすすめ', 'Suggested'), tips.isEmpty ? '' : tr('先に上げるとよい順', 'best first')),
         if (tips.isEmpty) Item(tr('いまのポイントで上げられるものは無い。練習と試合でたまる', 'Nothing to raise yet. Practice and matches earn points')),
-        for (final f in tips) Item('${f.label}　${s.facet(f)}', strong: true, note: _why(f), tail: [_up(f, 'tip_')]),
+        for (final f in tips) Item('${f.label}${tr('　', '  ')}${s.facet(f)}', strong: true, note: _why(f), tail: [_up(f, 'tip_')]),
         Head(tr('すべての能力', 'All abilities'), tr('いま／上限', 'now / limit')),
         for (final a in Ability.values) Builder(builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _ability(context, a))),
         const SizedBox(height: 8),
@@ -503,7 +503,7 @@ class ArtsView extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Wrap(spacing: 14, runSpacing: 2, children: [
           for (final (f, n) in x.needs)
-            Text.rich(TextSpan(text: '${f.label} ', children: [TextSpan(text: '${s.facet(f)}／$n', style: thick(null, s.facet(f) >= n ? blueColor : redColor))]), style: const TextStyle(fontSize: 12)),
+            Text.rich(TextSpan(text: '${f.label} ', children: [TextSpan(text: '${s.facet(f)}/$n', style: thick(null, s.facet(f) >= n ? blueColor : redColor))]), style: const TextStyle(fontSize: 12)),
         ]),
       ),
       if (read) Text(tr('ノアに見切られている。決めるか、特訓2枠で磨き直す', 'Noa can read this one. Land it anyway, or rework it with 2 sessions'), style: thick(12, redColor)),

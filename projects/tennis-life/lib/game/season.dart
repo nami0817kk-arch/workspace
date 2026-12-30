@@ -1572,7 +1572,7 @@ class Season {
     final resting = out > 0 || care == Care.rest;
     if (resting && (practice != Practice.rest || event != null)) throw StateError('けがで動けない');
     if (practice == Practice.flaw && flaw == null) throw StateError('課題がない');
-    if (practice == Practice.prepare && event == null) throw StateError('備える大会がない');
+    if (practice == Practice.prepare && event == null && menu == null) throw StateError('備える大会がない');
     if (withCoach && (event == null || !coachCan(event))) throw StateError('コーチは同行できない');
     if (withTrainer && (event == null || !trainerCan(event))) throw StateError('トレーナーは同行できない');
     if (event != null && (!canPay(event, coach: withCoach, trainer: withTrainer) || !canEnter(event))) throw StateError('出られない大会');

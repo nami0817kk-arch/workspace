@@ -1143,7 +1143,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ? tr('今回は大会に出ない', 'No event this time')
                 : s.junior
                     ? tr('${s.stops.length}つから選ぶ：${[for (final e in s.stops) e.title].join('・')}', 'Pick one: ${[for (final e in s.stops) e.title].join(', ')}')
-                    : '${first.title}（${tr('${main!.at + 1}週目', 'week ${main.at + 1}')}$_dot${first.surface.label}）${tr('見込み ', 'outlook: ')}${_odds(s, first).$1}',
+                    : tr('${first.title}（${main!.at + 1}週目・${first.surface.label}）見込み ${_odds(s, first).$1}', '${first.title} (week ${main.at + 1}, ${first.surface.label}), outlook: ${_odds(s, first).$1}'),
             events),
         step(2, tr('能力アップ', 'Raise abilities'), up == 0 ? tr('いまのポイントで上げられるものは無い', 'Nothing to raise yet') : tr('$upか所上げられる・おすすめ ${[for (final f in tips) f.label].join('・')}', '$up ready, try ${[for (final f in tips) f.label].join(', ')}'), _goRaise),
         Head(tr('能力', 'Abilities'), tr('今年の伸び', 'gain this year')),
@@ -1160,7 +1160,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (s.junior && s.way == Way.academy) Pair(tr('いまのコート', 'Your court'), tr('第${s.court}コート', 'Court ${s.court}')),
         if (s.junior && s.way == Way.school) Pair(tr('団体戦の3人', 'Your team of three'), _team(s)),
         for (final f in picks)
-          Item('${f.event.title}', strong: f == main, note: ['${dateOf(dayOf(startOf(s.slot) + f.at))}〜', '${f.event.tier.label}', '${f.event.surface.label}'].join(_dot), tail: [Text(f == main ? tr('自分で戦う', 'You play') : tr('結果だけ', 'Result only'), style: const TextStyle(fontSize: 12, color: dimText))]),
+          Item('${f.event.title}', strong: f == main, note: ['${dateOf(dayOf(startOf(s.slot) + f.at))}${tr('〜', '')}', '${f.event.tier.label}', '${f.event.surface.label}'].join(_dot), tail: [Text(f == main ? tr('自分で戦う', 'You play') : tr('結果だけ', 'Result only'), style: const TextStyle(fontSize: 12, color: dimText))]),
         if (s.slot + 1 < s.months.length)
           Pair(tr('次は${_month(s.months[s.slot + 1].$1)}', 'Next: ${_month(s.months[s.slot + 1].$1)}'), '${Phase.of(s.months[s.slot + 1].$1).label}'),
         Head(tr('ひとこと', 'Today')),
@@ -1455,7 +1455,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       Item(tr('練習のポイントは、1試合ごとに約$low〜$high。負けても入る', 'Each match also earns about $low to $high practice points, even if you lose')),
       if (picks.isNotEmpty) ...[
         Head(tr('この大会までの予定', 'On the way there'), tr('合間の大会は、予定で変えられる', 'change extra events in Plan')),
-        for (final f in picks) Item('${f.event.title}', strong: f == picks.last, tail: [Text('${dateOf(dayOf(startOf(s.slot) + f.at))}〜', style: const TextStyle(fontSize: 12, color: subColor))]),
+        for (final f in picks) Item('${f.event.title}', strong: f == picks.last, tail: [Text('${dateOf(dayOf(startOf(s.slot) + f.at))}${tr('〜', '')}', style: const TextStyle(fontSize: 12, color: subColor))]),
         const SizedBox(height: 6),
         Flat(tr('予定を変える', 'Change the plan'), () {
           _custom = picks;
@@ -1517,7 +1517,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Numbers([for (final p in Pts.values) ('${p.label}', '+${s.runPoints[p.index]}', null)], onTap: () => openPoints(context, s)),
         Head(tr('試合ごと', 'Match by match'), tr('点の取れた手／ポイント', 'best plan / points')),
         for (final p in r.played)
-          Item('${p.won ? '○' : '●'} ${p.round}　${p.foe}', strong: true, note: [p.score, if (p.got.isNotEmpty && pointLine(p.got).isNotEmpty) pointLine(p.got), if (p.mates case final m?) _teamLine(p, m)].join(_dot), tail: [
+          Item('${p.won ? '○' : '●'} ${p.round}${tr('　', '  ')}${p.foe}', strong: true, note: [p.score, if (p.got.isNotEmpty && pointLine(p.got).isNotEmpty) pointLine(p.got), if (p.mates case final m?) _teamLine(p, m)].join(_dot), tail: [
             Cell(p.auto ? tr('結果だけ', 'result only') : '${s.notes[p.foeId]?.$1.label ?? ''}', 64),
             if (p.got.isNotEmpty) Cell('+${p.got.reduce((a, b) => a + b)}', 28, color: blueColor, strong: true),
           ]),

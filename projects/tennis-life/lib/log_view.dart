@@ -38,7 +38,7 @@ class LogView extends StatelessWidget {
         for (final a in Ability.values)
           Item('${a.label}', onTap: () => onAbility(a), tail: [
             _Bar(from: s.yearFrom[a.index], now: s.abilities[a.index], cap: s.capOf(a)),
-            Cell('${s.yearFrom[a.index]} → ${s.abilities[a.index]}／${s.capOf(a)}', 92, strong: true),
+            Cell('${s.yearFrom[a.index]} → ${s.abilities[a.index]}/${s.capOf(a)}', 92, strong: true),
           ]),
         Head(tr('今年の大会', 'Events this year'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}')),
         if (log.isEmpty) Item(tr('まだ出ていない', 'None yet')),

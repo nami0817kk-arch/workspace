@@ -403,11 +403,14 @@ class _CalendarViewState extends State<CalendarView> {
   }
 
   /// 合間の大会の候補。いま入れている大会と、コーチのすすめ。
-  late final List<Fair> _offers = () {
-    if (s.junior || widget.onPick == null) return <Fair>[];
-    final goal = widget.picks.lastOrNull, mine = widget.picks.take(max(0, widget.picks.length - 1));
-    return {...mine, for (final f in s.draft(s.slot, main: goal?.event, count: mostSides(s.slot))) if (goal == null || f != goal && f.end <= goal.at) f}.toList()..sort((a, b) => a.at == b.at ? a.event.tier.index - b.event.tier.index : a.at - b.at);
-  }();
+  /// 外したものも、開いている間は並べておく。
+  final _seen = <Fair>{};
+  List<Fair> get _offers {
+    if (s.junior || widget.onPick == null) return const [];
+    final goal = widget.picks.lastOrNull;
+    _seen.addAll([...widget.picks.take(max(0, widget.picks.length - 1)), ...s.draft(s.slot, main: goal?.event, count: mostSides(s.slot))]);
+    return [for (final f in _seen) if (goal == null || f != goal && f.end <= goal.at) f]..sort((a, b) => a.at == b.at ? a.event.tier.index - b.event.tier.index : a.at - b.at);
+  }
 
   Widget _offer(Fair f, Fair? goal) {
     final e = f.event, on = widget.picks.contains(f) && f != goal, set = _change(f, () {});
@@ -457,7 +460,7 @@ class _CalendarViewState extends State<CalendarView> {
 
   @override
   Widget build(BuildContext context) {
-    final weeks = _weeks(), goal = widget.picks.lastOrNull;
+    final weeks = _weeks(), goal = widget.picks.lastOrNull, offers = _offers;
     int count(bool Function(_Slot) f) => weeks.where(f).length;
     // 去年の点が消える回
     final fading = [for (final (at, p) in s.results) if (at >= s.now - calendar.length && at <= s.now - calendar.length + 2 && p > 0) (at, p)]..sort((a, b) => a.$1 - b.$1);
@@ -477,8 +480,8 @@ class _CalendarViewState extends State<CalendarView> {
             ]),
           Head(tr('合間の大会', 'Extra events'), tr('練習できる枠 ${s.framesFor(goal?.event, widget.picks)}', '${s.framesFor(goal?.event, widget.picks)} practice sessions')),
           Builder(builder: (context) => Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('結果だけで進む。入れるほど点とお金が増え、練習の枠が2つずつ減る。', 'Played for you. Each adds points and money and takes away two practice sessions.'), style: smallOn(context)))),
-          if (_offers.isEmpty) Item(tr('この時期に、出られる合間の大会は無い', 'No extra events fit this time')),
-          for (final f in _offers) _offer(f, goal),
+          if (offers.isEmpty) Item(tr('この時期に、出られる合間の大会は無い', 'No extra events fit this time')),
+          for (final f in offers) _offer(f, goal),
           Head(tr('この回の週', 'These weeks'), tr('押すと、ほかの大会も選べる', 'tap for more events')),
           _strip(weeks),
         ],

@@ -55,6 +55,14 @@ void main() {
     expect((back.flow, back.courts, back.yearFrom, back.run!.played.first.got).toString(), (s.flow, s.courts, s.yearFrom, played.first.got).toString());
   });
 
+  test('頭を使う練習が中心の組み方のまま、大会に出ずに仕事を選べる', () {
+    final s = _new(), menu = [for (var i = 0; i < s.framesFor(null, const []); i++) i.isEven ? Drill.film : Drill.stretch];
+    expect(s.themeOf(menu), Practice.prepare);
+    final before = s.slot;
+    s.plan(Practice.prepare, null, menu: menu);
+    expect(s.slot, before + 1);
+  });
+
   test('値段は60台が約10、80台は約25。得意は安く、苦手は高い', () {
     expect(priceOf(62, Talent.normal), inInclusiveRange(8, 11));
     expect(priceOf(82, Talent.normal), inInclusiveRange(22, 34));
