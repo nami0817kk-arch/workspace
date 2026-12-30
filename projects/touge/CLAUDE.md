@@ -22,6 +22,7 @@
 | `lib/main.dart` | 上を全画面の WebView で開く。途中保存の文字列をアプリ側に残す |
 | `tool/core_test.mjs` | `node --test tool/core_test.mjs`。`BAL=1` を付けると遊び方ごとの成績が出る |
 | `prototype/` | 最初の3D試作（アプリには入らない） |
+| `prototype/free/` | 好きな時に好きな人へ指示を出す試合の見本（2026-12-31。アプリには入らない・感想待ち）。計算 `sim.js`、画面 `index.html`（絵と `way.js` は `assets/game` のものを横に置いて動かす）、攻め方ごとの成績 `node bal.mjs 200` |
 
 - 弱虫ペダルのキャラ・学校名・名場面・技名は使わない
 - 人の絵（部員8人・森下・久保寺・桐生）は、太い線と鋭い目のスポーツ漫画調でそろえる。部員は「ユースの系譜」の顔（`projects/youth-academy/art/faces_sheet*.png`）を手本に渡し、Cloudflare の `flux-2-klein-4b`（無料枠）で描いた。`X.jpg` は顔に寄せて切る
