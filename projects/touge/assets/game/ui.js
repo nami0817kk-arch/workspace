@@ -6,7 +6,7 @@
   let s = null, scene = null, wake = null, race = null, r = null;
 
   /* ---------- 乱数と途中保存 ---------- */
-  const VER = 38; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
+  const VER = 39; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
@@ -116,9 +116,9 @@
   /* ---------- 名前と、得意分野 ---------- */
   function setup() {
     return new Promise(res => {
-      show('setup'); const lab = el('label', '', '監督の名前'), nm = el('input'), box = el('div', 'pick'); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off'; let spec = 'climb';
+      show('setup'); const lab = el('label', '', '監督の名前'), nm = el('input'), box = el('div', 'pick'), aim = el('div', 'sgoal'); aim.append(el('p', '', '県の大会（6月・10月・3月）で、1度でも4位以内に入れば、部は残る。入れなければ、来年の3月で廃部。'), img('me_calm_p.webp', 'pic')); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off'; let spec = 'climb';
       box.append(...Object.entries(C.SPEC).map(([k, v]) => { const b = button(v.name, '', () => { spec = k; press(box, b); }); b.append(...v.menu.map(x => el('small', '', menuName(x)))); b.setAttribute('aria-pressed', k === spec); return b; }));
-      $('setup').replaceChildren(el('h2', '', '母校の監督になる'), img('me_calm_p.webp', 'pic'), lab, nm, el('p', '', '得意分野を1つ選ぶ'), box, el('p', 'soft', '選んだ2つの練習は、部員がいつもより伸びます。「作戦」は、大会の指示も通りやすくなります。'), button('就任する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, spec]); }));
+      $('setup').replaceChildren(el('h2', '', '母校の監督になる'), aim, lab, nm, el('p', '', '得意分野を1つ選ぶ'), box, el('p', 'soft', '選んだ2つの練習は、部員がいつもより伸びます。「作戦」は、大会の指示も通りやすくなります。'), button('就任する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, spec]); }));
     });
   }
 
@@ -755,7 +755,7 @@
     leaveRace(); await result(out); race = r = null; land = {}; await after(out);
   }
   const leaveRace = () => { if (!replay()) { $('race').onclick = null; Snd.ride(null); Snd.bgm('result'); } };
-  /* 就任の日の、部内の競走。指示なしの3人と走る。成績には残さない */
+  /* 就任の日の、部内の競走。指示なしの3人と走る。成績には残さない。0.53.0 から呼んでいない（始まりの会話と一緒に外した） */
   async function houseRace() {
     const D = T.DAY1, o = await say('spring', 'asahina', D.ask, D.opts); if (!o.run) { await say('spring', 'asahina', D.no); return; } await say('spring', 'ace', D.pre);
     race = C.course(s, 'house'); r = C.house(s, rng); await drive(); const n = r.out.rank, hero = r.hero;
@@ -841,7 +841,7 @@
       for (const x of C.seniors(s)) await career(x);
       if (s.t === C.SCOUT && s.sent !== s.y) await scouting();
       const fund = C.funds(s); if (fund) { const l = await input(() => shop(fund)); if (l.length !== fund || new Set(l).size !== fund || l.some(k => !C.sale(s).includes(k))) must([], 0); C.buy(s, l); }
-      C.open(s, rng); if (s.t === 0 && s.y === 1) { for (const [bg, who, lines] of T.INTRO.slice(0, -1)) await say(bg, who, lines); await houseRace(); await say(...T.INTRO.at(-1)); }
+      C.open(s, rng);
       if (s.skip) C.assign(s, C.same(s), s.power);
       else { const v = await plan(); if (!C.POWER[v[2]]) must([], 0); s.pair = v[3] || null; C.assign(s, v[1], v[2]); if (v[0] === 'skip') { s.skip = 1; s.sum = []; s.from = {}; s.star = null; } } // skip=次の大会まで、札もおまかせ
     }
@@ -987,7 +987,7 @@
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.Way.start(sight);
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; }, get r() { return r; } }; // 点検用
-    let saved = null; try { saved = JSON.parse((await readSave() || 'null').replace(/"face":"n(\d+)"/g, (_, n) => `"face":"n${(n - 1) % T.FACES.length + 1}"`)); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, deep: saved.meta.deep, saw: saved.meta.saw }); if ([35, 36, 37].includes(saved?.v)) Object.assign(saved, { v: VER, picks: [] }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 35 は指示の形だけが違うので、選んだ列を捨てて続きから。ほかの版は、設定だけ引き継ぐ。顔は、0.46の保存に n32 まであるので、今ある数に丸める
+    let saved = null; try { saved = JSON.parse((await readSave() || 'null').replace(/"face":"n(\d+)"/g, (_, n) => `"face":"n${(n - 1) % T.FACES.length + 1}"`)); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, deep: saved.meta.deep, saw: saved.meta.saw }); if ([35, 36, 37, 38].includes(saved?.v)) Object.assign(saved, { v: VER, picks: [] }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 35 は指示の形だけが違うので、選んだ列を捨てて続きから。ほかの版は、設定だけ引き継ぐ。顔は、0.46の保存に n32 まであるので、今ある数に丸める
     Snd.set(meta);
     for (;;) {
       if (await title(saved)) { s = C.load(saved.s); seed = saved.seed; base = { seed, s: JSON.stringify(s) }; picks = saved.picks; at = 0; }
