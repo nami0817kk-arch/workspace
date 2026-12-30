@@ -4,37 +4,21 @@ import 'game/life.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 年間スケジュール。1年の大会を全部並べる。見るだけで、選ぶものは無い。
-class ScheduleScreen extends StatelessWidget {
-  const ScheduleScreen(this.life, {super.key});
+/// 「予定」の札。1年の大会を全部並べる。見るだけで、選ぶものは無い。
+class ScheduleView extends StatelessWidget {
+  const ScheduleView(this.life, {super.key});
   final Life life;
 
   @override
-  Widget build(BuildContext context) => PageFrame(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            child: SafeArea(
-              bottom: false,
-              child: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 8), children: [
-                Text('${ageLabel(life.age)}　${schoolLabel(life.age)}', style: bold(15, turf)),
-                Text(scheduleTitle, style: title(28)),
-                const Rule(),
-                if (life.tour && life.places.isNotEmpty) Text(moneyNow(life.money, life.earned), style: bold(15, gold)),
-                if (life.tour) ...[Text(scheduleHow(life.tired), style: small), const SizedBox(height: 10)],
-                for (final (i, (month, name, now, done)) in calendarFor(life).indexed)
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: _cup(i, month, name, now, done)),
-              ]),
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-              child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text(scheduleClose)),
-            ),
-          ),
-        ]),
-      );
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 16), children: [
+        Text('${ageLabel(life.age)}　${schoolLabel(life.age)}', style: bold(15, turf)),
+        Text(scheduleTitle, style: title(28)),
+        const Rule(),
+        if (life.tour && life.places.isNotEmpty) Text(moneyNow(life.money, life.earned), style: bold(15, gold)),
+        if (life.tour) ...[Text(scheduleHow(Life.freeCups(life.at(Part.stamina))), style: small), const SizedBox(height: 10)],
+        for (final (i, (month, name, now, done)) in calendarFor(life).indexed)
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: _cup(i, month, name, now, done)),
+      ]);
 
   Widget _cup(int i, int month, String name, bool now, String? done) {
     final at = cupOn(life, i);

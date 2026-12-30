@@ -101,7 +101,7 @@ class _NameScreenState extends State<NameScreen> {
                 Text(parent == null ? nameTitle : heirTitle(parent.gen + 1), style: title(28)),
                 const Rule(),
                 Text(parent == null ? nameText : heirText),
-                if (parent != null) Text(heirPower(powerTexts[parent.forte.index].$1), style: small),
+                if (parent != null) Text(heirPower(areaTexts[parent.pride.index]), style: small),
                 const SizedBox(height: 10),
                 Row(children: [
                   for (final (i, g) in genders.indexed) ...[
