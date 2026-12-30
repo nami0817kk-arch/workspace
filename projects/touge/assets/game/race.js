@@ -131,7 +131,7 @@
     /* 新しく飛び出す */
     for (const n in by) if (by[n] === 'attack') { Q[n].x = Math.max(5, 11 + (Q[n].ab[a] - 58) * .35 - up * .2 + g() * 4); lose(n, H.solo, 1); push({ t: 'attack', n }); }
     if (o.k === 'send') { const m = M[o.who], top = Math.max(0, ...rivals(r).map(n => Q[n].x)); m.x = Math.max(5, 10 + (A(o.who, 'send') - 58) * .3 + (r.A(o.who, 'sprint') - 50) * .25 - up * .2 + L.go); if (sp === 'cruise') m.hold = 1; if (sp === 'line') m.x = Math.max(m.x, top, 12); if (sp === 'gale') { m.x = 16; m.weak = r.i + 1; }
-      if (sp === 'summit') { for (const n of front(r)) if (Q[n].ab.climb < 70) Q[n].x = 0; m.x = 1 + m.legs * .1; up += 4; } pay(o.who, sp === 'summit' ? 40 : H.solo * stam(o.who), 'send'); if (!m.legs) m.legs = 1; if (!sp) push({ t: 'send', who: o.who, sly: o.sly }); if (o.sly) m.x += 5; W[o.who].ahead++; }
+      if (sp === 'summit') { for (const n of front(r)) if (Q[n].ab.climb < 70) Q[n].x = 0; m.x = 1 + m.legs * .1; up += 4; } pay(o.who, sp === 'summit' ? 26 : H.solo * stam(o.who), 'send'); if (!m.legs) m.legs = 1; if (!sp) push({ t: 'send', who: o.who, sly: o.sly }); if (o.sly) m.x += 5; W[o.who].ahead++; }
     /* 集団の中。登りで速さに合わない人は、脚が残っていても遅れる */
     const want = need(r, up), tear = (q, lack) => climb && lack > 13 + q.legs * .12, drop = (q, x) => { q.x = -Math.round(10 + x * .4); q.fell = r.i; }, seg = { ti: S.ti, ab: a, k: o.k, id: o.who || o.deaf || '', heard: !o.deaf, hunted, fell: [], lack: 0, leg: 0 }, I = inn(r);
     for (const k of I) { if (role[k] === 'send') continue; const m = M[k], lead = role[k] && k === o.who, hand = role[k] === 'help', me = k === cap && !lead, lack = want - (me && climb ? sh * 6 : 0) - A(k, lead ? o.k : 'wait'); if (mv) m.legs = clamp(m.legs - mv, 1); seg.lack += Math.max(0, lack) / I.length; seg.leg += m.legs / I.length;
@@ -188,7 +188,8 @@
   function clash(r, k) { const m = r.mind; if (!m || !BEAT[k]) return null; const w = BEAT[k] === m.k ? 1 : BEAT[m.k] === k ? -1 : 0; r.v += w * 3.5; r.sch[m.n].v -= w * 1.5; r.reads = [...(r.reads || []), w]; r.log.push([r.step === 2 ? '残り1km' : '残り200m', w ? m.n + (w > 0 ? 'の動きを、読み切った' : 'に、動きを読まれた') : m.n + 'と、互角の動きだった']); return { n: m.n, k: m.k, w }; }
   /* 送り出し：残り5kmを3つに分け、1人ずつ前で引く。PART=その所で要る力。give=エースに残せる脚。発射台は、最後に引くと1.6倍 */
   const PART = { climb: ['flat', 'climb', 'climb'], flat: ['stam', 'flat', 'sprint'], sprint: ['flat', 'stam', 'sprint'] };
-  const pals = (r, who) => live(r).filter(k => k !== who && r.men[k].x === r.men[who].x), give = (r, k, i, n) => r.men[k].legs * .24 * clamp(.85 + (r.A(k, PART[r.end][i], 'pull') - 52) * .035, .2, 1.8) * (r.work[k].part ? 1.35 : 1) * (r.slot[k] === 'lead' && i === n - 1 ? 1.6 : 1);
+  const SPOT = { climb: ['平地', '登り', '最後の登り'], flat: ['長い道', '平地', '最後の直線'], sprint: ['平地', '長い道', '最後の直線'] };
+  const pals = (r, who) => live(r).filter(k => k !== who && Math.abs(r.men[k].x - r.men[who].x) <= 6), give = (r, k, i, n) => r.men[k].legs * .24 * clamp(.85 + (r.A(k, PART[r.end][i], 'pull') - 52) * .035, .2, 1.8) * (r.work[k].part ? 1.35 : 1) * (r.slot[k] === 'lead' && i === n - 1 ? 1.6 : 1);
   const train = (r, who) => { const l = pals(r, who).sort((a, b) => r.men[b].legs - r.men[a].legs).slice(0, LINE), z = l.find(k => r.slot[k] === 'lead'); return z ? [...l.filter(k => k !== z), z] : l; };
   /* 選べる札。いないときは空 */
   function cards(r) {
@@ -203,7 +204,7 @@
       const up = r.C?.up ?? 8; for (const n of rivals(r)) Q[n].v = worth(Q[n], Q[n].ab[r.end], Q[n].ab.sprint) + g() * 6 + up + Q[n].legs * .2; for (const x of r.rest) x.v = worth({ x: x.out ? -30 : 0, legs: 50 }, x.c, x.c) + g() * 6 + up; r.duel = foes(r); r.n = live(r).filter(k => M[k].x > -6).length; if (!c) { r.v = -99; r.hero = ''; r.step = 4; return finish(r); }
       r.hero = c.who; r.work[c.who].duel = 1; const h = M[c.who], ok = pals(r, c.who), gave = [...new Set(c.train || train(r, c.who))].filter(k => ok.includes(k)).slice(0, LINE); r.leg = h.legs; let over = 0; gave.forEach((k, i) => { const n = h.legs + give(r, k, i, gave.length); h.legs = clamp(n); over += n - h.legs;
         r.work[k].gave = c.who; if (!(r.spell(k) === 'bolt' && ready(r, k))) M[k].legs = Math.min(M[k].legs, 5); }); // 引き終えた人の脚は、もう残っていない
-      r.v = mine(r, c.who) + over * .3 - (placed(r) ? 0 : 5) + (h.x > 0 ? POS[2].end : h.x === 0 ? POS[r.pos].end : 0); r.step = 2; think(r); r.log.push(['最後の5km', r.call(r.hero) + 'で勝負に出た']); return { gave };
+      r.v = mine(r, c.who) + over * .3 - (placed(r) ? 0 : 5) + (h.x > 0 ? POS[2].end + h.x * .5 : h.x === 0 ? POS[r.pos].end : 0); r.step = 2; think(r); r.log.push(['最後の5km', r.call(r.hero) + 'で勝負に出た']); return { gave };
     }
     const h = M[r.hero], A = k => r.A(r.hero, k, 'final'), top = r.duel[0];
     if (r.step === 2) {
@@ -217,5 +218,5 @@
   }
   /* 順位は、5人のうちいちばん先に着いた人。order=着いた順の学校 */
   function finish(r) { const l = [...rivals(r).map(n => [n, r.sch[n].v]), ...r.rest.map(x => [x.n, x.v])], up = l.filter(x => x[1] >= r.v); return r.out = { rank: up.length + 1, order: [...l, [r.us, r.v]].sort((a, b) => b[1] - a[1] || (a[0] === r.us) - (b[0] === r.us)) }; }
-  return { LINE, PART, TUG, star, helpers, shade, gang, turns, act, train, pals, COST, MAX, men, live, inn, ahead, late, front, packed, rivals, sec, enter, hap, reader, report, options, toll, POS, step, fanOdds, jams, spells, cast, run, cards, sign, BEAT, HAND, final, mine, placed };
+  return { LINE, PART, SPOT, TUG, star, helpers, shade, gang, turns, act, train, pals, COST, MAX, men, live, inn, ahead, late, front, packed, rivals, sec, enter, hap, reader, report, options, toll, POS, step, fanOdds, jams, spells, cast, run, cards, sign, BEAT, HAND, final, mine, placed };
 });
