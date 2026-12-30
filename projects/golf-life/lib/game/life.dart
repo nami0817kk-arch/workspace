@@ -4,6 +4,7 @@ import '../text.dart';
 import 'deal.dart';
 import 'flair.dart';
 import 'gear.dart';
+import 'peer.dart';
 
 /// 1年ぶんの表。[holes] は assets/golf/phys.js の HOLES の番号（0〜2が町、3〜5が海、6〜8が山）。
 /// [pow] は、その年の体で飛ぶ割合。[sd] は相手の間合いのばらつき（ミリ秒。小さいほど上手い）。
@@ -49,7 +50,7 @@ const years = [
   // ここから5つは、第2章（20・21・22・24・25歳）。途中保存が番号で持つので、表では後ろに足してある。通る順は [route]
   Year(holes: [27, 28, 29], pow: 1.0, foe: 3, sd: 50, slip: 1.1, foePow: 1.13, art: 'tea', after: ('win', 'walk'), sky: 'noon', field: -0.5, known: [2], age: 20),
   Year(holes: [30, 31, 32], pow: 1.01, foe: 4, sd: 50, slip: 1.1, foePow: 1.1, art: 'sunflower', after: ('win', 'night'), sky: 'wind', field: -0.42, known: [3], age: 21),
-  Year(holes: [33, 34, 35], pow: 1.01, foe: 3, sd: 48, slip: 1, foePow: 1.12, art: 'bamboo', after: ('win', 'bench'), sky: 'dusk', field: -0.58, known: [], age: 22),
+  Year(holes: [33, 34, 35], pow: 1.01, foe: 3, sd: 48, slip: 1, foePow: 1.12, art: 'bamboo', after: ('win', 'bench'), sky: 'dusk', field: -0.42, known: [], age: 22),
   Year(holes: [21, 22, 23], pow: 1.02, foe: 4, sd: 46, slip: 1, foePow: 1.13, art: 'isle', after: ('win', 'walk'), sky: 'noon', field: -0.65, known: [2], age: 24),
   Year(holes: [6, 7, 8], pow: 1.02, foe: 2, sd: 46, slip: 1, foePow: 1.08, art: 'maple', after: ('win', 'night'), sky: 'dusk', field: -0.55, known: [4], age: 25),
 ];
@@ -240,6 +241,9 @@ const wazas = ['low', 'high', 'easy', 'slope', 'sand', 'dig', 'fringe', 'read', 
 /// 1年の中の、どこにいるか。month はホーム（大会までの月）、daily は会いに行った先の出来事、home は大会の月、board は最後の3ホールの前の順位表、
 /// result は大会のあと、tale は節目の会話。
 enum Step { month, daily, home, board, result, tale, end }
+
+/// 1代目のはじめの1年に、1つずつ開くもの。
+enum Guide { points, shop, waza, flair }
 
 /// 16歳から引退まで。画面を持たない。
 class Life {
@@ -471,6 +475,28 @@ class Life {
     paid = d.bonus;
   }
 
+  /// 案内を読んだもの。
+  final guided = <Guide>{};
+
+  /// もう使えるか。2代目からは、はじめから全部。
+  bool opens(Guide g) => gen > 1 || guided.contains(g) || switch (g) {
+        Guide.points => true,
+        Guide.shop => results.length > 1,
+        Guide.waza => results.length > 2 || results.length > 1 && slot > 0,
+        Guide.flair => results.length > 2 || results.length > 1 && slot > 1 || flairs.any((f) => flairLevel(f, skills) > 0),
+      };
+
+  /// ホームで案内する、開いたばかりのもの。
+  Guide? get guide => gen > 1 ? null : Guide.values.where((g) => !guided.contains(g) && opens(g)).firstOrNull;
+
+  /// 攻略帳。ホールの番号 → [回った数, いちばん良い打数（分からなければ0）]。子に、そのまま渡る。
+  final book = <int, List<int>>{};
+  int bookAt(int hole) => book[hole]?[0] ?? 0;
+
+  /// 試合の流れ（-3〜3）と、この大会で深呼吸を使ったか。
+  int flow = 0;
+  bool breathed = false;
+
   /// 池に入れたホール（ホールの番号 → 回数）。
   final ponds = <int, int>{};
 
@@ -594,6 +620,7 @@ class Life {
       l.waza[art] = 2;
       l.carry.add(art);
     }
+    l.book.addAll({for (final MapEntry(:key, :value) in parent.book.entries) key: [...value]});
     if (club != null) {
       if (!l.have.contains(club)) l.have.add(club);
       l.use[gearOf(club).slot] = club;
@@ -723,8 +750,12 @@ class Life {
 
   int restCups([int? n]) => freeCups(n ?? at(Part.stamina)) + _worn('cups', 0).round();
 
-  /// 今年の相手（[foeNames] の番号）。物語の無い大会は、同い年の3人が代わる代わる。1代目の黒瀬は、22歳でやめる。
-  int get foe => isStory ? now.foe : gen < 2 && age > 22 ? ((age + leg).isEven ? rivalFoe : 4) : const [rivalFoe, 3, 4][(age + leg) % 3];
+  /// 今年の相手（[foeNames] の番号）。物語の無い大会は、同い年の3人のうち、出ている人が代わる代わる（peer.dart）。
+  int get foe {
+    if (isStory) return now.foe;
+    final all = peersAt(age);
+    return all[(age + leg) % all.length];
+  }
   String get sky => isStory ? now.sky : _openSkies[(age + 2 * leg + gen) % _openSkies.length];
 
   /// 日々の出来事の時期。0 高校、1 若いプロ、2 家族ができてから。
@@ -868,6 +899,8 @@ class Life {
     day = [0, 0, 0];
     gauge = min(3, (trait?.id != 'stage' ? 0 : awake ? 2 : 1) + _worn('gauge', 0).round());
     slips = [0, 0, 0, 0];
+    flow = 0;
+    breathed = false;
     rose = [];
     paid = 0;
     miss = null;
@@ -997,8 +1030,10 @@ class Life {
   /// 氷室が備えてくる力。こちらの型の、1つ先。
   Power? get counter => foe != rivalFoe || style == null ? null : Power.values[(style!.index + 1) % 3];
 
-  /// 相手の、24の能力。
-  int foePart(Part p) => (foeLevels[year]! + _foeAreas[foe]![p.area.index] + (_foeParts[foe]?[p] ?? 0) + (counter == null || !powerParts[counter!.index].contains(p) ? 0 : 6) + 2 * heat).clamp(36, 96);
+  int _mend(int n) => n < 0 ? min(0, n + mended) : n;
+
+  /// 相手の、36の能力。
+  int foePart(Part p) => (foeLevels[year]! + _foeAreas[foe]![p.area.index] + _mend(_foeParts[foe]?[p] ?? 0) + (4 * foeForm).round() + (counter == null || !powerParts[counter!.index].contains(p) ? 0 : 6) + 2 * heat).clamp(36, 96);
   int foeArea(Area a) => (a.parts.fold(0, (n, p) => n + foePart(p)) / a.parts.length).round();
 
   /// 相手の、いちばん弱い所。
@@ -1181,7 +1216,7 @@ class Life {
         ],
         'start': start.isEmpty ? null : start.take(2).toList(),
         'cut': cut,
-        'caddie': trust == null ? null : {'name': caddieName(this), 'trust': trust},
+        'caddie': trust == null ? null : {'name': caddieName(this), 'trust': min(1, trust! + .08 * min(3, bookAt(holes.first)))},
         'field': field,
         'talk': foe == 0 && mother ? motherTalk : isStory ? foeTalks[year]! : openTalks[foe],
         'memory': memoryOf(this),
@@ -1239,7 +1274,7 @@ class Life {
             'clutch': 1 + (foePart(Part.nerve) - foeLevels[year]! - 2 * heat) * .008,
           },
           // 苦手な空もようの日は、相手も輪が合いにくい
-          'sd': now.sd * (1 - _shift(sdHeat)) * (counter == Power.tight ? .94 : 1) * (foe == 0 || !_wet && sky != 'wind' ? 1 : 1 + (foeLevels[year]! + 2 * heat - foePart(_wet ? Part.wet : Part.wind)) * .012),
+          'sd': now.sd * (1 - _shift(sdHeat)) * (1 - .07 * foeForm) * (counter == Power.tight ? .94 : 1) * (foe == 0 || !_wet && sky != 'wind' ? 1 : 1 + (foeLevels[year]! + 2 * heat - foePart(_wet ? Part.wet : Part.wind)) * .012),
           if (_foeUlts[foe] case final u?) 'ult': _ultOf(Power.values[u], false),
           'size': foe == 0 ? 1.08 : 1,
           'body': _looks[foe].body + (female && foe > 1 ? '_f' : ''),
@@ -1253,12 +1288,15 @@ class Life {
         'gauge': gauge,
         'day': day,
         'card': card,
+        'notes': [for (final h in holes) bookAt(h) == 0 ? null : {'n': bookAt(h), 'best': book[h]![1], 'tips': notesOf(h, bookAt(h))}],
+        'flow': flow,
+        'breath': breathed,
       };
 
   /// 練習場に渡す設定。[kind] は near（旗に寄せる）か out（深い芝と砂から出す）。必殺技は無し。
   Map<String, Object?> drill(String kind) {
     final m = match();
-    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
+    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'notes': null, 'flow': 0, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
   }
 
   /// 練習の月に、3球だけ打つ設定。[unit] は、出来1つごとの点。
@@ -1282,10 +1320,15 @@ class Life {
       if (gearOf(id).mods.isNotEmpty && levelOf(id) > was && !rose.contains(id)) rose.add(id);
     }
     int of(String k) => m[k] as int? ?? 0;
+    flow = of('flow');
+    breathed = m['breath'] == true;
+    final at = holes[card.length > 3 ? const [1, 0, 1, 2][(card.length - 1) % 4] : card.length - 1], mine = card.last[0], page = book[at] ??= [0, 0];
+    page[0]++;
+    if (page[1] == 0 || mine < page[1]) page[1] = mine;
     for (final (i, v) in (m['feat'] as List? ?? const []).indexed) {
       if (v case final num v) _feat(use[i], v);
     }
-    if (of('water') > 0) ponds.update(holes[card.length > 3 ? const [1, 0, 1, 2][(card.length - 1) % 4] : card.length - 1], (n) => n + of('water'), ifAbsent: () => of('water'));
+    if (of('water') > 0) ponds.update(at, (n) => n + of('water'), ifAbsent: () => of('water'));
     if (deal?.goal == 'perf') _count(of('perf'));
     for (final (i, n) in [of('water'), of('sand'), of('putt') > 2 ? 1 : 0, of('save')].indexed) {
       slips[i] += n;
@@ -1484,6 +1527,7 @@ class Life {
   Map<String, Object?> toJson() => {
         'gen': gen, 'mother': mother, 'elders': [for (final e in elders) [e.name, e.wins, e.cups, e.won, e.lost, e.title]], //
         'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'past': past, 'skills': skills, 'talents': talents, 'was': was, 'slot': slot, 'did': did?.name, 'have': have, 'use': use, 'used': used, 'rose': rose, 'pts': pts, 'earnedPts': earnedPts, 'cash': cash, 'careAt': careAt, 'coachAt': coachAt, 'hired': hired == null ? null : [hired!.$1.index, hired!.$2], //
+        'guided': [for (final g in guided) g.name], 'book': book.map((k, v) => MapEntry('$k', v)), 'flow': flow, 'breathed': breathed,
         'tried': tried, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'owners': owners, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
         'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
         'card': card, 'field': field, 'marks': marks, 'results': results, 'shots': shots, 'perfect': perfect,
@@ -1532,6 +1576,19 @@ class Life {
       ..missAt = j['missAt'] as int? ?? 0
       ..kept.addAll({for (final MapEntry(:key, :value) in (j['kept'] as Map? ?? const {}).entries) int.parse(key as String): value as int});
     List<int> ints(Object? v) => List<int>.from(v as List? ?? const []);
+    // 0.52 までの人生は、案内が済んだことにし、攻略帳は、自分で打った大会のコースから数だけ起こす
+    l
+      ..guided.addAll([for (final g in Guide.values) if (!j.containsKey('guided') || (j['guided'] as List).contains(g.name)) g])
+      ..flow = j['flow'] as int? ?? 0
+      ..breathed = j['breathed'] as bool? ?? false
+      ..book.addAll({for (final MapEntry(:key, :value) in (j['book'] as Map? ?? const {}).entries) int.parse(key as String): ints(value)});
+    if (!j.containsKey('book')) {
+      for (final r in l.results.where((r) => !autoOf(r))) {
+        for (var h = l.courseIn(r) * 3, i = 0; i < 3; i++) {
+          (l.book[h + i] ??= [0, 0])[0]++;
+        }
+      }
+    }
     l
       ..ending = ints(j['ending'])
       .._three = ints(j['three'])

@@ -8,7 +8,9 @@ import 'dart:math';
 import 'game/deal.dart';
 import 'game/flair.dart';
 import 'game/gear.dart';
-import 'game/life.dart' show Act, Area, Life, Part, Power, crowd, missedCut, rivalFoe, route, slots, toolCut, years;
+import 'game/notes.dart';
+import 'game/peer.dart';
+import 'game/life.dart' show Act, Area, Guide, Life, Part, Power, crowd, missedCut, rivalFoe, route, slots, toolCut, years;
 
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
@@ -539,6 +541,62 @@ const foeHeading = '相手';
 const foeHot = '続けての優勝を聞いて、腕を上げてきた';
 String duelLabel(int won, int lost) => won + lost == 0 ? '初めて戦う' : '$won勝$lost敗';
 const goCup = '大会へ';
+/// 開いたばかりのものの案内。題と、何をするものか。[Guide] と同じ並び。
+const guideTexts = [
+  ('まず、練習で点を取る', '点は、自分で能力に振る。迷ったら「おまかせ」でいい'),
+  ('店が開いた', 'クラブや練習道具が買える。使うほど、手になじんで強くなる'),
+  ('技をみがけるようになった', '3つから1つ選ぶ。大会へは、3つまで持っていける'),
+  ('持ち味をめざそう', '3つの能力がそろうと、自分だけの強みになる'),
+];
+
+/// 調子のことば。いい順に3つ。ふつうなら空。
+String formText(double form) => form > .45 ? '絶好調' : form < -.45 ? '不調' : '';
+String foeFormText(Life l) => l.foeForm > .45 ? '今年は絶好調。いつもより手ごわい' : l.foeForm < -.45 ? '今年は調子を落としている' : '';
+const mendText = '前に負けたところを、直してきた';
+const standHeading = '同い年のライバル', shapeTexts = ['', 'けがで休み', 'けがから復帰', '引退'];
+String peerLine(Peer p) => p.rank == null ? shapeTexts[p.shape.index] : [if (p.wins > 0) '${p.wins}勝', p.shape == Shape.back ? shapeTexts[p.shape.index] : formText(p.form)].where((t) => t.isNotEmpty).join(separator);
+/// 3人の順位を1行で。引退した人は出さない。
+String peersLine(List<Peer> all) => [for (final p in all) if (p.shape != Shape.gone) '${foeNames[p.foe]} ${p.rank == null ? shapeTexts[1] : rankLabel(p.rank!)}'].join(separator);
+/// 3人の知らせ。無ければ null。
+String? peerNews(Life l) {
+  if (!l.tour || l.age < 21) return null;
+  final all = l.peersIn(l.age);
+  if (l.leg == 1) {
+    for (final p in all) {
+      final n = foeNames[p.foe];
+      if (p.shape == Shape.hurt) return '$nが、けがで今年は休んでいる。ロッカーに、名札だけ残っていた';
+      if (p.shape == Shape.back) return '$nが、けがから1年ぶりに帰ってきた。最初の1球を、みんなが見ていた';
+      if (p.shape == Shape.gone && l.shapeOf(p.foe, l.age - 1) != Shape.gone) return '$nが、去年で引退した。最後の球を、子どもにわたしたらしい';
+    }
+  }
+  final top = all.first;
+  if (l.leg > 1 && top.rank != null && top.rank! < 6) return top.rank! < l.money ? '${foeNames[top.foe]}が、賞金の${top.rank}位を走っている。こちらは${l.money}位' : '${foeNames[top.foe]}が、賞金の${top.rank}位。すぐうしろにいる';
+  return null;
+}
+
+/// 攻略帳
+const bookTitle = '攻略帳', bookEmpty = '自分で打ったホールが、ここに残る', bookHow = '回るたびに、メモが1つ増える。3回で全部そろい、キャディの読みも当たりやすくなる。子にも渡せる';
+const bookMore = 'もう1回で、次のメモ';
+String bookLine(int n, int best, int ponds) => ['$n回', if (best > 0) '最高$best打', if (ponds > 0) '池$ponds回'].join(separator);
+String bookHole(int k, int par) => '${k + 16}番　パー$par';
+const _noteWhat = ['池', '砂', '林'], _noteWhere = ['奥', '手前', '右', '左'];
+/// [hole] のメモ。1回目で1打目、2回目でグリーンのまわり、3回目で傾き（tool/golf/notes.js が作った表を読む）。
+List<String> notesOf(int hole, int times) {
+  final [_, tee, near, tilt] = holeNotes[hole];
+  return [
+    switch (tee) {
+      0 => '手前に池。大きめのクラブで',
+      1 => '手前に砂。短いと、つかまる',
+      2 => '手前はあいている。短くても平気',
+      9 => '広い。思いきり飛ばせる',
+      10 => '両側がせまい。短いクラブも手',
+      < 6 => '左に${_noteWhat[tee - 3]}。右寄りが安全',
+      _ => '右に${_noteWhat[tee - 6]}。左寄りが安全',
+    },
+    near < 0 ? '旗のまわりは、どこでも打てる' : '${_noteWhere[near ~/ 100]}に${_noteWhat[near ~/ 10 % 10]}。外すなら${_noteWhere[near % 10]}',
+    const ['グリーンは、手前から奥へ下る', 'グリーンは、奥から手前へ下る', 'グリーンは、左から右へ下る', 'グリーンは、右から左へ下る', 'グリーンは、ほとんど平ら'][tilt],
+  ].take(times).toList();
+}
 String weakText(Life l) => '苦手：${partTexts[l.foeWeak.index]}';
 
 // 大会の作戦と、最後の3ホールの前の順位表
@@ -675,13 +733,13 @@ String newsOf(Life l) {
     return s.seat || s.rank <= Life.seatRank ? '去年の賞金の順位は${s.rank}位。${s.rank <= Life.seatRank ? '今年も、出る権利がある' : '今年は、予選会から'}' : '去年は、出る権利に届かなかった。今年も、予選会から';
   }
   if (l.slot == 0) {
-    if (hopeOf(l) case final t?) return t;
+    if (peerNews(l) ?? hopeOf(l) case final t?) return t;
   }
   final lines = [
     ..._news[l.stage],
     if (l.foe == rivalFoe) ...['氷室は、朝いちばん早く来て、いちばん遅く帰るらしい', '氷室が、となりの町の大会で優勝した'],
     if (l.foe == 4) ...['天野から、短い手紙が来た。「次、同じ組だね！」', '天野が、テレビで笑いながら池に入れていた'],
-    if (l.foe == 3) ...['黒瀬は、駐車場で毎晩パットをしている', '黒瀬が、50センチを外して、頭をかいていた'],
+    if (l.foe == 3 && l.age < 23) ...['黒瀬は、駐車場で毎晩パットをしている', '黒瀬が、50センチを外して、頭をかいていた'],
   ];
   return say(lines[(l.age * 5 + l.leg * 3 + l.slot) % lines.length], l);
 }

@@ -100,7 +100,7 @@ void walk(Size size, bool female) {
           expect(find.text(cupName(at)), findsOneWidget);
           expect(find.text(tabTexts.last), findsOneWidget);
           months++;
-          if (months % 9 == 1) {
+          if (months % 9 == 4) {
             await tap(tester, find.text(tabTexts[1]));
             await tester.scrollUntilVisible(find.text(areaTexts[months ~/ 9 % 2]), 60, scrollable: find.byType(Scrollable).last);
             await tap(tester, find.text(areaTexts[months ~/ 9 % 2]));
@@ -128,14 +128,14 @@ void walk(Size size, bool female) {
             expect(Save.read()!.deal, at.talks.last);
           }
           // 選ぶものは、流さなくても見えている
-          for (final a in [actTexts[0].$1, if (at.offers.isNotEmpty) actTexts[1].$1, actTexts[2].$1, if (at.asks.isNotEmpty) actMeet(at)]) {
+          for (final a in [actTexts[0].$1, if (at.offers.isNotEmpty && at.opens(Guide.waza)) actTexts[1].$1, actTexts[2].$1, if (at.asks.isNotEmpty) actMeet(at)]) {
             expect(tester.getRect(find.text(a)).bottom, lessThan(size.height));
           }
           if (at.tired >= Life.tiredMax) {
             await tap(tester, find.text(actTexts[2].$1));
           } else if (months % 4 == 0 && at.asks.isNotEmpty) {
             await tap(tester, find.text(actMeet(at)));
-          } else if (months % 4 == 2 && at.offers.isNotEmpty) {
+          } else if (months % 4 == 3 && at.offers.isNotEmpty && at.opens(Guide.waza)) {
             await tap(tester, find.text(actTexts[1].$1));
             for (final w in at.offers) {
               expect(tester.getRect(find.text(wazaTexts[w]!.$1)).bottom, lessThan(size.height));

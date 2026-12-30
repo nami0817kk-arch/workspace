@@ -17,9 +17,9 @@ const sinks = { rough: [0, 0, 0], sand: [0, 0, 0] }, tally = (g, k) => { if (sin
 // me は、必殺技のたまり具合と、その日の良かったことを数える
 function hole(h, A, sd, me, last) { setHole(h); const pin = PINS[(Math.random() * 3) | 0], wind = newWind(A.wind); let b = { x: 0, f: 0, y: height(0, 0) }, n = 0;
   while (n < PAR + 5) {
-    const first = !n, u = A.ult, on = u && (A.sdFoe ? last && !me.used : me.gauge >= 3) && ripe(u.k, first, b, pin); let a = on ? { ...A, on: u } : A; const o = aiShot(b, first, pin, wind, a, sd);
-    if (on) { me.used = true; me.gauge = 0; me.ults++; if (A.sdFoe) o.q = min(o.q, 1); else if (o.q > 1) a = A; } else if (!o.q) me.gauge++; if (!o.q) me.day[1]++;
-    const s = fire(b, o, a, first ? 'tee' : surf(b.x, b.f), wind); n++; const e = settle(s, pin); if (e === 'cup') break; if (e === 'water') { n++; continue; }
+    if (!A.sdFoe && (A.flow ??= 0) < -1 && !me.calm) { me.calm = true; A.flow = 0; } const first = !n, u = A.ult, on = u && (A.sdFoe ? last && !me.used : me.gauge >= 3) && ripe(u.k, first, b, pin); let a = on ? { ...A, on: u } : A; const o = aiShot(b, first, pin, wind, a, sd);
+    if (on) { me.used = true; me.gauge = 0; me.ults++; if (A.sdFoe) o.q = min(o.q, 1); else if (o.q > 1) a = A; } else if (!o.q) me.gauge++; if (!o.q) me.day[1]++; if (!A.sdFoe) A.flow = flowOn(A.flow, o.q);
+    const s = fire(b, o, a, first ? 'tee' : surf(b.x, b.f), wind); n++; const e = settle(s, pin); if (e === 'cup') break; if (e === 'water') { n++; if (!A.sdFoe) A.flow = flowOn(A.flow, 3); continue; }
     const g = surf(s.x, s.f), d = hypot(s.x - pin[0], s.f - pin[1]); if (first && PAR > 3 && (g === 'fair' || g === 'green') && hypot(s.x, s.f) > CLUBS[0].d * farK(A, 0, 'tee') * .85) me.day[0]++; if (o.club !== PUTT && g === 'green' && d < 4) me.day[2]++;
     b = { x: s.x, f: s.f, y: s.y, sink: sinkOf(s) }; tally(g, b.sink); }
   return n - PAR; }

@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_life/book.dart';
 import 'package:golf_life/deal.dart';
 import 'package:golf_life/flair.dart';
 import 'package:golf_life/game/life.dart';
@@ -98,6 +99,26 @@ void main() {
     await shot('own_deal', DealScreen(own));
     own.sign(own.talks.last);
     await shot('own_signed', LifeScreen(own));
+    // 案内・同い年の3人・攻略帳
+    own.book.addAll({for (var h = 0; h < 12; h++) h: [1 + h % 3, 3 + h % 3], own.course * 3: [2, 4], own.course * 3 + 1: [2, 3], own.course * 3 + 2: [2, 5]});
+    own.ponds[4] = 2;
+    own.results.addAll([for (var i = 0; i < 5; i++) [-9, -5, 1, 0, 13, 0, 44, 1, own.foe, 0]]);
+    await shot('new_career', LifeScreen(own, tab: 4));
+    await shot('new_book', BookScreen(own));
+    final cupAt = Life.fromJson(own.toJson())..step = Step.home;
+    await shot('new_cup', LifeScreen(cupAt));
+    final first = Life(family: '高橋', given: '樹', female: girl)
+      ..year = 6
+      ..step = Step.month
+      ..asks = [0]
+      ..results.add([12, 11, 2, 1, 0, 0]);
+    await shot('new_guide', LifeScreen(first));
+    final second = Life.fromJson(first.toJson())
+      ..year = 7
+      ..results.add([1, 0, 3, 1, 6, 0])
+      ..guided.add(Guide.points)
+      ..offers = ['low', 'sand', 'read'];
+    await shot('new_guide2', LifeScreen(second));
     spent.train();
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
