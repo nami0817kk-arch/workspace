@@ -16,6 +16,7 @@ const turn = (d, side, d0, side0) => basis(d, side).multiply(basis(d0, side0).in
 let kit; export async function loadKit() { kit = await new GLTFLoader().parseAsync(glb.slice().buffer, ''); }
 const B = n => 'J_Bip_' + n, HIPS = B('C_Hips'), SPINE = [B('C_Spine'), B('C_Chest'), B('C_UpperChest')], NECK = B('C_Neck'); export const HEAD = B('C_Head');
 export const FACES = ['calm', 'focus', 'grit', 'gasp', 'shout', 'smirk', 'joy', 'sad', 'blink'];
+const WHITE = new THREE.Color(1, 1, 1), DEEP = new THREE.Color(.42, .14, .16);
 const EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
 
 // A から goal へ、bend の側へ曲げて届かせる
@@ -47,14 +48,14 @@ const SUIT = /* glsl */`
   else if (shorts) { col = mix(uDark * .55, uSub, step(.118, ax - (y - .665) * .10) * step(-.03, vR.z) * step(vR.z, .035)); col = mix(col, uMain, step(y, .692)); gBump = (vnoise(vec2(vR.x * 20., y * 26.)) - .5) * .16; }
   else if (sock) { col = mix(vec3(.96), uMain, step(.240, y)); }
   else if (glove && uKind < 1.5) { col = mix(uDark, uSub, step(.665, ax)); }
-  else { col *= uSkin; if (ax < .07 && y > 1.40) { float top = 1.482 - vR.z * .10; if (y < top) { col = mix(uMain, uDark, step(top - .0035, y)); col = mix(col, uDark, step(abs(vR.x), .0016) * step(0., vR.z)); } else col *= vec3(.66, .50, .52); } }  // 立て襟と、あごの下の濃い影
+  else { col *= uSkin; if (uKind < 1.5 && ax < .07 && y > 1.40) { float top = 1.482 - vR.z * .10; if (y < top) { col = mix(uMain, uDark, step(top - .0035, y)); col = mix(col, uDark, step(abs(vR.x), .0016) * step(0., vR.z)); } else col *= vec3(.66, .50, .52); } }  // 立て襟と、あごの下の濃い影
 `;
 const numbers = {}, plate = n => numbers[n] ??= canvas(256, 220, (g, w, h) => { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 22); g.fill(); g.fillStyle = '#15171c'; g.font = '900 178px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, w / 2, h / 2 + 12, w - 40); });
 const BASE = { skin: 0xffffff, hair: 0x54332a, style: 'hairShort', eye: 0xb0562a, kind: 0, main: 0x178a76, sub: 0xffffff, dark: 0x0d3c37, shoe: 0xffffff, frame: 0xffffff, accent: 0x178a76, cap: 0xffffff, capLine: 0x178a76, num: '12', build: 0, tall: 1, brow: 0x2a1a18, flip: false, base: {}, shape: {}, glasses: 0, band: 0 };
 const flipped = {}; // 髪を左右に返した形
 const mirror = (n, g) => { if (!flipped[n]) { const c = flipped[n] = g.clone(); for (const k of ['position', 'normal']) { const a = c.attributes[k]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)); } const x = c.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return flipped[n]; };
 
-/* 顔つき。eye=目の縦 [倍率, つり上がり] brow=眉 [太さ, 下げ(m), 角度] jaw=あごの幅 long=あごの長さ fringe=前髪と [前, 横と後ろ] の長さ。loud=小さく出す絵のために目・眉・口を大きくする倍率。目のまわりは顔の皮も一緒に動かす */
+/* 顔つき。eye=目の縦 [倍率, つり上がり] brow=眉 [太さ, 下げ(m), 角度] jaw=あごの幅 long=あごの長さloud=小さく出す絵のために目・眉・口を大きくする倍率。目のまわりは顔の皮も一緒に動かす */
 function shaped(mesh, { eye = [1, 0], brow = [1, 0, 0], jaw = 0, long = 0, loud = 1 }) {
   const mid = n => { const a = mesh[n].geometry.attributes.position, m = [0, 0]; for (let i = 0; i < a.count; i++) { m[0] += Math.abs(a.getX(i)) / a.count; m[1] += a.getY(i) / a.count; } return m; }, [ex, ey] = mid('iris'), [bx, by] = mid('brow'), my = mid('mouth')[1], near = (u, v, r) => Math.exp(-((u / r) ** 4) - ((v / r) ** 4));
   for (const n of ['face', ...EYES]) { if (!mesh[n]) continue; const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position;
@@ -70,27 +71,17 @@ function manga(mesh, { lid = .66, iris = .74, brow = 1.9, drop = .0055, chin = .
       if (n === 'brow') { const o = Math.abs(x) - bx; y = by - drop + o * clamp(tilt, -.1, .20) + (y - by - o * tilt) * brow; } else if (small) { x = s * (ex + u * iris); y = ey - .0010 + v * iris; } else { const w = Math.exp(-((u / .030) ** 4) - (v / .024) ** 4); y += v * (lid - 1) * w; }
       if (n === 'face') { const d = clamp((ey - .020 - y) / .055), side = clamp((Math.abs(x) - .012) / .03); x *= 1 + wide * d * side; y -= chin * d; } a.setXY(i, x, y); }
     a.needsUpdate = true; if (n === 'face') g.setAttribute('_rest', a.clone());
-    if (n === 'brow') { const all = g.morphAttributes.position = [...g.morphAttributes.position]; for (const [m, lift, down, keep] of [['joy', .0030, .30, 0], ['sad', .002, .34, 1], ['focus', 0, 0, .55], ['grit', 0, 0, .55]]) { const j = FACES.indexOf(m), t = all[j] = all[j].clone(); for (let i = 0; i < a.count; i++) t.setY(i, t.getY(i) * keep + lift - (Math.abs(a.getX(i)) - bx) * (down && clamp(tilt, 0, .20) + down)); } } } // 笑う・悲しい時は眉をゆるめる
-  // 笑顔。目は山なりの線にする。口は開けずに口角だけ上げ、歯は NOSE の中で描く（人形の口を開けると、奥の歯と舌が見えて変になる）
-  const J = FACES.indexOf('joy'), K = FACES.indexOf('smirk');
-  for (const n of ['line', 'lash', 'face', 'mouth']) { if (!mesh[n]) continue; const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position, all = g.morphAttributes.position = [...g.morphAttributes.position], t = all[J] = all[J].clone(), k = all[K];
-    for (let i = 0; i < a.count; i++) { const u = (Math.abs(a.getX(i)) - ex) / .017;
-      if (n === 'line' || n === 'lash') { t.setY(i, t.getY(i) + .0042 * (1 - u * u)); t.setZ(i, t.getZ(i) + .0015 + .0045 * clamp(1 - u * u)); }
-      else { const w = n === 'mouth' ? 1 : clamp((ey - .022 - a.getY(i)) / .012); for (const [s, q] of [['setX', 'getX'], ['setY', 'getY'], ['setZ', 'getZ']]) t[s](i, mix(t[q](i), k[q](i), w)); } } }
+    if (n === 'brow') { const all = g.morphAttributes.position = [...g.morphAttributes.position]; for (const [m, lift, down, keep] of [['sad', .002, .34, 1], ['focus', 0, 0, .55], ['grit', 0, 0, .55]]) { const j = FACES.indexOf(m), t = all[j] = all[j].clone(); for (let i = 0; i < a.count; i++) t.setY(i, t.getY(i) * keep + lift - (Math.abs(a.getX(i)) - bx) * (down && clamp(tilt, 0, .20) + down)); } } } // 悲しい時は眉をゆるめる
 }
-/* 鼻すじの線と、鼻の下の影。vR は素の姿勢での位置 */
+/* 鼻すじの線と、鼻の下の影と、顔の印（ばんそうこう・そばかす・ほくろ）。vR は素の姿勢での位置 */
 const NOSE = /* glsl */`
   { float fr = step(.055, vR.z), t = clamp((uNose - vR.y) / .026, 0., 1.), e = vR.x - .0026 - .0042 * t; if (vR.y < uNose && vR.y > uNose - .026) col = mix(col, vec3(.42, .24, .20), step(abs(e), .00045 + .0005 * t) * fr);
     vec2 q = vR.xy - vec2(0., uNose - .0275); col = mix(col, col * vec3(.80, .62, .58), step(length(q / vec2(.0075, .0022)), 1.) * fr); }
-  if (uJoy > .01) { float ax = abs(vR.x), fr = step(.03, vR.z), u = ax / (.0300 * mix(.6, 1., uJoy)), y = vR.y - uMouth, up = .0035 * uJoy + .0060 * u * u, lo = up - (.0170 + .005 * uLaugh) * uJoy * (1. - u * u * u), ln = .0010;
-    col = mix(col, col * vec3(1., .70, .66), (1. - smoothstep(.2, 1., length((vec2(ax, y) - vec2(.040, .027)) / vec2(.018, .012)))) * .36 * uJoy * fr); // ほおの赤み
-    float s = clamp((.026 - y) / .022, 0., 1.), e = ax - .0230 - .0145 * sin(s * 1.5708); col = mix(col, vec3(.42, .24, .20), step(abs(e), .00062 * sin(s * 3.1416)) * fr * uJoy); // 笑いじわ
-    if (u < 1.05 && y < up + ln && y > lo - ln) { bool tooth = u < 1. && y < up && y > lo; float mid = up - (up - lo) * .56; col = mix(col, tooth ? vec3(1.02, 1.0, .97) : vec3(.12, .06, .07), fr);
-      if (tooth) { if (uLaugh > .5 && y < up - .0062) col = mix(col, y < lo + .0085 * (1. - u * u) ? vec3(.86, .42, .40) : vec3(.36, .10, .12), fr); float gap = uLaugh > .5 ? 0. : step(abs(fract(ax / .0072) - .5), .035) * .4 * step(mid, y) + step(abs(y - mid), .00025) * .5; col = mix(col, vec3(.55, .50, .52), clamp(gap, 0., 1.) * fr); } }
-    col = mix(col, col * vec3(.84, .68, .64), step(length(vec2(vR.x, y + .0200 + .005 * uLaugh) / vec2(.0085, .0014)), 1.) * uJoy * fr); }
+  float ax = abs(vR.x), fs = step(.02, vR.z);
+  if (uTape > .5) { vec2 q = vec2(vR.x + .002, vR.y - 1.5765 + vR.x * .10); float e = max(abs(q.x) / .027, abs(q.y) / .0060); col = mix(col, vec3(.2, .13, .16), step(e, 1.) * fs); col = mix(col, vec3(1., .985, .95), step(max(abs(q.x) / .0255, abs(q.y) / .0047), 1.) * fs); }
+  if (uFreck > .5) { vec2 q = vec2(ax, vR.y); float d = min(min(length(q - vec2(.030, 1.5745)), length(q - vec2(.038, 1.5705))), min(length(q - vec2(.046, 1.5755)), length(q - vec2(.026, 1.5680)))); col = mix(col, col * vec3(.68, .46, .38), step(d, .0014) * fs); }
+  if (uMole > .5) col = mix(col, vec3(.2, .12, .14), step(length(vR.xy - vec2(.041, 1.5700)), .0014) * fs);
 `;
-/* 髪の長さ。ヘルメットのふち（頭の骨から .125 上）を基準に縮める・伸ばす */
-function cutHair(mesh, n, head, [front, back]) { const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position, top = head.y + .125; for (let i = 0; i < a.count; i++) { const y = a.getY(i), f = clamp((a.getZ(i) - head.z - .01) / .05); if (y < top) a.setY(i, top + (y - top) * mix(back, front, f)); } a.needsUpdate = true; }
 
 export class Rider {
   constructor(look = {}, far = false) {
@@ -100,15 +91,16 @@ export class Rider {
     this.list = []; this.B[HIPS].traverse(b => { if (b.isBone) this.list.push(b); }); this.off = {}; this.up = {}; this.rest = {}; this.W = {}; this.P = {};
     for (const b of this.list) { const n = b.name, p = b === this.B[HIPS] ? null : b.parent.name; this.up[n] = p; this.off[n] = b.position.clone(); this.rest[n] = b.position.clone().add(p ? this.rest[p] : V()); this.W[n] = Q(); this.P[n] = V(); }
     for (const [n, o] of Object.entries(mesh)) { const drop = n.startsWith('hair') ? (far ? n !== 'hairFar' : n !== L.style && n !== 'hairBack') : far ? n === 'suit' || n === 'mouth' || n === 'shine' || n === 'lash' || n === 'collar' : n === 'suitFar'; if (drop) { o.removeFromParent(); delete mesh[n]; } }
-    const H = !far && HAIR[L.cut]; if (!far) { shaped(mesh, L.shape); if (H) manga(mesh, { brow: Math.min(1.9, 3.8 / (L.shape.brow?.[0] ?? 1)), ...L.manga }); }
-    if (L.flip && !far && mesh[L.style]) mesh[L.style].geometry = mirror(L.style, mesh[L.style].geometry); if (H) { trim(mesh, L.style, this.rest[HEAD], H); if (mesh.hairBack) trim(mesh, 'hairBack', this.rest[HEAD], H); } else if (!far && L.shape.fringe && mesh[L.style]) cutHair(mesh, L.style, this.rest[HEAD], L.shape.fringe); if (far) { mesh.suit = mesh.suitFar; delete mesh.suitFar; }
+    const H = !far && L.kind < 2 && HAIR[L.cut || (L.style === 'hairSpiky' ? 'messy' : 'sweep')]; if (!far) { shaped(mesh, L.shape); if (H) manga(mesh, { brow: Math.min(1.9, 3.8 / (L.shape.brow?.[0] ?? 1)), ...L.manga }); }
+    if (L.flip && !far && mesh[L.style]) mesh[L.style].geometry = mirror(L.style, mesh[L.style].geometry); if (H) { trim(mesh, L.style, this.rest[HEAD], H); if (mesh.hairBack) trim(mesh, 'hairBack', this.rest[HEAD], H); } if (far) { mesh.suit = mesh.suitFar; delete mesh.suitFar; }
     const tex = n => mesh[n] ? pick(n) : null, pick = n => { const t = mesh[n].material.map; if (t.colorSpace) { t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; } t.anisotropy = 4; return t; }, C = c => ({ value: new THREE.Color(c) }), M = {};
     const hs = this.sway = { value: V() }, skin = H ? [1.0, .80, .76] : [1.12, .92, .90], hair = { side: THREE.DoubleSide, sway: hs, shade: [.72, .72, .9], bias: .1, rim: H ? .3 : .9, open: .12 }; if (H) L.skin = new THREE.Color(L.skin).multiply(new THREE.Color(1, .945, .875)); // 絵の肌はもう少し濃い
-    M.face = cel(L.skin, { map: tex('face'), shade: skin, bias: -.42, soft: .04, rim: .3, open: .15, ...(H ? { paint: NOSE, key: 'manga', uni: { uNose: { value: this.rest[HEAD].y + .044 }, uMouth: { value: this.rest[HEAD].y - .012 }, uLaugh: { value: L.manga?.laugh ?? 0 }, uJoy: this.grin = { value: 0 } } } : {}) });
+    const tone = new THREE.Color(L.hair); if (H) tone.multiplyScalar(1 + .55 * clamp((tone.r + tone.g + tone.b) / 1.8)); // 髪の模様の絵で暗くなるぶん、明るい髪ほど持ち上げる
+    M.face = cel(L.skin, { map: tex('face'), shade: skin, bias: -.42, soft: .04, rim: .3, open: .15, ...(H ? { paint: NOSE, key: 'manga', uni: { uNose: { value: this.rest[HEAD].y + .044 }, ...Object.fromEntries([['uTape', 'tape'], ['uFreck', 'freckle'], ['uMole', 'mole']].map(([u, k]) => [u, { value: L.mark === k ? 1 : 0 }])) } } : {}) });
     M.suit = cel(far ? 0xf6d2b8 : 0xffffff, { map: far ? null : tex('suit'), shade: skin, rim: .55, open: .08, paint: SUIT, key: 'suit', uni: { uMain: C(L.main), uSub: C(L.sub), uDark: C(L.dark), uSkin: C(L.skin), uNum: { value: plate(L.num) }, uKind: { value: L.kind }, uBuild: { value: L.build } } });
     M.collar = cel(L.dark, { side: THREE.DoubleSide, rim: .6, key: 'collar', uni: { uSub: C(L.sub) }, paint: 'col = mix(col, uSub, step(1.464 + vR.z * -.24, vR.y));' });
     M.shoe = cel(L.shoe, { gloss: .10, rim: .5, key: 'shoe', paint: 'float y = vR.y; col = mix(col, uAcc, step(y, .020)); col = mix(col, uAcc, step(vR.z, -.055));', uni: { uAcc: C(L.accent) } });
-    M.hairFar = M.hairShort = M.hairSpiky = cel(L.hair, { ...hair, map: tex(far ? 'hairFar' : L.style) }); M.hairBack = cel(L.hair, { ...hair, map: tex('hairBack'), alphaTest: .5 });
+    M.hairFar = M.hairShort = M.hairSpiky = cel(tone, { ...hair, map: tex(far ? 'hairFar' : L.style), ...(L.streak && H ? { paint: 'if (abs(vR.x + .030 - (1.66 - vR.y) * .25) < .011 && vR.z > .02) col = uStreak;', key: 'streak', uni: { uStreak: C(L.streak) } } : {}) }); M.hairBack = cel(tone, { ...hair, map: tex('hairBack'), alphaTest: .5 });
     EYES.forEach((n, i) => { if (!mesh[n]) return; M[n] = new THREE.MeshBasicMaterial({ map: tex(n), color: n === 'iris' ? L.eye : n === 'brow' ? L.brow : n === 'line' || n === 'lash' ? (H ? 0x120a0c : 0x2c1a1c) : 0xffffff, transparent: true, depthWrite: n === 'white' || n === 'mouth', alphaTest: n === 'mouth' ? .5 : .02 }); mesh[n].renderOrder = 2 + i; });
     for (const [n, o] of Object.entries(mesh)) {
       const eye = EYES.includes(n), hairy = n.startsWith('hair'); o.material = M[n]; o.frustumCulled = false; o.castShadow = !eye && n !== 'face'; o.receiveShadow = !eye && !hairy && n !== 'face';
@@ -116,7 +108,7 @@ export class Rider {
       const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? (H ? 1.5 : .7) : hairy ? (H ? 1.1 : .6) : H ? 1.3 : .9, { sway: hairy ? hs : null, build: n === 'suit' ? M.suit.userData.uBuild : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary; x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x);
     }
     this.B[HEAD].add(this.cap = helmet({ color: L.cap, accent: L.capLine, far }));
-    if (H?.more) { const g = more(H.more); this.B[HEAD].add(new THREE.Mesh(g, cel(L.hair, { shade: [.72, .72, .9], bias: .12, rim: .3, open: .12, key: 'more' })), new THREE.Mesh(g, ink(1.1))); }
+    if (H?.more) { const g = more(H.more); this.B[HEAD].add(new THREE.Mesh(g, cel(tone, { shade: [.72, .72, .9], bias: .12, rim: .3, open: .12, key: 'more' })), new THREE.Mesh(g, ink(1.1))); }
     if (!far && L.glasses) { // めがね。レンズの縁2つと、つなぎと、つる
       const m = cel(L.glasses, { gloss: .6, rim: .4 }), h = this.B[HEAD], add = p => h.add(new THREE.Mesh(curve(p, .0026, 40, 5), m)), a = mesh.iris.geometry.attributes.position; let y = 0, z = -9; for (let i = 0; i < a.count; i++) { y += a.getY(i) / a.count; z = Math.max(z, a.getZ(i)); } y -= this.rest[HEAD].y; z += .020 - this.rest[HEAD].z;
       for (const k of [1, -1]) { const q = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** .2; const x = .034 + .023 * c * r; q.push(V(k * x, y + .0155 * s * r, z - x * x * 6)); } add(q); add([V(k * .057, y + .006, z - .020), V(k * .078, y + .008, .045), V(k * .080, y + .006, .0)]); }
@@ -169,8 +161,8 @@ export class Rider {
     // 顔
     const t = this.t; if (t > this.blinkAt + .16) this.blinkAt = t + 1.4 + rnd() * 2.5; const bl = clamp(1 - Math.abs(t - this.blinkAt - .08) / .08), pant = .5 + .5 * Math.sin(t * 9);
     for (const n of FACES) this.feel[n] += ((this.mood[n] ?? 0) - this.feel[n]) * (dt < .001 ? 1 : clamp(dt * 11));
-    FACES.forEach((n, i) => { const v = (L.base[n] ?? 0) + (n === 'blink' ? bl * (1 - this.feel.joy) : n === 'gasp' ? this.feel.gasp * (.72 + .28 * pant) : this.feel[n]); for (const m of ['face', ...EYES]) if (this.mesh[m]) this.mesh[m].morphTargetInfluences[i] = v; });
-    if (this.grin) this.grin.value = clamp(((L.base.joy ?? 0) + this.feel.joy - .3) / .35) * (1 - clamp(this.feel.shout + this.feel.gasp));
+    FACES.forEach((n, i) => { const v = (L.base[n] ?? 0) + (n === 'blink' ? bl : n === 'gasp' ? this.feel.gasp * (.72 + .28 * pant) : this.feel[n]); for (const m of ['face', ...EYES]) if (this.mesh[m]) this.mesh[m].morphTargetInfluences[i] = v; });
+    if (this.mesh.mouth && L.kind < 2) this.mesh.mouth.material.color.copy(WHITE).lerp(DEEP, clamp(Math.max(this.feel.shout, this.feel.gasp) * 1.6)); // 口を開けた時は、奥の歯と舌を暗くして見せない
     // 風で後ろへ流れる髪
     const w = clamp(this.speed / 9); this.sway.value.set(.006 * Math.sin(t * 13) - this.yaw * .01, .004 * Math.sin(t * 17), -.020 * w + .007 * w * Math.sin(t * 21)).applyAxisAngle(Y, -this.yaw);
     this.drops.forEach((d, i) => { d.visible = this.sweat > .05; const u = (t * .33 + i * .37) % 1; d.position.copy(d.userData.at).add(V(0, -.018 * u, .002 * u)); d.scale.setScalar(Math.min(1, u * 6) * this.sweat); });
@@ -181,7 +173,7 @@ export class Rider {
     for (const [s, k] of [['L', 1], ['R', -1]]) { const ua = B(s + '_UpperArm'), la = B(s + '_LowerArm'), ha = B(s + '_Hand'), high = two || k > 0, goal = up ? (high ? V(k * .34, 1.93, .10) : V(k * .30, 1.0, .12)) : high ? V(k * .13, 1.45, .36) : V(k * .27, .98, .10);
       const e = reach(P[ua], off[la].length(), off[ha].length(), goal, V(k, -.5, -.2)), q = turn(e.d2, e.side, V(k, 0, 0), V(0, 0, -1)); W[ua].copy(turn(e.d1, e.side, V(k, 0, 0), V(0, 0, -1))); W[la].copy(q); W[ha].copy(q); this.list.forEach(b => { if (/_(Index|Middle|Ring|Little|Thumb)/.test(b.name) && b.name.startsWith(B(s))) W[b.name].copy(q); }); }
     for (const b of this.list) { const n = b.name, p = this.up[n]; if (p) b.quaternion.copy(W[p]).invert().multiply(W[n]); else { b.quaternion.identity(); b.position.copy(rest[n]); } }
-    FACES.forEach((n, i) => { for (const m of ['face', ...EYES]) if (this.mesh[m]) this.mesh[m].morphTargetInfluences[i] = n === (up ? 'shout' : 'joy') ? .8 : 0; });
+    FACES.forEach((n, i) => { for (const m of ['face', ...EYES]) if (this.mesh[m]) this.mesh[m].morphTargetInfluences[i] = n === (up ? 'shout' : 'smirk') ? .8 : 0; });
   }
   head(v = V()) { return this.B[HEAD].getWorldPosition(v); }
 }
