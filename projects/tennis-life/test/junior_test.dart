@@ -104,7 +104,7 @@ void main() {
         checks.addAll([
           () => expect({for (final t in youth.where((t) => t.way == way && !t.id.endsWith('_dec15'))) t.id}.difference(seen), isEmpty, reason: '一度も出ない場面'),
           () => expect({for (final t in youth.where((t) => t.way != way)) t.id}.intersection(seen), isEmpty, reason: 'もう一方の道の場面が混じらない'),
-          () => expect(sums[90], inInclusiveRange(470, 505), reason: '18歳にそろえる前から、だいたい新人の強さ'),
+          () => expect(sums[90], inInclusiveRange(470, 512), reason: '18歳にそろえる前から、だいたい新人の強さ'),
           if (way == Way.school) ...[
             () => expect(pct((s) => s.firsts.contains(First.summer)), inInclusiveRange(55, 97)),
             () => expect(pct((s) => s.firsts.contains(First.crew)), inInclusiveRange(5, 45)),

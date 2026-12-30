@@ -1834,7 +1834,7 @@ class Season {
     if (close) add(Pts.body, 2);
     if (tight || m.saved > 0) add(Pts.heart, 1);
     final all = w.reduce((a, b) => a + b);
-    return [for (final v in w) (sum * matchRate * v / all).round()];
+    return [for (final v in w) (sum * matchRate * (junior ? .75 : 1) * v / all).round()];
   }
 
   /// 大会 [event]（無ければ仕事か休み）までに、練習を置ける枠の数。1週に午前と午後の2つ。
@@ -1860,7 +1860,7 @@ class Season {
         (1 + .2 * focused / max(1, menu.length)) *
         (tooTired ? .7 : 1) *
         (tooYoung && toilOf(menu) == Effort.hard ? .4 : 1) *
-        (junior ? .92 : 1) *
+        (junior ? .78 : 1) *
         (junior && way == Way.academy && court <= 2 ? 1.1 : 1);
     return ([for (final v in got) v * rate], found);
   }
