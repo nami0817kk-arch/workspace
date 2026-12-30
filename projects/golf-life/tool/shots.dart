@@ -7,13 +7,11 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:golf_life/ability.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
 import 'package:golf_life/save.dart';
-import 'package:golf_life/schedule.dart';
 import 'package:golf_life/shelf_screen.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/waza.dart';
@@ -51,29 +49,41 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots${small ? '_small' : ''}/${'${n++}'.padLeft(2, '0')}_$name.png'));
     }
 
-    final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..tired = 3..step = Step.care;
+    final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
+    spent
+      ..step = Step.month
+      ..offers = ['low', 'sand', 'read']
+      ..asks = [40];
     spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
     spent.carry.addAll(['slope', 'read', 'last']);
-    await shot('care_tired', LifeScreen(spent));
+    await shot('month_tired', LifeScreen(spent));
+    await shot('train_tired', LifeScreen(spent, pick: Act.train));
     await shot('waza', KitScreen(spent));
-    await shot('plan_hurt', LifeScreen(spent..takeCare(Care.push)..learn('low')..choose(0)..leaveHome()));
+    spent.train(Area.far);
+    await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
     final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3], random: Random(5));
+    var turn = 0;
     while (l.step != Step.end) {
-      // 物語の無い大会は、名前に何番目かを付ける。物語の無い年は、2つの年だけ撮る
-      final show = !l.tour || l.age == l.now.age || l.age == 28 || l.age == 44;
+      // 物語の無い大会は、名前に何番目かを付ける。物語の無い大会は、28歳だけ撮る
+      final show = !l.tour || l.isStory || l.age == 28 || (l.step == Step.tale && l.past);
       Future<void> now() async {
         if (!show) return;
-        final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}';
+        final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}${l.step == Step.month ? l.slot : ''}';
         await shot(name, LifeScreen(l));
-        if (l.step == Step.home || (l.tour && l.step == Step.care)) {
-          await shot('${name}_schedule', ScheduleScreen(l));
-          if (l.age == 16 || l.age == 28) await shot('${name}_ability', AbilityScreen(l));
+        if (l.step == Step.month && l.slot == 0) {
+          await shot('${name}_train', LifeScreen(l, pick: Act.train));
+          await shot('${name}_learn', LifeScreen(l, pick: Act.waza));
+          if (l.age == 17 || l.age == 28) {
+            for (final t in [1, 2, 3]) {
+              await shot('${name}_tab$t', LifeScreen(l, tab: t));
+            }
+            await shot('${name}_tab1_down', LifeScreen(l, tab: 1), down: 500);
+          }
         }
         // 会話は、1つずつ全部撮る
-        final text = switch (l.step) { Step.between => betweenOf(l)!.$3, Step.scene => sceneText(l), Step.result => afterOf(l, Life.championOf(l.results.last)), _ => '' };
-        for (var i = 1; isTalk(text) && i < beatsOf(text).length + (l.step == Step.result ? 1 : 0); i++) {
+        for (var i = 1; l.step == Step.tale && i < beatsOf(taleOf(l)!.$3).length; i++) {
           await shot('${name}_$i', LifeScreen(l, beat: i));
         }
       }
@@ -85,20 +95,23 @@ void main() {
       }
       await now();
       switch (l.step) {
-        case Step.season:
-          l.leaveSeason();
-        case Step.between:
-          l.leaveBetween();
+        case Step.month:
+          turn++;
+          if (l.tired > 1) {
+            l.rest();
+          } else if (turn % 4 == 0 && l.offers.isNotEmpty) {
+            l.learn(l.offers.first);
+          } else if (turn % 4 == 2 && l.asks.isNotEmpty) {
+            l.meet();
+          } else {
+            l.train(Area.values[turn % 6]);
+          }
         case Step.daily:
-          l.answer(0);
-          if (l.asked == 2) await now();
+          l.answer(turn % 3);
+          await now();
           l.leaveDaily();
-        case Step.care:
-          l.takeCare(l.year.isEven ? Care.push : l.tired > 1 ? Care.rest : Care.tune);
-        case Step.train:
-          l.learn(l.offers.first);
-        case Step.scene:
-          l.choose(l.year < 7 ? 0 : 1);
+        case Step.tale:
+          l.leaveTale();
         case Step.home when l.year == 0:
           play();
         // 物語の無い大会は、1つ目を打ち、2つ目を任せ、あとは出ない
@@ -107,8 +120,6 @@ void main() {
         case Step.home when !l.isStory && l.places.length == 1:
           l.auto();
         case Step.home:
-          l.leaveHome();
-        case Step.plan:
           l.go(l.advice);
         case Step.board:
           play();
@@ -116,13 +127,11 @@ void main() {
           l.leaveResult();
         case Step.gift:
           l.take(l.gifts.first);
-        case Step.grow:
-          l.leaveGrow();
         case Step.end:
       }
     }
     for (var n = 0;; n++) {
-      final c = Life(family: '高橋', given: '樹', female: girl)..year = 12..choose(0)..leaveHome()..go(Power.pow);
+      final c = Life(family: '高橋', given: '樹', female: girl)..year = 12..go(Power.pow);
       if (c.cut == null) continue;
       await shot('cut', LifeScreen(c));
       c.hole({'card': [[3, 4], [4, 4], [6, 4]], 'sum': [c.cut! + 2, c.cut! - 3], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [0, 0, 0], 'field': const []});
@@ -133,33 +142,16 @@ void main() {
     await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3, title: '名高い寄せの職人'))), down: 900);
     await shot('heir', NameScreen(parent: l));
     final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
-    // 会話は、1つずつ全部撮る
-    Future<void> talk(String name, Life l, String text) async {
-      for (final i in beatsOf(text).indexed) {
-        await shot('${name}_${i.$1}', LifeScreen(l, beat: i.$1));
+    for (final (y, past) in [(0, false), (6, false), (9, true), (11, true), (13, false), (13, true)]) {
+      final k = Life.heirOf(l, given: '光', female: !girl)
+        ..year = y
+        ..past = past
+        ..step = Step.tale;
+      for (final i in beatsOf(taleOf(k)!.$3).indexed) {
+        await shot('heir_${y}_${past}_${i.$1}', LifeScreen(k, beat: i.$1));
       }
     }
-
-    await talk('heir_scene', kid, sceneText(kid));
-    await shot('heir_home', LifeScreen(kid..choose(1)));
-    for (final y in kid.path.skip(1)) {
-      final k = Life.heirOf(l, given: '光', female: !girl)..year = y;
-      await talk('heir_${k.age}_between', k..step = Step.between, betweenOf(k)!.$3);
-      await talk('heir_${k.age}_scene', k..step = Step.scene, sceneText(k));
-      await shot('heir_${k.age}_home', LifeScreen(k..choose(2)));
-      // 大会のあと：勝ち・負け・ほかの優勝と、予選の線の年
-      for (final (i, r) in [[-9, -5, 1, 0], [-3, -8, 4, 1], [-3, -5, 6, 2], if (heirTales.containsKey(y)) [missedCut, -5, 70, 2]].indexed) {
-        k
-          ..step = Step.result
-          ..cut = i == 3 ? 0 : null
-          ..sums = [r[0], r[1]]
-          ..results.add([...r, y, 0]);
-        final n = beatsOf(afterOf(k, r[3])).length;
-        for (var b = 0; b <= n; b++) {
-          await shot('heir_${k.age}_after${i}_$b', LifeScreen(k, beat: b));
-        }
-      }
-    }
+    await shot('heir_home', LifeScreen(kid..leaveTale()));
     for (final i in heirDailies) {
       final k = Life.heirOf(l, given: '光', female: !girl)
         ..year = [6, 9, 11][dailies[i].$1]
