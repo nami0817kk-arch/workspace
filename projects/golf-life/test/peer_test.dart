@@ -36,9 +36,9 @@ void main() {
         for (var age = 20; age < 46; age++) {
           if (age == Life.hurtAge) continue;
           for (var leg = 0; leg < 4; leg++) {
-            final l = pro(named(n, gen), age, leg), all = l.peersIn(age);
+            final l = pro(named(n, gen), age, leg * 3)..tier = 1, all = l.peersIn(age);
             expect(all.map((p) => p.foe).toSet(), peers.toSet());
-            final ranks = [l.money, for (final p in all) ?p.rank];
+            final ranks = [if (l.tier == 1) l.money, for (final p in all) ?p.rank];
             expect(ranks.toSet(), hasLength(ranks.length)); // 同じ順位は無い
             final me = all.firstWhere((p) => p.foe == l.foe);
             expect(me.rank, isNotNull, reason: '$gen代目 $age歳 ${foeNames[l.foe]}');
