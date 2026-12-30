@@ -5,6 +5,7 @@ import 'data.dart';
 import 'people.dart';
 import 'rally.dart';
 import 'tactic.dart';
+import 'menu.dart';
 
 enum Side {
   me,
@@ -91,7 +92,8 @@ class TennisMatch {
     this.last = false,
     this.grand = false,
     this.traits = true,
-    this.mastery = const {},
+    this.stages = const {},
+    this.ready = const {},
     this.foeArt,
     this.foeStage = 0,
     this.foeRead = false,
@@ -219,13 +221,13 @@ class TennisMatch {
   final Set<Knack> knacks;
   final bool last, grand;
 
-  /// 決め技ごとの、決めた回数（必殺技の段階のもと）。
-  final Map<Shot, int> mastery;
-  int _landedOf(Shot s) => (mastery[s] ?? 0) + landed.where((x) => x == s).length;
-  int stageOf(Shot s) => Shot.stageAt(_landedOf(s));
+  /// 決め技ごとの、必殺技の段。[ready] は、仕込んであって、次に決めれば進化する技。
+  final Map<Shot, int> stages;
+  final Set<Shot> ready;
+  int stageOf(Shot s) => (stages[s] ?? 0) + (ready.contains(s) && landed.contains(s) ? 1 : 0);
 
   /// 次に決めたら、その場で次の技にひらめくか。
-  bool sparks(Shot s) => Shot.stageAt(_landedOf(s) + 1) > stageOf(s);
+  bool sparks(Shot s) => ready.contains(s) && !landed.contains(s);
 
   /// 相手（ノア）に見切られている自分の技。
   final Shot? readShot;
@@ -355,6 +357,10 @@ class TennisMatch {
   /// 負ける1点前をしのいだ数。
   int saved = 0;
 
+  /// 自分のサーブで取った点と、落とした点。
+  int _served = 0, _broken = 0;
+  bool get heldEasily => _served > (_served + _broken) * .64;
+
   String get scoreText => [...sets, if (winner == null) (myGames, foeGames)].map((s) => '${s.$1}-${s.$2}').join(' ');
 
   int _setsOf(Side s) => sets.where((e) => s == Side.me ? e.$1 > e.$2 : e.$2 > e.$1).length;
@@ -450,7 +456,7 @@ class TennisMatch {
   /// 次の1点を取る割合。
   double _chance({bool go = false, bool special = false}) {
     final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
-    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
+    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 + _tuned(moment!.shot!) - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
   }
 
   /// いまの組み立てから自然に出る決め技か。
@@ -463,6 +469,9 @@ class TennisMatch {
     final fresh = fit.where((s) => s != _spent);
     return fresh.where(suits).firstOrNull ?? fresh.firstOrNull ?? fit.firstOrNull;
   }
+
+  /// 条件の能力（[SpecialNeeds.needs]）が高いほど、必殺技は決まりやすい。
+  double _tuned(Shot s) => s.needs.isEmpty ? 0 : (s.needs.fold<int>(0, (n, x) => n + hero.at(x.$1) - x.$2) / s.needs.length).clamp(-10, 20) * .002;
 
   double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs]).clamp(-20, 20) * .003;
 
@@ -673,6 +682,7 @@ class TennisMatch {
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
     final served = server;
+    if (served == Side.me) s == Side.me ? _served++ : _broken++;
     if (s == Side.me && _wouldWinMatch(Side.foe)) saved++;
     s == Side.me ? myPoints++ : foePoints++;
     _lostInRow = s == Side.me ? 0 : _lostInRow + 1;

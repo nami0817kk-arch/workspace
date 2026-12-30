@@ -15,7 +15,7 @@ const _p = Player(Say('a', 'a'), Style.power, [60, 60, 60, 60, 60, 60, 60, 60]);
 const _o = Opponent(_p, Surface.hard, Say('', ''), Say('', ''), id: 3);
 
 TennisMatch _new(int seed, {int landed = 0, Shot? foeArt, bool foeRead = false, Shot? readShot}) =>
-    TennisMatch(_p, _o, random: Random(seed), signatures: Shot.values.where((s) => s.signature).toList(), mastery: {for (final s in Shot.values) if (s.signature) s: landed}, foeArt: foeArt, foeRead: foeRead, readShot: readShot);
+    TennisMatch(_p, _o, random: Random(seed), signatures: Shot.values.where((s) => s.signature).toList(), stages: {for (final s in Shot.values) if (s.signature) s: Shot.stageAt(landed)}, ready: {for (final s in Shot.values) if (s.signature && Shot.steps.contains(landed + 1)) s}, foeArt: foeArt, foeRead: foeRead, readShot: readShot);
 
 /// 作戦は替えずに最後まで。[special] なら、最初に出せる所で必殺技を出す。
 void _play(TennisMatch m, {required bool special}) {
@@ -89,6 +89,7 @@ void main() {
     expect(all.toSet().length, 24);
     final s = Season(heroes[0], random: Random(1))
       ..mastery = {Shot.runningWinner: 5}
+      ..stages = {Shot.runningWinner: 1}
       ..seenArts = {100};
     final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
     expect(back.stageOf(Shot.runningWinner), 1);

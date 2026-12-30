@@ -7,7 +7,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 
 import 'junior_test.dart' show follow, onTheWay;
-import 'season_test.dart' show Plan, winter, playYear, best, ways, careful, growth, pickEvent;
+import 'season_test.dart' show Plan, winter, playYear, best, ways, careful, pickEvent;
 
 /// 引退するまで。[until] 歳の年末で、選べるならやめる。
 ({Season s, List<int> hands}) live(int seed, Plan plan, {int until = 99, Care care = Care.guard, void Function(Season)? yearly, Off? off}) {
@@ -41,14 +41,11 @@ Season whole(int seed, Legend? elder) {
 int mid(List<int> v) => (v..sort())[v.length ~/ 2];
 
 /// 大会を休みがちで、体が重いうちは休む。
-(Practice, Event?, Effort) gentle(Season s) =>
-    (s.fatigue > 30 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.fatigue > 50 ? null : pickEvent(s), Effort.normal);
+(Practice?, Event?, Effort) gentle(Season s) =>
+    (s.fatigue > 30 ? Practice.rest : null, s.fatigue > 50 ? null : pickEvent(s), Effort.normal);
 
-/// 過ごし方を、練習の画面に出る一言（`Season.paceTip`）のとおりに選ぶ。
-(Practice, Event?, Effort) advised(Season s) {
-  final p = careful(s).$1;
-  return (p, pickEvent(s), s.paceTip(p)?.$1 ?? Effort.normal);
-}
+/// 予定も練習も、コーチの案のまま。
+(Practice?, Event?, Effort) advised(Season s) => (null, pickEvent(s), Effort.normal);
 
 void main() {
   final kinds = <String, (Plan, Care)>{

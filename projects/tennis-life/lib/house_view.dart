@@ -438,11 +438,11 @@ class _HouseViewState extends State<HouseView> {
         title: tr('特訓の旅　${widget.usd(Season.questCost)}', 'Training trip  ${widget.usd(Season.questCost)}'),
         note: s.signatures.contains(shot)
             ? tr('決め技「${shot.label}」は、もう身についている', 'You already have the signature shot: ${shot.label}')
-            : s.quest == _ability
-                ? tr('手ほどきは受けた。練習で「${shot.label}」を身につける', 'You had your lesson. Practice to master: ${shot.label}')
+            : s.taught.contains(shot)
+                ? tr('手ほどきは受けた。必殺技の画面で「${shot.arts.first}」の特訓を選べる', 'You had your lesson. Train ${shot.arts.first} from the Specials screen')
                 : s.questYear == s.year
                     ? tr('旅は年に1度まで。また来年', 'One trip a year. Next year, then')
-                    : tr('${masters[_ability]!.ja}に会い、決め技「${shot.label}」を先に練習する', 'Meet ${masters[_ability]!.en}, and practice the signature shot first: ${shot.label}'),
+                    : tr('${masters[_ability]!.ja}に会うと、能力が足りなくても必殺技「${shot.arts.first}」の特訓を始められる', 'Meet ${masters[_ability]!.en} and you can train the special ${shot.arts.first} early'),
         onTap: !s.canQuest(_ability) || s.money < Season.questCost
             ? null
             : () {
@@ -454,11 +454,11 @@ class _HouseViewState extends State<HouseView> {
   }
 
   List<Widget> _trip() {
-    final shot = Shot.learnedBy(_ability).label;
+    final shot = Shot.learnedBy(_ability).arts.first;
     return [
       _note(tr('${masters[_ability]!.ja}のもとで、10日。', 'Ten days with ${masters[_ability]!.en}.')),
       const SizedBox(height: 8),
-      Text(tr('「形は見せた。あとは、おまえの体が覚えるまで打て」\n\n${_ability.label}の練習を重ねると、決め技「$shot」が身につく。', '"I have shown you the shape of it. Now hit until your body knows."\n\nKeep practicing ${_ability.label.en.toLowerCase()} to master: $shot.'), style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
+      Text(tr('「形は見せた。あとは、おまえの体が覚えるまで打て」\n\n「能力」の必殺技の画面で、「$shot」の特訓を選べるようになった。', '"I have shown you the shape of it. Now hit until your body knows."\n\nYou can now train $shot from the Specials screen.'), style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
       const SizedBox(height: 14),
       NextButton(tr('家に帰る', 'Back home'), () => _to(_Mode.live)),
     ];

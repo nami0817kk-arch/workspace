@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,22 +10,6 @@ import 'package:tennis_life/l10n.dart';
 import 'season_test.dart' show playBy, best;
 
 void main() {
-  test('24の能力は、能力8つを変えずに、練習の強さで形が変わる', () {
-    for (final e in Effort.values) {
-      final s = Season(heroes[3], random: Random(5))..talk = null;
-      final before = [...s.tilt];
-      s.plan(Practice.values.firstWhere((p) => p.abilities.contains(Ability.forehand)), null, effort: e);
-      for (final a in Ability.values) {
-        expect(Facet.inside(a).fold<int>(0, (n, f) => n + s.tilt[f.index]), 0, reason: '$a の3つの合計は0');
-      }
-      expect(s.tilt.every((t) => t.abs() <= 6), isTrue);
-      final f = Season.favored(Ability.forehand, e);
-      expect(s.tilt[f.index], greaterThan(before[f.index]), reason: '$e で ${f.name} が伸びる');
-      final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-      expect(back.tilt, s.tilt);
-    }
-  });
-
   test('24の能力は、どれを磨いても勝ちが増える', () {
     double rate(Facet? f) {
       var won = 0;

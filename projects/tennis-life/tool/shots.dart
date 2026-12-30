@@ -229,7 +229,6 @@ void main() {
       grown.turnPro(Coach.mira, Goal.title);
       await shot('k9_eighteen', grown..talk = null);
 
-      Finder chip(String label) => find.widgetWithText(InkWell, label);
       Future<void> events() async {
         await press(find.byType(NextButton));
         await press(find.text(tr('大会へ', 'Events')));
@@ -238,11 +237,7 @@ void main() {
       Season fresh() => Season(heroes.first, coach: Coach.mira, goal: Goal.title, random: Random(5))..talk = null;
       await shot('2_plan', fresh());
       await press(find.text(tr('練習', 'Practice')));
-      for (final p in Practice.values.where((p) => p != Practice.flaw)) {
-        await press(chip('${p.label}'));
-        await snap('2a_${p.name}');
-      }
-      await press(chip('${Practice.running.label}'));
+      await snap('2a_menu');
       await press(find.byType(NextButton));
       await snap('2b_picked');
       Future<void> plan(String name, {required int week, int turns = 0}) async {

@@ -26,13 +26,13 @@ Season _kid(int seed) => Season.child(someone(seed), childOf(Spark.values[seed %
 Season child(int seed, [Legend? elder]) => Season.teen(someone(seed), childOf(Spark.values[seed % 3], Hand.values[seed ~/ 3 % 3], Surface.values[seed ~/ 9 % 3]), elder: elder, random: Random(seed));
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
-(Practice, Event?, Effort) wise(Season s) {
+(Practice?, Event?, Effort) wise(Season s) {
   final effort = s.growing || s.fatigue > 30 || s.schooled && s.grade < 45 ? Effort.light : s.fatigue < 16 && (!s.schooled || s.grade > 55) ? Effort.hard : Effort.normal;
-  return (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.schooled && s.grade < 36 ? null : pickEvent(s), effort);
+  return (s.fatigue > 45 ? Practice.rest : null, s.schooled && s.grade < 36 ? null : pickEvent(s), effort);
 }
 
 /// 15〜17歳。高校ではノアのいる大会を逃さず、アカデミーでは1回おきに入れ替え戦へ出る。
-(Practice, Event?, Effort) onTheWay(Season s) {
+(Practice?, Event?, Effort) onTheWay(Season s) {
   final (p, e, effort) = wise(s);
   final ladder = s.way == Way.academy && s.court > 1 && s.slot.isEven;
   return (p, e == null ? null : ladder ? s.stops.first : s.way == Way.school ? s.noaAt ?? e : e, effort);
