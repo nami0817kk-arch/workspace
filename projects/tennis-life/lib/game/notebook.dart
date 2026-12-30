@@ -59,8 +59,8 @@ Entry _rival(Face f, List<Say> facts) => Entry(f.name, (_) => f.full, const Say(
 final entries = <Entry>[
   Entry('noa', (_) => const Say('ノア', 'Noa'), const Say('ライバル', 'Rival'), (s) => !s.junior || s.firsts.contains(First.meet), [
     const Fact(_always, Say('同い年。12歳のとき、2回戦で会った', 'Your age. You met in a second round when you were 12')),
-    _told('kid_move', '親の仕事で、町を6つ越してきた', 'Moved through six towns because of a parent\'s job'),
-    _told('kid_night', 'プロになるほかを、考えたことがない', 'Has never thought of being anything but a pro'),
+    const Fact(_always, Say('親の仕事で、町を6つ越してきた', 'Moved through six towns because of a parent\'s job')),
+    const Fact(_always, Say('プロになるほかを、考えたことがない', 'Has never thought of being anything but a pro')),
     _told('noa_fear', '順位が上がるほど、眠れなくなる', 'Sleeps worse the higher the ranking climbs'),
     _told('noa_open', '打つ相手がいない夜は、声をかけてくる', 'Calls you on nights with nobody to hit with'),
     _told('noa_few', 'ジュニアの決勝の写真を、まだ持っている', 'Still keeps a photo from the junior final'),
@@ -74,8 +74,8 @@ final entries = <Entry>[
   ], record: (s) => s.lifeRival, who: 'noa', place: Place.court),
   Entry('mother', (_) => const Say('母', 'Mom'), const Say('家族', 'Family'), _always, [
     const Fact(_always, Say('負けた日は、スコアを聞かない', 'Never asks the score on days you lose')),
-    _told('kid_bento', '試合の日は、お弁当を作りすぎる', 'Makes too much lunch on match days'),
-    _told('kid_dec12', '押し入れに、自分の古いラケットがある', 'Keeps an old racket of her own in the closet'),
+    const Fact(_always, Say('試合の日は、お弁当を作りすぎる', 'Makes too much lunch on match days')),
+    const Fact(_always, Say('押し入れに、自分の古いラケットがある', 'Keeps an old racket of her own in the closet')),
     _told('mother_meet', 'あなたの部屋を、そのままにしてある', 'Has left your room just as it was'),
     _told('mother_work', '朝だけ、店を手伝っていた', 'Was helping at a shop in the mornings'),
     _told('mother_open', 'テニスのルールを、勉強した', 'Studied the rules of tennis'),
@@ -140,8 +140,8 @@ final entries = <Entry>[
   ], who: 'trainer', place: Place.clinic),
   _dear(Who.aki, Place.bakery, const Say('幼なじみ', 'Childhood friend'), [
     _told('aki_meet', '夕方になると、球の音が店まで聞こえる', 'Can hear your ball from the shop in the evening'),
-    _told('aki_dough', 'ラケットの形のパンを焼いた。……のつもり', 'Baked bread shaped like a racket. ...More or less'),
-    _told('aki_dawn', 'いつか、自分の店を持ちたいと言った', 'Told you a dream: a shop of one\'s own'),
+    const Fact(_always, Say('ラケットの形のパンを焼いた。……のつもり', 'Baked bread shaped like a racket. ...More or less')),
+    const Fact(_always, Say('いつか、自分の店を持ちたいと言った', 'Told you a dream: a shop of one\'s own')),
     _told('aki_sign', '店を借りて、店主になった', 'Took over the shop'),
     _told('aki_yes', '25歳の冬、会いに行った', 'You went to visit, the winter you were 25'),
     _told('aki_home', '店の2階で、いっしょに暮らしている', 'You live together above the shop'),

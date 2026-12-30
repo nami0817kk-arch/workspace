@@ -347,7 +347,7 @@ final hearts = <Talk>[
     ], end: Say('友だちの部屋は、\n今日も絵の具の匂いがした。', 'Your friend\'s room\nsmelled of paint, as always.')),
   ]),
 
-  // ---- 12〜17歳のアキ ----
+  // ---- 子どもの頃のアキ。始まりのときに、もう起きたこととして持つ ----
   Talk('aki_meet', Who.aki, Place.bakery, (s) => true, const [
     Line('いらっしゃい！　……あ、そのかばん。\n古いコートの子だ！', 'Welcome! ...Oh, that bag.\nYou\'re the kid from the old court!', _open, _joy, _wide),
     Line('夕方になると、店まで聞こえるんだ。\nぽーん、って音。', 'I can hear it from the shop every evening.\nThat "pop" sound.', _hips, _warm),
@@ -366,43 +366,6 @@ final hearts = <Talk>[
       Line('ねえ、0の次が15って、ほんと？\nなんで？', 'Is it true that after 0 comes 15?\nWhy?', _hips, _joy, _close),
     ], end: Say('{n}が、初めてラケットを握った。\n決まりは、ひとつも覚えなかった。', '{n} held a racket for the first time\nand didn\'t learn a single rule.')),
   ], junior: true),
-  Talk('aki_dough', Who.aki, Place.bakery, (s) => s.year >= -4 && s.told.contains('aki_meet'), const [
-    Line('見て見て。\nこれ、ぜんぶ自分で焼いたの！', 'Look, look.\nI baked this all by myself!', _pump, _joy, _wide),
-    Line('ラケットの形。\n……の、つもり。', 'It\'s a racket.\n...Supposed to be.', _open, _worry),
-    Line('ねえ、いつか試合、見に行っていい？\n「ラブ」って、何回言ったら勝ち？', 'Can I come and see a match one day?\nHow many times do you say "love" to win?', _hips, _joy, _close),
-  ], const [
-    Reply(Say('ラブは0点のことだよ', 'Love means zero'), 1, [
-      Line('ええっ、0なの！？\n……テニスの人って、変わってるね。', 'What, zero!?\n...Tennis people are strange.', _open, _surprise, _close),
-    ], end: Say('{n}は、それからも\n何度でも同じことを聞いた。', 'After that,\n{n} asked the same thing again and again.')),
-    Reply(Say('来て。いちばん前の席で', 'Come. Sit in the front row'), 2, [
-      Line('行く！　絶対行く！\nパン、投げていい？', 'I will! I really will!\nCan I throw bread?', _pump, _joy, _close),
-    ], end: Say('ラケットの形のパンは、\n持つところから折れた。おいしかった。', 'The racket bread\nsnapped at the handle. It tasted good.')),
-  ], junior: true, way: Way.school),
-  Talk('aki_dawn', Who.aki, Place.bakery, (s) => s.year >= -2 && s.told.contains('aki_meet'), const [
-    Line('おはよう。\n朝練の人と、パン屋だけだね。この時間。', 'Good morning.\nOnly you and the bakers are up at this hour.', _hips, _warm, _wide),
-    Line('毎朝、先に起きてるつもりなのに。\nもう、球の音がしてる。', 'I always think I am up first.\nThen I hear the ball.', _open, _joy),
-    Line('……いつか、自分の店を持ちたいんだ。\n初めて言った。', '...I want my own shop one day.\nI never told anyone.', _chest, _worry, _close),
-  ], const [
-    Reply(Say('最初の客になる', 'I\'ll be your first customer'), 2, [
-      Line('言ったね。\n開店の日は、朝6時だよ。遅刻なし！', 'You said it.\nOpening day, six in the morning. No being late!', _pump, _joy, _close),
-    ], end: Say('朝の町で、起きているのは2人だけだった。', 'In the early town, only the two of you were awake.')),
-    Reply(Say('こっちも、言ってないことがある。プロになりたい', 'I have one too. I want to turn pro'), 2, [
-      Line('……うん。知ってた。\n音が、そう言ってた。', '...Yes. I knew.\nI could hear it in the sound.', _chest, _warm, _close),
-    ], end: Say('言えなかったことを、1つずつ交換した。', 'You traded one unsaid thing each.')),
-  ], junior: true, way: Way.school),
-  Talk('aki_parcel', Who.aki, Place.phone, (s) => s.slot >= 1 && s.told.contains('aki_meet'), const [
-    Line('もしもし！　パン、届いた？\n……え、石？', 'Hello! Did the bread arrive?\n...What do you mean, a rock?', _open, _surprise, _wide),
-    Line('そっか。6日もかかるもんね。\n次は、固くてもいいやつにする。', 'Right. It does take six days.\nNext time I\'ll send one that is meant to be hard.', _hips, _worry),
-    Line('ねえ。こっちは夕方だよ。\n……音がしないと、変な感じ。', 'It\'s evening here.\n...It feels odd without the sound.', _neck, _worry, _close, .3),
-  ], const [
-    Reply(Say('電話、窓に向けて。町の音が聞きたい', 'Hold the phone to the window. I want to hear the town'), 2, [
-      Line('待って。……聞こえる？\n犬と、自転車と、店のベル。', 'Hang on. ...Can you hear?\nA dog, a bicycle, the shop bell.', _open, _warm, _close),
-    ], end: Say('受話器の向こうで、\n古い町が、小さく鳴っていた。', 'At the other end of the line,\nthe old town rang quietly.')),
-    Reply(Say('石のパン、全部食べたよ', 'I ate the whole rock'), 2, [
-      Line('うそ！　歯、平気！？\n……ありがと。', 'No! Are your teeth all right!?\n...Thank you.', _pump, _joy, _close),
-    ], end: Say('次の荷物には、\n「水につけて食べること」と書いてあった。', 'The next parcel came with a note.\n"Soak before eating."')),
-  ], junior: true, way: Way.academy),
-
   // ---- 18〜24歳 ----
   Talk('claire_meet', Who.claire, Place.airport, (s) => !s.junior && s.year <= 3, const [
     Line('ようこそ。大会の通訳です。\nお荷物は、こちらに届いていません。', 'Welcome. I\'m the tournament interpreter.\nYour luggage hasn\'t arrived.', _cross, _focus, _wide),
@@ -594,7 +557,7 @@ final heartDecembers = <Talk>[
     Reply(Say('来年は、もう少し帰ってくる', 'I\'ll be home a little more next year'), 2, [
       Line('……それ、新聞に書いといて。\n証拠にするから。', '...Get that in the paper.\nI want proof.', _chest, _warm, _close),
     ], end: Say('2人とも、年が変わる前に眠ってしまった。', 'You were both asleep before midnight.')),
-  ], december: true),
+  ]),
   Talk('claire_dec', Who.claire, Place.home, (s) => s.love == Who.claire, const [
     Line('年末のご挨拶を、申し上げます。', 'Allow me to offer the greetings of the season.', _cross, _focus, _wide),
     Line('……と、練習したのですが。\n家で言うと、変ですね。', '...I practiced that.\nIt sounds odd at home.', _neck, _joy, _mid, .3),
@@ -606,7 +569,7 @@ final heartDecembers = <Talk>[
     Reply(Say('何も言わなくていいんだよ', 'You don\'t have to say anything'), 2, [
       Line('…………。\n……通訳として、落ち着きません。', '......\n...As an interpreter, I find that unsettling.', _hips, _joy, _close),
     ], end: Say('黙ったまま、並んで窓を見ていた。\n雪が、少しだけ降った。', 'You sat side by side at the window in silence.\nA little snow fell.')),
-  ], december: true),
+  ]),
   Talk('frida_dec', Who.frida, Place.atelier, (s) => s.love == Who.frida, const [
     Line('今年の絵、並べたよ。\n12枚。毎月、1枚。', 'I lined up this year.\nTwelve pictures. One a month.', _open, _focus, _wide),
     Line('4月、泣いてる。\n8月、怒ってる。11月、寝てる。', 'April, crying.\nAugust, angry. November, asleep.', _hips, _joy),
@@ -618,7 +581,7 @@ final heartDecembers = <Talk>[
     Reply(Say('11月、寝てたのか', 'I was asleep in November?'), 1, [
       Line('口、開いてた。\n……いちばん好きなやつ。', 'With your mouth open.\n...It\'s my favorite.', _pump, _joy, _close),
     ], end: Say('11月の絵は、どうしても譲ってもらえなかった。', 'No matter how you asked,\nyou weren\'t given November.')),
-  ], december: true),
+  ]),
 ];
 
 /// 決勝を勝った瞬間の、大切な人。客席と、家のテレビの前。

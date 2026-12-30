@@ -9,7 +9,7 @@ enum After {
   coach(
       Say('コーチになる', 'Become a coach'),
       Say('コーチになった', 'Became a coach'),
-      Say('次の主人公を、プロになってから隣で支えられる', 'You can stand beside the next player once they turn pro'),
+      Say('次の主人公を、隣で支えられる', 'You can stand beside the next player'),
       Say('いつでも選べる', 'Open to everyone'), [
     Say('最初の教え子は、町のコートの8歳だった。ラケットの握り方を教えるのに、2時間かかった。自分が最初に教わった日のことを、何度も思い出した。',
         'Your first student was an eight-year-old on the town court. Teaching the grip took two hours. Again and again you thought of the day someone taught you.'),
@@ -29,7 +29,7 @@ enum After {
   academy(
       Say('アカデミーを開く', 'Open an academy'),
       Say('アカデミーを開いた', 'Opened an academy'),
-      Say('次の主人公は、奨学金でアカデミーに入り、1つ上のコートから始まる', 'The next player joins the academy on a scholarship, one court higher'),
+      Say('次の主人公は、奨学金 \$10,000 を持ってプロになる', 'The next player turns pro with a \$10,000 scholarship'),
       Say('世界30位に入ったか、\$25,000 を残した人だけ', 'For those who reached the top 30 or kept \$25,000'), [
     Say('開いた日に来たのは、4人だけだった。コートは8つある。まず、4人と一緒に草を抜いた。',
         'Only four kids came on opening day. There were eight courts. So first, the five of you pulled weeds.'),
@@ -53,9 +53,9 @@ enum After {
 
   /// 次の主人公から見た効き目。
   Say get help => switch (this) {
-        coach => const Say('プロになったら、隣で支えてもらえる', 'They can coach you once you turn pro'),
+        coach => const Say('コーチとして、隣で支えてもらえる', 'They can be your coach'),
         booth => const Say('初めて当たる相手の癖を、1つ教えてもらえる', 'They tell you one habit of every new opponent'),
-        academy => const Say('奨学金でアカデミーに入り、1つ上のコートから始まる', 'You can join the academy on a scholarship, one court higher'),
+        academy => const Say('奨学金 \$10,000 を持って、プロになる', 'You turn pro with a \$10,000 scholarship'),
         away => const Say('組み立てを、1つ多く覚えている', 'You know one more game plan'),
       };
 
@@ -266,7 +266,7 @@ bool _is(Season s, After a) => s.elder?.after == a;
 
 /// 2周目の、前の主人公との場面。道が違っても出る。
 final heirs = <Talk>[
-  Talk('heir_coach', Who.elder, Place.court, (s) => s.junior && _is(s, After.coach), const [
+  Talk('heir_coach', Who.elder, Place.court, (s) => s.year <= 1 && _is(s, After.coach), const [
     Line('教えるのが仕事だ。でも、おまえには1つしか言わない。', 'Teaching is my job. But I have only one thing to tell you.', _hips, _warm, _wide),
     Line('打つ前に、息を吐け。それだけだ。', 'Breathe out before you hit. That\'s all.', _open, _focus, _close),
   ], const [
@@ -277,29 +277,29 @@ final heirs = <Talk>[
       Line('……ああ、そうだ。いい音がしただろう。', '...Yes. Hear how good that sounded?', _chest, _joy, _close),
     ]),
   ]),
-  Talk('heir_booth', Who.elder, Place.home, (s) => s.junior && _is(s, After.booth), const [
+  Talk('heir_booth', Who.elder, Place.home, (s) => s.year <= 1 && _is(s, After.booth), const [
     Line('昨日の試合、見たよ。つい、解説してしまった。家の中で。', 'I watched your match. I ended up commentating. In our own house.', _hips, _joy, _wide),
-    Line('相手は、迷うと必ず下を向く。次に会ったら、見てごらん。', 'That kid looks down whenever they hesitate. Watch for it next time.', _open, _focus, _close),
+    Line('相手は、迷うと必ず下を向く。次に会ったら、見てごらん。', 'That player looks down whenever they hesitate. Watch for it next time.', _open, _focus, _close),
   ], const [
-    Reply(Say('ほかの子のことも、わかる？', 'Can you read the others too?'), 2, [
-      Line('ノートがある。初めて当たる子の分から、読んでいこう。', 'I have a notebook. Let\'s start with the ones you have never met.', _chest, _joy, _close),
+    Reply(Say('ほかの人のことも、わかる？', 'Can you read the others too?'), 2, [
+      Line('ノートがある。初めて当たる人の分から、読んでいこう。', 'I have a notebook. Let\'s start with the ones you have never met.', _chest, _joy, _close),
     ]),
     Reply(Say('わたしのことは、何て言ったの？', 'What did you say about me?'), 1, [
       Line('「この選手からは、目が離せません」。……ひいきだな。', '"You can\'t take your eyes off this one." ...I may be biased.', _neck, _joy, _close, .3),
     ]),
   ]),
-  Talk('heir_academy', Who.elder, Place.court, (s) => s.atFork && _is(s, After.academy), const [
+  Talk('heir_academy', Who.elder, Place.court, (s) => s.year == 0 && _is(s, After.academy), const [
     Line('アカデミーの子は、みんな朝5時に起きる。', 'Every kid at the academy gets up at five.', _cross, _focus, _wide),
-    Line('でも、おまえは寝坊してもいい。来るかどうかは、自分で決めなさい。', 'But you may sleep in. Whether you come is for you to decide.', _open, _warm, _close),
+    Line('でも、おまえは寝坊してもいい。奨学金の使い道も、自分で決めなさい。', 'But you may sleep in. How you spend the scholarship is up to you, too.', _open, _warm, _close),
   ], const [
-    Reply(Say('行ってみたい', 'I want to go'), 2, [
-      Line('席は空けておく。名札は、第3コートからだ。', 'I\'ll keep a place for you. Your tag starts on Court 3.', _hips, _joy, _close),
+    Reply(Say('大事に使う', 'I\'ll spend it carefully'), 2, [
+      Line('領収書はいらない。負けた日は、いいものを食べなさい。', 'No receipts needed. On days you lose, eat something good.', _hips, _joy, _close),
     ]),
-    Reply(Say('この町で強くなりたい', 'I want to get strong right here'), 2, [
-      Line('……それもいい。わたしも、この町の球で育った。', '...That\'s good too. The balls of this town raised me as well.', _chest, _warm, _close),
+    Reply(Say('明日、5時に行く', 'I\'ll be there at five tomorrow'), 2, [
+      Line('……本当に来るのか。なら、鍵は開けておく。', '...You mean it? Then I\'ll leave the gate open.', _chest, _warm, _close),
     ]),
   ]),
-  Talk('heir_away', Who.elder, Place.home, (s) => s.junior && _is(s, After.away), const [
+  Talk('heir_away', Who.elder, Place.home, (s) => s.year <= 1 && _is(s, After.away), const [
     Line('テニスのことは、何も言わないよ。', 'I won\'t say a word about tennis.', _hips, _warm, _wide),
     Line('行きたい所へ行きなさい。遠くても、帰りの切符は買ってある。', 'Go wherever you want to play. However far, the ticket home is paid for.', _open, _warm, _close),
   ], const [
@@ -310,8 +310,8 @@ final heirs = <Talk>[
       Line('ああ。飯の時間には、帰ってきなさい。', 'Good. Be home in time for dinner.', _chest, _warm, _close),
     ]),
   ]),
-  Talk('heir_rival', Who.elder, Place.home, (s) => s.junior && s.firsts.contains(First.meet), const [
-    Line('ノアという子に、会ったそうだね。', 'I hear you met a kid called Noa.', _hips, _focus, _wide),
+  Talk('heir_rival', Who.elder, Place.home, (s) => s.year <= 1 && s.firsts.contains(First.meet), const [
+    Line('ノアも、プロになったそうだね。', 'I hear Noa has turned pro too.', _hips, _focus, _wide),
     Line('あの構えを見て、すぐにわかった。親を知っている。', 'I knew from the way they stood. I know the parent.', _cross, _surprise),
     Line('わたしが、いちばん多く負けた相手だ。いちばん多く、笑った相手でもある。', 'Nobody beat me more often. Nobody made me laugh more, either.', _chest, _warm, _close),
   ], const [
@@ -322,7 +322,7 @@ final heirs = <Talk>[
       Line('年に1度、手紙が来る。「まだ打てるか」とだけ書いてある。', 'One letter a year. All it says is "Can you still hit?"', _neck, _joy, _close),
     ]),
   ]),
-  Talk('heir_loss', Who.elder, Place.locker, (s) => s.junior && s.firstLosses > 0, const [
+  Talk('heir_loss', Who.elder, Place.locker, (s) => s.year <= 1 && s.firstLosses > 0, const [
     Line('隣、座っていいか。', 'Mind if I sit?', _hips, _worry, _wide),
     Line('わたしの最初の年は、もっと負けた。数えるのをやめたくらいだ。', 'My first year, I lost far more. I stopped counting.', _open, _warm, _close),
   ], const [

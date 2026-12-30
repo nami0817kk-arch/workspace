@@ -19,7 +19,7 @@ import 'package:tennis_life/ui.dart';
 
 final _kana = RegExp('[ぁ-んァ-ヶ一-龠（）「」：・、。]');
 
-/// 名前を決めて16歳の春から始め、プロの1年目の終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
+/// 名前を決めてプロになり、プロの1年目の終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
 Future<void> playYear(WidgetTester tester, {required bool en, required Size size}) async {
   english = en;
   addTearDown(() => english = herTour = kidLook = peerAge = false);
@@ -53,7 +53,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${Spark.tv.label}'));
   await tap(find.text('${Hand.left.label}'));
   await tap(find.text('${groundOf(Surface.clay)}'));
-  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (14, false, true, Nation.france, 'Mio', Surface.clay));
+  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (17, false, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (false, false));
   var matches = 0, offs = 0, passed = 0, arts = 0, spent = 0;
   for (var i = 0; i < 3000 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
@@ -87,25 +87,14 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('いつか、あそこへ', 'One day, there'));
     } else if (s.finished && s.toShow > 0) {
       await tap(s.toShow == 1 ? t('アルバムを閉じる', 'Close the album') : t('次の写真', 'Next photo'));
-    } else if (s.atFork && s.talk == null) {
-      // 両方の道を見てから選ぶ
-      await tap(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
-      expect(find.text(tr('海の向こうへ行く', 'Go across the sea')), findsOneWidget);
-      await tap(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
-      await tap(t('この町で強くなる', 'Get stronger here'));
-      expect((kept!.age, kept!.way, kidLook), (16, Way.school, false));
     } else if (s.leavingHome && s.talk == null) {
-      await tap(t('18歳へ', 'On to age 18'));
+      await tap(t('コーチを選ぶ', 'Choose your coach'));
       await tap(find.byType(NextButton));
       await tap(find.text('${Ritual.sky.label}'));
       await tap(t('これにする', 'This is mine'));
       await tap(t('プロになる', 'Turn pro'));
       expect(kept!.ritual, Ritual.sky);
       expect((kept!.age, kept!.junior, kidLook, herTour), (18, false, false, false));
-      expect(matches, greaterThan(0));
-      matches = 0;
-    } else if (s.finished && s.junior && s.talk == null) {
-      await tap(t('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'));
     } else if (s.resting && s.talk == null) {
       offs++;
       for (var n = 0; n < 4 && find.text('${s.offers.last.label}').evaluate().isEmpty; n++) {
@@ -200,7 +189,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   expect(kept!.finished, isTrue);
   if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
   expect((matches > 0, offs, passed > 1, arts > 0), (true, 1, true, true));
-  expect(spent, greaterThan(4), reason: 'ポイントを振れた回');
+  expect(spent, greaterThan(2), reason: 'ポイントを振れた回');
   expect(kept!.books, isNotEmpty);
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
@@ -210,7 +199,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
 void main() {
   for (final en in [false, true]) {
     for (final size in const [Size(320, 568), Size(402, 874), Size(1032, 1376)]) {
-      testWidgets('16歳からプロの1年目まで遊べる（${en ? '英語' : '日本語'} ${size.width.toInt()}）', (t) => playYear(t, en: en, size: size));
+      testWidgets('始まりからプロの1年目まで遊べる（${en ? '英語' : '日本語'} ${size.width.toInt()}）', (t) => playYear(t, en: en, size: size));
     }
   }
 
@@ -322,7 +311,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...tales, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk]) {
+      for (final talk in [...talks, ...tales, ...lasts, ...heirs, ...decembers, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk]) {
         for (final r in talk.replies) {
           final s = rich()..kid = const Child(3, true, Say('ベアトリーチェ', 'Beatrice'));
           if (talk.coach case final c?) s.coach = c;

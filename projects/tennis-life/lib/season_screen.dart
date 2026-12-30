@@ -10,6 +10,7 @@ import 'book_view.dart';
 import 'game/data.dart';
 import 'game/draw.dart';
 import 'game/season.dart';
+import 'game/tactic.dart';
 import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
@@ -222,9 +223,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             key: ValueKey('photo${s.toShow}'), home: s.me.nation.home, way: s.way, count: '${4 - s.toShow} / 3', last: s.toShow == 1, onNext: () => _do(() => s.toShow--));
       }
       if (s.talk case final t?) return TalkView(s, key: ValueKey(t.id), onDone: (r) => _do(() => s.reply(r)));
-      if (s.atFork) return _forkView(s);
       if (s.leavingHome) return _turnProView(s);
-      if (s.junior) return _kidEndView(s);
       if (s.mustDecide) return DecideView(s, onChoose: (r) => _do(() => s.decide(r)));
       if (s.resting) return OffView(s, key: ValueKey('off${s.year}'), onDone: (o) => _do(() => s.spend(o)));
       if (s.sendoff == 1) return SendoffView(s, onDone: (m) => _do(() => s.endSendoff(m)));
@@ -282,7 +281,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       style: bold(MediaQuery.sizeOf(context).height < 620 ? 42 : 58, Colors.white)
                           .copyWith(height: 1.12, shadows: const [Shadow(color: Color(0x990c1012), blurRadius: 14, offset: Offset(0, 2))])),
                   const SizedBox(height: 8),
-                  Text(s == null ? tr('16歳の春から、最後の1球まで。', 'From the spring you turn 16 to your very last ball.') : s.junior ? tr('${s.atFork ? 16 : s.age}歳。まだ、誰も名前を知らない。', 'Age ${s.atFork ? 16 : s.age}. Nobody knows your name yet.') : tr('${s.age}歳、プロ${s.year + 1}年目。', 'Age ${s.age}. Year ${s.year + 1} as a pro.'),
+                  Text(s == null ? tr('18歳のデビューから、最後の1球まで。', 'From your debut at 18 to your very last ball.') : s.junior ? tr('18歳。まだ、誰も名前を知らない。', 'Age 18. Nobody knows your name yet.') : tr('${s.age}歳、プロ${s.year + 1}年目。', 'Age ${s.age}. Year ${s.year + 1} as a pro.'),
                       style: bold(16, Colors.white).copyWith(shadows: const [Shadow(color: Color(0xcc0c1012), blurRadius: 10)])),
                   const Spacer(),
                   if (s != null) ...[
@@ -480,7 +479,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   void _born(Surface likes) {
     final n = Random();
-    _s = Season.teen(
+    _place = _Place.home;
+    _unplan();
+    _s = Season.eve(
       Me(
         family: _family,
         given: _given,
@@ -509,86 +510,25 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ),
       );
 
-  // ---- 14歳の終わりから、プロへ ----
+  // ---- 18歳の冬から、プロへ ----
 
   Ritual _ritual = Ritual.bounce;
-
-  /// 15歳の分かれ道で、見ているほう。
-  Way _way = Way.school;
-
-  /// 15歳の分かれ道。選んだほうの景色が、後ろに広がる。
-  Widget _forkView(Season s) {
-    final school = _way == Way.school, open = school || s.canAcademy;
-    return poster(
-      key: ValueKey('fork$_way'),
-      back: [
-        Backdrop({'kind': 'home', 'surface': (school ? s.me.nation.home : Surface.hard).name, 'venue': homeOf(school ? 4 : 5, 4), 'pose': 'stand', 'mood': 'focus'}, still: art(school ? 'line' : 'indoor')),
-        shade(.3),
-        sink(deepColor, .34, .66),
-      ],
-      top: SizedBox(width: double.infinity, child: Text(tr('16歳の春', 'The spring you turn 16'), style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
-      bottom: [
-        Text(school ? tr('この町に残る', 'Stay in this town') : tr('海の向こうへ行く', 'Go across the sea'), style: bold(31, Colors.white).copyWith(height: 1.2)),
-        const SizedBox(height: 8),
-        for (final t in school
-            ? [
-                tr('高校の小さなチーム。3人で、夏の全国をめざす', 'A tiny high school team. Three of you, chasing the summer nationals'),
-                tr('粘る心・スタミナ・足が育つ', 'Builds heart, stamina and footwork'),
-                tr('学校の成績が落ちると、大会を休む', 'If your grades slip, you miss events'),
-              ]
-            : [
-                tr('世界から80人が集まる、4つのコート。目標は第1コート', 'Eighty kids from around the world, four courts. The goal is Court One'),
-                tr('サーブ・フォア・バック・リターンが育つ', 'Builds serve, forehand, backhand and return'),
-                tr('家が遠く、気持ちが沈む日がある', 'Home is far away, and some days are heavy'),
-              ])
-          _ribbon(t, size: 16),
-        const SizedBox(height: 4),
-        Text(
-            school
-                ? tr('ノアは、一人でアカデミーへ行く。', 'Noa will go to the academy alone.')
-                : s.elder?.after == After.academy
-                    ? tr('{elder}のアカデミー。名札は、もう用意されている。', '{elder}\'s academy. Your name tag is already waiting.')
-                : s.canScholar
-                    ? tr('国内${_rank(s.rank)}。奨学金がもらえる。', 'National ${_rank(s.rank)}. You have earned a scholarship.')
-                    : open
-                        ? tr('奨学金には届かなかった。母が、黙って通帳を机に置いた。', 'You missed the scholarship. Without a word, Mom put her savings book on the table.')
-                        : tr('今は行けない。国内${_rank(Season.scholarRank)}以内か、学校の良い成績がいる。', 'Not possible now. You need national ${_rank(Season.scholarRank)} or better, or good grades at school.'),
-            style: bold(15, Colors.white).copyWith(height: 1.5)),
-        const SizedBox(height: 12),
-        NextButton(
-            school ? tr('この町で強くなる', 'Get stronger here') : tr('アカデミーへ行く', 'Go to the academy'),
-            open
-                ? () => _do(() {
-                      s.take(_way);
-                      _place = _Place.home;
-                      _unplan();
-                    })
-                : null),
-        SideButton(school ? tr('もう1つの道を見る：海外のアカデミー', 'See the other path: an academy abroad') : tr('もう1つの道を見る：町の高校', 'See the other path: high school at home'),
-            () => setState(() => _way = school ? Way.academy : Way.school), color: Colors.white),
-      ],
-    );
-  }
 
   Widget _turnProView(Season s) => switch (_step) {
         0 => page(
             key: const ValueKey('years'),
-            banner: Scenery('line', title: s.way == Way.academy ? tr('名札を外した日', 'The day the tag came down') : tr('最後の鍵当番', 'Locking up, one last time'), tall: true),
-            bottom: [NextButton(tr('18歳へ', 'On to age 18'), () => setState(() => _step = 1))],
+            banner: Scenery('line', title: tr('18歳の冬', 'The winter you turn 18'), sub: tr('プロになる。', 'You are turning pro.'), tall: true),
+            bottom: [NextButton(tr('コーチを選ぶ', 'Choose your coach'), () => setState(() => _step = 1))],
             children: [
               Text(
-                  s.way == Way.academy
-                      ? tr('空港のロビーで、名札をかばんの底にしまった。\n\n2年ぶりの町は、思っていたより小さかった。母は、思っていたよりよくしゃべった。\n\n次に出発するときは、もう生徒ではない。',
-                          'In the airport you put the tag at the very bottom of your bag.\n\nAfter two years, the town was smaller than you remembered. Mom talked more than you remembered.\n\nThe next time you leave, you won\'t be a student.')
-                      : tr('コートの鍵を、後輩の手にのせた。まだ、少し温かかった。\n\n3人で撮った写真は、部室の壁のいちばん端に貼った。となりは、来年のために空けてある。\n\n次に打つ相手は、名前も知らない大人たちだ。',
-                          'You put the key to the court in a younger kid\'s hand. It was still a little warm.\n\nThe photo of the three of you went up at the very end of the wall. The space beside it is for next year.\n\nThe next people you play will be grown-ups you have never met.'),
-                  style: const TextStyle(fontSize: 17, height: 1.8)),
+                  tr('町のコートで、毎日打ってきた。\n\n同い年のノアとは、ジュニアの大会で${s.lifeRival.$1 + s.lifeRival.$2}回当たって、勝ったのは${s.lifeRival.$1}回だけ。そのノアも、この冬プロになる。\n\n次に打つ相手は、名前も知らない大人たちだ。',
+                      'Day after day, you hit on the town court.\n\nYou met Noa, who is your age, ${s.lifeRival.$1 + s.lifeRival.$2} times as juniors and won only ${s.lifeRival.$1}. Noa is turning pro this winter too.\n\nThe next people you play will be grown-ups you have never met.'),
+                  style: const TextStyle(fontSize: 15, height: 1.8)),
               const SizedBox(height: 14),
-              _line(tr('背', 'Height'), '${s.me.tall}cm'),
-              _line(tr('${_ladder(s).ja}の順位', '${_ladder(s).en} ranking'), _rank(s.rank)),
-              _line(tr('17歳までの勝敗', 'Record through 17'), tr('${s.wins}勝 ${s.losses}敗', '${s.wins}-${s.losses}')),
-              _line(tr('ノアとの通算', 'All-time against Noa'), tr('${s.rivalWins}勝 ${s.rivalLosses}敗', '${s.rivalWins}-${s.rivalLosses}')),
-              _line(tr('いまの型', 'Your style'), '${s.style.label}'),
+              Pair(tr('背', 'Height'), '${s.me.tall}cm'),
+              Pair(tr('いまの型', 'Your style'), '${s.style.label}'),
+              Pair(tr('決め技', 'Signature shot'), [for (final x in s.signatures) '${x.label}'].join(_dot)),
+              Pair(tr('使える組み立て', 'Game plans'), [for (final x in Scheme.values) if (s.knows(x)) '${x.label}'].join(_dot)),
             ],
           ),
         1 => page(
@@ -603,7 +543,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ],
             children: [
               Text(tr('誰と戦うか', 'Who\'s in your corner?'), style: bold(28)),
-              Text(tr('1年契約。給料は大会のたびにかかる。残高 ${_usd(6000)}', 'A one-year deal, paid at every stop. You have ${_usd(6000)}.'), style: _note),
+              Text(tr('1年契約。給料は大会のたびにかかる。残高 ${_usd(s.debutMoney)}', 'A one-year deal, paid at every stop. You have ${_usd(s.debutMoney)}.'), style: _note),
               const SizedBox(height: 14),
               for (final c in s.partners) _coachTile(c),
             ],
@@ -651,34 +591,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ],
           ),
       };
-
-  /// 12〜16歳の終わり。
-  Widget _kidEndView(Season s) => page(
-        key: const ValueKey('kidEnd'),
-        banner: Scenery('line',
-            title: tr('${s.age}歳の1年が終わった', 'Your year at ${s.age} is over'),
-            sub: s.way != null
-                ? s.way == Way.school ? tr('部室の壁に、今年の写真が1枚ふえた。', 'One more photo on the locker room wall.') : tr('名札は、第${s.court}コートの列にある。', 'Your name tag hangs in the Court ${s.court} row.')
-                : s.trophies.isEmpty ? tr('棚はまだ空っぽ。母が、場所だけ空けてくれた。', 'The shelf is still empty. Mom has cleared a space for it.') : tr('冷蔵庫の上で、カップが光っている。', 'A cup shines on top of the fridge.'),
-            tall: true),
-        bottom: [NextButton(tr('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'), () => _do(() {
-                s.nextYear();
-                _place = _Place.home;
-                _unplan();
-              }))],
-        children: [
-          Text(tr('${_ladder(s).ja}の順位', '${_ladder(s).en} ranking'), style: bold(16)),
-          Text(_rank(s.rank), style: digits(56, blueColor)),
-          const SizedBox(height: 8),
-          _line(tr('背', 'Height'), '${s.height.round()}cm'),
-          _line(tr('勝敗', 'Record'), tr('${s.wins - s.since[0]}勝 ${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}')),
-          _line(tr('ノアとの通算', 'All-time against Noa'), tr('${s.rivalWins}勝 ${s.rivalLosses}敗', '${s.rivalWins}-${s.rivalLosses}')),
-          for (final t in s.trophies)
-            Row(children: [const Icon(Icons.emoji_events, color: Color(0xffb08a3c)), const SizedBox(width: 8), Expanded(child: Text('$t', style: bold(16)))]),
-          const SizedBox(height: 18),
-          ..._timeline(s),
-        ],
-      );
 
   List<Widget> _timeline(Season s) => [
         Text(tr('今年の年表', 'Your story this year'), style: bold(18)),
@@ -1326,25 +1238,21 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _eventView(Season s) {
     final all = _choices(s), e = _poster < all.length ? all[_poster] : null;
     final enter = e == null || s.canEnter(e), coach = e != null && _withCoach && s.coachCan(e), trainer = e != null && _withTrainer && s.trainerCan(e);
-    final asks = e != null && s.mustAsk(e), pays = e == null || s.canPay(e, coach: coach, trainer: trainer);
+    final pays = e == null || s.canPay(e, coach: coach, trainer: trainer);
     return board(
       key: ValueKey('events${s.now}'),
       title: tr('大会を選ぶ', 'Choose an event'),
       onBack: () => _go(_Place.home),
       bottom: [
         NextButton(
-          asks
-              ? tr('母に頼む', 'Ask Mom')
-              : !enter
+          !enter
                   ? s.grounded > 0 ? tr('今は出られない', 'Not this time') : tr('まだ出られない', 'Not eligible yet')
                   : !pays
                       ? tr('お金が足りない', 'Not enough money')
                       : e == null
                           ? s.schooled ? tr('机に向かって次の月へ', 'Study and move on') : s.junior ? tr('1日休んで次の月へ', 'Take a day off and move on') : tr('仕事をして次の月へ', 'Work and move on')
                           : tr('${e.title}に出る', 'Enter the ${e.title}'),
-          asks
-              ? () => _do(s.askMother)
-              : !enter || !pays
+          !enter || !pays
                   ? null
                   : () => _do(() {
                         final sides = [if (e != null) for (final f in _picks(s, main: e)) if (f.event != e) f];
@@ -1438,9 +1346,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         else if (!s.ranksFor(e))
           Item('${_ladder(s)}${tr('${_rank(e.tier.mainRank)}以内なら出られる', ' ${_rank(e.tier.mainRank)} or better to enter')}', color: redColor)
         else if (e.tier == Tier.teamNation && !s.teamIn)
-          Item(tr('6月の地区予選を抜けた年だけ出られる', 'Only if you come through the June district round'), color: redColor)
-        else if (s.mustAsk(e))
-          Item(tr('遠いので、親の許しがいる', 'It\'s far. You need permission'), color: redColor),
+          Item(tr('6月の地区予選を抜けた年だけ出られる', 'Only if you come through the June district round'), color: redColor),
       ] else if (!s.canEnter(e))
         Item(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), color: redColor)
       else if (!s.inMain(e))

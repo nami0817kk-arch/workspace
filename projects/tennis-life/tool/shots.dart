@@ -159,68 +159,13 @@ void main() {
       await press(find.text('${Hand.right.label}'));
       await snap('1e_small');
 
-      // 16歳の春
+      // プロになる直前
       const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), likes: Surface.clay, spurt: 13);
-      Season kid() => Season.teen(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
+      Season kid() => Season.eve(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
       await shot('k0_cover', kid(), cover: true);
       await shot('k5_meet', kid());
       final grown = kid();
-      void growUp() {
-        while (!grown.finished) {
-          grown.cards.clear();
-          if (grown.run != null) {
-            grown.run!.over ? grown.leave() : grown.skip();
-          } else if (grown.story != null) {
-            grown.answer(true);
-          } else if (grown.talk case final t?) {
-            grown.reply(t.replies.first);
-          } else if (grown.needsCare) {
-            grown.decideCare(Care.guard);
-          } else {
-            grown.plan(grown.out > 0 ? Practice.rest : Practice.serve, grown.out > 0 ? null : grown.stops.where(grown.canEnter).lastOrNull);
-          }
-        }
-        grown
-          ..cards.clear()
-          ..lesson = null
-          ..toShow = 0;
-        if (grown.talk case final t?) grown.reply(t.replies.first);
-      }
-
       grown.cards.clear();
-      await shot('p0_fork', grown);
-      await press(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
-      await snap('p1_fork');
-      final before = jsonEncode(grown.toJson());
-      for (final way in Way.values) {
-        final s = Season.fromJson(jsonDecode(before) as Map<String, dynamic>)..take(way);
-        final w = way.name;
-        await shot('p2_${w}_talk', s);
-        await shot('p3_${w}_home', s..talk = null);
-        await press(find.text(tr('練習', 'Practice')));
-        await press(find.byType(NextButton));
-        await press(find.text(tr('大会へ', 'Events')));
-        await snap('p4_${w}_event1');
-        await press(find.byTooltip(tr('次の大会', 'Next')));
-        await press(find.byTooltip(tr('次の大会', 'Next')));
-        await snap('p5_${w}_event3');
-        s
-          ..slot = 1
-          ..plan(Practice.serve, way == Way.school ? s.stops.last : s.stops.first)
-          ..lesson = null
-          ..rules.clear();
-        while (!s.run!.over) {
-          s.skip();
-        }
-        await shot('p6_${w}_result', s..cards.clear());
-      }
-      grown.take(Way.school);
-      growUp();
-      await shot('p7_end', grown);
-      grown.nextYear();
-      growUp();
-      grown.nextYear();
-      growUp();
       await shot('k7_pro', grown);
       await press(find.byType(NextButton));
       await snap('k8_coach');
