@@ -87,21 +87,21 @@ List<Stroke> _hitting(Shot shot, bool won, Random rng) {
   }
 }
 
-/// ふつうの1点。必ずサーブから始まる。[length] が大きいほど長く続く。文は出さない。
-List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, int length = 1}) {
+/// ふつうの1点。必ずサーブから始まる。[length] が大きいほど長く続く。[miss] は1本目のサーブを外す割合。文は出さない。
+List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, int length = 1, double miss = .15}) {
   const none = Say('', '');
   Stroke serve([End end = End.on]) => Stroke(none, mine: server, end: end, serve: true);
-  End miss() => rng.nextBool() ? End.net : End.long;
+  End out() => rng.nextBool() ? End.net : End.long;
   if (ace) return [serve(End.into)];
-  if (fault) return [serve(miss()), serve(miss())];
-  final list = [if (rng.nextDouble() < .15) serve(miss()), serve()];
+  if (fault) return [serve(out()), serve(out())];
+  final list = [if (rng.nextDouble() < miss) serve(out()), serve()];
   // 決めた側が打つか、負けた側が外すか。その人の番で終わるまで続ける
   final winner = rng.nextBool(), last = winner ? won : !won, extra = min(3, rng.nextInt(2) + length ~/ 2);
   var turn = !server;
   for (var i = 0; i < extra || turn != last; i++, turn = !turn) {
     list.add(Stroke(none, mine: turn));
   }
-  return list..add(Stroke(none, mine: last, end: winner ? End.into : miss()));
+  return list..add(Stroke(none, mine: last, end: winner ? End.into : out()));
 }
 
 Say _opening(Shot s) => switch (s) {

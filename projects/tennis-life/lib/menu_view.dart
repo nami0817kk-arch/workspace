@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'game/data.dart';
+import 'game/pupil.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
 import 'l10n.dart';
@@ -13,7 +16,7 @@ String costLine(Map<Pts, int> cost) => [for (final e in cost.entries) if (e.valu
 /// ある枠数に合わせた組み方。足りない分は [coach] で埋め、できない特訓は練習試合に替える。
 List<Drill> refit(Season s, List<Drill> menu, List<Drill> coach) => [
       for (var i = 0; i < coach.length; i++)
-        switch (i < menu.length ? menu[i] : coach[i]) { Drill.special when s.feat == null || !s.canFeat(s.feat!) => Drill.sparring, final d => d },
+        switch (i < menu.length ? menu[i] : coach[i]) { Drill.special when s.feat == null || !s.canFeat(s.feat!) => Drill.sparring, Drill.study when !s.canStudy => Drill.film, final d => d },
     ];
 
 /// ポイント6種の、集め方と使い道。
@@ -76,6 +79,29 @@ class _MenuViewState extends State<MenuView> {
 
   static List<num> _points(Drill d, [int times = 1]) => [for (final p in Pts.values) (d.points[p] ?? 0) * Season.drillRate * times];
 
+  Event? get _main => widget.picks.lastOrNull?.event;
+
+  /// 備える組み立てを選ぶ。当たりそうな相手を添える。
+  void _study() {
+    final e = _main;
+    if (e == null) return;
+    final path = [for (final (i, p) in s.preview(e)) (i, p, p.on(e.surface, e.title, 0).usual)], first = path.first.$1;
+    String when(int i) => i == first ? tr('初戦', 'first match') : tr('${i - first + 1}試合目', 'match ${i - first + 1}');
+    sheet(context, tr('どの組み立てに備える？', 'Prepare for which game plan?'), (context) => [
+          Item(tr('${e.title}で、勝ち進むと当たりそうな相手の、ふだんの組み立て', 'The usual plans of those you may meet at the ${e.title}')),
+          for (final c in Scheme.values)
+            Item('${c.label}',
+                key: ValueKey('study_${c.name}'),
+                strong: true,
+                now: c == s.studyOf(e),
+                note: path.any((x) => x.$3 == c) ? [for (final (i, p, u) in path) if (u == c) '${when(i)} ${p.name}'].join(tr('・', ' · ')) : tr('当たりそうな人はいない', 'nobody on your path'),
+                onTap: () {
+                  Navigator.pop(context);
+                  widget.change(() => s.studyOn = c);
+                }),
+        ]);
+  }
+
   String _name(Drill d) => d == Drill.special ? tr('特訓「${s.feat!.arts[s.stageOf(s.feat!)]}」', 'Special: ${s.feat!.arts[s.stageOf(s.feat!)]}') : '${d.label}';
 
   /// 噛み合う相手。
@@ -85,6 +111,7 @@ class _MenuViewState extends State<MenuView> {
         Pair(tr('1枠で入るポイント', 'Points per session'), d.points.isEmpty ? tr('なし', 'none') : pointLine(_points(d))),
         Pair(tr('疲れ', 'Fatigue'), _toil(d)),
         if (d.base.abilities.isNotEmpty) Pair(tr('鍛える能力', 'Trains'), [for (final a in d.base.abilities) '${a.label}'].join(tr('・', ', '))),
+        if (d == Drill.study) Item(tr('当たりそうな相手の組み立てを1つ選んで備える。相手がその形で来た試合で、点が取りやすくなり、早く読める。2枠なら、さらに効く。外れると効かない', 'Pick one game plan your likely opponents use. When someone plays it, you win more points and read it sooner. Two sessions work better. If nobody plays it, it does nothing')),
         if (d == Drill.special) Pair(tr('覚えるまで', 'To learn it'), tr('${s.featDone}／${s.featNeed(s.feat!)}枠', '${s.featDone}/${s.featNeed(s.feat!)}')),
         for (final c in _fits(d)) Pair(tr('噛み合う組（午前 → 午後）', 'Pairs well (AM, then PM)'), '${c.label}'),
         if (d.hard) Item(tr('きつい練習が3つ続くと、体を痛めやすい', 'Three hard sessions in a row and you may get hurt')),
@@ -107,11 +134,13 @@ class _MenuViewState extends State<MenuView> {
                   tr('疲れ ${_toil(d)}', 'fatigue: ${_toil(d)}'),
                   if (combo != null) tr('午前と噛み合う', 'fits the morning'),
                   if (s.flaw case final f? when d != Drill.special && d.trains(f)) tr('課題に効く', 'helps your flaw'),
+                  if (d == Drill.study) tr('相手の組み立てに備える', 'for one opposing game plan'),
                   if (d == Drill.special) tr('あと${s.featNeed(feat!) - s.featDone}枠', '${s.featNeed(feat) - s.featDone} to go'),
                 ].join(tr('・', ' · ')),
                 onTap: () {
                   Navigator.pop(context);
                   widget.onMenu([...menu]..[at] = d);
+                  if (d == Drill.study) _study();
                 },
               ),
             ),
@@ -123,7 +152,7 @@ class _MenuViewState extends State<MenuView> {
         return [
           if (feat != null && s.canFeat(feat)) ...[Head(tr('必殺技', 'Special')), row(Drill.special)],
           for (final p in Practice.values)
-            if ([for (final d in Drill.values) if (d.base == p && d != Drill.special) d] case final of when of.isNotEmpty) ...[
+            if ([for (final d in Drill.values) if (d.base == p && d != Drill.special && (d != Drill.study || _main != null && s.canStudy)) d] case final of when of.isNotEmpty) ...[
               Head(p == Practice.prepare ? tr('頭を使う', 'Study') : '${p.label}'),
               for (final d in of) row(d),
             ],
@@ -201,6 +230,8 @@ class _MenuViewState extends State<MenuView> {
       Pair(tr('噛み合う組（＋の印）', 'Pairs that work (+)'), combos.isEmpty ? tr('なし', 'none') : tr('${combos.length}組・5割増し', '${combos.length}, 50% more')),
       if (again > 0) Item(tr('同じ練習の3つ目から半分になる枠：$again', 'Sessions at half value (third repeat on): $again'), color: bad),
       if (s.feat case final f?) Pair(tr('特訓「${f.arts[s.stageOf(f)]}」', 'Training ${f.arts[s.stageOf(f)]}'), tr('${s.featDone} → ${(s.featDone + menu.where((d) => d == Drill.special).length).clamp(0, s.featNeed(f))}／${s.featNeed(f)}枠', '${s.featDone} → ${(s.featDone + menu.where((d) => d == Drill.special).length).clamp(0, s.featNeed(f))} of ${s.featNeed(f)}')),
+      if (menu.contains(Drill.study))
+        if (_main case final e?) Pair(tr('対策（押すと変える）', 'Match prep (tap to change)'), tr('「${s.studyOf(e).label}」・${menu.where((d) => d == Drill.study).length}枠', '${s.studyOf(e).label}, ${menu.where((d) => d == Drill.study).length} session(s)'), onTap: _study),
       for (final (t, ok) in widget.notes) Item(t, color: ok ? good : bad),
     ];
   }
@@ -368,6 +399,8 @@ class _RaiseViewState extends State<RaiseView> {
         if (s.lopsided(f)) Item(tr('同じ「${f.of.label}」のほかの2つを、先に上げよう', 'Raise the other two under ${f.of.label} first')),
       ]);
 
+  String _fade(Ability a) => s.fadeOf(a, s.age + 1, s.tended).toStringAsFixed(1);
+
   Widget _up(Facet f, String key) => SizedBox(
         width: 128,
         child: Flat(
@@ -468,6 +501,34 @@ class _RaiseViewState extends State<RaiseView> {
         Head(tr('おすすめ', 'Suggested'), tips.isEmpty ? '' : tr('先に上げるとよい順', 'best first')),
         if (tips.isEmpty) Item(tr('いまのポイントで上げられるものは無い。練習と試合でたまる', 'Nothing to raise yet. Practice and matches earn points')),
         for (final f in tips) Item('${f.label}${tr('　', '  ')}${s.facet(f)}', strong: true, note: _why(f), tail: [_up(f, 'tip_')]),
+        if (s.tending) ...[
+          Head(tr('長く戦うために', 'To play longer')),
+          Item(tr('体の手入れ（${s.tended}／${Season.tendMost}）', 'Body care (${s.tended}/${Season.tendMost})'),
+              strong: true,
+              note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}。1回で20%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}, serve and others −${_fade(Ability.serve)}. Each one eases it by 20%'),
+              tail: [
+                SizedBox(
+                    width: 128,
+                    child: Flat(
+                        s.tended == Season.tendMost ? tr('今年は十分', 'Done this year') : costLine(s.tendCost),
+                        s.canTend
+                            ? () => widget.change(() {
+                                  s.tend();
+                                  _done = tr('体を手入れした。今年の衰えが軽くなる', 'You looked after your body. This year will take less out of you');
+                                })
+                            : null,
+                        key: const ValueKey('tend'))),
+              ]),
+          if (s.teaching)
+            Item(tr('若手に教える', 'Teach a youngster'),
+                strong: true,
+                note: s.pupil == 0 ? tr('年に1度。強さは変わらない', 'Once a year. It does not change your strength') : s.pupilAt == s.year ? '${lessonsGiven[min(s.pupil, lessonsGiven.length) - 1].$1}' : tr('教え子のトマ・${s.pupil}回教えた', 'Your student Toma, taught ${s.pupil} time(s)'),
+                tail: [
+                  SizedBox(
+                      width: 128,
+                      child: Flat(s.pupilAt == s.year ? tr('また来年', 'Next year') : costLine(Season.teachCost), s.canTeach ? () => widget.change(s.teach) : null, key: const ValueKey('teach'))),
+                ]),
+        ],
         Head(tr('すべての能力', 'All abilities'), tr('いま／上限', 'now / limit')),
         for (final a in Ability.values) Builder(builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _ability(context, a))),
         const SizedBox(height: 8),
@@ -522,6 +583,8 @@ class ArtsView extends StatelessWidget {
             Flat(on ? tr('試合に持っていく：はい', 'In matches: yes') : tr('試合に持っていく：いいえ', 'In matches: no'), (on ? s.carried.length < 2 : s.carried.length >= Season.carryMost) ? null : () => change(() => s.carry(x, !on)), on: on),
           if (has && stage < 2 && !s.primed.contains(x))
             Flat(tr('次の技を仕込む（${costLine(s.evolveCost(x))}）', 'Prepare the next stage (${costLine(s.evolveCost(x))})'), s.canPrime(x) ? () => change(() => s.prime(x)) : null, key: ValueKey('prime_${x.name}')),
+          if (has && stage == 2 && x.needs.isNotEmpty)
+            Flat((s.honed[x] ?? 0) == Season.honeMost ? tr('磨ききった', 'Polished to the limit') : tr('さらに磨く ${s.honed[x] ?? 0}／${Season.honeMost}（${costLine(s.honeCost(x))}）', 'Polish further ${s.honed[x] ?? 0}/${Season.honeMost} (${costLine(s.honeCost(x))})'), s.canHone(x) ? () => change(() => s.hone(x)) : null, key: ValueKey('hone_${x.name}')),
           if (feat)
             Flat(tr('特訓をやめる', 'Stop training'), () => change(() => s.aimFeat(null)))
           else if (!s.junior && (!has || read) && s.canFeat(x))

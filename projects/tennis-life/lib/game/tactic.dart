@@ -126,7 +126,7 @@ Say cureOf(Habit h) => switch (h) {
     };
 
 /// その点を分けた理由。
-enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, go, ace, fault, none }
+enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, go, ace, fault, none }
 
 /// 1点を分けた理由を、ひとことで。[turn] で言い方が替わる。
 Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, required Scheme foe, Habit? habit, Skill? skill, int turn = 0}) {
@@ -195,6 +195,11 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
         ? Say('得意の「${my.scheme.label.ja}」で押し切った', '${my.scheme.label.en} is your game, and it showed')
         : Say('「${my.scheme.label.ja}」は、まだ苦手だ', '${my.scheme.label.en} is still a weakness'),
     Why.skill => Say('練習した「${skill!.label.ja}」が決まった', 'Practice paid off: ${skill.label.en}'),
+    Why.prep => of([
+        Say('対策してきた。「${foe.label.ja}」の次の1球が見えていた', 'You prepared for this. You saw the next ball of their ${foe.label.en} coming'),
+        const Say('練習で何度も見た形。体が先に動いた', 'You had seen this a hundred times in practice. Your body moved first'),
+        Say('「${foe.label.ja}」への備えが効いた', 'Your prep for ${foe.label.en} paid off'),
+      ]),
     Why.go => won ? const Say('勝負をかけた1本が決まった', 'You went for it, and it came off') : const Say('勝負をかけたが、取れなかった', 'You went for it, and it got away'),
     Why.ace => of(won
         ? const [Say('サービスエース', 'Ace'), Say('サーブだけで取った', 'Won on the serve alone')]

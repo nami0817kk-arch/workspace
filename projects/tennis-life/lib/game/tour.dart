@@ -435,11 +435,15 @@ class Roster {
     if (rng.nextInt(4) > 0) return null;
     final close = [
       for (final f in faces)
-        if (f.ageIn(year) case final age when age >= 18 && age <= f.until && !except.contains(f.id))
-          // 若いうちは、ノアと同じくらいの速さで伸びる
-          Pro(f.id, f.full, f.style, f.peak + (age < 25 ? (age - 25) * 3.2 : curve(age)), _twoHabits(Random(seed + f.id)), age: age),
+        if (!except.contains(f.id)) ?faceIn(f, year),
     ].where((p) => (p.level - target).abs() <= 3).toList();
     return close.isEmpty ? null : close[rng.nextInt(close.length)];
+  }
+
+  /// その年の顔なじみ。プロでない年は null。若いうちは、ノアと同じくらいの速さで伸びる。
+  Pro? faceIn(Face f, int year) {
+    final age = f.ageIn(year);
+    return age < 18 || age > f.until ? null : Pro(f.id, f.full, f.style, f.peak + (age < 25 ? (age - 25) * 3.2 : curve(age)), _twoHabits(Random(seed + f.id)), age: age);
   }
 
   /// 強さが [target] に近い人から1人。[except] にはもう当たった人を入れる。

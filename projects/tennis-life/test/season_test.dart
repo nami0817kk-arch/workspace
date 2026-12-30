@@ -19,12 +19,23 @@ typedef Plan = (Practice?, Event?, Effort) Function(Season);
 void coached(Season s, Event? e, [Effort f = Effort.normal]) {
   if (s.feat == null) s.aimFeat(s.noaRead ?? s.wishes.where(s.canFeat).firstOrNull);
   final goal = s.junior || e == null ? null : s.fairOf(e), sides = goal == null ? <Fair>[] : s.draft(s.slot, main: e, effort: f).where((x) => x != goal).toList();
-  final menu = s.coachMenu(s.framesFor(e, [...sides, ?goal]));
-  s.plan(Practice.forehand, e, sides: goal == null ? null : sides, menu: clever ? matched(s, menu) : menu);
+  var menu = s.coachMenu(s.framesFor(e, [...sides, ?goal]));
+  if (clever) menu = matched(s, menu);
+  // 休み・特訓・噛み合う組には触らず、空いた枠だけ替える
+  for (var i = 0, left = goal == null ? 0 : studies; i < menu.length && left > 0; i++) {
+    final pair = i ~/ 2 * 2;
+    if (menu[i].chosen || menu[i].tire < 0 || pair + 1 < menu.length && Combo.of(menu[pair], menu[pair + 1]) != null || s.flaw != null && menu[i].trains(s.flaw!)) continue;
+    menu = [...menu]..[i] = Drill.study;
+    left--;
+  }
+  s.plan(Practice.forehand, e, sides: goal == null ? null : sides, menu: menu);
 }
 
 /// 次に決める組み方を、噛み合う組み合わせに直すか。[careful] が立てる。
 bool clever = false;
+
+/// 毎回、対策練習に替える枠の数。
+int studies = 0;
 
 /// コーチの案を、疲れを増やさずに、噛み合う組み合わせへ差し替える。
 List<Drill> matched(Season s, List<Drill> menu) {
@@ -77,6 +88,7 @@ int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Car
       s.decideCare(care);
     } else {
       clever = false;
+      studies = 0;
       final (p, e, f) = plan(s);
       if (p == null) {
         coached(s, e, f);
@@ -107,6 +119,8 @@ Event? pickEvent(Season s) {
 /// 練習はコーチの案を、噛み合う組み合わせに直す。1年目は合間の大会を1つ多くして点をかせぐ。
 (Practice?, Event?, Effort) careful(Season s) {
   clever = true;
+  // 育ちきるまでは、対策よりポイント
+  studies = s.year > 3 ? 2 : 0;
   return (null, pickEvent(s), paceOf(s));
 }
 

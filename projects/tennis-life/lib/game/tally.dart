@@ -1,0 +1,75 @@
+import '../l10n.dart';
+import 'match.dart';
+import 'menu.dart';
+import 'rally.dart';
+
+/// 試合の数字。**並びは保存に使うので変えない（足すのは後ろへ）**
+enum Stat { points, serves, firstIn, firstWon, secondWon, aces, doubles, winners, errors, chances, breaks, long }
+
+/// 自分と相手の [Stat]。映している打ち合い（[Point.strokes]）から数えるだけで、試合の進み方には触らない。
+class MatchStats {
+  MatchStats() : _of = [for (final _ in Side.values) List.filled(Stat.values.length, 0)];
+  MatchStats.from(List<dynamic> v) : _of = [for (final side in v) [for (var i = 0; i < Stat.values.length; i++) i < (side as List).length ? side[i] as int : 0]];
+  final List<List<int>> _of;
+  List<List<int>> get json => _of;
+
+  int at(Side s, Stat k) => _of[s.index][k.index];
+  bool get empty => at(Side.me, Stat.points) + at(Side.foe, Stat.points) == 0;
+
+  /// 打ち合いが長いとみなす本数。
+  static const longFrom = 6;
+
+  void _add(Side s, Stat k) => _of[s.index][k.index]++;
+  void add(Point p, {required bool chance}) {
+    final to = p.won ? Side.me : Side.foe, s = p.strokes, last = s.last;
+    _add(to, Stat.points);
+    // 勝負どころの返す側は、サーブを映さない。そのときはサーブの数に入れない
+    if (s.first.serve) {
+      final fault = s.first.end == End.net || s.first.end == End.long;
+      _add(p.server, Stat.serves);
+      if (!fault) _add(p.server, Stat.firstIn);
+      if (to == p.server) _add(p.server, fault ? Stat.secondWon : Stat.firstWon);
+    }
+    final by = last.mine ? Side.me : Side.foe;
+    _add(by, switch (last.end) { End.into => last.serve ? Stat.aces : Stat.winners, _ => last.serve ? Stat.doubles : Stat.errors });
+    if (s.length >= longFrom) _add(to, Stat.long);
+    if (chance) {
+      _add(p.server.other, Stat.chances);
+      if (to != p.server) _add(p.server.other, Stat.breaks);
+    }
+  }
+
+  void merge(MatchStats t) {
+    for (final s in Side.values) {
+      for (final k in Stat.values) {
+        _of[s.index][k.index] += t.at(s, k);
+      }
+    }
+  }
+
+  static double _share(int a, int b) => b == 0 ? 0 : a / b;
+  double firstIn(Side s) => _share(at(s, Stat.firstIn), at(s, Stat.serves));
+  double firstWon(Side s) => _share(at(s, Stat.firstWon), at(s, Stat.firstIn));
+  int seconds(Side s) => at(s, Stat.serves) - at(s, Stat.firstIn);
+  double secondWon(Side s) => _share(at(s, Stat.secondWon), seconds(s));
+
+  /// 数字から分かる弱い所と、効く練習。大きいものから2つまで。[matches] は合わせた試合の数。
+  List<(Say, Drill)> hints([int matches = 1]) {
+    const me = Side.me, foe = Side.foe;
+    double per(Side s, Stat k) => at(s, k) / matches;
+    final all = <(double, Say, Drill)>[
+      if (seconds(me) >= 8) ((.38 - secondWon(me)) * 8, const Say('2本目のサーブになると、点を取られている', 'You lose too many points behind your second serve'), Drill.second),
+      ((per(me, Stat.doubles) - 4) * .4, const Say('ダブルフォルトが多い', 'Too many double faults'), Drill.second),
+      ((firstIn(me) < .52 && at(me, Stat.serves) >= 20 ? .52 - firstIn(me) : 0) * 8, const Say('1本目のサーブが入っていない', 'Your first serve is not landing'), Drill.target),
+      ((per(foe, Stat.aces) - 6) * .2, const Say('相手のサーブに触れていない', 'You are not getting to their serve'), Drill.fastReturn),
+      ((per(me, Stat.errors) - per(foe, Stat.errors) - 5) * .15, const Say('自分のミスで点を渡している', 'You are handing over points with errors'), Drill.cross),
+      ((per(foe, Stat.long) - per(me, Stat.long) - 3) * .2, const Say('長い打ち合いで負けている', 'You are losing the long rallies'), Drill.long),
+      if (at(me, Stat.chances) >= 5) ((.3 - at(me, Stat.breaks) / at(me, Stat.chances)) * 4, const Say('ブレークの機会を生かせていない', 'You are not taking your break chances'), Drill.tiebreak),
+    ]..sort((a, b) => b.$1.compareTo(a.$1));
+    final out = <(Say, Drill)>[];
+    for (final (v, t, d) in all) {
+      if (v > 0 && out.length < 2 && !out.any((o) => o.$2 == d)) out.add((t, d));
+    }
+    return out;
+  }
+}
