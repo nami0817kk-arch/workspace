@@ -1,0 +1,449 @@
+# 秀頼は、本当に死んだのか。動画は dev/output の film-kit-next/ep-hideyori で組む。この look は ep-hideyori/mklook.py が書き出す（手で直さない）。
+script: scripts/hideyori-shinda-story.yaml
+prebuilt: true
+out: hideyori_shinda_story_main
+art_dir: out/story/hideyori_shinda/main
+main_art_dir: out/story/hideyori_shinda/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 主人は、生きているのか
+    now: null
+    dates: {}
+  1:
+    label: 第1章 蔵の中に、三十二人
+    now: null
+    dates: {}
+  2:
+    label: 第2章 確かなことが、聞こえてこない
+    now: null
+    dates: {}
+  3:
+    label: 第3章 首は三つ、一つは人違い
+    now: null
+    dates: {}
+  4:
+    label: 第4章 遺体が、見つからない
+    now: null
+    dates: {}
+  5:
+    label: 第5章 薩摩か、琉球か
+    now: null
+    dates: {}
+  6:
+    label: 第6章 天下人になるのは、秀頼だ
+    now: null
+    dates: {}
+  7:
+    label: 第7章 生きているのか、死んだのか
+    now: null
+    dates: {}
+  8:
+    label: 第8章 遺体まで、ご覧になっている
+    now: null
+    dates: {}
+  9:
+    label: 第9章 花のようなる秀頼様を
+    now: null
+    dates: {}
+  10:
+    label: まとめ 秀頼は、本当に死んだのか
+    now: null
+    dates: {}
+references: [家康側近の日記（筆者不詳）『史籍雑纂 第2（駿府記 慶長20年5月7日条）』（1911）, 家康側近の日記（筆者不詳）『史籍雑纂 第2（駿府記 慶長20年5月8日条）』（1911）, 毛利秀元『大日本史料 第12編之20（萩藩閥閲録遺漏 5月14日付 毛利秀元書状）』（1918）, 著者不詳・後の編さん『大日本史料 第12編之20（大坂御陣覚書）』（1918）, 本多正信・酒井忠世『大日本史料 第12編之21（譜牒余録後編 5月22日付 本多正信・酒井忠世連署奉書）』（1919）, 土屋知貞『大日本史料 第12編之20（土屋知貞私記）』（1918）, 以心崇伝『大日本仏教全書 139（本光国師日記 第17 慶長20年5月8日条）』（1922）, 以心崇伝『大日本史料 第12編之20（本光国師日記 慶長20年5月8日条）』（1918）, 三宝院義演『大日本史料 第12編之20（義演准后日記 慶長20年5月9日条）』（1918）, コトバンク収録辞典『改訂新版 世界大百科事典「義演准后日記」』, 土御門泰重『大日本史料 第12編之20（土御門泰重卿記 慶長20年5月9日条）』（1918）, 毛利秀元『大日本史料 第12編之20（萩藩閥閲録遺漏 5月14日付 福原越後ほか宛 毛利秀元書状）』（1918）, 伊達政宗『大日本史料 第12編之20（国枝寿賀次氏所蔵文書 5月11日付 伊達政宗書状）』（1918）, 山口直友『大日本史料 第12編之20（譜牒余録 5月9日付 島津家久宛 山口直友書状）』（1918）, 板倉勝重『大日本史料 第12編之20（譜牒余録 5月16日付 島津家久宛 板倉勝重書状）』（1918）, 本多正純『大日本史料 第12編之20（古文書（新庄家） 5月14日付 新庄直忠宛 本多正純書状）』（1918）, 島津家『大日本史料 第12編之21（島津国史／薩藩旧記増補）』（1919）, 鍋島直茂『大日本史料 第12編之20（武雄後藤文書 5月17日付 鍋島直茂書状）』（1918）, 毛利輝元（宗瑞）『大日本史料 第12編之20（萩藩閥閲録 5月15日付 毛利宗瑞書状）』（1918）, 著者不詳・後の本『大日本史料 第12編之20（慶長見聞書）』（1918）, 万年頼方・二階堂行憲 撰『大日本史料 第12編之20（難波戦記）』（1918）,
+  高橋圭一（大阪大谷大学教授）『文春オンライン 2015-12-30』, 後の本『大日本史料 第12編之20（翁物語 前集）』（1918）, 著者不詳・後の本『大日本史料 第12編之20（大坂御陣覚書）』（1918）, 大道寺友山『大日本史料 第12編之19（落穂集）』（1917）, コトバンク収録辞典『日本歴史地名大系「落穂集」』, 田中意徳の祖母・菊の回想『大日本史料 第12編之20（浪華城菊物語（おきく物語））』（1918）, コトバンク収録辞典『精選版 日本国語大辞典「おきく物語」』, 北川次郎兵衛『大日本史料 第12編之20（北川遺書記）』（1918）, 北川次郎兵衛『大日本史料 第12編之20（北川遺書記（5月17日条））』（1918）, 家康側近の日記（筆者不詳）『大日本史料 第12編之20（駿府記 5月12日条）』（1918）, 土井利勝・酒井忠世『大日本史料 第12編之20（鍋島勝茂譜考補 5月12日付 土井利勝・酒井忠世連署状）』（1918）, 家康側近の日記（筆者不詳）『大日本史料 第12編之20（駿府記 5月14日条）』（1918）, 細川忠興『大日本史料 第12編之20（細川家記 5月15日付 細川忠興書状）』（1918）, 伊勢貞昌『大日本史料 第12編之21（薩藩旧記増補 閏6月2日付 伊勢貞昌書状）』（1919）, 伊勢貞昌『大日本史料 第12編之21（薩藩旧記増補 閏6月2日付 伊勢貞昌書状（日付・大野主馬の件））』（1919）, 細川忠興『大日本史料 第12編之20（細川家記 5月27日付 細川忠興書状）』（1918）, 島津義弘（惟新）『大日本史料 第12編之21（薩藩旧記 6月26日付 島津義弘書状）』（1919）, 島津家久『大日本史料 第12編之22（薩藩旧記増補 10月11日付 中山王宛 島津家久書状）』（1920）, 春日社司 祐範『大日本史料 第12編之20（春日社司祐範記）』（1918）, 東京大学史料編纂所『大日本史料 第12編之20（大日本史料が立てた見出し）』（1918）, 崇伝・山科言緒『大日本史料 第12編之20（本光国師日記・言緒卿記 5月8日条）』（1918）, 家康側近の日記（筆者不詳）『史籍雑纂 第2（駿府記）』（1911）, 細川忠興『大日本史料 第12編之20（細川忠興書状 5月11日）』（1918）,
+  伊達政宗『大日本史料 第12編之20（伊達政宗書状 5月11日）』（1918）, 祐範『大日本史料 第12編之20（春日社司祐範記）』（1918）, 東大寺・山科言緒『大日本史料 第12編之20（東大寺雑事記／言緒卿記）』（1918）, 島津家『大日本史料 第12編之20（薩藩旧記 後集32）』（1918）, 細川忠興『大日本史料 第12編之20（細川忠興書状の別紙）』（1918）, リチャード・コックス『Diary of Richard Cocks 第1巻（Hakluyt Society 1883年版・E. M. Thompson 編）』（1883）, 東京大学史料編纂所 編『大日本史料 第12編之20（英文と和訳を収録）』（1918）, （家康の側近の記録）『駿府記（大日本史料 第12編之20 所収）』（1918）, 土井利勝・酒井忠世 5月12日付『鍋嶋勝茂譜考補（大日本史料 第12編之20 所収）』（1918）, 細川忠興 5月15日付『細川家記（大日本史料 第12編之20 所収）』（1918）, 安藤帯刀直次 5月14日付、小林多兵衛あて『古文書（記録御用所本）（大日本史料 第12編之20 所収）』（1918）, 春日大社の神職・祐範『春日社司祐範記（大日本史料 第12編之20 所収）』（1918）, コックス『リチャルド・コックス日記 和訳（大日本史料 第12編之22 所収）』（1920）, コックス → 東インド会社『Diary of Richard Cocks 第2巻 付録の手紙』（1883）, 'コックス 1615[6]年2月25日付『コックスより東インド会社への手紙（大日本史料 第12編之20 所収）』（1918）', コックス『同じ手紙（英文）（大日本史料 第12編之20 所収）』（1918）, コックス（ウィッカムの手紙の要約）『Diary of Richard Cocks（大日本史料 第12編之20 所収）』（1918）, 'コックス 1615[6]年2月25日付『コックスより東インド会社への手紙（大日本史料 第12編之25 所収）』（1925）', コックス『Diary of Richard Cocks（大日本史料 第12編之25 所収）』（1925）, レオン・パジェス『レオン・パジェス 日本切支丹宗門史（大日本史料 第12編之25 所収の和訳）』（1869）,
+  ウィリアム・アダムズ『William Adams より Sir Thomas Smythe への手紙（英文。和訳はコマ294）（大日本史料 第12編之25 所収）』（1925）, 'イエズス会の神父たち『Lettera annua del Giappone, 1615 e 1616（イタリア語。和訳はコマ87）（大日本史料 第12編之20 所収）』（1918）', イエズス会『同 和訳（大日本史料 第12編之20 所収）』（1918）, トルレス神父『トルレスの手紙（パジェス 附録第31号 和訳）（大日本史料 第12編之20 所収）』（1918）, ジョアン・バプチスタ・ポルロ神父『ポルロの手紙（パジェス 附録第32号 和訳）（大日本史料 第12編之20 所収）』（1918）, 慈性『慈性日記（大日本史料 第12編之20 所収）』（1918）, 鹿児島県 編『鹿児島県史料 旧記雑録後編四（1253号 5月17日）』, 鹿児島県 編『鹿児島県史料 旧記雑録後編四（1281号 閏6月16日 家久→惟新）』, 鹿児島県 編『鹿児島県史料 旧記雑録後編四（1312号 小春11日 少将家久→中山王）』, 鹿児島県 編『鹿児島県史料 旧記雑録後編五（238号 5月11日 伊勢貞昌→野州尊老）』（1984）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：旧典抜書）』（1918）, 鹿児島県 編『鹿児島県史料 旧記雑録後編五（238号 5月11日）』（1984）, 鹿児島県 編『鹿児島県史料 旧記雑録後編五（268号 10月18日 伊勢貞昌→喜入摂州・野州）』（1984）, 朱国禎『湧幢小品 巻30（維基文庫）』（1622）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：湧幢小品）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：薩州旧伝記 天）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：毛利家臣筋の考証）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：聞書雑和集 三）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：老談一言記）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：墓所一覧遺編）』（1918）, 神沢貞幹『翁草
+    校訂16（巻157）』（1906）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：狩川大堰由来記 十）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：異本塔寺長帳 六）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之十九（所引：真武内伝追加）』（1917）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：採要録）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：甲子夜話 四）』（1918）, 鎌原桐山『朝陽館漫筆 巻9』（1934）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：甲子夜話続編 七）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：譚海 十）』（1918）, 東京大学史料編纂所 編『大日本史料 第十二編之二十（所引：甲子夜話 六十一）』（1918）, 『鎌倉三代記（1894年刊本）』（1894）, 飯島花月『花月随筆』（1933）, 豊竹東治座『＜源頼家/源実朝＞鎌倉三代記（東京大学デジタル資料）』（1781）, 島津久基『国民伝説類聚 前輯』（1933）, 講談社『日本人名大辞典+Plus「豊臣秀頼」』, 小学館『デジタル大辞泉「片桐且元」』, 講談社『日本人名大辞典+Plus「三浦按針」』, Wikipedia『Wikipedia「リチャード・コックス」』, 小学館『デジタル大辞泉「醍醐の花見」』, 小学館『デジタル大辞泉「首実検」』, 小学館『デジタル大辞泉「松浦静山」「甲子夜話」』, 講談社『日本人名大辞典+Plus「大野治房」』, 小学館『デジタル大辞泉「本多正純」』, 玉造稲荷神社『玉造稲荷神社 公式「豊臣秀頼公」』, 国書刊行会 編『駿府記（史籍雑纂 第2）』（1911）, 東京大学史料編纂所 編『大日本史料 第12編之21（本阿弥行状記・名物集・武徳編年集成ほか）』（1919）, 東京大学史料編纂所 編『大日本史料 第12編之20（クラッセ『日本西教史』の訳を収録）』（1918）, 講談社『日本人名大辞典+Plus「大野治胤」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  ED_SEME:
+    scene: 1616年の江戸。役人たちの前に座らされた男の後ろ姿の想像
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  ED_KAO:
+    scene: 取り調べを受ける男の顔の想像。灯のもと
+    pan: h
+    crops: *id001
+  ED_SHIRO:
+    scene: 江戸城の堀と橋と門。渡る武士たち
+    pan: h
+    crops: *id001
+  ED_JUSHIN:
+    scene: 江戸城の座敷で話し合う幕府の重臣たちの想像
+    pan: h
+    crops: *id001
+  OC_MOERU:
+    scene: 夕暮れに燃える大坂城と、眺める武士たちの後ろ姿
+    pan: h
+    crops: *id001
+  OC_JIN:
+    scene: 陣幕の中、徳川家康の前に手をつく使いの想像
+    pan: h
+    crops: *id001
+  OC_KURA:
+    scene: 夜、焼け落ちた柱の中に残る白壁の蔵（人物なし）
+    pan: h
+    crops: *id001
+  OC_NAKA:
+    scene: 蔵の中、ろうそくを囲む豊臣秀頼と淀殿と人々の想像
+    pan: h
+    crops: *id001
+  KU_ASA:
+    scene: 朝もやの中、蔵を囲む兵たち
+    pan: h
+    crops: *id001
+  KU_KATSU:
+    scene: 陣幕の前でひざをつく片桐且元の想像
+    pan: h
+    crops: *id001
+  KU_HIDE:
+    scene: 将軍、徳川秀忠の顔の想像。陣の中
+    pan: h
+    crops: *id001
+  KU_TEPPO:
+    scene: 火縄銃を構える足軽たちの後ろ姿と煙
+    pan: h
+    crops: *id001
+  KU_DAISUKE:
+    scene: 暗い蔵の中に座る真田大助の想像
+    pan: h
+    crops: *id001
+  KU_NII:
+    scene: 蔵の戸口で振り返る二位局の想像
+    pan: h
+    crops: *id001
+  KU_HI:
+    scene: 燃える蔵と、兵たちの後ろ姿
+    pan: h
+    crops: *id001
+  KU_NAGORI:
+    scene: 焼け跡の柱と灰、石垣（人物なし）
+    pan: h
+    crops: *id001
+  KY_AME:
+    scene: 雨の京都の寺と五重塔（人物なし）
+    pan: h
+    crops: *id001
+  KY_GIEN:
+    scene: 雨の見える部屋で筆を持つ義演の想像
+    pan: h
+    crops: *id001
+  KY_KUGE:
+    scene: 灯のもとで文を前にうつむく公家の想像
+    pan: h
+    crops: *id001
+  KY_HIKYAKU:
+    scene: 雨上がりの街道を走る飛脚
+    pan: h
+    crops: *id001
+  TO_SAGA:
+    scene: 九州の城の座敷で商人の話を聞く大名の想像
+    pan: h
+    crops: *id001
+  TO_YADO:
+    scene: 夜の宿で手紙を書きあぐねる島津家の家来の想像
+    pan: h
+    crops: *id001
+  TO_NARA:
+    scene: 奈良の町の軒先で、額を寄せて話す町人たち
+    pan: h
+    crops: *id001
+  TO_TEGAMI:
+    scene: 畳に置かれた何通もの手紙（人物なし）
+    pan: h
+    crops: *id001
+  KB_OKE:
+    scene: 陣幕の前に並ぶ三つの白木の桶と、座る武将の後ろ姿
+    pan: h
+    crops: *id001
+  KB_DOKEN:
+    scene: 寺の門前で武士に囲まれた大野道犬の想像
+    pan: h
+    crops: *id001
+  KB_MASA:
+    scene: 蔵の戸のすき間から中をのぞく本多正純の想像
+    pan: h
+    crops: *id001
+  KB_TACHI:
+    scene: 灰の中に落ちた、焼けた太刀
+    pan: h
+    crops: *id001
+  SO_USHI:
+    scene: 牛小屋で眠る米村権右衛門の想像
+    pan: h
+    crops: *id001
+  SO_SAMU:
+    scene: 燃える櫓を見上げる侍の後ろ姿
+    pan: h
+    crops: *id001
+  SO_JIJO:
+    scene: 夜道を包みを抱えて急ぐ侍女の想像
+    pan: h
+    crops: *id001
+  SO_ROJIN:
+    scene: 昔のことを語る老いた武士と、書きとめる若い武士
+    pan: h
+    crops: *id001
+  HI_MINATO:
+    scene: 緑の山に囲まれた平戸の港。帆船と和船
+    pan: h
+    crops: *id001
+  HI_COCKS:
+    scene: 羽根ペンで日記を書くリチャード・コックスの想像
+    pan: h
+    crops: *id001
+  HI_SHIMPU:
+    scene: 戸口に立つ、疲れた神父の想像
+    pan: h
+    crops: *id001
+  HI_SHOKU:
+    scene: 食卓で神父の話を聞くコックスの想像
+    pan: h
+    crops: *id001
+  HI_TORRES:
+    scene: 夕暮れの野の道を、はだしで歩く神父の想像
+    pan: h
+    crops: *id001
+  HI_HAMA:
+    scene: 夕暮れの浜で沖を見るコックスの後ろ姿の想像
+    pan: h
+    crops: *id001
+  HI_TEGAMI:
+    scene: ろうそくの光で手紙を読むコックスの想像
+    pan: h
+    crops: *id001
+  HI_PEN:
+    scene: 白い帳面と、羽根ペンを持つ手元
+    pan: h
+    crops: *id001
+  HI_KERAI:
+    scene: 平戸の殿様の家来が、コックスに耳打ちする想像
+    pan: h
+    crops: *id001
+  HI_ORANDA:
+    scene: 食卓を囲むコックスとオランダ商人たちの想像
+    pan: h
+    crops: *id001
+  HI_SHIRABE:
+    scene: 夜の町で、提灯を持って家を調べる役人たち
+    pan: h
+    crops: *id001
+  HI_HITO:
+    scene: 朝の浜で、うわさ話をする漁師と町の女たち
+    pan: h
+    crops: *id001
+  OT_SEKI:
+    scene: 川の渡し場で旅人を調べる番人たち
+    pan: h
+    crops: *id001
+  OT_NARA:
+    scene: 夜の寺の本堂を、灯をかかげて調べる武士たちと僧
+    pan: h
+    crops: *id001
+  OT_FUNE:
+    scene: 夜明け前の海を行く、笠の侍が乗る小舟
+    pan: h
+    crops: *id001
+  OT_SADA:
+    scene: 手紙を書く伊勢貞昌の想像。1615年
+    pan: h
+    crops: *id001
+  SA_SHIMA:
+    scene: 噴煙の上がる島を望む浜で、話を聞く武士たち
+    pan: h
+    crops: *id001
+  SA_IEHISA:
+    scene: 手紙を手に眉を寄せる島津家久の想像
+    pan: h
+    crops: *id001
+  SA_RYUKYU:
+    scene: 琉球の王府の広間で、文箱を受け取る役人たちの想像
+    pan: h
+    crops: *id001
+  SA_EATON:
+    scene: 真夜中の戸口に立つイートンと、迎えるコックスの想像
+    pan: h
+    crops: *id001
+  YU_FUNE:
+    scene: 帆を張って港を出る船の群れと、見送る人々
+    pan: h
+    crops: *id001
+  YU_GOSHO:
+    scene: 御簾の向こうにぼんやり見える人影
+    pan: h
+    crops: *id001
+  YU_TADA:
+    scene: 暗い座敷に一人座る松平忠輝の想像
+    pan: h
+    crops: *id001
+  YU_TABI:
+    scene: 松並木を馬で進むコックスと三浦按針の想像
+    pan: h
+    crops: *id001
+  AN_MON:
+    scene: 江戸城の門を入る三浦按針の後ろ姿の想像
+    pan: h
+    crops: *id001
+  AN_HANASU:
+    scene: 夜の宿で話す三浦按針とコックスの想像
+    pan: h
+    crops: *id001
+  AN_YORU:
+    scene: 宿の窓辺で夜の町を見るコックスの想像
+    pan: h
+    crops: *id001
+  AN_NAGA:
+    scene: 冬の長崎の町をふさぐ兵の列
+    pan: h
+    crops: *id001
+  SN_YORU:
+    scene: 夜、屋敷の塀を越える男の影
+    pan: h
+    crops: *id001
+  SN_OTOKO:
+    scene: 庭の白砂に縛られて座り、訴える男の想像
+    pan: h
+    crops: *id001
+  SN_SADA:
+    scene: 灯のもとで手紙を読む、年を取った伊勢貞昌の想像
+    pan: h
+    crops: *id001
+  SN_KAGO:
+    scene: 船の上に置かれた、縄をかけた駕籠と見張りの武士
+    pan: h
+    crops: *id001
+  HA_UTA:
+    scene: 夕日の京の町を、歌いながら歩く若者たち
+    pan: h
+    crops: *id001
+  HA_YOPPA:
+    scene: 村の道ばたで徳利を抱えて寝る男と、よけて通る村人
+    pan: h
+    crops: *id001
+  HA_SENNIN:
+    scene: 霧の山の岩に立つ、白いひげの老人
+    pan: h
+    crops: *id001
+  HA_KOMO:
+    scene: 夜の城の堀に浮かぶ、わらで包んだ荷
+    pan: h
+    crops: *id001
+  HA_HAKA:
+    scene: 松のそばの古い石の塔を見つめる侍
+    pan: h
+    crops: *id001
+  HA_GYOSHI:
+    scene: 門の奥に並ぶ三つの石の塔と、のぞきこむ漁師の後ろ姿
+    pan: h
+    crops: *id001
+  HA_ARIMA:
+    scene: 温泉の宿の縁側で話しかける老人と、旅の武士
+    pan: h
+    crops: *id001
+  HA_SHIBAI:
+    scene: 江戸時代の人形芝居の舞台。若い武将の人形
+    pan: h
+    crops: *id001
+  RE_CASTLE:
+    scene: 朝の堀に映る大坂城
+    pan: h
+    crops: *id001
+  RE_HARU:
+    scene: 春の大坂城。芽ぶく木の枝
+    pan: h
+    crops: *id001
+  RE_HIDE:
+    scene: 金の襖の部屋に座る豊臣秀頼の想像
+    pan: h
+    crops: *id001
+  RE_YOKO:
+    scene: 豊臣秀頼の横顔の想像
+    pan: h
+    crops: *id001
+  RE_ME:
+    scene: 豊臣秀頼の目もとの想像
+    pan: h
+    crops: *id001
+  RE_ROKA:
+    scene: 夜の廊下を去っていく豊臣秀頼の後ろ姿の想像
+    pan: h
+    crops: *id001
+  RE_HAHA:
+    scene: 灯をはさんで座る豊臣秀頼と淀殿の想像
+    pan: h
+    crops: *id001
+  RE_IEJIN:
+    scene: 陣の夜、灯を見る徳川家康の想像
+    pan: h
+    crops: *id001
+  RE_IEATO:
+    scene: 主のいなくなった部屋と、残された羽織（人物なし）
+    pan: h
+    crops: *id001
+  RE_SEN:
+    scene: 縁側から庭を見る千姫の想像
+    pan: h
+    crops: *id001
+  RE_SOUDAN:
+    scene: 夜、灯を囲んで話す武士たち
+    pan: h
+    crops: *id001
+  RE_FUDE:
+    scene: 夜の机で手紙を書く手元
+    pan: h
+    crops: *id001
+  RE_FUMI:
+    scene: 畳に置かれた黒い文箱と、中の手紙
+    pan: h
+    crops: *id001
+  RE_HON:
+    scene: 図書館の机に積まれた古い和綴じの本
+    pan: h
+    crops: *id001
+  RE_EDO:
+    scene: 江戸の武家屋敷の通りと、遠くの城
+    pan: h
+    crops: *id001
+  RE_SO:
+    scene: 机で日記を書く、家康に仕えた僧の想像
+    pan: h
+    crops: *id001
+  RE_HIRO:
+    scene: 金の襖の大広間に一人座る豊臣秀頼の後ろ姿の想像
+    pan: h
+    crops: *id001
+  RE_RONIN:
+    scene: 大坂城に集まった大勢の浪人たち
+    pan: h
+    crops: *id001
+  RE_YAMATO:
+    scene: 山道から遠くを見る、豊臣秀頼と淀殿と千姫の後ろ姿の想像
+    pan: h
+    crops: *id001
+  BU_TE:
+    scene: 灯のもとで筆を動かす武士の手元
+    pan: h
+    crops: *id001
+  RK_HON:
+    scene: 灯のもとで開いた綴じ本。文机の手元
+    pan: h
+    crops: *id001
+  RK_MAKI:
+    scene: 灯の下の文机と、開かれた巻物の日記。手元
+    pan: h
+    crops: *id001
+shots: ['0 ai:ED_SEME wide', '0.1 ai:ED_KAO wide', '0.2 ai:ED_KAO face', '1 ai:OC_NAKA wide', '1.1 ai:RE_YOKO wide', '2 ai:OC_MOERU wide', '3 ai:SN_YORU wide', '3.1 ai:SN_OTOKO wide', '4 ai:RE_FUDE wide', '4.1 ai:RE_ME wide', '5 ai:KU_HI wide', '6 ai:OC_MOERU right', '6.2 ai:OC_JIN wide', '6.3 ai:OC_JIN right', '7 ai:OC_JIN wide', '7.1 ai:OC_KURA wide', '7.2 ai:RE_SOUDAN wide', '8 ai:RE_HAHA wide', '8.1 ai:RE_HIDE wide', '9 ai:RE_SEN right', '10 ai:RE_IEJIN wide', '10.4 ai:OC_JIN right', '11 ai:OC_NAKA wide', '11.2 ai:KU_ASA wide', '12.2 ai:KU_KATSU wide', '13 ai:KU_HIDE face', '13.3 ai:RE_FUDE wide', '14 ai:RE_IEJIN face', '14.2 ai:KU_ASA right', '15 ai:RE_SO wide', '15.2 ai:KU_TEPPO wide', '15.3 ai:KU_HI wide', '16 ai:RK_MAKI wide', '16.2 ai:KU_DAISUKE wide', '17 ai:RE_SO left', '17.1 ai:KU_NII wide', '18 ai:KU_NII face', '19 ai:KU_NII left', '20 ai:RK_MAKI left', '20.2 ai:KU_NAGORI wide', '21 ai:KY_AME wide', '22 ai:KY_GIEN wide', '22.1 ai:KY_AME left', '23 ai:KY_GIEN face', '23.1 ai:KY_GIEN
+    right', '24 ai:KY_KUGE wide', '24.2 ai:KY_KUGE right', '25 ai:KY_KUGE left', '25.2 ai:KY_AME right', '25.4 ai:OC_KURA wide', '26 ai:KY_HIKYAKU wide', '26.2 ai:SA_IEHISA wide', '27 ai:RE_FUMI wide', '27.1 ai:OC_KURA right', '27.2 ai:KU_HI left', '27.3 ai:RE_CASTLE wide', '27.4 ai:RE_HIRO wide', '28 ai:KU_ASA wide', '29 ai:TO_SAGA wide', '29.2 ai:OC_MOERU left', '30 ai:TO_SAGA left', '31 ai:TO_YADO wide', '32 ai:RE_FUDE right', '32.1 ai:KU_NAGORI left', '32.3 ai:KY_KUGE right', '33 ai:TO_NARA wide', '34 ai:KU_NAGORI right', '35 ai:KB_OKE wide', '35.2 ai:KB_OKE left', '36 ai:KB_OKE right', '36.1 ai:RK_MAKI wide', '36.5 ai:KB_DOKEN face', '37 ai:RK_MAKI right', '38 ai:KB_OKE left', '39 ai:KB_DOKEN wide', '40 ai:KU_NAGORI wide', '41 ai:RE_HON wide', '41.1 ai:KB_MASA wide', '42 ai:KB_MASA face', '42.2 ai:KB_MASA right', '43 ai:RK_HON left', '43.2 ai:KU_NAGORI right', '44 ai:KB_TACHI wide', '44.3 ai:KB_TACHI right', '45 ai:RE_SO left', '45.1 ai:KB_TACHI wide', '46 ai:RK_MAKI right', '46.1 ai:RE_CASTLE
+    left', '47 ai:KU_ASA right', '47.2 ai:OC_NAKA left', '47.3 ai:RK_HON right', '48 ai:KU_HI right', '49 ai:SO_ROJIN wide', '50 ai:OC_JIN left', '50.2 ai:SO_USHI wide', '50.3 ai:SO_USHI left', '50.4 ai:OC_KURA left', '51 ai:SO_ROJIN left', '52 ai:SO_ROJIN left', '52.1 ai:SO_SAMU wide', '53 ai:SO_JIJO wide', '53.1 ai:SO_ROJIN face', '54 ai:OC_KURA right', '55 ai:TO_NARA left', '56 ai:HI_MINATO left', '56.1 ai:HI_MINATO right', '56.2 ai:HI_COCKS wide', '57 ai:HI_COCKS right', '57.3 ai:HI_COCKS face', '58 ai:HI_TEGAMI wide', '58.2 ai:HI_TEGAMI face', '59 ai:HI_SHIMPU wide', '59.2 ai:HI_SHIMPU right', '59.3 ai:HI_SHIMPU face', '60 ai:RE_RONIN wide', '60.2 ai:HI_SHOKU wide', '61 ai:HI_SHOKU left', '61.1 ai:HI_PEN wide', '62 ai:HI_TORRES wide', '62.1 ai:HI_TORRES right', '63 ai:HI_TEGAMI left', '64 ai:HI_HAMA wide', '65 ai:HI_PEN left', '66 ai:HI_MINATO right', '66.3 ai:OT_FUNE wide', '67 ai:OC_KURA left', '67.1 ai:SO_JIJO wide', '68 ai:HI_COCKS face', '69 ai:HI_HAMA left', '69.2 ai:HI_HITO right',
+  '69.3 ai:RE_YOKO wide', '70 ai:RE_HIDE face', '71 ai:HI_KERAI wide', '71.2 ai:OC_MOERU left', '72 ai:KU_HI left', '72.1 ai:OT_FUNE right', '72.2 ai:HI_KERAI wide', '73 ai:HI_ORANDA wide', '73.2 ai:HI_ORANDA face', '74 ai:HI_ORANDA left', '75 ai:HI_SHIRABE wide', '75.1 ai:HI_SHIRABE right', '75.2 ai:HI_SHIRABE left', '76 ai:OT_SEKI wide', '76.1 ai:RE_ME wide', '77 ai:RE_SOUDAN wide', '77.1 ai:KU_HIDE right', '77.3 ai:OT_SEKI wide', '78 ai:RE_FUMI left', '79 ai:RK_MAKI left', '80 ai:RE_HON wide', '80.1 ai:RK_HON wide', '81 ai:OT_NARA wide', '81.2 ai:OT_NARA left', '82 ai:SA_SHIMA wide', '82.1 ai:TO_TEGAMI wide', '83 ai:OT_SADA wide', '83.3 ai:SA_SHIMA right', '84 ai:OT_FUNE right', '84.1 ai:OT_FUNE wide', '85 ai:HI_COCKS wide', '85.2 ai:SA_SHIMA right', '87 ai:TO_NARA wide', '87.2 ai:TO_TEGAMI left', '88 ai:SA_EATON wide', '88.3 ai:RE_SOUDAN left', '89 ai:SA_RYUKYU wide', '90 ai:OC_MOERU right', '91 ai:HI_TEGAMI wide', '91.1 ai:HI_HAMA wide', '91.2 ai:HI_TEGAMI left', '92 ai:HI_PEN wide',
+  '93 ai:SA_SHIMA left', '94 ai:HI_SHIRABE right', '95 ai:SA_IEHISA wide', '95.1 ai:SA_IEHISA face', '96 ai:SA_RYUKYU left', '96.1 ai:SA_RYUKYU right', '97 ai:SA_IEHISA left', '98 ai:AN_YORU right', '98.2 ai:SO_SAMU wide', '98.3 ai:OT_FUNE left', '99 ai:HI_HAMA left', '99.2 ai:RE_ROKA wide', '100 ai:YU_FUNE wide', '100.2 ai:YU_FUNE right', '101 ai:YU_FUNE left', '102 ai:RE_IEATO wide', '103 ai:HI_MINATO wide', '103.3 ai:YU_GOSHO wide', '104 ai:RE_HIRO wide', '105 ai:YU_GOSHO left', '105.2 ai:HI_COCKS right', '106 ai:HI_HITO wide', '106.2 ai:RE_RONIN wide', '107 ai:YU_TABI wide', '107.1 ai:YU_TADA wide', '108 ai:YU_TABI left', '109 ai:HI_TEGAMI right', '110 ai:HI_SHIMPU left', '110.1 ai:RE_HAHA wide', '110.2 ai:HI_SHIMPU face', '111 ai:YU_TABI right', '112 ai:YU_GOSHO right', '113 ai:YU_TABI wide', '113.1 ai:ED_SHIRO wide', '114 ai:ED_SHIRO left', '114.1 ai:AN_MON wide', '114.2 ai:AN_HANASU left', '115 ai:ED_JUSHIN left', '116 ai:ED_SEME wide', '116.1 ai:ED_KAO wide', '117 ai:ED_KAO face',
+  '118 ai:ED_SEME right', '118.2 ai:ED_SEME left', '119 ai:RK_MAKI wide', '119.1 ai:ED_JUSHIN right', '120 ai:ED_SHIRO wide', '121 ai:AN_HANASU wide', '121.2 ai:AN_HANASU right', '122 ai:AN_YORU wide', '123 ai:AN_YORU right', '123.2 ai:AN_YORU face', '124 ai:HI_TEGAMI face', '124.3 ai:AN_YORU right', '125 ai:AN_NAGA wide', '125.1 ai:AN_NAGA left', '126 ai:RE_HON left', '126.2 ai:AN_NAGA wide', '127 ai:AN_NAGA left', '128 ai:HI_PEN right', '128.1 ai:HI_TEGAMI right', '129 ai:AN_HANASU left', '129.1 ai:SO_SAMU right', '130 ai:AN_HANASU wide', '130.1 ai:HI_PEN left', '131 ai:KY_GIEN wide', '131.3 ai:KY_GIEN right', '132 ai:RE_EDO left', '132.1 ai:SN_YORU wide', '133 ai:SN_YORU left', '134 ai:SN_OTOKO face', '135 ai:RE_EDO wide', '135.1 ai:SN_SADA wide', '135.2 ai:OT_SADA wide', '136 ai:SN_SADA left', '136.2 ai:ED_JUSHIN wide', '137 ai:SN_SADA face', '138 ai:TO_TEGAMI wide', '139 ai:KB_OKE wide', '139.1 ai:KU_NAGORI left', '140 ai:ED_JUSHIN left', '140.2 ai:SN_SADA wide', '141 ai:RE_FUMI wide',
+  '141.2 ai:OT_SADA left', '142 ai:OT_SADA face', '143 ai:SN_OTOKO left', '143.2 ai:SN_KAGO wide', '143.4 ai:SN_KAGO left', '144 ai:RE_FUDE left', '144.2 ai:SN_OTOKO left', '145 ai:SN_KAGO right', '145.1 ai:YU_GOSHO wide', '146 ai:SN_OTOKO wide', '146.2 ai:OT_FUNE left', '147 ai:HA_UTA wide', '148 ai:HA_UTA face', '148.1 ai:RE_HON left', '149 ai:RK_HON left', '149.1 ai:OT_FUNE wide', '150 ai:HA_UTA wide', '151 ai:HA_YOPPA right', '151.2 ai:HA_YOPPA wide', '152 ai:HA_YOPPA left', '152.2 ai:BU_TE wide', '153 ai:HA_SENNIN wide', '154 ai:HA_ARIMA wide', '154.2 ai:HA_ARIMA right', '155 ai:HA_ARIMA wide', '155.3 ai:HA_ARIMA face', '156 ai:HA_KOMO left', '157 ai:RK_HON right', '157.1 ai:RE_EDO wide', '157.2 ai:HA_SENNIN wide', '158 ai:HA_HAKA left', '158.2 ai:HA_HAKA right', '159 ai:HA_HAKA wide', '159.2 ai:HA_HAKA left', '160 ai:HA_GYOSHI wide', '160.1 ai:HA_GYOSHI right', '161 ai:HA_GYOSHI wide', '161.2 ai:HA_GYOSHI right', '161.4 ai:HA_GYOSHI left', '162 ai:HA_SHIBAI face', '162.2 ai:HA_SHIBAI
+    left', '163 ai:RK_HON wide', '163.2 ai:KU_HI right', '163.3 ai:SA_SHIMA left', '164 ai:HA_SENNIN left', '164.1 ai:OT_FUNE left', '165 ai:BU_TE wide', '165.2 ai:RE_SOUDAN right', '166 ai:RE_SOUDAN left', '166.2 ai:SA_SHIMA wide', '167 ai:SN_KAGO wide', '168 ai:BU_TE left', '169 ai:HI_COCKS right', '169.1 ai:HI_MINATO left', '170 ai:RE_YOKO right', '170.2 ai:RE_SO left', '171 ai:OT_SEKI left', '171.1 ai:SN_SADA right', '172 ai:OT_NARA wide', '172.1 ai:RK_MAKI left', '173 ai:KU_NAGORI wide', '173.2 ai:KB_MASA wide', '173.3 ai:ED_KAO left', '174 ai:OC_NAKA right', '175 ai:OT_FUNE right', '176 ai:RE_HARU left', '177 ai:RE_CASTLE wide', '177.1 ai:RE_CASTLE left', '178 ai:HI_HITO wide', '178.1 ai:HI_COCKS right', '179 ai:RE_ME left', '179.2 ai:RE_YAMATO wide', '180 ai:RE_HARU wide', '180.1 ai:RE_HIDE wide']

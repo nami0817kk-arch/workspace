@@ -690,6 +690,11 @@ def draw_label(img: Image.Image, font_of, y: int = 40, right: bool = False) -> N
     d.text((x0 + 16, y + 26), AI_LABEL, font=f, fill=(255, 255, 255, 235), anchor="lm")
 
 
+def cta_top(style_y: int | None, text_y: float) -> int | None:
+    """締めの札の y。最後の字幕が下（text_y: 0.8 など）だと札と重なる（12-31）ので、そのときは字幕の上へ。"""
+    return int(H * 0.60) if style_y is None and text_y > TEXT_Y else style_y
+
+
 def draw_cta(img: Image.Image, font_of, y: int | None = None, sub_y: int | None = None) -> None:
     """締めの表示：「本編は概要欄から」の白枠の札と、その上に小さく登録のお願い（枠なしの半透明の黒地。札より目立たせない）。"""
     f = font_of(62)
@@ -1147,7 +1152,7 @@ class Overlay:
         self.text_y_max = 0.74 if s == "C" else None
         self.credit_y1 = 1840 if s == "C" else 1736
         self.label_y = {"A": 30, "B": 30, "C": 24}.get(s)
-        self.cta_y = 1700 if s == "C" else int(H * 0.80)
+        self.cta_y = 1700 if s == "C" else None             # None＝いつもの 0.80（draw_cta・cta_top）
         self.sub_y = 1530 if s == "C" else None          # 登録のお願いの y（C は下に年表バー 1640 があるので、その上に置く）
 
     def header_layer(self) -> Image.Image | None:
@@ -1476,7 +1481,7 @@ class Renderer:
                 y = min(y, ov.text_y_max)
             self.text.append(block_layers(b, self.font_of, int(H * y), box=bool(shot.get("text_box"))))
         self.cta = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        draw_cta(self.cta, self.font_of, ov.cta_y, ov.sub_y)
+        draw_cta(self.cta, self.font_of, cta_top(ov.cta_y, y if self.text else 0.0), ov.sub_y)
         self._first = None
 
     def _picture(self, k: int, t: float, n: int) -> Image.Image:
