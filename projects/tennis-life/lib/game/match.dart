@@ -95,6 +95,7 @@ class TennisMatch {
     this.foeArt,
     this.foeStage = 0,
     this.foeRead = false,
+    this.readShot,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -220,7 +221,18 @@ class TennisMatch {
 
   /// 決め技ごとの、決めた回数（必殺技の段階のもと）。
   final Map<Shot, int> mastery;
-  int stageOf(Shot s) => Shot.stageAt(mastery[s] ?? 0);
+  int _landedOf(Shot s) => (mastery[s] ?? 0) + landed.where((x) => x == s).length;
+  int stageOf(Shot s) => Shot.stageAt(_landedOf(s));
+
+  /// 次に決めたら、その場で次の技にひらめくか。
+  bool sparks(Shot s) => Shot.stageAt(_landedOf(s) + 1) > stageOf(s);
+
+  /// 相手（ノア）に見切られている自分の技。
+  final Shot? readShot;
+
+  /// この試合で必殺技に使った技と、決まったか。相手の必殺技を破ったか。まだ無ければ null。
+  Shot? specialShot;
+  bool? specialWon, foeBroken;
 
   /// 相手の必殺技・その段階・前に見たことがあるか。
   final Shot? foeArt;
@@ -418,10 +430,27 @@ class TennisMatch {
     return (able * .002 + sharp * .0015 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03) + (polished.contains(s) ? .005 : 0);
   }
 
+  /// 24の能力のうち、組み立て（[fitOf]）の外で効く所。いまの場面に当たるものだけ。
+  double _detail() {
+    final ahead = _setsOf(Side.me) > _setsOf(Side.foe) || myGames - foeGames >= 2;
+    return [
+          server == Side.me
+              ? const [Facet.serveSecond, Facet.servePlace, Facet.servePace][my.serve]
+              : const [Facet.returnBlock, Facet.returnReact, Facet.returnAttack][my.ret],
+          switch (foePlan) { Scheme.attack => Facet.footSpeed, Scheme.grind => Facet.netSmash, Scheme.net => Facet.backPower, _ => Facet.footBalance },
+          if (cover != null && my.aim == cover!.other) Facet.foreAngle,
+          if (sets.length == 2) Facet.bodyPower,
+          if (ahead) Facet.mindFocus,
+          if (_lostInRow >= 2) Facet.mindReset,
+          if (moment != null) ...[Facet.mindClutch, Facet.mindClutch, Facet.mindClutch],
+        ].fold(0, (a, f) => a + hero.tiltOf(f)) *
+        .0014;
+  }
+
   /// 次の1点を取る割合。
   double _chance({bool go = false, bool special = false}) {
     final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
-    return (_base() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
+    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
   }
 
   /// いまの組み立てから自然に出る決め技か。
@@ -569,8 +598,15 @@ class TennisMatch {
         tire(Side.me, 3);
         if (p.won) landed.add(_spent!);
       }
-      if (p.special) specialUsed = true;
-      if (moment?.foe ?? false) foeShown = true;
+      if (p.special) {
+        specialUsed = true;
+        specialShot = moment!.shot;
+        specialWon = p.won;
+      }
+      if (moment?.foe ?? false) {
+        foeShown = true;
+        foeBroken = p.won;
+      }
       if (p.special || (moment?.foe ?? false)) surge = p.won ? 2 : -2;
       moment = null;
       _momentsInSet++;
@@ -609,11 +645,17 @@ class TennisMatch {
   void playOut() {
     moment = null;
     bench = false;
+    // 自分の磨いた所が生きる手で戦う
+    int top(List<Facet> of) => [for (var i = 0; i < 3; i++) i].reduce((a, b) => hero.tiltOf(of[b]) > hero.tiltOf(of[a]) ? b : a);
+    my = Tactic(
+        scheme: open.reduce((a, b) => fitOf(b) > fitOf(a) ? b : a),
+        serve: top(const [Facet.serveSecond, Facet.servePlace, Facet.servePace]),
+        ret: top(const [Facet.returnBlock, Facet.returnReact, Facet.returnAttack]));
     // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
     final own = skills.fold(0, (a, k) => a + k.step) * .00005 +
-        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .0045, Style.allRound => .0045 };
+        switch (hero.style) { Style.power => .0005, Style.grinder => -.0115, Style.net => .009, Style.allRound => .011 };
     while (winner == null) {
-      _point(_rng.nextDouble() < (_base() + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
+      _point(_rng.nextDouble() < (_base() + _detail() + fitOf(my.scheme) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
     final shots = [for (final s in Shot.values) if (!s.signature) s.mine];
     for (var i = 0; i < 2; i++) {
@@ -663,6 +705,7 @@ class TennisMatch {
     final a = max(myGames, foeGames), b = min(myGames, foeGames);
     if (a == 7 || (a == 6 && a - b >= 2)) {
       sets.add((myGames, foeGames));
+      _fatigue[Side.me] = (fatigue - hero.tiltOf(Facet.bodyRecover)).clamp(0, 100).toDouble();
       myGames = foeGames = 0;
       _momentsInSet = 0;
       _gamesSinceMoment = 2;

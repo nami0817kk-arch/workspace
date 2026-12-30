@@ -40,7 +40,7 @@ Tactic keep(TennisMatch m) => m.count.isEmpty ? loose(m) : m.my;
     } else if (m.moment case final k?) {
       keys++;
       points++;
-      m.settle(m.drawKey(go: k.shot != null));
+      m.settle(m.drawKey(go: k.shot != null, special: m.canSpecial && k.shot != m.readShot));
     } else if (m.drawPoint() case final p?) {
       points++;
       m.settle(p);

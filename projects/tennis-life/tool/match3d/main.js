@@ -528,6 +528,7 @@ const stage = window.stage = {
   talk({ pose = 'tHips', mood = 'warm', shot = 'mid', secs = 0, tilt = 0, away = 0 }) {
     if (!still?.talk) return; if (shot !== still.shot) snap = true; still.shot = shot; still.away = away; H.root.visible = shot === 'wide' && !still.phone; R.gaze = away; R.gesture(pose); R.mood = mood; R.say = secs; R.tilt = tilt;
   },
+  art(shot, level) { sound.art(shot, level); },
   sound(on) { sound.silence(!on); if (on && running && !still) sound.start(); },
   stop() { token++; waits = []; running = false; sound.ambience(false); clearCuts(); },
 

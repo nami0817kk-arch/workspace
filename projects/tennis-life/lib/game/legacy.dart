@@ -29,7 +29,7 @@ enum After {
   academy(
       Say('アカデミーを開く', 'Open an academy'),
       Say('アカデミーを開いた', 'Opened an academy'),
-      Say('次の主人公は、15歳で必ず海外のアカデミーを選べる', 'The next player can always choose the academy at 15'),
+      Say('次の主人公は、奨学金でアカデミーに入り、1つ上のコートから始まる', 'The next player joins the academy on a scholarship, one court higher'),
       Say('世界30位に入ったか、\$25,000 を残した人だけ', 'For those who reached the top 30 or kept \$25,000'), [
     Say('開いた日に来たのは、4人だけだった。コートは8つある。まず、4人と一緒に草を抜いた。',
         'Only four kids came on opening day. There were eight courts. So first, the five of you pulled weeds.'),
@@ -39,7 +39,7 @@ enum After {
   away(
       Say('テニスから離れる', 'Walk away from tennis'),
       Say('テニスから離れた', 'Walked away from tennis'),
-      Say('残すのは決め技だけ。遠い大会に、親の許しがいらない', 'You pass on only a shot. Far events need no permission'),
+      Say('残すのは決め技だけ。次の主人公は、組み立てを1つ多く覚えている', 'You pass on only a shot. The next player knows one more game plan'),
       Say('いつでも選べる', 'Open to everyone'), [
     Say('朝の6時に目が覚めて、練習がないことに気づいた。もう一度寝て、昼に起きた。生まれて初めてのことだった。',
         'You woke at six and realized there was no practice. You went back to sleep and got up at noon. It had never happened before.'),
@@ -55,8 +55,8 @@ enum After {
   Say get help => switch (this) {
         coach => const Say('プロになったら、隣で支えてもらえる', 'They can coach you once you turn pro'),
         booth => const Say('初めて当たる相手の癖を、1つ教えてもらえる', 'They tell you one habit of every new opponent'),
-        academy => const Say('15歳で、必ず海外のアカデミーを選べる', 'You can always choose the academy at 15'),
-        away => const Say('遠い大会にも、親の許しがいらない', 'Far events need no permission'),
+        academy => const Say('奨学金でアカデミーに入り、1つ上のコートから始まる', 'You can join the academy on a scholarship, one court higher'),
+        away => const Say('組み立てを、1つ多く覚えている', 'You know one more game plan'),
       };
 
   bool openTo(Season s) => switch (this) { coach || away => true, booth => s.bestRank <= 100, academy => s.bestRank <= 30 || s.money >= Story.own.cost };
@@ -288,12 +288,12 @@ final heirs = <Talk>[
       Line('「この選手からは、目が離せません」。……ひいきだな。', '"You can\'t take your eyes off this one." ...I may be biased.', _neck, _joy, _close, .3),
     ]),
   ]),
-  Talk('heir_academy', Who.elder, Place.court, (s) => s.junior && _is(s, After.academy), const [
+  Talk('heir_academy', Who.elder, Place.court, (s) => s.atFork && _is(s, After.academy), const [
     Line('アカデミーの子は、みんな朝5時に起きる。', 'Every kid at the academy gets up at five.', _cross, _focus, _wide),
     Line('でも、おまえは寝坊してもいい。来るかどうかは、自分で決めなさい。', 'But you may sleep in. Whether you come is for you to decide.', _open, _warm, _close),
   ], const [
-    Reply(Say('15歳になったら、行ってもいい？', 'May I come when I am fifteen?'), 2, [
-      Line('席は空けておく。名札は、第4コートからだぞ。', 'I\'ll keep a place for you. Your tag starts on Court 4, mind you.', _hips, _joy, _close),
+    Reply(Say('行ってみたい', 'I want to go'), 2, [
+      Line('席は空けておく。名札は、第3コートからだ。', 'I\'ll keep a place for you. Your tag starts on Court 3.', _hips, _joy, _close),
     ]),
     Reply(Say('この町で強くなりたい', 'I want to get strong right here'), 2, [
       Line('……それもいい。わたしも、この町の球で育った。', '...That\'s good too. The balls of this town raised me as well.', _chest, _warm, _close),

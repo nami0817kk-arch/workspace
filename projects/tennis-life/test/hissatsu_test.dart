@@ -9,12 +9,13 @@ import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/hissatsu_view.dart';
 import 'package:tennis_life/l10n.dart';
+import 'package:tennis_life/zukan_view.dart';
 
 const _p = Player(Say('a', 'a'), Style.power, [60, 60, 60, 60, 60, 60, 60, 60]);
 const _o = Opponent(_p, Surface.hard, Say('', ''), Say('', ''), id: 3);
 
-TennisMatch _new(int seed, {int landed = 0, Shot? foeArt, bool foeRead = false}) =>
-    TennisMatch(_p, _o, random: Random(seed), signatures: Shot.values.where((s) => s.signature).toList(), mastery: {for (final s in Shot.values) if (s.signature) s: landed}, foeArt: foeArt, foeRead: foeRead);
+TennisMatch _new(int seed, {int landed = 0, Shot? foeArt, bool foeRead = false, Shot? readShot}) =>
+    TennisMatch(_p, _o, random: Random(seed), signatures: Shot.values.where((s) => s.signature).toList(), mastery: {for (final s in Shot.values) if (s.signature) s: landed}, foeArt: foeArt, foeRead: foeRead, readShot: readShot);
 
 /// 作戦は替えずに最後まで。[special] なら、最初に出せる所で必殺技を出す。
 void _play(TennisMatch m, {required bool special}) {
@@ -92,6 +93,73 @@ void main() {
     final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
     expect(back.stageOf(Shot.runningWinner), 1);
     expect(back.seenArts, {100});
+  });
+
+  test('試合の中で決めた回数で、その場で次の技にひらめく', () {
+    var sparked = 0;
+    for (var i = 0; i < 80; i++) {
+      final m = _new(i, landed: Shot.steps[0] - 1);
+      while (m.winner == null) {
+        if (m.bench) m.sit(m.my);
+        final p = m.drawPoint();
+        if (p != null) {
+          m.settle(p);
+          continue;
+        }
+        final s = m.moment!.shot, was = s == null ? 0 : m.stageOf(s), ready = s != null && m.sparks(s), q = m.drawKey(go: s != null);
+        m.settle(q);
+        if (s == null) continue;
+        expect(m.stageOf(s) > was, ready && q.won);
+        if (m.stageOf(s) > was) sparked++;
+      }
+    }
+    expect(sparked, greaterThan(40));
+  });
+
+  test('ノアに見切られた技は決まりにくく、保存しても残る', () {
+    (double, Shot) chance(Shot? read) {
+      final m = _new(3, readShot: read);
+      while (!m.canSpecial) {
+        if (m.bench) m.sit(m.my);
+        if (m.drawPoint() case final p?) {
+          m.settle(p);
+        } else if (!m.canSpecial) {
+          m.settle(m.drawKey(go: false));
+        }
+      }
+      var won = 0;
+      for (var i = 0; i < 4000; i++) {
+        if (m.drawKey(go: true, special: true).won) won++;
+      }
+      return (won / 4000, m.moment!.shot!);
+    }
+
+    final (free, shot) = chance(null);
+    expect(free - chance(shot).$1, inInclusiveRange(.03, .13));
+    final s = Season(heroes[0], random: Random(1))
+      ..noaRead = Shot.stepIn
+      ..noaUp = 1;
+    final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+    expect((back.noaRead, back.noaUp), (Shot.stepIn, 1));
+  });
+
+  testWidgets('図鑑は、見つけたものだけ名前を出し、技は押すと見られる', (t) async {
+    t.view.physicalSize = const Size(390 * 3, 6000 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: ZukanView({'art:runningWinner:0', 'knack:clay', 'nick:grass'})));
+    expect(find.text('火走り'), findsOneWidget);
+    expect(find.text('炎の尾'), findsNothing);
+    expect(find.text('土の鬼'), findsOneWidget);
+    expect(find.text('芝の上の風'), findsOneWidget);
+    expect(find.text('3 / ${ZukanView.total}'), findsOneWidget);
+    await t.tap(find.text('火走り'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.byType(Hissatsu), findsOneWidget);
+    await t.tap(find.byType(Hissatsu));
+    await t.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byType(ZukanView), findsOneWidget);
   });
 
   testWidgets('必殺技の絵は、終わるか押すと1度ずつ先へ進む', (t) async {

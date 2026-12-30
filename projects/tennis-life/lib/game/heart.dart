@@ -377,7 +377,7 @@ final hearts = <Talk>[
     Reply(Say('来て。いちばん前の席で', 'Come. Sit in the front row'), 2, [
       Line('行く！　絶対行く！\nパン、投げていい？', 'I will! I really will!\nCan I throw bread?', _pump, _joy, _close),
     ], end: Say('ラケットの形のパンは、\n持つところから折れた。おいしかった。', 'The racket bread\nsnapped at the handle. It tasted good.')),
-  ], junior: true),
+  ], junior: true, way: Way.school),
   Talk('aki_dawn', Who.aki, Place.bakery, (s) => s.year >= -2 && s.told.contains('aki_meet'), const [
     Line('おはよう。\n朝練の人と、パン屋だけだね。この時間。', 'Good morning.\nOnly you and the bakers are up at this hour.', _hips, _warm, _wide),
     Line('毎朝、先に起きてるつもりなのに。\nもう、球の音がしてる。', 'I always think I am up first.\nThen I hear the ball.', _open, _joy),

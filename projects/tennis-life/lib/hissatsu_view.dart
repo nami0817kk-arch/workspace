@@ -1,16 +1,19 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'cast.dart';
 import 'game/data.dart';
 import 'game/tour.dart';
 import 'l10n.dart';
+import 'stage.dart';
 import 'ui.dart';
 
 /// 必殺技の大きな絵。斜めの帯に人、うしろに技ごとの力、前に名前。2秒弱で終わり、押すと飛ばせる。
 class Hissatsu extends StatefulWidget {
-  const Hissatsu(this.shot, this.stage, {super.key, this.foe, required this.done});
+  const Hissatsu(this.shot, this.stage, {super.key, this.foe, this.spark = false, required this.done});
   final Shot shot;
 
   /// 0〜2。上がるほど、力の数と光が増える。
@@ -20,9 +23,24 @@ class Hissatsu extends StatefulWidget {
   final Opponent? foe;
   final VoidCallback done;
 
+  /// この1球で、前の段の技から [stage] の技へ変わったか。
+  final bool spark;
+
   @override
   State<Hissatsu> createState() => _HissatsuState();
 }
+
+/// 技ごとの振動。名前が出てからの時刻（ミリ秒）と、重さ（0 軽い〜2 重い）。
+List<(int, int)> _beat(Shot s) => switch (s) {
+      Shot.untouchable => const [(0, 2), (90, 0), (170, 0)],
+      Shot.stepIn => const [(0, 1), (160, 0), (360, 0)],
+      Shot.backFlash => const [(0, 2), (120, 2)],
+      Shot.impossibleGet => const [(0, 0), (70, 0), (140, 1), (210, 1), (300, 2)],
+      Shot.runningWinner => const [(0, 2), (80, 1), (160, 1), (260, 2)],
+      Shot.twentyBalls => const [(0, 1), (260, 1), (520, 2)],
+      Shot.fingertip => const [(0, 0), (220, 0)],
+      _ => const [(0, 1), (480, 1)],
+    };
 
 /// 技ごとの力の色（明るい・濃い）と、主人公の絵。
 (Color, Color, String) _lookOf(Shot s) => switch (s) {
@@ -36,15 +54,33 @@ class Hissatsu extends StatefulWidget {
       _ => (const Color(0xffdfe6ee), const Color(0xff0a0d14), 'eyes'),
     };
 
+/// 技の色（明るい・濃い）。
+(Color, Color) artColors(Shot s) => (_lookOf(s).$1, _lookOf(s).$2);
+
 class _HissatsuState extends State<Hissatsu> with SingleTickerProviderStateMixin {
-  late final _time = AnimationController(vsync: this, duration: Duration(milliseconds: 1700 + widget.stage * 250))
+  late final _time = AnimationController(vsync: this, duration: Duration(milliseconds: 1700 + widget.stage * 250 + (widget.spark ? 700 : 0)))
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) widget.done();
     })
     ..forward();
 
+  final _taps = <Timer>[];
+
+  @override
+  void initState() {
+    super.initState();
+    Stage.instance.art(widget.shot.name, widget.stage);
+    final slam = (_time.duration!.inMilliseconds * .24).round();
+    for (final (at, weight) in [if (widget.spark) (-220, 0), ..._beat(widget.shot), if (widget.stage == 2) (700, 2)]) {
+      _taps.add(Timer(Duration(milliseconds: slam + at), const [HapticFeedback.lightImpact, HapticFeedback.mediumImpact, HapticFeedback.heavyImpact][weight]));
+    }
+  }
+
   @override
   void dispose() {
+    for (final t in _taps) {
+      t.cancel();
+    }
     _time.dispose();
     super.dispose();
   }
@@ -101,7 +137,11 @@ class _HissatsuState extends State<Hissatsu> with SingleTickerProviderStateMixin
                       alignment: Alignment.center,
                       transform: Matrix4.skewX(-.14)..scaleByDouble(2.2 - slam * 1.2, 2.2 - slam * 1.2, 1, 1),
                       child: Column(children: [
-                        Text(foe == null ? tr('必殺技', 'SPECIAL') : tr('${foe.player.name}の必殺技', '${foe.player.name}: SPECIAL'), textAlign: TextAlign.center, style: bold(17, light)),
+                        if (widget.spark) ...[
+                          Text(tr('ひらめいた！', 'A flash of genius!'), style: bold(26, Colors.white).copyWith(shadows: [Shadow(color: light, blurRadius: 18)])),
+                          FittedBox(fit: BoxFit.scaleDown, child: Text(tr('「${widget.shot.arts[widget.stage - 1]}」が、変わる', '${widget.shot.arts[widget.stage - 1]} becomes'), style: bold(18, Colors.white).copyWith(shadows: [for (var i = 0; i < 3; i++) Shadow(color: dark, blurRadius: 6)]))),
+                        ] else
+                          Text(foe == null ? tr('必殺技', 'SPECIAL') : tr('${foe.player.name}の必殺技', '${foe.player.name}: SPECIAL'), textAlign: TextAlign.center, style: bold(17, light)),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Stack(children: [

@@ -39,7 +39,7 @@ final youth = <Talk>[
       Line('え、そっち？　……えっとね、雨だったんだ。すごい雨で。', 'Wait, really? ...Well, it was raining. I mean, really raining.', _neck, _joy, _close),
     ]),
   ], junior: true, way: _hs),
-  Talk('hs_three', Who.trainer, Place.locker, (s) => s.slot == 1, const [
+  Talk('hs_three', Who.trainer, Place.locker, (s) => s.slot <= 1, const [
     Line('団体戦は、3人で3試合。2つ取れば、チームの勝ち。', 'The team event is three matches, three of us. Win two and the team wins.', _open, _focus, _wide),
     Line('つまり、きみが負けても、2人が勝てば次へ行ける。', 'So even if you lose, the two of us can carry you through.', _pump, _joy),
     Line('……逆も、あるけど。うん。逆のほうが、多いけど。', '...Or the other way around. Yes. Mostly the other way around.', _neck, _worry, _close, .4),
@@ -127,7 +127,7 @@ final youth = <Talk>[
   Talk('hs_captain', Who.coach, Place.court, (s) => s.year == -1, const [
     Line('キャプテンは、あなた。部員3人の、全会一致。', 'You\'re the captain. A unanimous vote of three.', _pump, _joy, _wide),
     Line('仕事は1つだけ。いちばん先に、コートの鍵を開けること。', 'There\'s only one duty. Be the first to unlock the court.', _open, _warm),
-    Line('……もう2年間、ずっとそうだったけどね。', '...You have been doing that for two years already, though.', _chest, _warm, _close),
+    Line('……もう1年間、ずっとそうだったけどね。', '...You have been doing that for a whole year already, though.', _chest, _warm, _close),
   ], const [
     Reply(Say('先生は、いつも2番目でした', 'You were always the second one here'), 2, [
       Line('気づいてたの？　1回くらい、勝ちたかったなあ。', 'You noticed? I wanted to beat you to it, just once.', _hips, _joy, _close),
@@ -258,7 +258,7 @@ final youth = <Talk>[
       Line('いま、した。', 'That was it.', _cross, _focus, _close),
     ]),
   ], coach: Coach.alone, junior: true, way: _ac),
-  Talk('ac_stay', Who.coach, Place.court, (s) => s.court >= 3 && s.year >= -2, const [
+  Talk('ac_stay', Who.coach, Place.court, (s) => s.court >= 3 && s.year == -1, const [
     Line('まだ、この列にいるのか。', 'Still in this row, I see.', _hips, _focus, _wide),
     Line('名札しか見ないと言ったが、1つだけ、別の表をつけている。', 'I said I only look at the tags. There\'s one other list I keep.', _open, _focus),
     Line('朝、だれが最初にコートへ来るかだ。……去年から、ずっと同じ名前だ。', 'Who\'s first on court in the morning. ...It has been the same name since last year.', _chest, _warm, _close),

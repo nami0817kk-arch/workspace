@@ -406,7 +406,7 @@ void main() {
   });
 
   test('先生が手をすすめるのは、人生で最初に自分で戦う試合だけ', () {
-    final s = Season.child(const Me(), childOf(Spark.racket, Hand.right, Surface.hard), random: Random(1));
+    final s = Season.teen(const Me(), childOf(Spark.racket, Hand.right, Surface.hard), random: Random(1))..take(Way.school);
     final seen = <TennisMatch>{};
     playYear(s, careful, (m) {
       seen.add(m);
@@ -419,7 +419,7 @@ void main() {
   test('勝てる手が無くて負けると、次に覚えたい手が残り、覚えると消える', () {
     var lost = 0;
     for (var i = 0; i < 60; i++) {
-      final s = Season.child(const Me(), childOf(Spark.values[i % 3], Hand.values[i ~/ 3 % 3], Surface.values[i % 3]), random: Random(i));
+      final s = Season.teen(const Me(), childOf(Spark.values[i % 3], Hand.values[i ~/ 3 % 3], Surface.values[i % 3]), random: Random(i))..take(Way.values[i % 2]);
       TennisMatch? m;
       playYear(s, careful, (x) => best(m = x));
       if (s.wanted case (final foe, final mine)?) {
@@ -431,7 +431,7 @@ void main() {
       expect(m!.missing == null || m!.winner == Side.foe, isTrue);
     }
     // ignore: avoid_print
-    print('12歳の終わりに、覚えたい手がある人 $lost / 60');
+    print('16歳の終わりに、覚えたい手がある人 $lost / 60');
     expect(lost, greaterThan(5));
   });
 

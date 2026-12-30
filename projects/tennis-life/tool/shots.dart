@@ -159,27 +159,11 @@ void main() {
       await press(find.text('${Hand.right.label}'));
       await snap('1e_small');
 
-      // 12〜14歳
+      // 16歳の春
       const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), likes: Surface.clay, spurt: 13);
-      Season kid() => Season.child(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
+      Season kid() => Season.teen(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
       await shot('k0_cover', kid(), cover: true);
-      await shot('k1_home', kid());
-      await press(find.text(tr('練習', 'Practice')));
-      await press(find.byType(NextButton));
-      await press(find.text(tr('大会へ', 'Events')));
-      await snap('k2_event');
-      await shot('k3_ask', kid()
-        ..slot = 2
-        ..results = [(-54, 160)]);
-      await press(find.text(tr('練習', 'Practice')));
-      await snap('k3_practice');
-      await press(find.byType(NextButton));
-      await press(find.text(tr('大会へ', 'Events')));
-      for (var i = 0; i < 3 && find.text(tr('母に頼む', 'Ask Mom')).evaluate().isEmpty; i++) {
-        await press(find.byTooltip(tr('次の大会', 'Next')));
-      }
-      await snap('k4_ask');
-      await shot('k5_meet', kid()..cards = [Chapter(First.meet.title, fill(First.meet.text, const Say('全国ジュニア', 'National Juniors'), Roster.rivalName), First.meet.headline)]);
+      await shot('k5_meet', kid());
       final grown = kid();
       void growUp() {
         while (!grown.finished) {
@@ -203,13 +187,7 @@ void main() {
         if (grown.talk case final t?) grown.reply(t.replies.first);
       }
 
-      growUp();
-      await shot('k6_end', grown);
-      grown.nextYear();
-      growUp();
-      grown.nextYear();
-      growUp();
-      grown.grade = 60;
+      grown.cards.clear();
       await shot('p0_fork', grown);
       await press(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
       await snap('p1_fork');

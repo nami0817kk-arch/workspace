@@ -10,7 +10,7 @@ import 'l10n.dart';
 import 'season_screen.dart';
 import 'ui.dart';
 
-const _saveKey = 'season', _hallKey = 'hall';
+const _saveKey = 'season', _hallKey = 'hall', _foundKey = 'found';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +20,8 @@ Future<void> main() async {
     saved: readSave(prefs.getString(_saveKey)),
     hall: readHall(prefs.getString(_hallKey)),
     saveHall: (h) => prefs.setString(_hallKey, jsonEncode([for (final l in h) l.toJson()])),
+    found: {...?prefs.getStringList(_foundKey)},
+    saveFound: (f) => prefs.setStringList(_foundKey, [...f]),
     save: (s) => s == null ? prefs.remove(_saveKey) : prefs.setString(_saveKey, jsonEncode(s.toJson())),
   ));
 }
@@ -69,7 +71,7 @@ final appTheme = ThemeData(
 );
 
 class TennisLifeApp extends StatelessWidget {
-  const TennisLifeApp({super.key, this.saved, required this.save, this.hall = const [], this.saveHall});
+  const TennisLifeApp({super.key, this.saved, required this.save, this.hall = const [], this.saveHall, this.found = const {}, this.saveFound});
 
   /// 途中まで進めた1年。無ければ始めの画面から。
   final Season? saved;
@@ -81,6 +83,10 @@ class TennisLifeApp extends StatelessWidget {
   final List<Legend> hall;
   final void Function(List<Legend>)? saveHall;
 
+  /// 図鑑。人生をやり直しても残る。
+  final Set<String> found;
+  final void Function(Set<String>)? saveFound;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: tr('テニス人生', 'Tennis Life Story'),
@@ -89,6 +95,6 @@ class TennisLifeApp extends StatelessWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('ja'), Locale('en')],
         theme: appTheme,
-        home: SeasonScreen(saved: saved, save: save, hall: hall, saveHall: saveHall),
+        home: SeasonScreen(saved: saved, save: save, hall: hall, saveHall: saveHall, found: found, saveFound: saveFound),
       );
 }

@@ -294,6 +294,37 @@ class Season {
     talk = _findTalk();
   }
 
+  /// 16歳の春の、道を選ぶ所から始める（[take]）。12歳からの3年は、もう起きたこととして持つ。
+  factory Season.teen(Me me, Player child, {Legend? elder, Random? random}) {
+    final s = Season.child(me, child, elder: elder, random: random), sum = s.abilities.reduce((a, b) => a + b);
+    s
+      ..year = -4
+      ..slot = 6
+      ..grade = 55
+      ..fatigue = 5
+      ..results = [(s.now - 1, 150 + s._rng.nextInt(260))]
+      ..rivalLosses = 3
+      ..talk = elder?.after == After.academy ? heirs.firstWhere((t) => t.id == 'heir_academy') : null;
+    s.yearBest = s.rank;
+    for (final a in Ability.values) {
+      s._grow(a, ((372 - sum) / 8).round());
+    }
+    for (final a in ([...Ability.values]..sort((a, b) => s.abilities[b.index] - s.abilities[a.index])).take(2)) {
+      s.skills.add(s._nextSkill(a, 0));
+    }
+    // 離れた人の子は、自分で1つ多く覚えている
+    for (final x in Scheme.values.where((x) => !s.knows(x)).take(elder?.after == After.away ? 2 : 1).toList()) {
+      s.craft[x] = schemeAt;
+    }
+    s.met[Roster.rivalId] = (0, 3);
+    s.firsts.add(First.meet);
+    s.told.add('aki_meet');
+    const event = Say('全国ジュニア', 'National Juniors');
+    s.cards.add(Chapter(First.meet.title, fill(First.meet.text, event, Roster.rivalName), fill(First.meet.headline, event, Roster.rivalName, 12)));
+    s.timeline.add((-6 * calendar.length, First.meet.title));
+    return s;
+  }
+
   Season.fromJson(Map<String, dynamic> j, {Random? random})
       : _rng = random ?? Random(),
         style = Style.values.byName(j['style'] as String),
@@ -335,6 +366,8 @@ class Season {
     rivalWins = of('rivalWins');
     rivalLosses = of('rivalLosses');
     noaFire = n['noaFire'] as int? ?? 0;
+    hunted = n['hunted'] as int? ?? 0;
+    noaUp = n['noaUp'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
     honed = [for (final h in j['honed'] as List? ?? const []) Gain(Ability.values[(h as List)[0] as int], h[1] as int)];
@@ -369,6 +402,7 @@ class Season {
     if (j['live'] case [final int seed, final List moves]) live = (seed, [for (final v in moves) _ints(v)]);
     if (j['wanted'] case [final int foe, final int mine]) wanted = (Scheme.values[foe], Scheme.values[mine]);
     if (j['noaSaw'] case final int i) noaSaw = Scheme.values[i];
+    if (j['noaRead'] case final String n) noaRead = Shot.values.byName(n);
     met = {for (final e in (j['met'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as int)};
     firsts = {for (final n in j['firsts'] as List) First.values.byName(n as String)};
     cards = [for (final c in j['cards'] as List) Chapter(_say(c[0]), _say(c[1]), _say(c[2]))];
@@ -529,6 +563,8 @@ class Season {
           'rivalWins': rivalWins,
           'rivalLosses': rivalLosses,
           'noaFire': noaFire,
+          'hunted': hunted,
+          'noaUp': noaUp,
           'exposure': exposure,
           'calm': calm,
           'flawLeft': flawLeft,
@@ -557,6 +593,7 @@ class Season {
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
+        'noaRead': noaRead?.name,
         'honed': [for (final h in honed) [h.ability.index, h.amount]],
         if (wanted case (final foe, final mine)) 'wanted': [foe.index, mine.index],
         if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
@@ -1735,12 +1772,17 @@ class Season {
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
-      day,
+      day + (chased ? huntPower : 0),
     );
   }
 
   /// 17歳までの相手は、年ごとに強くなる。
   double get _lift => junior ? juniorLift(year) : 0;
+
+  /// この回まで、相手が研究してくる。上位に入った最初の1年ほど。
+  int hunted = 0;
+  static const huntPower = 3.0;
+  bool get chased => !junior && now < hunted;
 
   /// 次の相手の、見抜いてある癖。
   /// 解説者だった人からは、初めて当たる相手の癖を1つ聞ける。
@@ -1818,7 +1860,7 @@ class Season {
       skills: skills,
       coach: junior ? null : coach,
       open: _open,
-      novice: year < -5 && notes.isEmpty && elder == null,
+      novice: junior && notes.isEmpty && elder == null,
       polished: {for (final s in Scheme.values) if (polished(s)) s},
       note: notes[foe.id],
       knacks: knacks,
@@ -1827,6 +1869,7 @@ class Season {
       foeArt: artOf(foe)?.$1,
       foeStage: artOf(foe)?.$2 ?? 0,
       foeRead: seenArts.contains(foe.id),
+      readShot: foe.id == Roster.rivalId ? noaRead : null,
       last: r != null && r.round == r.rounds - 1,
       grand: r?.event.tier.grand ?? false,
       studied: foe.id == Roster.rivalId ? noaSaw : null,
@@ -1877,13 +1920,51 @@ class Season {
 
   void _master(TennisMatch m) {
     if (m.foeShown) seenArts.add(m.opponent.id);
-    for (final s in m.landed) {
-      final before = stageOf(s);
-      mastery[s] = (mastery[s] ?? 0) + 1;
-      if (stageOf(s) == before) continue;
-      final a = s.arts[before], b = s.arts[before + 1];
-      news.insert(0, Say('必殺技が進化した。「${a.ja}」は、「${b.ja}」になった。', 'Your special has evolved. ${a.en} is now ${b.en}.'));
-      timeline.add((_stamp, Say('必殺技「${b.ja}」が生まれた', 'New special: ${b.en}')));
+    m.landed.forEach(_land);
+    if (m.opponent.id == Roster.rivalId && !junior) _duel(m);
+  }
+
+  void _land(Shot s, [int by = 1]) {
+    final before = stageOf(s);
+    mastery[s] = (mastery[s] ?? 0) + by;
+    if (stageOf(s) == before) return;
+    final a = s.arts[before], b = s.arts[before + 1];
+    news.insert(0, Say('必殺技が進化した。「${a.ja}」は、「${b.ja}」になった。', 'Your special has evolved. ${a.en} is now ${b.en}.'));
+    timeline.add((_stamp, Say('必殺技「${b.ja}」が生まれた', 'New special: ${b.en}')));
+  }
+
+  /// 図鑑に載るもの。いま持っている技の段・特性・異名の印。
+  Set<String> get finds => {
+        for (final s in signatures) for (var i = 0; i <= stageOf(s); i++) 'art:${s.name}:$i',
+        for (final k in knacks) 'knack:${k.name}',
+        for (final d in fame.nicks) 'nick:${d.name}',
+      };
+
+  /// ノアに見切られた自分の技と、破られたノアが磨き直した段。
+  Shot? noaRead;
+  int noaUp = 0;
+
+  /// ノアとの、技の破り合い。
+  void _duel(TennisMatch m) {
+    final s = m.specialShot;
+    if (s != null) {
+      final a = s.arts[stageOf(s)];
+      if (m.specialWon! && noaRead == s) {
+        noaRead = null;
+        news.add(Say('見切られていた「${a.ja}」で、ノアを破り返した。ノアは笑って言った。「……そう来るのか」', 'You broke through Noa with ${a.en}, the very shot he had figured out. He laughed. "...So that\'s your answer."'));
+        timeline.add((_stamp, Say('「${a.ja}」で、ノアを破り返した', 'Broke back through Noa with ${a.en}')));
+        _land(s, 2);
+      } else if (!m.specialWon! && m.winner != Side.me && noaRead != s) {
+        noaRead = s;
+        news.add(Say('「${a.ja}」が、ノアに返された。「それは、もう見えてる」。次も同じ技なら、読まれている。', 'Noa sent ${a.en} back. "I can see that one now." Use it again and he will be waiting.'));
+        timeline.add((_stamp, Say('「${a.ja}」を、ノアに破られた', 'Noa broke ${a.en}')));
+      }
+    }
+    if (m.foeBroken == true && noaUp == 0 && m.foeStage < 2) {
+      final b = m.foeArt!.arts[m.foeStage];
+      noaUp = 1;
+      news.add(Say('ノアの「${b.ja}」を破った。ノアは長いあいだ、落ちた球を見ていた。次に会うとき、あの技は変わっている。', 'You broke Noa\'s ${b.en}. He stood looking at the ball for a long time. Next time, that shot will be different.'));
+      timeline.add((_stamp, Say('ノアの「${b.ja}」を破った', 'Broke Noa\'s ${b.en}')));
     }
   }
 
@@ -1891,7 +1972,7 @@ class Season {
   (Shot, int)? artOf(Opponent foe) => junior
       ? null
       : foe.id == Roster.rivalId
-          ? (Shot.backFlash, year < 4 ? 0 : year < 10 ? 1 : 2)
+          ? (Shot.backFlash, min(2, (year < 4 ? 0 : year < 10 ? 1 : 2) + noaUp))
           : Face.of(foe.id) != null || foe.player.overall >= 78
               ? (Shot.specialOf(foe.player.style), foe.player.overall >= 84 ? 1 : 0)
               : null;
@@ -2028,6 +2109,12 @@ class Season {
     _dropLastYear();
     r.event.tier == Tier.finals ? extra = (now, r.points) : results.add((now, r.points));
     _earn(r.prize);
+    for (final line in const [20, 5]) {
+      if (junior || bestRank <= line || rank > line) continue;
+      hunted = now + calendar.length;
+      news.add(Say('世界$line位に入った。ここからは追われる側だ。1年ほど、どの相手もあなたを調べ尽くして向かってくる。', 'You have broken into the top $line. Now you are the hunted. For about a year, everyone comes with a plan for you.'));
+      timeline.add((_stamp, const Say('追われる立場になった', 'Became the hunted')));
+    }
     bestRank = min(bestRank, rank);
     yearBest = min(yearBest, rank);
     if (elder case final e? when !junior && (bestRank < e.best || e.best == 1 && slams > e.slams)) _first(First.beyond, r.event.title);
@@ -2136,6 +2223,7 @@ class Season {
           2 => const Say('優勝すれば、第1コートへ', 'Win it and Court One is yours'),
           _ => const Say('決勝まで進めば、上のコートへ', 'Reach the final and you move up a court'),
         },
+      if (chased && e.tier.big) const Say('追われる1年。相手がみな、あなたを調べて来る', 'You are the hunted. Everyone has studied you'),
       if (e == noaAt) _lastMeeting ? const Say('ノアと、最後の対戦になる', 'Your last match against Noa') : noaFire >= 2 ? const Say('ノアが、借りを返しに来る', 'Noa is coming to settle the score') : const Say('ノアが出る', 'Noa will be there'),
       if (marks[e.town] case final m?) m.label(now, way),
       if (e.trait == Trait.heat && load.index >= Load.heavy.index) const Say('重い体に、この暑さはこたえる', 'Hard on heavy legs in this heat'),
@@ -2170,7 +2258,7 @@ class Season {
   // ---- 体 ----
 
   /// 大会のあとに違和感が出る割合。
-  double get painRisk => ((junior ? .06 : .15) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
+  double get painRisk => (-tilt[Facet.bodyTough.index] * .006 + (junior ? .06 : .15) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
 
   void _body() {
     final p = pain;
@@ -2269,7 +2357,7 @@ class Season {
     if (flaw != null) exposure = min(4, exposure + 1);
     slot = ending == null ? slot + 1 : months.length;
     if (grounded > 0 && played == null) grounded--;
-    _tire(-15);
+    _tire(-15 - tilt[Facet.bodyRecover.index] * .5);
     form *= .7;
     if (trainerAway > 0 && --trainerAway == 0) {
       newTrainer = true;
@@ -2504,14 +2592,21 @@ class Season {
   bool get canScholar => rank <= scholarRank || elder?.after == After.academy;
   bool get canAcademy => canScholar || grade >= 50;
 
-  /// 15歳の分かれ道。選ぶと、15歳の1年が始まる。
+  /// 16歳の分かれ道。選ぶと、16歳の1年が始まる。
   void take(Way w) {
     if (!atFork || w == Way.academy && !canAcademy) throw StateError('その道は選べない');
     scholar = w == Way.academy && canScholar;
     way = w;
     bonds[Who.coach.index] = bonds[Who.trainer.index] = 0;
-    timeline.add((_stamp, w == Way.school ? const Say('この町に残ると決めた', 'Decided to stay in your home town') : const Say('海の向こうのアカデミーへ行くと決めた', 'Decided to join an academy across the sea')));
+    // 15歳の1年は遊ばない。そのぶんは、ここで伸ばす
+    for (final a in Ability.values) {
+      _grow(a, w.focus.contains(a) ? 7 : 3);
+    }
+    if (elder?.after == After.academy) court = 3;
+    year = -3;
+    results = [for (final (at, p) in results) (at + calendar.length, p)];
     _nextChildYear();
+    timeline.add((_stamp, w == Way.school ? const Say('この町に残ると決めた', 'Decided to stay in your home town') : const Say('海の向こうのアカデミーへ行くと決めた', 'Decided to join an academy across the sea')));
   }
 
   /// 17歳の終わり。このあとは [turnPro] で18歳へ。
@@ -2540,13 +2635,16 @@ class Season {
     final grew = (height - before).round();
     news = [
       if (switch ((way, year)) {
-        (Way.school, -3) => const Say('高校の部室に、自分の名札が掛かった。テニスは3人だけの小さなチームだ。', 'Your name is up in the high school locker room. A tiny team of three.'),
-        (Way.school, -2) => const Say('壁打ちの列に、後輩が2人並んだ。', 'Two younger kids have joined the line at the practice wall.'),
+        (Way.school, -2) => const Say('高校の部室に、自分の名札が掛かった。テニスは3人だけの小さなチームだ。', 'Your name is up in the high school locker room. A tiny team of three.'),
         (Way.school, -1) => const Say('3人で戦う、最後の1年が始まる。', 'The last year for the three of you begins.'),
-        (Way.academy, -3) => const Say('海の向こうのアカデミーに着いた。名札は、第4コートの列に掛かっている。', 'You have arrived at the academy across the sea. Your name tag hangs in the Court 4 row.'),
+        (Way.academy, -2) => const Say('海の向こうのアカデミーに着いた。名札は、第4コートの列に掛かっている。', 'You have arrived at the academy across the sea. Your name tag hangs in the Court 4 row.'),
         (Way.academy, -1) => const Say('2人部屋の、片方のベッドが空いたままだ。最後の1年が始まる。', 'The other bed in your room is still empty. Your last year begins.'),
         _ => const Say('食堂のおばさんが、名前を呼んでくれるようになった。', 'The lady at the canteen calls you by name now.'),
       } case final line when way != null) line,
+      if (year == -2)
+        way == Way.school
+            ? const Say('幼なじみのアキのパン屋の前を、毎朝通る。負けた日は、パンを半分こにする約束だ。', 'Every morning you pass the bakery of Aki, your childhood friend. On days you lose, you split the bread. That is the rule.')
+            : const Say('幼なじみのアキが、焼きたてのパンを持たせてくれた。町のパン屋の匂いがした。', 'Aki, your childhood friend, sent you off with fresh bread. It smelled of the bakery back home.'),
       if (grew >= 1) Say('この冬で、背が${grew}cm伸びた。', 'You grew $grew cm over the winter.'),
       if (growing) const Say('ひざの裏が、夜になると痛む。背が伸びている印だという。練習しすぎに気をつけて。', 'The backs of your knees ache at night. A sign you\'re growing, they say. Don\'t overdo practice.'),
     ];
@@ -2707,7 +2805,7 @@ class Season {
   Shot? get lessonLeft => [for (final a in focusOf(coach)) Shot.learnedBy(a)].where((s) => !signatures.contains(s)).firstOrNull;
 
   /// 1年目は出会いが続くので多い。
-  int get talksAYear => (junior ? 4 : year == 0 ? 6 : farewell ? (love == null ? 4 : 5) : 3) + (elder == null ? 0 : 1);
+  int get talksAYear => (junior ? (way == null ? 4 : 5) : year == 0 ? 6 : farewell ? (love == null ? 4 : 5) : 3) + (elder == null ? 0 : 1);
 
   /// 次に話す場面。「話がある」は必ず、ほかは年に [talksAYear] 回まで。
   Talk? _findTalk() {
@@ -2752,7 +2850,7 @@ class Season {
     // 大会や練習の結果を変えないよう、別のさいころを使う
     final dice = Random(roster.seed + now * 31);
     if (talkCount >= talksAYear || fit.isEmpty || slot > 0 && dice.nextDouble() < (year <= 0 ? .25 : .6)) return null;
-    if (now == 0 || (year == -6 || year == -3) && slot == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
+    if (now == 0 || (year == -6 || year == -2) && slot == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
     // 起きたことの話が先。同じ人が続かないようにする
     int weight(Talk t) => (t.plain ? 0 : 2) + (t.who == lastWho ? 0 : 1);
     final top = fit.map(weight).reduce(max), best = [for (final t in fit) if (weight(t) == top) t];
