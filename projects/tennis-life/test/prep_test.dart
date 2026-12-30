@@ -67,7 +67,7 @@ void main() {
       s.tend();
     }
     expect(s.tended, Season.tendMost);
-    expect(s.fadeOf(Ability.footwork, s.age + 1, s.tended), closeTo(before * .55, .001));
+    expect(s.fadeOf(Ability.footwork, s.age + 1, s.tended), closeTo(before * .4, .001));
     for (var i = 0; i < Season.honeMost; i++) {
       s.hone(Shot.untouchable);
     }

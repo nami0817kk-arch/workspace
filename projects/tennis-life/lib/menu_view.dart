@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'game/data.dart';
+import 'game/pupil.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
 import 'l10n.dart';
@@ -502,7 +505,7 @@ class _RaiseViewState extends State<RaiseView> {
           Head(tr('長く戦うために', 'To play longer')),
           Item(tr('体の手入れ（${s.tended}／${Season.tendMost}）', 'Body care (${s.tended}/${Season.tendMost})'),
               strong: true,
-              note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}。1回で15%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}, serve and others −${_fade(Ability.serve)}. Each one eases it by 15%'),
+              note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}。1回で20%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}, serve and others −${_fade(Ability.serve)}. Each one eases it by 20%'),
               tail: [
                 SizedBox(
                     width: 128,
@@ -519,11 +522,11 @@ class _RaiseViewState extends State<RaiseView> {
           if (s.teaching)
             Item(tr('若手に教える', 'Teach a youngster'),
                 strong: true,
-                note: s.pupil == 0 ? tr('年に1度。強さは変わらない', 'Once a year. It does not change your strength') : tr('教え子のトマ・${s.pupil}回教えた', 'Your student Toma, taught ${s.pupil} time(s)'),
+                note: s.pupil == 0 ? tr('年に1度。強さは変わらない', 'Once a year. It does not change your strength') : s.pupilAt == s.year ? '${lessonsGiven[min(s.pupil, lessonsGiven.length) - 1].$1}' : tr('教え子のトマ・${s.pupil}回教えた', 'Your student Toma, taught ${s.pupil} time(s)'),
                 tail: [
                   SizedBox(
                       width: 128,
-                      child: Flat(s.pupilAt == s.year ? tr('また来年', 'Next year') : costLine(Season.teachCost), s.canTeach ? () => widget.change(() => _done = '${s.teach()}') : null, key: const ValueKey('teach'))),
+                      child: Flat(s.pupilAt == s.year ? tr('また来年', 'Next year') : costLine(Season.teachCost), s.canTeach ? () => widget.change(s.teach) : null, key: const ValueKey('teach'))),
                 ]),
         ],
         Head(tr('すべての能力', 'All abilities'), tr('いま／上限', 'now / limit')),

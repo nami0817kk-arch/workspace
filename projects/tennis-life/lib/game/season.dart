@@ -1731,12 +1731,15 @@ class Season {
     return [for (final (i, p) in pathOf(r).indexed) if (i >= r.round) (i, p)];
   }
 
-  /// 対策練習で備える組み立て。選んでいなければ、初めの3試合に多いもの。
+  /// 対策練習で備える組み立て。選んでいなければ、当たりそうな相手に多いもの。後で当たる強い人ほど重く見る。
   Scheme? studyOn;
   Scheme studyOf(Event e) {
     if (studyOn case final s?) return s;
-    final first = [for (final (_, p) in preview(e).take(3)) p.on(e.surface, e.title, 0).usual];
-    return first.reduce((a, b) => first.where((x) => x == b).length > first.where((x) => x == a).length ? b : a);
+    final weight = {for (final c in Scheme.values) c: 0};
+    for (final (i, (_, p)) in preview(e).indexed) {
+      weight.update(p.on(e.surface, e.title, 0).usual, (n) => n + 2 + i);
+    }
+    return Scheme.values.reduce((a, b) => weight[b]! > weight[a]! ? b : a);
   }
 
   bool get canStudy => !junior;
@@ -1921,9 +1924,14 @@ class Season {
     final next = carried.where((s) => stageOf(s) < 2 && !primed.contains(s) && (mastery[s] ?? 0) + 1 >= Shot.steps[stageOf(s)]).firstOrNull;
     if (next != null && canPrime(next)) prime(next);
     final hold = next == null || primed.contains(next) || junior ? const <Pts, int>{} : next.evolveCost(stageOf(next));
+    // 衰える年ごろは、体の手入れが先
+    while (canTend) {
+      tend();
+    }
+    final care = tending && tended < tendMost ? tendCost : const <Pts, int>{};
     final likes = _likes;
     while (true) {
-      final best = _nextRaise(likes, (f) => costToRaise(f).entries.any((e) => hold.containsKey(e.key) && stock[e.key.index] - e.value < 0));
+      final best = _nextRaise(likes, (f) => costToRaise(f).entries.any((e) => stock[e.key.index] - e.value < (hold.containsKey(e.key) ? 0 : care[e.key] ?? -99999)));
       if (best == null) return done;
       raise(best);
       done[best] = (done[best] ?? 0) + 1;
@@ -2126,7 +2134,7 @@ class Season {
 
   /// 体の手入れ。その年の終わりの衰えを軽くする。年ごとに始めから。
   int tended = 0;
-  static const tendMost = 3, tendRate = .15;
+  static const tendMost = 3, tendRate = .2;
   bool get tending => age >= 28;
   Map<Pts, int> get tendCost => {Pts.body: 60 + 30 * tended, Pts.steady: 30 + 10 * tended};
   bool get canTend => tending && tended < tendMost && canAfford(tendCost);
@@ -2141,13 +2149,12 @@ class Season {
   static const teachCost = {Pts.heart: 40, Pts.touch: 20};
   bool get teaching => age >= 30;
   bool get canTeach => teaching && pupilAt != year && canAfford(teachCost);
-  Say teach() {
+  void teach() {
     if (!canTeach) throw StateError('教えられない');
     _use(teachCost);
     pupilAt = year;
-    final (said, mark) = lessonsGiven[min(pupil++, lessonsGiven.length - 1)];
+    final (_, mark) = lessonsGiven[min(pupil++, lessonsGiven.length - 1)];
     if (mark != null) timeline.add((_stamp, mark));
-    return said;
   }
 
   void _special(int frames, Lesson? l) {

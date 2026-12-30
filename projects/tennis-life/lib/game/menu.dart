@@ -41,7 +41,7 @@ enum Drill {
   special(Say('必殺技の特訓', 'Special training'), Practice.sparring, 10, {Pts.power: 3, Pts.heart: 3}, hard: true),
 
   /// 当たりそうな相手の組み立てに備える。[Season.studyOf] に効く。
-  study(Say('対策練習', 'Match prep'), Practice.prepare, 8, {Pts.touch: 3, Pts.steady: 3, Pts.heart: 2});
+  study(Say('対策練習', 'Match prep'), Practice.prepare, 5, {Pts.touch: 4, Pts.steady: 4, Pts.heart: 4});
 
   const Drill(this.label, this.base, this.tire, this.points, {this.hard = false});
   final Say label;

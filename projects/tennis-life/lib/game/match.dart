@@ -232,7 +232,7 @@ class TennisMatch {
 
   /// 対策練習で備えた組み立てと、その枠の数。
   final (Scheme, int)? prep;
-  double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .06 : .035;
+  double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .11 : .065;
   final Set<Shot> ready;
   int stageOf(Shot s) => (stages[s] ?? 0) + (ready.contains(s) && landed.contains(s) ? 1 : 0);
 
