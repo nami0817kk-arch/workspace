@@ -61,7 +61,7 @@
     { ti: '最後の峠の入り口', at: [3], end: 'climb', ab: 'climb', say: ['道が、上を向いた。ここから先は、ゴールまでずっと登りだ。'] },
   ];
   /* 就任の日の、部内の競走。監督の組5人と、指示なしで走る3人（three）。成績には残さない。three の並びは style と同じ */
-  const HOUSE = { name: '部内の競走', house: 1, up: 5.5, three: ['asahina', 'hayase', 'ashida'], style: ['climb', 'sit', 'away'], line: { ace: 'ace', mt: 'iguchi', w1: 'kusunoki', w2: 'kijima', brk: 'togawa' }, km: 12, goal: 1, dif: 0, end: 'climb', rate: 2, env: ['clear'], foes: [],
+  const HOUSE = { name: '部内の競走', house: 1, up: 7, three: ['asahina', 'hayase', 'ashida'], style: ['climb', 'sit', 'away'], line: { ace: 'ace', mt: 'iguchi', w1: 'kusunoki', w2: 'kijima', brk: 'togawa' }, km: 12, goal: 1, dif: 0, end: 'climb', rate: 2, env: ['clear'], foes: [],
     beats: [{ ti: '川沿いの一本道', ab: 'flat', say: ['校門を出て、川沿いへ。8人が、1列になった。'] }, { ti: '裏の峠の入り口', ab: 'climb', say: ['道が、上を向いた。朝比奈が、1度だけこちらを振り返った。'] }], last: 'ゴールの記録板まで、あと5km。だれも、もう話していない。' };
   /* 学校のジャージの色 */
   const COLOR = { うち: '#13a67c', 朝比奈: '#c9ced2', 早瀬: '#8a5a34', 芦田: '#ff8a1f', 北稜: '#7a3fc0', 港南: '#39a9e0', 霧ヶ峰: '#d8332f', 鳴瀬川: '#f2c230', 東岬: '#2453b5', 石花: '#ffffff', 大根田: '#e87bb0', 桂木: '#222222', 日吉原: '#8a5a34', 南天: '#9aa3a8', 沢渡: '#b7d63a',
