@@ -86,7 +86,7 @@ class _PassViewState extends State<PassView> with SingleTickerProviderStateMixin
                 back: [landTop(_artAt(at), .62, from: .55)],
                 bottom: [
                   Text(there ? tr('大会の週が来た', 'Event week is here') : tr('大会まで、あと${_goal.at - at}週', '${_goal.at - at} ${_goal.at - at == 1 ? 'week' : 'weeks'} to go'),
-                      style: bold(16, const Color(0xff8fe0ff)).copyWith(shadows: inkShadow)),
+                      style: bold(16, const Color(0xffb7cbc3)).copyWith(shadows: inkShadow)),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,

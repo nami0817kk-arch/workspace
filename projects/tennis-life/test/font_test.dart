@@ -28,7 +28,7 @@ void main() {
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>())
         for (final line in f.readAsLinesSync()) ...line.split('//').first.runes.where((c) => c > 32),
     };
-    for (final f in ['TennisText-Medium', 'TennisText-Black']) {
+    for (final f in ['TennisText-Regular', 'TennisText-Bold']) {
       final have = glyphs('assets/fonts/$f.ttf');
       expect(have.length, greaterThan(500));
       expect(String.fromCharCodes(used.difference(have)), isEmpty, reason: f);

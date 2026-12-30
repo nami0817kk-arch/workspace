@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'calendar_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
+import 'game/tactic.dart';
 import 'l10n.dart';
-import 'radar.dart';
 import 'ui.dart';
-
-const _light = Color(0xff8fe0ff), _warn = Color(0xffffa58c);
 
 /// ポイントの並び（力8・技3）。0 は出さない。
 String pointLine(List<num> v) => [for (final p in Pts.values) if (v[p.index].round() case final n when n > 0) '${p.label}$n'].join(tr('・', ' · '));
@@ -19,212 +16,318 @@ List<Drill> refit(Season s, List<Drill> menu, List<Drill> coach) => [
         switch (i < menu.length ? menu[i] : coach[i]) { Drill.special when s.feat == null || !s.canFeat(s.feat!) => Drill.sparring, final d => d },
     ];
 
-/// 練習を組む画面。大会の無い週の、午前と午後に1つずつ置く。
-class MenuView extends StatelessWidget {
-  const MenuView(this.s, {super.key, required this.menu, required this.coach, required this.weeks, required this.sides, required this.mostSides, required this.notes, required this.onSides, required this.onMenu, required this.change, required this.onDone, required this.onBack});
+/// ポイント6種の、集め方と使い道。
+void openPoints(BuildContext context, Season s) => sheet(context, tr('ポイントの集め方と使い道', 'How points work'), (context) => [
+      for (final p in Pts.values) ...[
+        Head('${p.label}${tr('　', '  ')}${s.stock[p.index]}'),
+        Item(tr('ためる：${[for (final d in Drill.values) if (d != Drill.special && (d.points[p] ?? 0) >= 5) d.label].join('・')}', 'Earn: ${[for (final d in Drill.values) if (d != Drill.special && (d.points[p] ?? 0) >= 5) d.label].join(', ')}')),
+        Item(tr('使う：${[for (final f in Facet.values) if (f.kinds.$1 == p) f.label].join('・')}', 'Spend: ${[for (final f in Facet.values) if (f.kinds.$1 == p) f.label].join(', ')}')),
+      ],
+      const SizedBox(height: 8),
+      Text(tr('試合でも入る。格上・大きな大会・接戦ほど多く、負けても入る。', 'Matches earn points too: more against stronger rivals, at bigger events and in close matches, even when you lose.'), style: smallOn(context)),
+    ]);
+
+/// ためたポイント6種。
+class Stock extends StatelessWidget {
+  const Stock(this.s, {super.key});
+  final Season s;
+
+  @override
+  Widget build(BuildContext context) => Numbers([for (final p in Pts.values) ('${p.label}', '${s.stock[p.index]}', null)], onTap: () => openPoints(context, s));
+}
+
+/// 練習の画面。始めはコーチの案の表で、「自分で組む」で、週の午前と午後に1つずつ置く。
+class MenuView extends StatefulWidget {
+  const MenuView(this.s, {super.key, required this.menu, required this.coach, required this.weeks, required this.picks, required this.notes, required this.onMenu, required this.change, required this.onPlan, required this.onDone, required this.onBack});
   final Season s;
 
   /// いまの組み方と、コーチの組み方。長さは同じ。
   final List<Drill> menu, coach;
   final List<Week> weeks;
 
-  /// 合間の大会の数と、入れられる数。
-  final int sides, mostSides;
+  /// この回の予定。最後の1つが、自分で戦う大会。
+  final List<Fair> picks;
 
   /// 組み方の下に出す知らせ。true なら良い知らせ。
   final List<(String, bool)> notes;
-  final void Function(int) onSides;
 
   /// null ならコーチの案に戻す。
   final void Function(List<Drill>?) onMenu;
   final void Function(VoidCallback) change;
-  final VoidCallback onDone, onBack;
+  final VoidCallback onPlan, onDone, onBack;
+
+  @override
+  State<MenuView> createState() => _MenuViewState();
+}
+
+class _MenuViewState extends State<MenuView> {
+  bool _own = false;
+  Season get s => widget.s;
+  List<Drill> get menu => widget.menu;
+  int get _sides => widget.picks.isEmpty ? 0 : widget.picks.length - 1;
 
   static String _toil(Drill d) => d.tire < 0
-      ? tr('疲れが抜ける', 'recover')
+      ? tr('抜ける', 'recover')
       : d.tire == 0
-          ? tr('疲れない', 'no fatigue')
+          ? tr('なし', 'none')
           : d.hard
               ? tr('きつい', 'hard')
               : tr('ふつう', 'medium');
 
-  static List<num> _points(Drill d) => [for (final p in Pts.values) (d.points[p] ?? 0) * Season.drillRate];
+  static List<num> _points(Drill d, [int times = 1]) => [for (final p in Pts.values) (d.points[p] ?? 0) * Season.drillRate * times];
 
-  void _open(BuildContext context, int at) => showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: paperColor,
-        isScrollControlled: true,
-        shape: const RoundedRectangleBorder(),
-        builder: (context) {
-          final before = at.isOdd ? menu[at - 1] : null, feat = s.feat;
-          Widget row(Drill d) {
-            final combo = before == null ? null : Combo.of(before, d);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Tile(
+  String _name(Drill d) => d == Drill.special ? tr('特訓「${s.feat!.arts[s.stageOf(s.feat!)]}」', 'Special: ${s.feat!.arts[s.stageOf(s.feat!)]}') : '${d.label}';
+
+  /// 噛み合う相手。
+  Iterable<Combo> _fits(Drill d) => Combo.values.where((c) => c.first == d || c.then == d);
+
+  void _about(Drill d) => sheet(context, _name(d), (context) => [
+        Pair(tr('1枠で入るポイント', 'Points per session'), d.points.isEmpty ? tr('なし', 'none') : pointLine(_points(d))),
+        Pair(tr('疲れ', 'Fatigue'), _toil(d)),
+        if (d.base.abilities.isNotEmpty) Pair(tr('鍛える能力', 'Trains'), [for (final a in d.base.abilities) '${a.label}'].join(tr('・', ', '))),
+        if (d == Drill.special) Pair(tr('覚えるまで', 'To learn it'), tr('${s.featDone}／${s.featNeed(s.feat!)}枠', '${s.featDone}/${s.featNeed(s.feat!)}')),
+        for (final c in _fits(d)) Pair(tr('噛み合う組（午前 → 午後）', 'Pairs well (AM, then PM)'), '${c.label}'),
+        if (d.hard) Item(tr('きつい練習が3つ続くと、体を痛めやすい', 'Three hard sessions in a row and you may get hurt')),
+        Item(tr('同じ練習は、3つ目から半分しか身につかない', 'From the third time, a repeated drill earns half')),
+      ]);
+
+  void _open(int at) => sheet(context, at.isOdd ? tr('午後の練習', 'Afternoon') : tr('午前の練習', 'Morning'), (context) {
+        final before = at.isOdd ? menu[at - 1] : null, feat = s.feat;
+        Widget row(Drill d) {
+          final combo = before == null ? null : Combo.of(before, d);
+          return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+              child: Item(
+                _name(d),
                 key: ValueKey('drill_${d.name}'),
-                title: d == Drill.special ? tr('特訓「${feat!.arts[s.stageOf(feat)]}」', 'Special: ${feat.arts[s.stageOf(feat)]}') : '${d.label}',
+                strong: true,
+                now: d == menu[at],
                 note: [
-                  if (d == Drill.special) tr('あと${s.featNeed(feat!) - s.featDone}枠', '${s.featNeed(feat) - s.featDone} to go'),
                   if (d.points.isNotEmpty) pointLine(_points(d)),
-                  _toil(d),
+                  tr('疲れ ${_toil(d)}', 'fatigue: ${_toil(d)}'),
                   if (combo != null) tr('午前と噛み合う', 'fits the morning'),
                   if (s.flaw case final f? when d != Drill.special && d.trains(f)) tr('課題に効く', 'helps your flaw'),
+                  if (d == Drill.special) tr('あと${s.featNeed(feat!) - s.featDone}枠', '${s.featNeed(feat) - s.featDone} to go'),
                 ].join(tr('・', ' · ')),
-                selected: d == menu[at],
                 onTap: () {
                   Navigator.pop(context);
-                  onMenu([...menu]..[at] = d);
+                  widget.onMenu([...menu]..[at] = d);
                 },
               ),
-            );
-          }
-
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .82),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                  Text(at.isOdd ? tr('午後の練習', 'Afternoon') : tr('午前の練習', 'Morning'), style: bold(20)),
-                  const SizedBox(height: 8),
-                  if (feat != null && s.canFeat(feat)) row(Drill.special),
-                  for (final p in Practice.values)
-                    if ([for (final d in Drill.values) if (d.base == p && d != Drill.special) d] case final of when of.isNotEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6, bottom: 4),
-                        child: Text(p == Practice.prepare ? tr('頭を使う', 'Study') : '${p.label}', style: bold(14, subColor)),
-                      ),
-                      for (final d in of) row(d),
-                    ],
-                ]),
-              ),
             ),
-          );
-        },
-      );
+            const SizedBox(width: 8),
+            Flat(tr('くわしく', 'More'), () => _about(d)),
+          ]);
+        }
 
-  Widget _cell(BuildContext context, int at) {
+        return [
+          if (feat != null && s.canFeat(feat)) ...[Head(tr('必殺技', 'Special')), row(Drill.special)],
+          for (final p in Practice.values)
+            if ([for (final d in Drill.values) if (d.base == p && d != Drill.special) d] case final of when of.isNotEmpty) ...[
+              Head(p == Practice.prepare ? tr('頭を使う', 'Study') : '${p.label}'),
+              for (final d in of) row(d),
+            ],
+        ];
+      });
+
+  void _books() => sheet(context, tr('保存した組み方', 'Saved plans'), (context) => [
+        for (var i = 0; i < Season.booksMost; i++) ...[
+          Head(tr('組み方${i + 1}', 'Plan ${i + 1}')),
+          if (i < s.books.length) Item({for (final d in s.books[i]) '${d.label}'}.join(tr('・', ', '))) else Item(tr('まだ空いている', 'Empty')),
+          const SizedBox(height: 6),
+          Row(children: [
+            if (i < s.books.length) ...[
+              Expanded(
+                child: Flat(tr('これを使う', 'Use it'), () {
+                  Navigator.pop(context);
+                  widget.onMenu([for (var k = 0; k < menu.length; k++) s.books[i][k % s.books[i].length]]);
+                }, key: ValueKey('use$i')),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Flat(
+                  tr('今の組み方を保存', 'Save this plan'),
+                  i > s.books.length || menu.isEmpty
+                      ? null
+                      : () {
+                          Navigator.pop(context);
+                          widget.change(() => s.keepBook(i, menu));
+                        },
+                  key: ValueKey('book$i')),
+            ),
+          ]),
+        ],
+      ]);
+
+  void _combos() => sheet(context, tr('噛み合う組み合わせ', 'Pairs that work'), (context) => [
+        Text(tr('同じ週の午前と午後に、この順で置く。主なポイントが5割多く、疲れも半分。', 'Put them in the morning and afternoon of the same week, in this order: 50% more points and half the fatigue.'), style: smallOn(context)),
+        for (final c in Combo.values) Pair('${c.label}', [for (final b in c.boosts) '${b.label}'].join(tr('・', ', '))),
+      ]);
+
+  Widget _cell(int at) {
     final d = menu[at], rest = d.base == Practice.rest;
     return Expanded(
       child: Semantics(
         button: true,
         label: at.isOdd ? tr('午後', 'Afternoon') : tr('午前', 'Morning'),
         child: Material(
-          color: rest ? const Color(0x14ffffff) : const Color(0xff1c5585),
+          color: rest ? const Color(0xff1c2326) : slateColor,
           child: InkWell(
             key: ValueKey('frame$at'),
-            onTap: () => _open(context, at),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                FittedBox(fit: BoxFit.scaleDown, child: Text(d == Drill.special ? tr('特訓「${s.feat!.arts[s.stageOf(s.feat!)]}」', '${s.feat!.arts[s.stageOf(s.feat!)]}') : '${d.label}', style: bold(15, Colors.white).copyWith(height: 1.25))),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(d.points.isEmpty ? _toil(d) : pointLine(_points(d)), style: const TextStyle(fontSize: 12, height: 1.3, color: Color(0xffc9d6e4)))),
-              ]),
-            ),
+            onTap: () => _open(at),
+            child: tone(true, Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Builder(builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_name(d), style: thick(13)))),
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text([if (d.points.isNotEmpty) pointLine(_points(d)), _toil(d)].join(tr('・', ' · ')), style: smallOn(context)))),
+              ])),
+            )),
           ),
         ),
       ),
     );
   }
 
-  Widget _chip(String label, VoidCallback? onTap, {bool on = false, Key? key}) => Semantics(
-        button: true,
-        selected: on,
-        child: Material(
-          color: on ? Colors.white : const Color(0x24ffffff),
-          child: InkWell(
-            key: key,
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 46),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              alignment: Alignment.center,
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: bold(14, on ? inkColor : onTap == null ? const Color(0x80ffffff) : Colors.white))),
-            ),
-          ),
-        ),
-      );
+  /// 体・きつさ・噛み合い・知らせ。どちらの画面にも出す。
+  List<Widget> _facts(List<Combo> combos) {
+    final after = s.loadAfter(menu, _sides), hard = menu.where((d) => d.hard).length, rest = menu.where((d) => d.tire < 0).length;
+    final again = [for (final (i, d) in menu.indexed) if (d != Drill.special && d.points.isNotEmpty && menu.take(i).where((x) => x == d).length > 1) d].length;
+    final bad = _own ? warnColor : redColor, good = _own ? paleColor : blueColor;
+    return [
+      Pair(tr('大会の前の体', 'Body before the event'), '${s.load.label} → ${after.label}', color: after.index >= Load.heavy.index ? bad : null),
+      Pair(tr('きつい練習／休養', 'Hard sessions / rest'), tr('$hard回／$rest回', '$hard / $rest')),
+      if (tooHard(menu)) Item(tr('きつい練習が3つ続く。体を痛めやすい', 'Three hard sessions in a row. You may get hurt'), color: bad),
+      Pair(tr('噛み合う組（＋の印）', 'Pairs that work (+)'), combos.isEmpty ? tr('なし', 'none') : tr('${combos.length}組・5割増し', '${combos.length}, 50% more')),
+      if (again > 0) Item(tr('同じ練習の3つ目から半分になる枠：$again', 'Sessions at half value (third repeat on): $again'), color: bad),
+      if (s.feat case final f?) Pair(tr('特訓「${f.arts[s.stageOf(f)]}」', 'Training ${f.arts[s.stageOf(f)]}'), tr('${s.featDone} → ${(s.featDone + menu.where((d) => d == Drill.special).length).clamp(0, s.featNeed(f))}／${s.featNeed(f)}枠', '${s.featDone} → ${(s.featDone + menu.where((d) => d == Drill.special).length).clamp(0, s.featNeed(f))} of ${s.featNeed(f)}')),
+      for (final (t, ok) in widget.notes) Item(t, color: ok ? good : bad),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final (raw, combos) = s.forecast(menu);
-    final after = s.loadAfter(menu, sides);
-    var at = 0;
-    const small = TextStyle(fontSize: 14, height: 1.45);
-    return poster(
+    final mine = !_same(menu, widget.coach), gain = [for (final v in raw) v.round()];
+    if (_own) return _build(gain, combos);
+    final count = <Drill, int>{};
+    for (final d in menu) {
+      count[d] = (count[d] ?? 0) + 1;
+    }
+    final rows = count.entries.toList()..sort((a, b) => b.value == a.value ? a.key.index - b.key.index : b.value - a.value);
+    return board(
       key: ValueKey('menu${s.now}'),
-      back: [landTop('cal_home', .34)],
-      top: Row(children: [
-        RoundBack(onBack),
-        const SizedBox(width: 10),
-        Expanded(child: Text(tr('練習を組む', 'Plan your practice'), style: bold(22, Colors.white).copyWith(shadows: inkShadow))),
-      ]),
-      fixed: NextButton(tr('この組み方に決める', 'Go with this plan'), onDone),
+      title: tr('練習', 'Practice'),
+      onBack: widget.onBack,
       bottom: [
-        for (final (w, week) in weeks.indexed)
+        Row(children: [
+          Expanded(child: Flat(tr('自分で組む', 'Plan it yourself'), () => setState(() => _own = true), key: const ValueKey('own'), height: 46)),
+          const SizedBox(width: 8),
+          Expanded(child: NextButton(tr('これで行く', 'Go with this'), widget.onDone)),
+        ]),
+      ],
+      children: [
+        Head(mine ? tr('自分の組み方', 'Your plan') : s.coach == Coach.alone && !s.junior ? tr('基本の案', 'Basic plan') : tr('${s.nameOf(Who.coach)}の案', '${s.nameOf(Who.coach)}\'s plan'), s.junior ? tr('${menu.length}枠', '${menu.length} sessions') : tr('${menu.length}枠・合間の大会$_sidesつ', '${menu.length} sessions, $_sides extra ${_sides == 1 ? 'event' : 'events'}')),
+        Item(tr('練習', 'Drill'), tail: [Cell(tr('回数', 'Times'), 34), Cell(tr('入るポイント', 'Points'), 104), Cell(tr('疲れ', 'Fatigue'), 44)]),
+        for (final MapEntry(key: d, value: n) in rows)
+          Item(_name(d), strong: true, onTap: () => _about(d), tail: [
+            Cell('$n', 34),
+            Cell(d.points.isEmpty ? '−' : pointLine(_points(d, n)), 104),
+            Cell(_toil(d), 44, color: d.hard ? redColor : null),
+          ]),
+        if (menu.isEmpty) Item(tr('今回は、練習できる週が無い', 'No weeks to train this time')),
+        Head(tr('ポイント', 'Points'), tr('いま → 練習のあと', 'now → after practice')),
+        Numbers([for (final p in Pts.values) ('${p.label}', '${s.stock[p.index]}→${s.stock[p.index] + gain[p.index]}', '+${gain[p.index]}')], onTap: () => openPoints(context, s)),
+        Head(tr('そのほか', 'Also')),
+        ..._facts(combos),
+        if (!s.junior) Item(tr('合間の大会を減らすと、練習の枠が増える', 'Fewer extra events means more practice'), onTap: widget.onPlan, tail: [Text(tr('予定へ', 'Plan'), style: thick(null, blueColor))]),
+      ],
+    );
+  }
+
+  static bool _same(List<Drill> a, List<Drill> b) => a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((x) => x);
+
+  Widget _build(List<int> gain, List<Combo> combos) {
+    var at = 0;
+    final main = widget.picks.lastOrNull;
+    return board(
+      key: ValueKey('build${s.now}'),
+      dark: true,
+      title: tr('自分で組む', 'Plan your practice'),
+      onBack: () => setState(() => _own = false),
+      bottom: [
+        Numbers([for (final p in Pts.values) ('${p.label}', '+${gain[p.index]}', null)], onTap: () => openPoints(context, s)),
+        NextButton(tr('この組み方で行く', 'Go with this plan'), widget.onDone),
+      ],
+      children: [
+        Builder(builder: (context) => Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 3),
+              child: Row(children: [
+                const SizedBox(width: 40),
+                Expanded(child: Text(tr('午前', 'Morning'), style: smallOn(context))),
+                const SizedBox(width: 18),
+                Expanded(child: Text(tr('午後', 'Afternoon'), style: smallOn(context))),
+              ]),
+            )),
+        for (final (w, week) in widget.weeks.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(bottom: 3),
             child: SizedBox(
-              height: week == Week.rest || week == Week.train ? 50 : 34,
+              height: week == Week.rest || week == Week.train ? 44 : 30,
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(width: 46, child: Center(child: FittedBox(child: Text(tr('${w + 1}週目', 'Wk ${w + 1}'), style: bold(13, Colors.white))))),
+                SizedBox(width: 40, child: Align(alignment: Alignment.centerLeft, child: FittedBox(child: Text(tr('${w + 1}週', 'Wk ${w + 1}'), style: const TextStyle(fontSize: 12, color: dimText))))),
                 if ((week == Week.rest || week == Week.train) && at + 1 < menu.length) ...[
-                  _cell(context, at++),
-                  SizedBox(width: 18, child: Combo.of(menu[at - 1], menu[at]) == null ? null : const Icon(Icons.link, size: 18, color: _light)),
-                  _cell(context, at++),
+                  _cell(at++),
+                  SizedBox(width: 18, child: Combo.of(menu[at - 1], menu[at]) == null ? null : const Icon(Icons.add, size: 15, color: paleColor)),
+                  _cell(at++),
                 ] else
                   Expanded(
-                    child: Container(
-                      color: week == Week.event ? Colors.white : const Color(0xff9fdcff),
-                      alignment: Alignment.center,
-                      child: Text('${week.label}', style: bold(14)),
+                    child: InkWell(
+                      onTap: s.junior ? null : widget.onPlan,
+                      child: Container(
+                        decoration: BoxDecoration(border: Border.all(color: week == Week.event ? Colors.white : dimLine)),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                            switch (widget.picks.where((f) => f.at <= w && w < f.end).firstOrNull) {
+                              final f? when f == main => tr('${f.event.title}（自分で戦う）', '${f.event.title} (you play)'),
+                              final f? => tr('${f.event.title}（結果だけ）', '${f.event.title} (result only)'),
+                              _ => '${week.label}',
+                            },
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: week == Week.event ? thick(13) : const TextStyle(fontSize: 12.5)),
+                      ),
                     ),
                   ),
               ]),
             ),
           ),
         const SizedBox(height: 4),
-        Text(tr('もらえるポイント　${pointLine(raw)}', 'You will earn  ${pointLine(raw)}'), style: bold(15, Colors.white)),
-        for (final c in combos.toSet()) Text(tr('噛み合う：${c.label}（${c.boosts.map((b) => b.label).join('と')}が5割多く、疲れも軽い）', '${c.label}: 50% more ${c.boosts.map((b) => b.label).join(' and ')}, less tiring'), style: small.copyWith(color: _light)),
-        Text(tr('体は、いま「${s.load.label}」→ 大会の前「${after.label}」', 'Body: ${s.load.label} now, ${after.label} before the event'), style: small.copyWith(color: after.index >= Load.heavy.index ? _warn : null)),
-        if (tooHard(menu)) Text(tr('きつい練習が3つ続く。体を痛めやすい', 'Three hard sessions in a row. You may get hurt'), style: small.copyWith(color: _warn)),
-        if (Drill.values.any((d) => d != Drill.special && d.points.isNotEmpty && menu.where((x) => x == d).length > 2)) Text(tr('同じ練習は、3つ目から半分しか身につかない', 'The third time you repeat a drill, you get half'), style: small.copyWith(color: _warn)),
-        for (final (t, good) in notes) Text(t, style: small.copyWith(color: good ? _light : _warn)),
-        const SizedBox(height: 8),
-        if (!s.junior && mostSides > 0) ...[
-          Text(tr('合間の大会（減らすと、練習の枠が増える）', 'Extra events (fewer means more practice)'), style: small),
-          const SizedBox(height: 4),
-          Row(spacing: 6, children: [
-            for (var n = 0; n <= mostSides; n++) Expanded(child: _chip(n == 0 ? tr('出ない', 'None') : tr('$nつ', '$n'), () => onSides(n), on: n == sides, key: ValueKey('sides$n'))),
-          ]),
-          const SizedBox(height: 8),
-        ],
-        Text(tr('とっておいた組み方', 'Saved plans'), style: small),
-        const SizedBox(height: 4),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
-          for (var i = 0; i < Season.booksMost; i++)
-            Expanded(
-              child: i < s.books.length
-                  ? Column(children: [
-                      _chip(tr('組み方${i + 1}を使う', 'Use plan ${i + 1}'), () => onMenu([for (var k = 0; k < menu.length; k++) s.books[i][k % s.books[i].length]]), key: ValueKey('book$i')),
-                      TextButton(onPressed: menu.isEmpty ? null : () => change(() => s.keepBook(i, menu)), child: FittedBox(child: Text(tr('今ので上書き', 'Replace'), style: bold(12, Colors.white)))),
-                    ])
-                  : _chip(tr('＋ 保存', '+ Save'), i > s.books.length || menu.isEmpty ? null : () => change(() => s.keepBook(i, menu)), key: ValueKey('book$i')),
-            ),
+        ..._facts(combos),
+        const SizedBox(height: 10),
+        Row(spacing: 6, children: [
+          Expanded(child: Flat(tr('コーチの案に戻す', 'Reset to coach\'s'), () => widget.onMenu(null))),
+          Expanded(child: Flat(tr('保存した組み方', 'Saved plans'), _books, key: const ValueKey('books'))),
+          Expanded(child: Flat(tr('噛み合う一覧', 'Good pairs'), _combos)),
         ]),
-        SideButton(tr('コーチの案に戻す', 'Back to the coach\'s plan'), () => onMenu(null), color: Colors.white),
       ],
     );
   }
 }
 
-/// ポイントを振って能力を上げる画面と、必殺技の画面。
+/// ポイントを振って能力を上げる画面。
 class RaiseView extends StatefulWidget {
-  const RaiseView(this.s, {super.key, required this.change, required this.onBack});
+  const RaiseView(this.s, {super.key, required this.change, required this.onBack, required this.onArts, required this.done, required this.onDone, this.open});
   final Season s;
   final void Function(VoidCallback) change;
-  final VoidCallback onBack;
+  final VoidCallback onBack, onArts, onDone;
+
+  /// 下のボタンの字。
+  final String done;
+
+  /// 始めから開いておく能力。
+  final Ability? open;
 
   @override
   State<RaiseView> createState() => _RaiseViewState();
@@ -232,179 +335,222 @@ class RaiseView extends StatefulWidget {
 
 class _RaiseViewState extends State<RaiseView> {
   Season get s => widget.s;
-  bool _arts = false;
-  Facet? _pick;
+  late Ability? _open = widget.open;
 
-  /// コーチに任せて上がったもの。
+  /// 直前に上がったもの。
   String? _done;
 
-  static const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
+  void _raise(Facet f) => widget.change(() {
+        s.raise(f);
+        _done = tr('${f.label}が ${s.facet(f)} になった', '${f.label} is now ${s.facet(f)}');
+      });
 
-  Widget _tab(String name, bool arts) => Expanded(
-        child: Semantics(
-          button: true,
-          selected: arts == _arts,
-          child: Material(
-            color: arts == _arts ? Colors.white : const Color(0x24ffffff),
-            child: InkWell(
-              onTap: () => setState(() => _arts = arts),
-              child: SizedBox(height: 44, child: Center(child: Text(name, style: bold(15, arts == _arts ? inkColor : Colors.white)))),
-            ),
-          ),
-        ),
+  /// 必殺技の条件か、型の組み立てか、効く場面。
+  String _why(Facet f) {
+    for (final x in [?s.feat, ...s.wishes]) {
+      if (x.needs.any((n) => n.$1 == f && s.facet(f) < n.$2)) return tr('「${x.arts.first}」を覚える条件', 'Needed to learn ${x.arts.first}');
+    }
+    for (final c in Scheme.first(s.style)) {
+      if (c.facets.contains(f)) return tr('試合の手「${c.label}」に効く', 'Powers your ${c.label} game');
+    }
+    return '${f.when}';
+  }
+
+  void _about(Facet f) => sheet(context, '${f.label}${tr('　', '  ')}${s.facet(f)}', (context) => [
+        Pair(tr('効く場面', 'When it matters'), '${f.when}'),
+        Pair(tr('上限', 'Limit'), '${s.capOf(f.of)}'),
+        Pair(tr('1つ上げるのに使う', 'Cost of +1'), s.capped(f) ? '−' : costLine(s.costToRaise(f))),
+        Pair(tr('「${f.of.label}」の才能', 'Talent for ${f.of.label}'), s.talentKnown(f.of) ? '${s.talents[f.of.index].label}' : tr('まだわからない', 'Not known yet')),
+        for (final c in Scheme.values.where((c) => c.facets.contains(f))) Pair(tr('効く試合の手', 'Match plan'), '${c.label}'),
+        for (final x in Shot.values)
+          for (final (g, n) in x.needs)
+            if (g == f) Pair(tr('必殺技「${x.arts.first}」の条件', 'For ${x.arts.first}'), '${s.facet(f)}/$n'),
+        if (s.lopsided(f)) Item(tr('同じ「${f.of.label}」のほかの2つを、先に上げよう', 'Raise the other two under ${f.of.label} first')),
+      ]);
+
+  Widget _up(Facet f, String key) => SizedBox(
+        width: 128,
+        child: Flat(
+            s.capped(f)
+                ? tr('上限', 'Max')
+                : s.lopsided(f)
+                    ? tr('ほかを先に', 'Others first')
+                    : tr('+1（${costLine(s.costToRaise(f))}）', '+1 (${costLine(s.costToRaise(f))})'),
+            s.canRaise(f) ? () => _raise(f) : null,
+            key: ValueKey('$key${f.name}')),
       );
 
-  Widget _head() => ColoredBox(
-        color: deepColor,
-        child: SafeArea(
-          bottom: false,
-          child: narrow(Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Column(children: [
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    RoundBack(widget.onBack),
-                    const SizedBox(height: 6),
-                    Text(tr('たまっているポイント', 'Your points'), style: bold(14, Colors.white)),
-                    Wrap(spacing: 12, children: [
-                      for (final p in Pts.values)
-                        Text.rich(TextSpan(text: '${p.label} ', children: [TextSpan(text: '${s.stock[p.index]}', style: digits(24, Colors.white))]), style: const TextStyle(fontSize: 14, color: _light, height: 1.3)),
-                    ]),
-                  ]),
-                ),
-                Radar(s.abilities, [?_pick?.of], 7, size: 130),
-              ]),
-              const SizedBox(height: 8),
-              Row(children: [_tab(tr('能力', 'Abilities'), false), _tab(tr('必殺技', 'Specials'), true)]),
-            ]),
-          )),
-        ),
-      );
-
-  Widget _facet(Facet f) {
-    final on = _pick == f, can = s.canRaise(f), full = s.capped(f);
-    return Semantics(
-      button: true,
-      selected: on,
-      child: Material(
-        color: on ? Colors.white : Colors.transparent,
-        shape: on ? const Border(left: BorderSide(color: sunColor, width: 6)) : const Border(bottom: BorderSide(color: lineColor)),
+  List<Widget> _ability(BuildContext context, Ability a) {
+    final on = _open == a, small = smallOn(context);
+    return [
+      Semantics(
+        button: true,
+        expanded: on,
         child: InkWell(
-          key: ValueKey('facet_${f.name}'),
-          onTap: () => setState(() => _pick = f),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 46),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(children: [
-                Expanded(child: Text('${f.label}', style: bold(15))),
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(full ? tr('上限', 'Max') : costLine(s.costToRaise(f)), style: TextStyle(fontSize: 13, color: can ? blueColor : subColor, fontWeight: can ? FontWeight.w900 : FontWeight.w400)))),
-                SizedBox(width: 44, child: Text('${s.facet(f)}', textAlign: TextAlign.end, style: digits(24))),
-              ]),
-            ),
+          key: ValueKey('ab_${a.name}'),
+          onTap: () => setState(() => _open = on ? null : a),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${a.label}', style: thick(13.5)),
+                  Text.rich(
+                      TextSpan(children: [
+                        for (final (i, f) in Facet.inside(a).indexed) ...[
+                          TextSpan(text: '${i > 0 ? tr('・', ' · ') : ''}${f.label} '),
+                          TextSpan(text: '${s.facet(f)}', style: TextStyle(fontWeight: FontWeight.w700, color: s.canRaise(f) ? blueColor : inkColor)),
+                        ],
+                      ]),
+                      style: small),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              Text('${s.abilities[a.index]}', style: digits(20)),
+              SizedBox(width: 34, child: Text('/${s.capOf(a)}', style: small)),
+              Icon(on ? Icons.remove : Icons.add, size: 18, color: subColor),
+            ]),
           ),
         ),
       ),
-    );
-  }
-
-  List<Widget> _abilities() => [
-        if (_done case final t?) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(t, style: bold(15, blueColor))),
-        for (final a in Ability.values) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 2),
-            child: Text('${a.label} ${s.abilities[a.index]}　${s.talentKnown(a) ? '${s.talents[a.index].label}' : tr('伸び ？', 'Growth ?')}', style: bold(17)),
+      if (on)
+        for (final f in Facet.inside(a))
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+            child: Row(children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => _about(f),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${f.label}${tr('　', '  ')}${s.facet(f)}', style: thick()),
+                    Text('${f.when}', style: small),
+                    Text(tr('くわしく', 'More'), style: small.copyWith(color: blueColor, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _up(f, 'facet_'),
+            ]),
           ),
-          for (final f in Facet.inside(a)) _facet(f),
-        ],
-      ];
-
-  Widget _shot(Shot x) {
-    final has = s.signatures.contains(x), stage = s.stageOf(x), name = x.arts[stage], read = s.noaRead == x, feat = s.feat == x, on = s.carried.contains(x);
-    final needs = [for (final (f, n) in x.needs) '${f.label} ${s.facet(f)}/$n'].join(tr('・', ' · ')), hits = s.mastery[x] ?? 0;
-    final small = TextButton.styleFrom(minimumSize: const Size(0, 44), backgroundColor: const Color(0xffdcebf6), shape: const RoundedRectangleBorder());
-    Widget act(String label, VoidCallback? f, {Key? key}) => TextButton(key: key, style: small, onPressed: f, child: Text(label, textAlign: TextAlign.center, style: bold(14, f == null ? subColor : inkColor)));
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$name', style: bold(20, has ? inkColor : subColor)),
-        Text('${x.label}　${has ? [tr('1段目', 'Stage 1'), tr('2段目', 'Stage 2'), tr('極めた', 'Mastered')][stage] : tr('まだ覚えていない', 'Not learned yet')}', style: _note),
-        Text(has ? tr('高いほど決まりやすい：$needs', 'Sharper with: $needs') : tr('覚える条件：$needs', 'To learn: $needs'), style: _note),
-        if (read) Text(tr('ノアに見切られている', 'Noa can read this one'), style: bold(14, redColor)),
-        if (has && stage < 2)
-          Text(
-              s.primed.contains(x)
-                  ? hits + 1 >= Shot.steps[stage]
-                      ? tr('仕込み済み。次に決めれば、進化する', 'Ready. Land it once more and it evolves')
-                      : tr('仕込み済み。あと${Shot.steps[stage] - hits}回決めると、進化する', 'Prepared. Land it ${Shot.steps[stage] - hits} more times to evolve')
-                  : tr('進化には、${Shot.steps[stage]}回決めること（今$hits回）とポイントが要る', 'To evolve: land it ${Shot.steps[stage]} times ($hits so far) and spend points'),
-              style: _note),
-        const SizedBox(height: 4),
-        Wrap(spacing: 8, runSpacing: 6, children: [
-          if (has && !s.junior)
-            act(on ? tr('試合に持っていく：はい', 'In matches: yes') : tr('試合に持っていく：いいえ', 'In matches: no'), (on ? s.carried.length < 2 : s.carried.length >= Season.carryMost) ? null : () => widget.change(() => s.carry(x, !on))),
-          if (has && stage < 2 && !s.primed.contains(x))
-            act(tr('次の技を仕込む（${costLine(s.evolveCost(x))}）', 'Prepare the next stage (${costLine(s.evolveCost(x))})'), s.canPrime(x) ? () => widget.change(() => s.prime(x)) : null, key: ValueKey('prime_${x.name}')),
-          if (feat)
-            act(tr('特訓中（${s.featDone}/${s.featNeed(x)}枠）・やめる', 'Training (${s.featDone}/${s.featNeed(x)}) · stop'), () => widget.change(() => s.aimFeat(null)))
-          else if (!s.junior && (!has || read))
-            act(
-                s.canFeat(x)
-                    ? read
-                        ? tr('特訓2枠で磨き直す', 'Rework it (2 sessions)')
-                        : tr('特訓する（練習に4枠）', 'Train it (4 sessions)')
-                    : tr('条件の能力がそろうと、特訓できる', 'Raise the abilities above to train it'),
-                s.canFeat(x) ? () => widget.change(() => s.aimFeat(x)) : null,
-                key: ValueKey('feat_${x.name}')),
-        ]),
-      ]),
-    );
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    final f = _pick;
-    return page(
-      key: ValueKey('raise$_arts'),
-      top: _head(),
-      children: _arts
-          ? [
-              Text(s.junior ? tr('必殺技の特訓は、18歳から。', 'You can train specials from age 18.') : tr('試合に持っていけるのは3つまで。特訓を選ぶと、練習の枠に置けるようになる。', 'Take up to three into a match. Pick one to train and it appears among your practice sessions.'), style: _note),
-              const SizedBox(height: 12),
-              for (final x in [...s.signatures, ...s.wishes]) _shot(x),
-            ]
-          : _abilities(),
-      bottom: _arts
-          ? const []
-          : [
-              if (f != null) ...[
-                Text(s.capped(f) ? '${f.label} ${s.facet(f)}' : '${f.label} ${s.facet(f)} → ${s.facet(f) + 1}', style: bold(17)),
-                Text(
-                    s.capped(f)
-                        ? tr('才能の上限に届いている', 'You have reached the limit of your talent')
-                        : s.lopsided(f)
-                            ? tr('同じ「${f.of.label}」のほかの2つを、先に上げよう', 'Raise the other two under ${f.of.label} first')
-                            : tr('効く場面：${f.when}', '${f.when}'),
-                    style: _note),
-                const SizedBox(height: 6),
-                NextButton(
-                    s.canRaise(f) || s.capped(f) || s.lopsided(f) ? tr('1つ上げる', 'Raise by 1') : tr('ポイントが足りない', 'Not enough points'),
-                    s.canRaise(f)
-                        ? () => widget.change(() {
-                              s.raise(f);
-                              _done = null;
-                            })
-                        : null),
-              ],
-              SideButton(
-                  tr('コーチに任せて、全部振る', 'Let your coach spend them all'),
-                  () => widget.change(() {
-                        final up = s.autoSpend();
-                        _pick = null;
-                        _done = up.isEmpty ? tr('今は、振れるものが無い', 'Nothing to raise right now') : tr('上がった：${[for (final e in up.entries) '${e.key.label}+${e.value}'].join('・')}', 'Raised: ${[for (final e in up.entries) '${e.key.label} +${e.value}'].join(', ')}');
-                      })),
-            ],
+    final tips = s.tips;
+    return board(
+      key: ValueKey('raise${s.now}'),
+      title: tr('能力アップ', 'Raise abilities'),
+      onBack: widget.onBack,
+      stick: Stock(s),
+      bottom: [
+        Row(children: [
+          Expanded(
+            child: Flat(
+                tr('コーチに任せる', 'Let your coach do it'),
+                () => widget.change(() {
+                      final up = s.autoSpend();
+                      _done = up.isEmpty ? tr('今は、振れるものが無い', 'Nothing to raise right now') : tr('上がった：${[for (final e in up.entries) '${e.key.label}+${e.value}'].join('・')}', 'Raised: ${[for (final e in up.entries) '${e.key.label} +${e.value}'].join(', ')}');
+                    }),
+                key: const ValueKey('auto')),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Flat(tr('必殺技へ', 'Specials'), widget.onArts, key: const ValueKey('arts'))),
+        ]),
+        const SizedBox(height: 8),
+        NextButton(widget.done, widget.onDone),
+      ],
+      children: [
+        if (_done case final t?) Padding(padding: const EdgeInsets.only(top: 10), child: Text(t, style: thick(13, blueColor))),
+        Head(tr('おすすめ', 'Suggested'), tips.isEmpty ? '' : tr('先に上げるとよい順', 'best first')),
+        if (tips.isEmpty) Item(tr('いまのポイントで上げられるものは無い。練習と試合でたまる', 'Nothing to raise yet. Practice and matches earn points')),
+        for (final f in tips) Item('${f.label}${tr('　', '  ')}${s.facet(f)}', strong: true, note: _why(f), tail: [_up(f, 'tip_')]),
+        Head(tr('すべての能力', 'All abilities'), tr('いま／上限', 'now / limit')),
+        for (final a in Ability.values) Builder(builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _ability(context, a))),
+        const SizedBox(height: 8),
+        Builder(builder: (context) => Text(tr('緑の数字は、いまのポイントで上げられるもの。', 'Green numbers can be raised with the points you have.'), style: smallOn(context))),
+      ],
     );
   }
+}
+
+/// 必殺技の画面。
+class ArtsView extends StatelessWidget {
+  const ArtsView(this.s, {super.key, required this.change, required this.onBack});
+  final Season s;
+  final void Function(VoidCallback) change;
+  final VoidCallback onBack;
+
+  List<Widget> _shot(Shot x) {
+    final has = s.signatures.contains(x), stage = s.stageOf(x), read = s.noaRead == x, feat = s.feat == x, on = s.carried.contains(x), hits = s.mastery[x] ?? 0;
+    final lack = x.needs.fold(0, (n, e) => n + (e.$2 - s.facet(e.$1)).clamp(0, 99));
+    final state = has
+        ? [tr('1段目', 'Stage 1'), tr('2段目', 'Stage 2'), tr('極めた', 'Mastered')][stage]
+        : feat
+            ? tr('特訓中 ${s.featDone}／${s.featNeed(x)}', 'Training ${s.featDone}/${s.featNeed(x)}')
+            : s.meets(x)
+                ? tr('特訓できる', 'Ready to train')
+                : tr('条件まであと$lack', '$lack short');
+    return [
+      Item('${x.arts[stage]}', strong: true, note: '${x.label}', tail: [
+        Text(state, style: thick(12, has || feat || s.meets(x) ? blueColor : subColor)),
+        if (has) Text(tr('$hits回', '$hits hits'), style: digits(15)),
+      ]),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Wrap(spacing: 14, runSpacing: 2, children: [
+          for (final (f, n) in x.needs)
+            Text.rich(TextSpan(text: '${f.label} ', children: [TextSpan(text: '${s.facet(f)}/$n', style: thick(null, s.facet(f) >= n ? blueColor : redColor))]), style: const TextStyle(fontSize: 12)),
+        ]),
+      ),
+      if (read) Text(tr('ノアに見切られている。決めるか、特訓2枠で磨き直す', 'Noa can read this one. Land it anyway, or rework it with 2 sessions'), style: thick(12, redColor)),
+      if (has && stage < 2)
+        Text(
+            s.primed.contains(x)
+                ? hits + 1 >= Shot.steps[stage]
+                    ? tr('仕込み済み。次に決めれば、進化する', 'Ready. Land it once more and it evolves')
+                    : tr('仕込み済み。あと${Shot.steps[stage] - hits}回決めると、進化する', 'Prepared. Land it ${Shot.steps[stage] - hits} more times to evolve')
+                : tr('進化には、${Shot.steps[stage]}回決めること（今$hits回）とポイントが要る', 'To evolve: land it ${Shot.steps[stage]} times ($hits so far) and spend points'),
+            style: const TextStyle(fontSize: 12, color: subColor, height: 1.4)),
+      const SizedBox(height: 5),
+      Wrap(spacing: 8, runSpacing: 6, children: [
+        for (final b in [
+          if (has && !s.junior)
+            Flat(on ? tr('試合に持っていく：はい', 'In matches: yes') : tr('試合に持っていく：いいえ', 'In matches: no'), (on ? s.carried.length < 2 : s.carried.length >= Season.carryMost) ? null : () => change(() => s.carry(x, !on)), on: on),
+          if (has && stage < 2 && !s.primed.contains(x))
+            Flat(tr('次の技を仕込む（${costLine(s.evolveCost(x))}）', 'Prepare the next stage (${costLine(s.evolveCost(x))})'), s.canPrime(x) ? () => change(() => s.prime(x)) : null, key: ValueKey('prime_${x.name}')),
+          if (feat)
+            Flat(tr('特訓をやめる', 'Stop training'), () => change(() => s.aimFeat(null)))
+          else if (!s.junior && (!has || read) && s.canFeat(x))
+            Flat(read ? tr('特訓2枠で磨き直す', 'Rework it (2 sessions)') : tr('特訓する（練習に4枠）', 'Train it (4 sessions)'), () => change(() => s.aimFeat(x)), key: ValueKey('feat_${x.name}')),
+        ])
+          IntrinsicWidth(child: b),
+      ]),
+      const SizedBox(height: 8),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) => board(
+        key: const ValueKey('artsView'),
+        title: tr('必殺技', 'Specials'),
+        onBack: onBack,
+        bottom: [NextButton(tr('能力アップへ戻る', 'Back to abilities'), onBack)],
+        children: [
+          const SizedBox(height: 10),
+          Text(
+              s.junior
+                  ? tr('必殺技の特訓は、18歳から。', 'You can train specials from age 18.')
+                  : tr('試合に持っていけるのは3つ。1試合に1回、大事な1点で出す。特訓を選ぶと、練習の枠に置けるようになる。', 'Take up to three into a match, one use per match on a big point. Pick one to train and it appears among your practice sessions.'),
+              style: const TextStyle(fontSize: 12, color: subColor, height: 1.4)),
+          Head(tr('覚えている技', 'Learned'), tr('段と、試合で決めた回数', 'stage and times landed')),
+          if (s.signatures.isEmpty) Item(tr('まだ無い', 'None yet')),
+          for (final x in s.signatures) ..._shot(x),
+          Head(tr('これから覚える技', 'Still to learn'), tr('いま／必要', 'now / needed')),
+          for (final x in s.wishes) ..._shot(x),
+        ],
+      );
 }

@@ -272,7 +272,7 @@ class _OffViewState extends State<OffView> {
                   alignment: Alignment.centerLeft,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
-                    decoration: const ShapeDecoration(color: blueColor, shape: Slant(8)),
+                    decoration: const BoxDecoration(color: blueColor),
                     child: Text(tr('カメラマン', 'Photographer'), style: bold(15, Colors.white)),
                   ),
                 ),
@@ -361,7 +361,7 @@ class _OffViewState extends State<OffView> {
                     alignment: Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
-                      decoration: const ShapeDecoration(color: blueColor, shape: Slant(8)),
+                      decoration: const BoxDecoration(color: blueColor),
                       child: Text(_name(x, says[_at].$1), style: bold(15, Colors.white)),
                     ),
                   ),
