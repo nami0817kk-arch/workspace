@@ -288,10 +288,6 @@ ai:
     scene: 雪の夜の浜に小舟から降りる源義朝の想像
     pan: h
     crops: *id001
-  YO_TOME:
-    scene: 灯のもとの座敷で源義朝を引き止める年配の武士の想像
-    pan: h
-    crops: *id001
   IS_IRORI:
     scene: 大晦日の夜、囲炉裏の火を見る小林一茶の想像
     pan: h
@@ -328,20 +324,12 @@ ai:
     scene: 灯火の下で日記を書く公家
     pan: h
     crops: *id001
-  RK_BUSHI:
-    scene: 京の町家の奥、灯の下で手紙を書く武士
-    pan: h
-    crops: *id001
   RK_GISSHA:
     scene: 夜明け前の大内裏の門と、帰っていく牛車
     pan: h
     crops: *id001
   RK_ROJIN:
     scene: 夜の書斎で原稿を読む、年を取った虚子の想像
-    pan: h
-    crops: *id001
-  RK_KURUMA:
-    scene: 夜の屋敷の門に急ぐ人力車
     pan: h
     crops: *id001
   RK_YAKUNIN:
@@ -364,13 +352,29 @@ ai:
     scene: 京の町の路地と町家、朝もや
     pan: h
     crops: *id001
-  RK_ROYA:
-    scene: 牢の格子の外の通路を、提灯を持って歩く役人の後ろ姿
+  RK_KURUMA2:
+    scene: 雪の残る夕暮れの町を、人力車で行く夏目漱石の想像
     pan: h
     crops: *id001
-shots: ['0 ai:MU_KAGAMI wide', '0.1 ai:HE_KINU wide', '1 ai:SY_MIMI wide', '2 ai:EX_SURE wide', '3 ai:TS_ASA wide', '4 ai:EX_SORA wide', '4.2 ai:WR_GO wide', '4.4 ai:WR_GO face', '5 ai:BA_MACHI wide', '5.1 ai:WR_NIKKI wide', '5.2 ai:BA_KANE wide', '6 ai:RK_YUKIKYO wide', '7 ai:MX_GOSHO right', '7.1 ai:RK_YUKIKYO wide', '7.2 ai:MX_NOJUKU wide', '8 ai:RK_KINKAKU wide', '8.1 ai:MX_NOJUKU left', '9 ai:EX_TA wide', '10 ai:MX_GOSHO wide', '10.2 ai:RK_HON wide', '10.3 ai:MX_GOSHO face', '11 ai:MX_NOJUKU wide', '12 ai:KY_YUKI wide', '12.3 ai:KY_YUKI left', '12.4 ai:KY_TEGAMI wide', '13 ai:EX_KEIKI wide', '14 ai:RK_YUKIKYO wide', '14.2 ai:EX_KEIKI face', '15 ai:RK_BUSHI wide', '16 ai:EX_KAIGI wide', '16.1 ai:RK_MAKI wide', '17 ai:KY_MON wide', '17.2 ai:RK_KAJI wide', '17.3 ai:KY_MON left', '18 ai:KY_FUTARI wide', '19 ai:KY_TEGAMI wide', '19.2 ai:KY_MON wide', '19.4 ai:KY_TEGAMI face', '20 ai:RK_BUSHI wide', '21 ai:KY_YUKI wide', '21.1 ai:KY_MON right', '21.2 ai:KY_FUTARI left', '22 ai:YO_KAERI wide',
-  '22.4 ai:YO_KAERI face', '23 ai:RK_YUKIKYO left', '23.3 ai:YO_KAERI left', '24 ai:YO_HAKA wide', '25 ai:YO_HAKA left', '25.1 ai:YO_HAMA wide', '25.3 ai:YO_HAMA right', '25.4 ai:YO_HAMA left', '26 ai:YO_TOME wide', '26.2 ai:YO_TOME right', '27 ai:YO_TOME left', '28 ai:YO_HAMA wide', '28.1 ai:YO_KAERI wide', '28.2 ai:YO_HAKA wide', '28.3 ai:RK_MAKI wide', '29 ai:MU_YAMI wide', '30 ai:HE_TSUINA wide', '30.2 ai:HE_TSUINA left', '31 ai:EX_HAYA wide', '31.3 ai:EX_HAYA right', '31.4 ai:RK_KUGE wide', '32 ai:MU_YAMI right', '32.3 ai:TS_HASHI wide', '32.4 ai:TS_USHIRO wide', '33 ai:HE_SEIMEI wide', '34 ai:HE_TSUINA right', '34.2 ai:MU_KAGAMI wide', '35 ai:MU_YAMI wide', '36 ai:MU_KAGAMI face', '36.2 ai:MU_ROKA wide', '37 ai:HE_KINU wide', '37.2 ai:MU_YAMI left', '38 ai:MU_ROKA face', '38.2 ai:MU_YAMI right', '39 ai:RK_GISSHA wide', '40 ai:HE_NYOBO wide', '40.2 ai:MU_YAMI wide', '40.3 ai:RK_MAKI wide', '41 ai:MU_ABURA wide', '41.2 ai:HE_NYOBO left', '42 ai:HE_KINU left', '42.2 ai:HE_NYOBO right',
-  '43 ai:MU_KAGAMI left', '43.1 ai:MU_ROKA wide', '44 ai:SH_UME wide', '45 ai:SH_UME right', '45.3 ai:SH_UME left', '46 ai:SH_MICHI wide', '46.3 ai:SH_TEGAMI wide', '47 ai:SH_TEGAMI face', '47.3 ai:RK_HON wide', '48 ai:RK_KURUMA wide', '48.2 ai:SH_TEGAMI wide', '49 ai:SH_MICHI face', '50 ai:SH_SANNIN right', '50.2 ai:SH_UME left', '51 ai:SH_SANNIN wide', '52 ai:SH_SANNIN left', '53 ai:RK_ROJIN wide', '53.1 ai:SH_SANNIN wide', '54 ai:SH_SANNIN right', '54.2 ai:SH_TEGAMI left', '55 ai:IS_IRORI wide', '55.3 ai:IS_ASAGAO wide', '56 ai:IS_IRORI face', '56.2 ai:IS_ASAGAO left', '56.3 ai:IS_IRORI left', '57 ai:MX_ICHIYO wide', '57.5 ai:MX_ICHIYO left', '58 ai:MX_ICHIYO face', '59 ai:KA_KANE wide', '60 ai:KA_KOYOMI wide', '60.2 ai:RK_YAKUNIN wide', '61 ai:KA_OKUMA wide', '62 ai:RK_YAKUNIN right', '62.2 ai:KA_OKUMA left', '63 ai:RK_YAKUNIN left', '63.2 ai:KA_OKUMA face', '64 ai:KA_KOYOMI left', '64.3 ai:KA_KANE wide', '65 ai:KA_MOCHI wide', '65.3 ai:KA_KOYOMI wide', '66 ai:IS_MOCHI wide', '66.3 ai:IS_MOCHI
-    right', '67 ai:KA_MOCHI left', '67.1 ai:IS_MOCHI left', '68 ai:KA_KANE left', '69 ai:KA_KANE right', '70 ai:KO_ATSU wide', '70.3 ai:KO_ATSU left', '71 ai:KO_HONE wide', '72 ai:KO_MOE wide', '72.3 ai:KO_ATSU right', '72.5 ai:KO_MOE left', '73 ai:KO_ATSU wide', '73.2 ai:KO_MOE right', '74 ai:KO_FUDE wide', '74.2 ai:KO_FUDE left', '75 ai:BA_MACHI wide', '75.3 ai:WR_GO wide', '76 ai:EX_SORA wide', '76.1 ai:WR_GO left', '77 ai:BA_MACHI left', '77.3 ai:RK_HON wide', '78 ai:RK_HON left', '78.1 ai:EX_ZONI wide', '79 ai:BA_RADIO wide', '79.2 ai:BA_RADIO left', '80 ai:BA_RADIO right', '80.2 ai:WR_RADIO wide', '81 ai:WR_RADIO right', '81.3 ai:BA_KANE wide', '82 ai:BA_MACHI right', '82.1 ai:WR_NIKKI wide', '82.3 ai:WR_RADIO face', '83 ai:WR_NIKKI face', '84 ai:BA_KANE left', '85 ai:TS_USHIRO wide', '86 ai:TS_HASHI wide', '86.2 ai:TS_USHIRO left', '86.4 ai:TS_KENKO wide', '87 ai:TS_KENKO left', '87.2 ai:TS_USHIRO right', '88 ai:IS_KITSUNE wide', '88.2 ai:IS_KITSUNE left', '89 ai:IS_KITSUNE right',
-  '89.2 ai:RK_HON wide', '89.3 ai:IS_KITSUNE wide', '90 ai:MX_ICHIYO wide', '90.4 ai:MX_ICHIYO left', '91 ai:SY_SOTO wide', '91.3 ai:SY_MIMI wide', '92 ai:RK_HON wide', '93 ai:SY_MIMI face', '93.2 ai:SY_FUDE wide', '94 ai:SY_FUTARI wide', '94.2 ai:SY_FUTARI left', '95 ai:SY_FUTARI right', '96 ai:SY_SOTO right', '96.2 ai:RK_BUSHI wide', '97 ai:SY_FUDE face', '98 ai:RK_ROYA wide', '98.1 ai:SY_SOTO left', '99 ai:ED_HI wide', '99.3 ai:ED_HI right', '100 ai:RK_KAJI wide', '100.2 ai:ED_HASHI wide', '100.4 ai:ED_HAKU wide', '101 ai:RK_SHIRO wide', '102 ai:EX_SURE wide', '103 ai:ED_HASHI left', '103.1 ai:EX_SURE right', '104 ai:ED_HAKU wide', '104.2 ai:RK_KAJI left', '105 ai:EX_HARI wide', '105.1 ai:ED_HI wide', '105.3 ai:EX_HARI left', '106 ai:EX_HARI right', '107 ai:RK_ASAHI wide', '107.2 ai:MX_BASHO wide', '108 ai:MX_BASHO left', '108.3 ai:MX_BASHO face', '109 ai:WR_ASA wide', '109.4 ai:WR_ASA right', '110 ai:BA_TAKO wide', '110.3 ai:EX_SORA wide', '111 ai:MU_YAMI wide', '111.1 ai:RK_ASAHI wide',
-  '112 ai:TS_HASHI wide', '112.1 ai:TS_ASA wide', '112.2 ai:TS_KENKO wide', '113 ai:RK_KYO wide', '113.1 ai:TS_KENKO face', '114 ai:EX_ZONI wide', '115 ai:BA_KANE wide', '115.1 ai:BA_MACHI wide', '115.3 ai:TS_ASA wide']
+  YO_TOME2:
+    scene: 灯台の火のもとで源義朝を引き止める年配の武士の想像
+    pan: h
+    crops: *id001
+  RK_ROYA2:
+    scene: 夜の牢の廊下を歩く牢番の後ろ姿
+    pan: h
+    crops: *id001
+  BA_KYOSHITSU:
+    scene: だれもいない教室と、机に積まれた教科書。1945年の冬
+    pan: h
+    crops: *id001
+  BU_TE:
+    scene: 灯のもとで筆を動かす武士の手元
+    pan: h
+    crops: *id001
+shots: ['0 ai:MU_KAGAMI wide', '0.1 ai:MU_YAMI wide', '0.2 ai:MU_ROKA right', '1 ai:SY_MIMI wide', '1.1 ai:SY_MIMI face', '2 ai:EX_SURE wide', '3 ai:TS_ASA wide', '4 ai:EX_SORA wide', '4.1 ai:WR_GO wide', '4.3 ai:WR_GO face', '5 ai:BA_MACHI wide', '5.1 ai:WR_NIKKI wide', '5.2 ai:BA_KANE wide', '6 ai:RK_YUKIKYO wide', '7 ai:MX_GOSHO right', '7.2 ai:MX_NOJUKU wide', '8 ai:RK_KINKAKU wide', '8.1 ai:MX_NOJUKU left', '9 ai:EX_TA wide', '10 ai:MX_GOSHO wide', '10.2 ai:RK_HON wide', '10.3 ai:MX_GOSHO face', '11 ai:MX_NOJUKU wide', '12 ai:KY_YUKI wide', '12.3 ai:KY_YUKI left', '12.4 ai:KY_TEGAMI wide', '13 ai:EX_KEIKI wide', '14 ai:RK_YUKIKYO wide', '14.2 ai:EX_KEIKI face', '15 ai:BU_TE wide', '16 ai:EX_KAIGI wide', '16.1 ai:RK_MAKI wide', '17 ai:KY_MON wide', '17.2 ai:RK_KAJI wide', '17.3 ai:KY_MON left', '18 ai:KY_FUTARI wide', '19 ai:KY_TEGAMI wide', '19.2 ai:KY_MON wide', '19.3 ai:KY_TEGAMI face', '20 ai:BU_TE left', '21 ai:KY_YUKI wide', '21.1 ai:KY_MON right', '21.2 ai:KY_FUTARI left', '22
+    ai:YO_KAERI wide', '22.4 ai:YO_KAERI face', '23 ai:RK_YUKIKYO face', '23.3 ai:YO_KAERI left', '24 ai:YO_HAKA wide', '24.2 ai:YO_HAKA right', '25 ai:YO_HAKA left', '25.1 ai:YO_HAMA wide', '25.3 ai:YO_HAMA right', '25.4 ai:YO_HAMA left', '26 ai:YO_TOME2 wide', '26.2 ai:YO_TOME2 right', '27 ai:YO_TOME2 left', '28 ai:YO_HAMA wide', '28.1 ai:YO_KAERI wide', '28.2 ai:YO_HAKA wide', '28.3 ai:RK_MAKI wide', '29 ai:MU_YAMI wide', '30 ai:HE_TSUINA wide', '30.2 ai:HE_TSUINA left', '31 ai:EX_HAYA wide', '31.2 ai:EX_HAYA right', '31.3 ai:EX_HAYA right', '31.4 ai:RK_KUGE wide', '32 ai:MU_YAMI right', '32.3 ai:TS_HASHI wide', '32.4 ai:TS_USHIRO wide', '33 ai:HE_SEIMEI wide', '34 ai:HE_TSUINA right', '34.2 ai:MU_KAGAMI wide', '35 ai:MU_YAMI wide', '36 ai:MU_KAGAMI face', '36.2 ai:MU_ROKA wide', '37 ai:MU_ROKA face', '37.2 ai:MU_YAMI left', '38 ai:MU_ROKA left', '38.2 ai:MU_YAMI right', '39 ai:RK_GISSHA wide', '39.1 ai:RK_GISSHA left', '40 ai:HE_NYOBO wide', '40.2 ai:MU_ROKA right', '40.3 ai:RK_MAKI
+    wide', '41 ai:MU_ABURA wide', '41.2 ai:HE_NYOBO left', '42 ai:HE_KINU left', '42.2 ai:HE_NYOBO right', '43 ai:MU_KAGAMI left', '43.1 ai:MU_ROKA wide', '44 ai:SH_MICHI wide', '44.2 ai:SH_UME wide', '45 ai:SH_UME right', '45.3 ai:SH_UME left', '46 ai:SH_MICHI face', '46.3 ai:SH_TEGAMI wide', '47 ai:SH_TEGAMI face', '47.2 ai:RK_HON wide', '48 ai:RK_KURUMA2 wide', '48.2 ai:SH_TEGAMI wide', '49 ai:SH_MICHI face', '50 ai:SH_SANNIN right', '50.2 ai:SH_UME left', '51 ai:SH_SANNIN wide', '52 ai:SH_SANNIN right', '53 ai:RK_ROJIN wide', '53.1 ai:SH_SANNIN wide', '54 ai:SH_SANNIN right', '54.2 ai:SH_TEGAMI right', '55 ai:IS_IRORI wide', '55.3 ai:IS_ASAGAO wide', '55.4 ai:IS_ASAGAO left', '56 ai:IS_IRORI face', '56.3 ai:IS_IRORI right', '57 ai:RK_KURUMA2 right', '57.2 ai:MX_ICHIYO right', '57.3 ai:MX_ICHIYO wide', '57.4 ai:MX_ICHIYO right', '58 ai:MX_ICHIYO face', '58.2 ai:MX_ICHIYO wide', '59 ai:KA_KANE wide', '59.2 ai:KA_KANE right', '60 ai:KA_KOYOMI wide', '60.2 ai:RK_YAKUNIN wide', '61 ai:KA_OKUMA
+    wide', '62 ai:RK_YAKUNIN right', '62.2 ai:KA_OKUMA right', '63 ai:RK_YAKUNIN left', '63.2 ai:KA_OKUMA face', '64 ai:KA_KOYOMI left', '64.1 ai:KA_KOYOMI wide', '64.3 ai:KA_KANE wide', '65 ai:KA_MOCHI wide', '65.3 ai:KA_KOYOMI wide', '66 ai:IS_MOCHI wide', '66.1 ai:IS_MOCHI right', '66.2 ai:IS_MOCHI left', '67 ai:KA_MOCHI left', '67.1 ai:IS_MOCHI left', '67.2 ai:KA_KOYOMI right', '68 ai:RK_SHIRO wide', '68.2 ai:KA_KANE left', '69 ai:KA_KANE right', '70 ai:KO_ATSU wide', '70.3 ai:KO_ATSU left', '71 ai:KO_HONE wide', '71.1 ai:KO_HONE left', '72 ai:KO_MOE wide', '72.3 ai:KO_ATSU right', '72.4 ai:KO_MOE right', '73 ai:KO_ATSU wide', '73.2 ai:KO_MOE right', '74 ai:KO_FUDE wide', '74.2 ai:KO_FUDE left', '75 ai:BA_MACHI wide', '75.3 ai:WR_GO wide', '76 ai:EX_SORA wide', '76.1 ai:WR_GO left', '77 ai:BA_MACHI left', '77.1 ai:BA_KYOSHITSU wide', '77.2 ai:BA_KYOSHITSU face', '78.1 ai:BA_KYOSHITSU right', '79 ai:BA_RADIO wide', '79.2 ai:BA_RADIO left', '80 ai:BA_RADIO right', '80.2 ai:WR_RADIO wide',
+  '81 ai:WR_RADIO left', '81.2 ai:BA_KANE wide', '82 ai:BA_MACHI right', '82.1 ai:WR_NIKKI wide', '82.3 ai:WR_RADIO face', '83 ai:WR_NIKKI face', '84 ai:BA_KANE left', '85 ai:TS_USHIRO wide', '86 ai:TS_HASHI wide', '86.2 ai:TS_USHIRO left', '86.4 ai:TS_KENKO wide', '87 ai:TS_KENKO left', '87.2 ai:TS_USHIRO right', '88 ai:IS_KITSUNE wide', '88.2 ai:IS_KITSUNE left', '89 ai:IS_KITSUNE right', '89.2 ai:RK_HON wide', '89.3 ai:IS_KITSUNE wide', '90 ai:MX_ICHIYO wide', '90.3 ai:MX_ICHIYO right', '90.5 ai:MX_ICHIYO face', '91 ai:SY_SOTO wide', '91.2 ai:SY_MIMI wide', '92 ai:RK_HON wide', '92.2 ai:RK_HON right', '93 ai:SY_MIMI face', '94 ai:SY_FUTARI wide', '94.2 ai:SY_FUTARI left', '95 ai:SY_FUTARI right', '96 ai:SY_SOTO right', '96.2 ai:BU_TE wide', '97 ai:SY_FUDE face', '98 ai:RK_ROYA2 wide', '98.1 ai:SY_SOTO left', '99 ai:ED_HI wide', '99.3 ai:ED_HI right', '100 ai:RK_KAJI wide', '100.2 ai:ED_HASHI wide', '101 ai:RK_SHIRO wide', '102 ai:EX_SURE wide', '103 ai:ED_HASHI left', '103.1 ai:EX_SURE
+    right', '104 ai:ED_HAKU wide', '104.2 ai:ED_HAKU face', '105 ai:EX_HARI face', '105.1 ai:ED_HI wide', '105.3 ai:EX_HARI left', '106 ai:EX_HARI right', '106.2 ai:EX_HARI wide', '107 ai:RK_ASAHI wide', '107.2 ai:MX_BASHO wide', '108 ai:MX_BASHO left', '108.3 ai:MX_BASHO face', '109 ai:WR_ASA wide', '109.2 ai:WR_ASA right', '109.4 ai:WR_ASA right', '110 ai:BA_TAKO wide', '110.3 ai:EX_SORA wide', '111 ai:MU_YAMI wide', '111.1 ai:RK_ASAHI wide', '112 ai:TS_HASHI wide', '112.1 ai:TS_ASA wide', '112.2 ai:TS_KENKO wide', '113 ai:RK_KYO wide', '113.1 ai:TS_KENKO face', '114 ai:EX_ZONI wide', '115 ai:BA_KANE wide', '115.1 ai:BA_MACHI wide', '115.3 ai:TS_ASA wide']
