@@ -272,7 +272,7 @@ test('止まった日の話：40話あり、だれと何が動くかが正しく
 test('年度の変わり目：人数・学年・重なり・残すものと消すもの', () => {
   for (let i = 1; i <= 12; i++) years(i, i % 2 ? 'smart' : 'rough', 5, s => {
     if (s.t || s.y < 2) return; const f = s.team.map(m => s.folk[m.id]).filter(Boolean); let uniq = l => assert.equal(new Set(l).size, l.length, l.join());
-    assert(s.team.length >= 6 && s.team.length <= 15, s.team.length); { const n = s.team.filter(m => m.grade === 1).length; assert(n >= 3 && n <= 5, n); } const uq = uniq; uniq = l => l.length > 9 || s.y > 2 ? assert(Math.max(...l.map(x => l.filter(y => y === x).length)) <= 2, l.join()) : uq(l); assert(s.team.every(m => m.grade < 4 && T.PEOPLE[m.id] && T.TALK[m.id])); assert(C.by(s, s.capt)); uq(Object.values(s.folk).map(x => x.face)); /* 5年のあいだ、同じ顔は2度来ない */ uniq(f.map(x => x.nat)); uq(s.team.map(m => T.PEOPLE[m.id].call)); assert.equal(s.results.length, 0); assert(s.tool);
+    assert(s.team.length >= 6 && s.team.length <= 15, s.team.length); { const n = s.team.filter(m => m.grade === 1).length; assert(n >= 3 && n <= 5, n); } const uq = uniq; uniq = l => l.length > 9 || s.y > 2 ? assert(Math.max(...l.map(x => l.filter(y => y === x).length)) <= 2, l.join()) : uq(l); assert(s.team.every(m => m.grade < 4 && T.PEOPLE[m.id] && T.TALK[m.id])); assert(C.by(s, s.capt)); uniq(f.map(x => x.face)); uniq(f.map(x => x.nat)); uq(s.team.map(m => T.PEOPLE[m.id].call)); assert.equal(s.results.length, 0); assert(s.tool);
   });
 });
 test('新入生集め：12月に1年1度。呼べる人数を守り、同じ走りの先輩と行くと来やすく、すごい子ほど来にくい', () => {

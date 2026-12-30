@@ -1,4 +1,4 @@
-"""大会の横から見る道（assets/game/way.js）の絵を作る。元は FLUX.1 schnell（Cloudflare 無料枠）。人（ほかの学校の選手・観客）は tool/chibi
+"""大会の横から見る道（assets/game/way.js）の絵を作る。元は FLUX.1 schnell（Cloudflare 無料枠）
   python tool/way_art.py <元の絵のフォルダ>
 """
 import sys
@@ -31,7 +31,13 @@ p = loop(load('paddy').crop((0, 60, 1024, 690))); out('paddy', p); out('paddy_a'
 out('river', loop(load('river').crop((0, 60, 1024, 556)))); a = loop(load('alps').crop((0, 90, 520, 880))); out('alps', a)
 # 道ばた
 t = load('town').crop((200, 230, 1024, 800)); t = cut(t); out('town', t)
+for i in (0, 1): c = cut(load(f'crowd{i}')); out(f'crowd{i}', c.resize((int(c.width * 300 / c.height), 300), Image.LANCZOS))
 c = cut(load('grass'), 225); x = np.asarray(c).copy(); w = x[..., :3].min(2) > 215; big = np.asarray(Image.fromarray((w * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(15))) > 0; x[..., 3][w & big & (np.arange(len(x))[:, None] < len(x) * .5)] = 0; c = Image.fromarray(x, 'RGBA'); out('grass', c.resize((640, int(c.height * 640 / c.width)), Image.LANCZOS))
 for n in ('cedar0', 'cedar1', 'bush'): im = Image.open(ART / f'{n}.webp').convert('RGBA'); out(n, im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS))
 oak = Image.open(ART / 'oak.webp').convert('RGBA').resize((384, 432), Image.LANCZOS)
 out('oak', oak); out('oak_a', hue(oak, lambda h, s, v: (h * .28 + 2, s * 1.0, v * 1.1))); out('oak_s', hue(oak, lambda h, s, v: (h * 0 + 236, s * .30, v * .45 + 140)))
+# ほかの学校の選手（sprite.mjs で描いた立ちこぎ u と伏せる l。元の絵のフォルダに foe0u_*.png などで置く）：緑の所を灰色にした絵と、塗る所の型
+for f in sorted(SRC.glob('foe*.png')):
+    n = f.stem[:5]; im = Image.open(f).convert('RGBA').resize((2000, 200), Image.LANCZOS); h, s, v = [np.asarray(c, float) for c in im.convert('RGB').convert('HSV').split()]; al = np.asarray(im.getchannel('A'))
+    g = np.clip((s - 70) / 50, 0, 1) * ((h > 95) & (h < 135)); x = np.asarray(im.convert('RGB'), float); gray = np.clip(v * 1.5, 0, 255)[..., None]; x = x * (1 - g[..., None]) + gray * g[..., None]
+    out(n, Image.fromarray(np.dstack([x, al]).astype(np.uint8), 'RGBA'), 60); out(n + '_m', Image.fromarray(np.dstack([np.full_like(x, 255), g * al]).astype(np.uint8), 'RGBA'), 50)
