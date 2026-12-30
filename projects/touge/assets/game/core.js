@@ -111,15 +111,15 @@
   function buy(s, l) { for (const k of l) { s.tool[k] = lv(s, k) + 1; s.log.push({ t: s.t, x: '部費で「' + TOOL[k].name + '」を' + (s.tool[k] > 1 ? 'もう1段よくした' : '入れた') }); } s.paid = s.t; }
 
   /* ---------- 新入生と、年度の変わり目 ---------- s.y=監督何年目 s.ch=今年の目標（folk.js の CHAPTER） s.folk=2年目から来た人 s.past=終えた年 */
-  const FULL = 8, SCOUT = 16, intake = (s, rng) => 3 + (rng() < .4 + tier(s) * .08) + (rng() < .12 + tier(s) * .06), least = (rng, all, used) => { const n = x => used.filter(y => y === x).length, lo = Math.min(...all.map(n)); return pickOf(rng, all.filter(x => n(x) === lo)); }, // FULL=大会で走る人数。入部は1学年3〜5人。顔と性格は9つずつなので、足りない時は少ないものから重ねる
+  const FULL = 8, SCOUT = 16, intake = (s, rng) => 3 + (rng() < .4 + tier(s) * .08) + (rng() < .12 + tier(s) * .06), least = (rng, all, used) => { const n = x => used.filter(y => y === x).length, lo = Math.min(...all.map(n)); return pickOf(rng, all.filter(x => n(x) === lo)); }, // FULL=大会で走る人数。入部は1学年3〜5人。性格は9つなので、足りない時は少ないものから重ねる
    load = s => { T.enroll(s.folk, K.SAY); return s; }; // FULL=4月の部員の数 SCOUT=中学生に声をかける月（12月）の初め
   const goalOf = s => T.CHAPTER[s.ch], room = () => 3, calls = s => Math.min([2, 2, 3, 3, 3][tier(s)], room(s));
   const fresh = (rng, all, used) => { const l = all.filter(x => !used.includes(x)); return pickOf(rng, l.length ? l : all); };
   /* 中学生1人。q=0並 1良い 2すごい。顔と性格は、入ってくる時に決まる */
   function kid(s, rng, q, used, faces) { // faces=もう使っている顔
-    const type = pickOf(rng, Object.keys(T.TYPE)), call = fresh(rng, T.SEI, used); const face = fresh(rng, T.FACES, faces); used.push(call); faces.push(face); return { face, call, name: call + ' ' + pickOf(rng, T.MEI), type, tr: Math.floor(rng() * T.TYPE[type].tr.length), red: rng() < .45 ? pickOf(rng, Object.keys(K.RED).filter(k => !T.TYPE[type].tr.includes(K.RED[k].of))) : null, q, town: pickOf(rng, T.TOWNS), lv: 36 + tier(s) * 2 + q * 5 + rng() * 6 - 3 };
+    const type = pickOf(rng, Object.keys(T.TYPE)), call = fresh(rng, T.SEI, used); const face = least(rng, T.FACES, faces); used.push(call); faces.push(face); return { face, call, name: call + ' ' + pickOf(rng, T.MEI), type, tr: Math.floor(rng() * T.TYPE[type].tr.length), red: rng() < .45 ? pickOf(rng, Object.keys(K.RED).filter(k => !T.TYPE[type].tr.includes(K.RED[k].of))) : null, q, town: pickOf(rng, T.TOWNS), lv: 36 + tier(s) * 2 + q * 5 + rng() * 6 - 3 };
   }
-  const facesOf = s => s.team.map(m => m.grade < 3 && s.folk[m.id]?.face).filter(Boolean); // 春に残る人の顔
+  const facesOf = s => Object.values(s.folk).map(f => f.face); // これまでに入った人の顔。まだ出ていない顔から使う
   /* 性格は、しばらく部にいなかったものから選ぶ（同じ話を続けて見ないように） */
   const natOf = (s, rng, used) => { if (Object.keys(T.NATURE).every(n => used.includes(n))) return least(rng, Object.keys(T.NATURE), used); const last = n => Math.max(0, ...Object.values(s.folk).filter(f => f.nat === n).map(f => f.y)), l = Object.keys(T.NATURE).filter(n => !used.includes(n)); return pickOf(rng, l.sort((a, b) => last(a) - last(b)).slice(0, 4)); };
   const calledSo = s => Object.values(s.folk).map(f => f.call);
@@ -148,7 +148,7 @@
     Object.assign(s, { t: 0, p: 0, set: 0, skip: 0, day: null, cards: [], hand: [], road: [], fork: {}, host: {}, drillAt: null, hw: null, results: [], power: 'mid', log: [{ t: -1, x: '監督' + y + '年目が始まる' }], f: { woke: s.f.woke } }); if (s.pair && !s.pair.every(id => by(s, id))) s.pair = null; if (!by(s, s.capt)) s.capt = s.team.reduce((a, m) => m.grade > a.grade || (m.grade === a.grade && m.trust > a.trust) ? m : a, s.team[0])?.id;
     for (const k in s.said || {}) s.said[k][1] = -1; s.done = s.done.filter(id => !id.startsWith('quit-') && !T.SMALL.some(e => e.id === id && !e.need)); // 部員に結びつかない小さな話は、毎年また起きる
     const seats = intake(s, rng); for (const c of s.asked || []) if (rng() < c.p && out.came.length < seats) put(c, out.came); else out.not.push(c.call);
-    const names = [...calledSo(s), ...out.not]; while (out.came.length + out.own.length < seats) put(kid(s, rng, rng() < .15 + tier(s) * .05 ? 1 : 0, names, s.team.map(m => s.folk[m.id]?.face)), out.own); s.asked = null; s.ways = s.plan || waysOf(s, rng); s.plan = null; s.ord = mix(rng, R.RACES.rec.foes.map(f => f[0]).slice(0, 6)).concat(mix(rng, R.RACES.rec.foes.map(f => f[0]).slice(6))); load(s); return out;
+    const names = [...calledSo(s), ...out.not]; while (out.came.length + out.own.length < seats) put(kid(s, rng, rng() < .15 + tier(s) * .05 ? 1 : 0, names, facesOf(s)), out.own); s.asked = null; s.ways = s.plan || waysOf(s, rng); s.plan = null; s.ord = mix(rng, R.RACES.rec.foes.map(f => f[0]).slice(0, 6)).concat(mix(rng, R.RACES.rec.foes.map(f => f[0]).slice(6))); load(s); return out;
   }
 
   /* 評判は、高いほど上がりにくい */
