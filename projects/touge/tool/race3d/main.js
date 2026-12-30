@@ -11,45 +11,42 @@ import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
 import { Rider, loadKit } from './rider.js';
 import { makeChase } from './chase.js';
-import { TEAM, ACES, PACK as MOB } from '../chibi/cast.js';
-import { looks } from './traits.js';
+import { TEAM } from '../chibi/cast.js';
 import { makeWorld, PLACE as SPOTS, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
 const GREEN = { kind: 0, main: 0x1f9a82, sub: 0xffffff, dark: 0x0f4c44, frame: 0xf7f9f8, accent: 0x1f9a82, cap: 0xf7f7f4, capLine: 0x1f9a82 }, BLUE = { kind: 0, main: 0x2452b8, sub: 0xffffff, dark: 0x12285e, frame: 0xf7f9f8, accent: 0x2452b8, cap: 0xf7f7f4, capLine: 0x2452b8 }, PURPLE = { kind: 1, main: 0x4b2c86, sub: 0xff9224, dark: 0x24163f, frame: 0x23262e, accent: 0xff9224, cap: 0x34425a, capLine: 0xff9224, shoe: 0x2a2440 }, LIME = { kind: 1, main: 0xa6cc3c, sub: 0x25323a, dark: 0x3d4d1c, frame: 0x25323a, accent: 0x9dbb42, cap: 0x2b2f38, capLine: 0x9dbb42 };
 export const LOOKS = {
   hero: { ...GREEN, hair: 0x2c2228, eye: 0xa03a26, style: 'hairSpiky', num: '47' },
-  kiryu: { ...PURPLE, num: '1' },
+  kiryu: { ...PURPLE, hair: 0x6b4030, eye: 0xd9742c, style: 'hairShort', num: '1' },
   kurosawa: { ...LIME, hair: 0x23262e, eye: 0x6f7f52, style: 'hairSpiky', flip: true, skin: 0xf0d8c4, num: '18', build: .006, tall: 1.02, base: { focus: .35 } },
-  ace: { ...GREEN, cap: 0x20262e, num: '41', tall: 1.03, build: .003 },
-  hayase: { ...GREEN, cap: 0x7cc6ec, num: '45', tall: .97, base: { joy: .10 } },
-  asahina: { ...GREEN, cap: 0xffffff, num: '46', tall: .96, build: -.004 },
-  kijima: { ...GREEN, cap: 0xe0402f, num: '43', build: .009, tall: 1.03 },
-  iguchi: { ...GREEN, cap: 0xf4c430, num: '42', tall: 1.01 },
-  togawa: { ...GREEN, cap: 0x2f62c4, num: '44', tall: .99, build: -.003 },
-  kusunoki: { ...GREEN, cap: 0x14956f, num: '48', tall: 1.07, build: .013 },
-  ashida: { ...GREEN, cap: 0xff8a1e, num: '49', tall: .95, base: { joy: .15 } },
+  ace: { ...GREEN, cap: 0x20262e, hair: 0x3d3f44, eye: 0x6f8088, style: 'hairShort', flip: true, shape: { eye: [.90, .10], brow: [1.15, .002, .10], jaw: -.02, long: .003, fringe: [.80, 1] }, num: '41', tall: 1.03, build: .003 },
+  hayase: { ...GREEN, cap: 0x7cc6ec, hair: 0x7a4630, eye: 0x6a3222, style: 'hairShort', shape: { eye: [1.08, .18], brow: [1.3, .003, .28], jaw: .02, fringe: [.52, .75] }, num: '45', tall: .97, base: { joy: .10 } },
+  asahina: { ...GREEN, cap: 0xffffff, hair: 0xf6f6f4, eye: 0xb08a35, style: 'hairShort', flip: true, shape: { eye: [1.0, .06], brow: [.8, 0, .04], jaw: -.07, fringe: [1.05, 1.55] }, num: '46', tall: .96, build: -.004 },
+  kijima: { ...GREEN, cap: 0xe0402f, hair: 0x1c1d22, eye: 0x5a3426, style: 'hairSpiky', flip: true, skin: 0xfdeee2, shape: { eye: [.80, .12], brow: [3.2, .004, .22], jaw: .10, long: .003, fringe: [.30, .42] }, num: '43', build: .009, tall: 1.03 },
+  iguchi: { ...GREEN, cap: 0xf4c430, hair: 0xb08a5e, eye: 0x6b7a4a, style: 'hairShort', shape: { eye: [.74, -.08], brow: [1.05, -.001, .02], jaw: .01, long: .004, fringe: [.92, 1.15] }, num: '42', tall: 1.01 },
+  togawa: { ...GREEN, cap: 0x2f62c4, hair: 0x23304a, eye: 0x4f6d92, style: 'hairShort', flip: true, glasses: 0x59636e, shape: { eye: [.88, .02], brow: [1.0, .001, .05], jaw: -.04, fringe: [.62, .85] }, num: '44', tall: .99, build: -.003 },
+  kusunoki: { ...GREEN, cap: 0x14956f, hair: 0x241f1e, eye: 0x4a3426, style: 'hairSpiky', skin: 0xf9e6d6, shape: { eye: [.84, -.02], brow: [2.2, 0, .02], jaw: .15, long: .002, fringe: [.20, .16] }, num: '48', tall: 1.07, build: .013 },
+  ashida: { ...GREEN, cap: 0xff8a1e, hair: 0xe07a35, eye: 0x3f8f5a, style: 'hairSpiky', flip: true, band: 0xf4f6f7, shape: { eye: [1.12, .12], brow: [1.2, .002, .20], jaw: -.01, long: -.003, fringe: [.12, .5] }, num: '49', tall: .95, base: { joy: .15 } },
   ogochi: { kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, eye: 0x3f8fd0, style: 'hairSpiky', num: '9', build: .012, tall: 1.05 },
-  kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, num: '5', build: -.004 },
+  kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b, eye: 0x4f9a35, num: '5', build: -.004 },
   matteo: { kind: 1, main: 0xf2c21c, sub: 0x2a2a2a, dark: 0x6b5410, cap: 0xffffff, capLine: 0xf2c21c, frame: 0x2a2a2a, accent: 0xf2c21c, hair: 0x4a2c20, eye: 0xb0702a, style: 'hairSpiky', skin: 0xe6bf9c, num: '21' },
   soma: { ...BLUE, hair: 0x1c1d22, eye: 0x4a3a30, style: 'hairShort', num: '71', tall: 1.02, build: .004 },
   // 相手のエース（races.js の ACES）。服の色は play() の dye で学校の色になる
-  seo: { ...PURPLE, kind: 0, num: '3', base: { joy: .3 } }, kai: { ...PURPLE, num: '2', tall: .97, build: -.003 }, toba: { ...PURPLE, kind: 0, num: '6', tall: 1.07, build: .014 }, izumi: { ...PURPLE, kind: 0, num: '8', build: -.003 },
-  oba: { ...PURPLE, kind: 0, num: '4', build: .005, base: { joy: .3 } }, miyoshi: { ...PURPLE, kind: 0, num: '11', build: -.004 }, shirai: { ...PURPLE, kind: 0, num: '14' },
+  seo: { ...PURPLE, kind: 0, hair: 0xa8562a, eye: 0x5a3426, style: 'hairSpiky', skin: 0xe2ac80, num: '3', base: { joy: .3 } }, kai: { ...PURPLE, hair: 0x4a3228, eye: 0x6a4630, style: 'hairShort', num: '2', tall: .97, build: -.003 }, toba: { ...PURPLE, kind: 0, hair: 0x1c1a1c, eye: 0x2a2422, style: 'hairSpiky', shape: { eye: [.76, 0], brow: [2.4, 0, .05], jaw: .15, fringe: [.12, .12] }, num: '6', tall: 1.07, build: .014 }, izumi: { ...PURPLE, kind: 0, hair: 0x15161a, eye: 0x3a3436, style: 'hairShort', glasses: 0xb9c0c6, num: '8', build: -.003 },
+  oba: { ...PURPLE, kind: 0, hair: 0x1c1a1c, eye: 0x5a3426, style: 'hairSpiky', skin: 0xd99a6c, num: '4', build: .005, base: { joy: .3 } }, miyoshi: { ...PURPLE, kind: 0, hair: 0xa4a6aa, eye: 0x6f7780, style: 'hairShort', num: '11', build: -.004 }, shirai: { ...PURPLE, kind: 0, hair: 0xf0c860, eye: 0x7fb6dc, style: 'hairShort', flip: true, skin: 0xfdf3ee, num: '14' },
   // ほかの学校の人。服の色は dye() で替える
   foe0: { ...PURPLE, kind: 0, hair: 0x2b2326, eye: 0x5a4030, style: 'hairShort', num: '12' }, foe1: { ...PURPLE, kind: 0, hair: 0x6b4030, eye: 0x6a4a2a, style: 'hairSpiky', num: '27', build: .006, tall: 1.02 }, foe2: { ...PURPLE, kind: 0, hair: 0x3a3f55, eye: 0x4f6d92, style: 'hairShort', flip: true, num: '33', tall: .97 }, foe3: { ...PURPLE, kind: 0, hair: 0x15161a, eye: 0x4a3426, style: 'hairSpiky', flip: true, num: '56', build: .010 },
   victor: { ...BLUE, hair: 0xd9b45a, eye: 0x7a8a96, style: 'hairShort', flip: true, num: '1', tall: 1.07, build: .008 },
 };
 /* 新入生 n1〜。髪型と色は、会話の絵と同じ表（tool/chibi/cast.js）から取る */
 const hex = c => parseInt(c.slice(1), 16);
-Object.entries(TEAM).filter(([k]) => /^n\d/.test(k)).forEach(([k, p], i) => { LOOKS[k] = { ...GREEN, cap: hex(p.helm), num: String(50 + i), build: { big: .010, slim: -.004 }[p.build] || 0, tall: .96 + i % 5 * .02 }; });
-const mob = i => { const { hair, brow, skin, eye } = looks({ eye: 'half', iris: '#5a4436', extra: [], ...MOB[i % MOB.length] }); return { hair, brow, skin, eye }; }; // 集団のほかの学校は、色だけ
-for (const [k, p] of Object.entries({ ...TEAM, ...ACES })) if (LOOKS[k]) Object.assign(LOOKS[k], looks(p)); // 顔と髪の特徴は、会話の絵と同じ表から
+Object.entries(TEAM).filter(([k]) => /^n\d/.test(k)).forEach(([k, p], i) => { LOOKS[k] = { ...GREEN, cap: hex(p.helm), hair: hex(p.hair), eye: hex(p.iris), skin: hex(p.skin), style: /messy|spiky|up|curly|ahoge|buzz/.test(p.style) ? 'hairSpiky' : 'hairShort', flip: i % 2 > 0, num: String(50 + i), build: { big: .010, slim: -.004 }[p.build] || 0, tall: .96 + i % 5 * .02, ...(p.extra.includes('glasses') ? { glasses: 0x3a3d46 } : {}), shape: { eye: [{ big: 1.12, narrow: .78, sleepy: .8 }[p.eye] || .92, p.tilt / 50], brow: [{ thin: .85, mid: 1.2, thick: 2.2 }[p.brow], .002, p.tilt / 45], jaw: { big: .1, slim: -.04 }[p.build] || 0, fringe: p.style === 'buzz' ? [.12, .12] : p.style === 'up' ? [.3, .42] : [.75, 1] } }; });
 /* 卒業後（o.pro）は、緑だった人も青いジャージで走る */
 export const lookOf = id => { const base = id.replace('+', ''); return id.endsWith('+') ? { ...LOOKS[base], ...BLUE } : LOOKS[base]; };
 const COLOR = { kiryu: '紫', matteo: '黄色', kamishiro: '水色' };
-const PACK = [{ kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, tall: 1.03 }, { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec }, { ...PURPLE, build: .006 },
-  { kind: 0, main: 0xf0bd2c, sub: 0x222222, dark: 0x333333, cap: 0x222222, capLine: 0xf0bd2c, frame: 0x222222, accent: 0xf0bd2c, tall: .97 }, { ...GREEN, build: .004 }, { ...LIME, tall: 1.02 }], PLACE = [[-2.6, .85], [-3.2, -.95], [-4.5, .05], [-5.0, 1.45], [-5.6, -1.5], [-6.6, .6]];
+const PACK = [{ kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, tall: 1.03 }, { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b }, { ...PURPLE, hair: 0x202028, build: .006 },
+  { kind: 0, main: 0xf0bd2c, sub: 0x222222, dark: 0x333333, cap: 0x222222, capLine: 0xf0bd2c, frame: 0x222222, accent: 0xf0bd2c, hair: 0x33261f, tall: .97 }, { ...GREEN, hair: 0x4a3428, build: .004 }, { ...LIME, hair: 0x15161a, tall: 1.02 }], PLACE = [[-2.6, .85], [-3.2, -.95], [-4.5, .05], [-5.0, 1.45], [-5.6, -1.5], [-6.6, .6]];
 const CLOTHES = [[0xffffff, 0xf4a259], [0xf4a259, 0xffffff], [0x5fa8d3, 0xffffff], [0xe76f7a, 0xffe3e6], [0xf2d16b, 0xd98e2b], [0x84b86b, 0xffffff], [0xb79ad6, 0xffffff], [0x3f6fb0, 0xf2f2f2]], HAIR = [0x2b2326, 0x6b4030, 0x3a3436, 0x8a5a36, 0x1f2026, 0x4a3428, 0x2c2a33, 0x9a938c];
 
 /* ---------- 場面。act は時刻ごとの [前後のずれ(m), 横の位置]。shots は [時刻, 見せ方, だれを] ---------- */
@@ -124,7 +121,7 @@ function script(o) {
 async function make(canvas, over) {
   await loadKit(); const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .05, 4000), g = over.getContext('2d'), fans = CLOTHES.map(([main, sub], i) => new Rider({ kind: 2, main, sub, dark: [0x34455e, 0x5a5048, 0x6d7781][i % 3], hair: HAIR[i], num: '1', tall: .94 + (i % 4) * .03 }, true)), world = makeWorld(S, R, fans);
-  const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(lookOf(id)); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map((x, i) => new Rider({ ...mob(i), num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
+  const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(lookOf(id)); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map(x => new Rider({ num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
   let D = null, opt = {}, main = {}, on = false, done = null, t = 0, clock = 0, lead = 0, tail = 0, s0 = 14, finish = 1e9, run = 1, pick = 'auto', said = '', last = 0, shot = '', from = 0, anchor = null, turn = 0, W = 1, H = 1, light = 1, pace = .016, kicked = -1; const stat = [];
   const hv = x => x < D.end || !D.goal ? keys(D.hv, x) : keys([[D.end, D.hv.at(-1)[1]], [D.end + 4, 4]], x), at = (r, s, u) => { r.root.position.copy(P(s, u)); r.root.rotation.set(-grade(s), heading(s), 0, 'YXZ'); r.s = s; r.u = u; };
   const rate = () => calm ? 1 : D.goal && t > D.end - .25 && t < D.end + 1.1 ? .4 : D.slow.find(([a, b]) => t >= a && t < b)?.[2] ?? 1;
