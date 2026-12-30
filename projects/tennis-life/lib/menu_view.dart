@@ -160,6 +160,7 @@ class MenuView extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(child: Text(tr('練習を組む', 'Plan your practice'), style: bold(22, Colors.white).copyWith(shadows: inkShadow))),
       ]),
+      fixed: NextButton(tr('この組み方に決める', 'Go with this plan'), onDone),
       bottom: [
         for (final (w, week) in weeks.indexed)
           Padding(
@@ -188,7 +189,7 @@ class MenuView extends StatelessWidget {
         for (final c in combos.toSet()) Text(tr('噛み合う：${c.label}（${c.boosts.map((b) => b.label).join('と')}が3割多い）', '${c.label}: 30% more ${c.boosts.map((b) => b.label).join(' and ')}'), style: small.copyWith(color: _light)),
         Text(tr('体は、いま「${s.load.label}」→ 大会の前「${after.label}」', 'Body: ${s.load.label} now, ${after.label} before the event'), style: small.copyWith(color: after.index >= Load.heavy.index ? _warn : null)),
         if (tooHard(menu)) Text(tr('きつい練習が3つ続く。体を痛めやすい', 'Three hard sessions in a row. You may get hurt'), style: small.copyWith(color: _warn)),
-        if (Drill.values.any((d) => d.points.isNotEmpty && menu.where((x) => x == d).length > 2)) Text(tr('同じ練習は、3つ目から半分しか身につかない', 'The third time you repeat a drill, you get half'), style: small.copyWith(color: _warn)),
+        if (Drill.values.any((d) => d != Drill.special && d.points.isNotEmpty && menu.where((x) => x == d).length > 2)) Text(tr('同じ練習は、3つ目から半分しか身につかない', 'The third time you repeat a drill, you get half'), style: small.copyWith(color: _warn)),
         for (final (t, good) in notes) Text(t, style: small.copyWith(color: good ? _light : _warn)),
         const SizedBox(height: 8),
         if (!s.junior && mostSides > 0) ...[
@@ -212,8 +213,6 @@ class MenuView extends StatelessWidget {
                   : _chip(tr('＋ 保存', '+ Save'), i > s.books.length || menu.isEmpty ? null : () => change(() => s.keepBook(i, menu)), key: ValueKey('book$i')),
             ),
         ]),
-        const SizedBox(height: 8),
-        NextButton(tr('この組み方に決める', 'Go with this plan'), onDone),
         SideButton(tr('コーチの案に戻す', 'Back to the coach\'s plan'), () => onMenu(null), color: Colors.white),
       ],
     );
@@ -331,7 +330,7 @@ class _RaiseViewState extends State<RaiseView> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('$name', style: bold(20, has ? inkColor : subColor)),
         Text('${x.label}　${has ? [tr('1段目', 'Stage 1'), tr('2段目', 'Stage 2'), tr('極めた', 'Mastered')][stage] : tr('まだ覚えていない', 'Not learned yet')}', style: _note),
-        Text(tr('決まりやすさのもと：$needs', 'Sharper with: $needs'), style: _note),
+        Text(has ? tr('高いほど決まりやすい：$needs', 'Sharper with: $needs') : tr('覚える条件：$needs', 'To learn: $needs'), style: _note),
         if (read) Text(tr('ノアに見切られている', 'Noa can read this one'), style: bold(14, redColor)),
         if (has && stage < 2)
           Text(

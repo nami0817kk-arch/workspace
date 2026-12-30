@@ -1900,7 +1900,8 @@ class Season {
         final combo = out.length.isOdd ? Combo.of(out.last, d) : null;
         var v = d == Drill.special ? 14.0 : 0.0;
         d.points.forEach((p, n) => v += n * need[p.index] / have[p.index] / total * 3 * (combo?.boosts.contains(p) ?? false ? Combo.rate : 1));
-        if ((seen[d] ?? 0) > 1) v *= .5;
+        // 同じ日に同じ練習は並べない
+        if (d != Drill.special && d != Drill.off) v *= out.length.isOdd && out.last == d ? .6 : (seen[d] ?? 0) > 1 ? .5 : 1;
         if (flaws > 0 && d.trains(flaw!)) v += 8;
         if (d.base == lesson0 && (seen[d] ?? 0) == 0) v += 3;
         v -= max(0, body + d.tire * tireRate - 24) * 3;

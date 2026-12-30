@@ -83,7 +83,7 @@ enum Combo {
     if (combo != null && i.isOdd) combos.add(combo);
     final times = seen[d] = (seen[d] ?? 0) + 1;
     for (final MapEntry(key: p, value: n) in d.points.entries) {
-      got[p.index] += n * (combo != null && combo.boosts.contains(p) ? Combo.rate : 1) * (times > 2 ? .5 : 1);
+      got[p.index] += n * (combo != null && combo.boosts.contains(p) ? Combo.rate : 1) * (times > 2 && d != Drill.special ? .5 : 1);
     }
   }
   return (got, combos);

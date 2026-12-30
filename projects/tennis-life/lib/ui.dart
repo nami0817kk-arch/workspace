@@ -124,8 +124,8 @@ Widget page({Key? key, Widget? top, Widget? banner, required List<Widget> childr
       ),
     );
 
-/// 絵を全面に敷く画面。[top] は上、[bottom] は下に寄せ、入りきらなければ流せる。
-Widget poster({Key? key, required List<Widget> back, Widget? top, required List<Widget> bottom}) => AnnotatedRegion(
+/// 絵を全面に敷く画面。[top] は上、[bottom] は下に寄せ、入りきらなければ流せる。[fixed] は流れない下のボタン。
+Widget poster({Key? key, required List<Widget> back, Widget? top, required List<Widget> bottom, Widget? fixed}) => AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: deepColor,
@@ -149,6 +149,7 @@ Widget poster({Key? key, required List<Widget> back, Widget? top, required List<
                   ),
                 ),
               ),
+              if (fixed != null) narrow(Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 10), child: fixed)),
             ]),
           ),
         ]),
