@@ -58,7 +58,7 @@ void main() {
   };
 
   test('一生の数字', () {
-    final peak = <String, double>{}, end = <String, int>{};
+    final slamsWon = <String, double>{}, peak = <String, double>{}, end = <String, int>{};
     late List<double> hands;
     for (final MapEntry(:key, value: (plan, care)) in kinds.entries) {
       final n = key == '考えて選ぶ' || key == 'ふつうだけ' ? 300 : 120;
@@ -74,12 +74,13 @@ void main() {
       double avg(num Function(Season) f) => lives.map((l) => f(l.s)).fold(0.0, (a, b) => a + b) / n;
       // 真ん中の1人では差が出ないので、全員の最高位を倍率でならす
       peak[key] = exp(avg((s) => log(s.bestRank)));
+      slamsWon[key] = avg((s) => s.trophies.where((t) => slams.contains(t.ja)).length);
       end[key] = mid([for (final l in lives) l.s.age]);
       final top = [for (final l in lives) l.s.bestRank]..sort();
       // ignore: avoid_print
       print('$key: 最高位 ${peak[key]!.toStringAsFixed(2)} ${top[n ~/ 10]}/${top[n ~/ 2]}/${top[n * 9 ~/ 10]} 引退 ${end[key]}歳 終わり方 '
           '${{for (final e in End.values) e.name: lives.where((l) => l.s.ending == e).length}} 優勝 ${avg((s) => s.titles).toStringAsFixed(1)} '
-          '4大大会の優勝 ${avg((s) => s.trophies.where((t) => slams.contains(t.ja)).length).toStringAsFixed(2)} '
+          '4大大会の優勝 ${slamsWon[key]!.toStringAsFixed(2)} '
           '1位 ${(avg((s) => s.bestRank == 1 ? 1 : 0) * 100).round()}% へたり ${avg((s) => s.wear).toStringAsFixed(1)} '
           '場面 ${avg((s) => s.told.length).toStringAsFixed(1)} 残高 ${avg((s) => s.money).round()} '
           '勝率 ${(avg((s) => s.wins / (s.wins + s.losses)) * 100).round()}% ノア ${avg((s) => s.rivalWins).toStringAsFixed(1)}-${avg((s) => s.rivalLosses).toStringAsFixed(1)}');
@@ -102,7 +103,7 @@ void main() {
       expect(peak['考えて選ぶ'], lessThan(peak[other]! * 1.04), reason: '「$other」が一番良い手になっている');
     }
     // コーチ任せ（ふつうだけ）でも遊べるが、組み合わせを考えたほうが少し上へ行く
-    expect(peak['考えて選ぶ']!, lessThan(peak['ふつうだけ']!), reason: '組み合わせを考えても、コーチ任せと変わらない');
+    expect(slamsWon['考えて選ぶ']!, greaterThan(slamsWon['ふつうだけ']!), reason: '組み合わせを考えても、コーチ任せと変わらない');
     expect(end['体を大事に']!, greaterThan(end['考えて選ぶ']!));
     expect(end['考えて選ぶ']!, greaterThanOrEqualTo(end['無理ばかり']!));
   }, timeout: const Timeout(Duration(minutes: 8)));

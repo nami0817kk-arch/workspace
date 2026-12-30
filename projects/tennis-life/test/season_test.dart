@@ -35,7 +35,7 @@ List<Drill> matched(Season s, List<Drill> menu) {
 
   final most = s.tireOf(menu) + 1;
   for (var i = 0; i + 1 < menu.length; i += 2) {
-    if (menu[i] == Drill.special || menu[i + 1] == Drill.special || s.flaw != null && (menu[i].trains(s.flaw!) || menu[i + 1].trains(s.flaw!))) continue;
+    if ({menu[i], menu[i + 1]}.any((d) => d == Drill.special || d.base == s.close?.$1) || s.flaw != null && (menu[i].trains(s.flaw!) || menu[i + 1].trains(s.flaw!))) continue;
     for (final c in Combo.values) {
       final next = [...menu]..setRange(i, i + 2, [c.first, c.then]);
       if ((s.flaw == null || s.themeOf(next) == Practice.flaw || s.themeOf(menu) != Practice.flaw) && s.tireOf(next) <= most && !tooHard(next) && worth(next) > worth(menu)) menu = next;

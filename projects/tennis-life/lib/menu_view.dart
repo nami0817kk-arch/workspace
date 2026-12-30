@@ -186,7 +186,7 @@ class MenuView extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         Text(tr('もらえるポイント　${pointLine(raw)}', 'You will earn  ${pointLine(raw)}'), style: bold(15, Colors.white)),
-        for (final c in combos.toSet()) Text(tr('噛み合う：${c.label}（${c.boosts.map((b) => b.label).join('と')}が5割多い）', '${c.label}: 50% more ${c.boosts.map((b) => b.label).join(' and ')}'), style: small.copyWith(color: _light)),
+        for (final c in combos.toSet()) Text(tr('噛み合う：${c.label}（${c.boosts.map((b) => b.label).join('と')}が5割多く、疲れも軽い）', '${c.label}: 50% more ${c.boosts.map((b) => b.label).join(' and ')}, less tiring'), style: small.copyWith(color: _light)),
         Text(tr('体は、いま「${s.load.label}」→ 大会の前「${after.label}」', 'Body: ${s.load.label} now, ${after.label} before the event'), style: small.copyWith(color: after.index >= Load.heavy.index ? _warn : null)),
         if (tooHard(menu)) Text(tr('きつい練習が3つ続く。体を痛めやすい', 'Three hard sessions in a row. You may get hurt'), style: small.copyWith(color: _warn)),
         if (Drill.values.any((d) => d != Drill.special && d.points.isNotEmpty && menu.where((x) => x == d).length > 2)) Text(tr('同じ練習は、3つ目から半分しか身につかない', 'The third time you repeat a drill, you get half'), style: small.copyWith(color: _warn)),

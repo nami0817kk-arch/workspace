@@ -1846,7 +1846,11 @@ class Season {
   /// 練習でもらえるポイントの、いちばん大きな調整つまみ。
   static const drillRate = .78, matchRate = .43, tireRate = .16;
 
-  double tireOf(List<Drill> menu) => menu.fold(0, (n, d) => n + d.tire * tireRate);
+  /// 噛み合う組み合わせの日は、疲れも軽い。
+  double tireOf(List<Drill> menu) => [
+        for (final (i, d) in menu.indexed)
+          d.tire * tireRate * (d.tire > 0 && (i.isOdd ? Combo.of(menu[i - 1], d) : i + 1 < menu.length ? Combo.of(d, menu[i + 1]) : null) != null ? .5 : 1)
+      ].fold(0, (a, b) => a + b);
 
   /// その組み方でたまるポイントと、噛み合う組み合わせ。出来（[Day]）で上下する前のもの。
   (List<double>, List<Combo>) forecast(List<Drill> menu) {
@@ -1856,6 +1860,7 @@ class Season {
         (1 + .2 * focused / max(1, menu.length)) *
         (tooTired ? .7 : 1) *
         (tooYoung && toilOf(menu) == Effort.hard ? .4 : 1) *
+        (junior ? .92 : 1) *
         (junior && way == Way.academy && court <= 2 ? 1.1 : 1);
     return ([for (final v in got) v * rate], found);
   }

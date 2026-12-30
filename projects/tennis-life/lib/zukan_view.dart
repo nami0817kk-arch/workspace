@@ -95,7 +95,7 @@ class ZukanView extends StatelessWidget {
         for (final k in Knack.values) _row(found.contains('knack:${k.name}'), '${k.label}', '${k.note}', k.good ? const Color(0xff2470ba) : const Color(0xffb4532a)),
         _head(tr('練習の組み合わせ', 'Practice combos'), combos, Combo.values.length),
         for (final c in Combo.values)
-          _row(found.contains('combo:${c.name}'), '${c.label}', tr('同じ日に続けると、${c.boosts.map((b) => b.label).join('と')}が5割多く入る', 'Back to back: 50% more ${c.boosts.map((b) => b.label).join(' and ')}'), const Color(0xff2f7d43)),
+          _row(found.contains('combo:${c.name}'), '${c.label}', tr('同じ日に続けると、${c.boosts.map((b) => b.label).join('と')}が5割多く入り、疲れも軽い', 'Back to back: 50% more ${c.boosts.map((b) => b.label).join(' and ')}, less tiring'), const Color(0xff2f7d43)),
         _head(tr('異名', 'Nicknames'), names, nicks.length),
         for (final d in nicks) _row(found.contains('nick:${d.name}'), d.nick!.ja.contains('{') ? tr('数字で呼ばれる人', 'Known by a Number') : '${d.nick}', tr(d.why!.ja.replaceAll('{n}', 'たくさん'), d.why!.en.replaceAll('{n}', 'many')), blueColor),
       ],
