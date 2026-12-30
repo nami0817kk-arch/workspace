@@ -38,7 +38,10 @@ enum Drill {
   off(Say('完全休養', 'Full rest'), Practice.rest, -25, {}),
 
   /// 選んだ必殺技の特訓。[Season.feat] に向けて進む。
-  special(Say('必殺技の特訓', 'Special training'), Practice.sparring, 10, {Pts.power: 3, Pts.heart: 3}, hard: true);
+  special(Say('必殺技の特訓', 'Special training'), Practice.sparring, 10, {Pts.power: 3, Pts.heart: 3}, hard: true),
+
+  /// 当たりそうな相手の組み立てに備える。[Season.studyOf] に効く。
+  study(Say('対策練習', 'Match prep'), Practice.prepare, 8, {Pts.touch: 3, Pts.steady: 3, Pts.heart: 2});
 
   const Drill(this.label, this.base, this.tire, this.points, {this.hard = false});
   final Say label;
@@ -48,6 +51,9 @@ enum Drill {
   final int tire;
   final Map<Pts, int> points;
   final bool hard;
+
+  /// 選ぶものがあって、いつもは置けない練習。
+  bool get chosen => this == special || this == study;
 
   /// [a] を鍛える練習か。課題を直すのに数える。
   bool trains(Ability a) => base.abilities.contains(a);

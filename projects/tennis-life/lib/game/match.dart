@@ -95,6 +95,8 @@ class TennisMatch {
     this.traits = true,
     this.stages = const {},
     this.ready = const {},
+    this.honed = const {},
+    this.prep,
     this.foeArt,
     this.foeStage = 0,
     this.foeRead = false,
@@ -224,6 +226,13 @@ class TennisMatch {
 
   /// 決め技ごとの、必殺技の段。[ready] は、仕込んであって、次に決めれば進化する技。
   final Map<Shot, int> stages;
+
+  /// 最後の段のあと、さらに磨いた数。
+  final Map<Shot, int> honed;
+
+  /// 対策練習で備えた組み立てと、その枠の数。
+  final (Scheme, int)? prep;
+  double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .06 : .035;
   final Set<Shot> ready;
   int stageOf(Shot s) => (stages[s] ?? 0) + (ready.contains(s) && landed.contains(s) ? 1 : 0);
 
@@ -334,8 +343,8 @@ class TennisMatch {
 
   T _any<T>(List<T> of) => of[_rng.nextInt(of.length)];
 
-  /// 相手の組み立て。替えてから6点見るまでは分からない。
-  Scheme? get read => _seen >= 6 ? foePlan : null;
+  /// 相手の組み立て。替えてから6点見るまでは分からない。対策した形なら2点で分かる。
+  Scheme? get read => _seen >= (prep?.$1 == foePlan ? 2 : 6) ? foePlan : null;
 
   Surface get surface => opponent.surface;
   Player get foe => opponent.player;
@@ -412,6 +421,7 @@ class TennisMatch {
     return [
       if (s.beats.contains(foePlan)) (Why.scheme, _gain, null) else if (foePlan.beats.contains(s)) (Why.scheme, -_gain, null),
       (Why.fit, fitOf(s), null),
+      if (_prepped(foePlan) case final p when p > 0) (Why.prep, p, null),
       switch (my.aim) {
         Target.body => (Why.body, foePlan == Scheme.net || foePlan == Scheme.attack ? .012 : -.012, null),
         _ when cover == my.aim => (Why.covered, -.045, null),
@@ -461,7 +471,7 @@ class TennisMatch {
   /// 次の1点を取る割合。
   double _chance({bool go = false, bool special = false}) {
     final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
-    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 + _tuned(moment!.shot!) - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
+    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 + (honed[moment!.shot] ?? 0) * .015 + _tuned(moment!.shot!) - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
   }
 
   /// いまの組み立てから自然に出る決め技か。
@@ -674,7 +684,7 @@ class TennisMatch {
     final own = skills.fold(0, (a, k) => a + k.step) * .00005 +
         switch (hero.style) { Style.power => .0005, Style.grinder => -.0115, Style.net => .009, Style.allRound => .011 };
     while (winner == null) {
-      _point(_rng.nextDouble() < (_base() + _detail() + fitOf(my.scheme) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
+      _point(_rng.nextDouble() < (_base() + _detail() + (fitOf(my.scheme) + _prepped(opponent.usual) * .25) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
     final shots = [for (final s in Shot.values) if (!s.signature) s.mine];
     for (var i = 0; i < 2; i++) {

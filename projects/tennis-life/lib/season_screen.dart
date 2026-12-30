@@ -1072,7 +1072,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final menu = _drills(s, s.junior ? s.stops.first : main?.event, picks).$1, tips = s.tips;
     final up = Facet.values.where(s.canRaise).length, first = s.junior ? s.stops.first : main?.event;
     void events() => setState(() => _openEvents(s));
-    final top = {for (final d in menu) if (d != Drill.special) '${d.label}'}.take(3).join(tr('・', ', '));
+    final top = {for (final d in menu) if (!d.chosen) '${d.label}'}.take(3).join(tr('・', ', '));
     Widget step(int i, String title, String note, VoidCallback go) {
       final now = i == (_set ? 1 : 0), done = i == 0 && _set;
       return Item(title, key: ValueKey('step$i'), strong: true, note: note, now: now, onTap: go, tail: [
