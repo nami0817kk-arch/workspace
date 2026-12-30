@@ -441,8 +441,8 @@ function plan(b, tee, pin, wind, A) {
   if (lie === 'green') {
     const D = max(d * .35, d + climb(b, pin));
     const tryAt = (da, m) => {
-      const s = roll(b, dir + da, D * m); let e, near = 99; while (!['stop', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
-      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2; if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: D * m, da, m };
+      const s = roll(b, dir + da, D * m); let e, near = 99; while (!['stop', 'water', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
+      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2 + (e === 'water' ? 90 : 0); if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: D * m, da, m };
     };
     for (let da = -.6; da <= .61; da += .05) for (const m of [1.08, 1.3]) tryAt(da, m);
     // カップが小さいので、いちばん近かった線のまわりを細かく探し直す
