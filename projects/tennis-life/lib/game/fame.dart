@@ -119,10 +119,10 @@ class Fame {
     }
     if (!won) return;
     _do(s, Deed.win, r);
-    if (m.sets.length == 3 && _add(Tally.third) >= 25) _do(s, Deed.third, r);
+    if (m.sets.length == 3 && _add(Tally.third) >= 30) _do(s, Deed.third, r);
     if (m.saved > 0) {
       _saved = true;
-      if (_add(Tally.saves) >= 7) _do(s, Deed.saves, r);
+      if (_add(Tally.saves) >= 9) _do(s, Deed.saves, r);
     }
     if (s.rank > 1 && id == s.topId) {
       _upset = true;

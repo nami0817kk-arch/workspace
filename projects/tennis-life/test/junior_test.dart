@@ -7,7 +7,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
 
-import 'season_test.dart' show Plan, winter, playYear, best, careful, growth, pickEvent;
+import 'season_test.dart' show clever, Plan, winter, playYear, best, careful, growth, pickEvent;
 
 Me someone(int seed) => Me(
       family: const Say('高瀬', 'Takase'),
@@ -26,13 +26,14 @@ Season _kid(int seed) => Season.child(someone(seed), childOf(Spark.values[seed %
 Season child(int seed, [Legend? elder]) => Season.teen(someone(seed), childOf(Spark.values[seed % 3], Hand.values[seed ~/ 3 % 3], Surface.values[seed ~/ 9 % 3]), elder: elder, random: Random(seed));
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
-(Practice, Event?, Effort) wise(Season s) {
+(Practice?, Event?, Effort) wise(Season s) {
+  clever = true;
   final effort = s.growing || s.fatigue > 30 || s.schooled && s.grade < 45 ? Effort.light : s.fatigue < 16 && (!s.schooled || s.grade > 55) ? Effort.hard : Effort.normal;
-  return (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.schooled && s.grade < 36 ? null : pickEvent(s), effort);
+  return (s.fatigue > 45 ? Practice.rest : null, s.schooled && s.grade < 36 ? null : pickEvent(s), effort);
 }
 
 /// 15〜17歳。高校ではノアのいる大会を逃さず、アカデミーでは1回おきに入れ替え戦へ出る。
-(Practice, Event?, Effort) onTheWay(Season s) {
+(Practice?, Event?, Effort) onTheWay(Season s) {
   final (p, e, effort) = wise(s);
   final ladder = s.way == Way.academy && s.court > 1 && s.slot.isEven;
   return (p, e == null ? null : ladder ? s.stops.first : s.way == Way.school ? s.noaAt ?? e : e, effort);
@@ -42,7 +43,7 @@ final plans = <String, Plan>{
   '考えて選ぶ': wise,
   '追い込むだけ': (s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.hard),
   '休むだけ': (s) => (Practice.rest, pickEvent(s), Effort.normal),
-  '軽くだけ': (s) => (careful(s).$1, pickEvent(s), Effort.light),
+  '軽くだけ': (s) => (null, pickEvent(s), Effort.light),
   '近くだけ': (s) => (wise(s).$1, s.stops.where((e) => !e.far && s.canEnter(e)).lastOrNull, wise(s).$3),
 };
 
@@ -103,7 +104,7 @@ void main() {
         checks.addAll([
           () => expect({for (final t in youth.where((t) => t.way == way && !t.id.endsWith('_dec15'))) t.id}.difference(seen), isEmpty, reason: '一度も出ない場面'),
           () => expect({for (final t in youth.where((t) => t.way != way)) t.id}.intersection(seen), isEmpty, reason: 'もう一方の道の場面が混じらない'),
-          () => expect(sums[90], inInclusiveRange(470, 505), reason: '18歳にそろえる前から、だいたい新人の強さ'),
+          () => expect(sums[90], inInclusiveRange(470, 512), reason: '18歳にそろえる前から、だいたい新人の強さ'),
           if (way == Way.school) ...[
             () => expect(pct((s) => s.firsts.contains(First.summer)), inInclusiveRange(55, 97)),
             () => expect(pct((s) => s.firsts.contains(First.crew)), inInclusiveRange(5, 45)),

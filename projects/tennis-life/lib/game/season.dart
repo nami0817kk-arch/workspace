@@ -8,6 +8,7 @@ import 'heart.dart';
 import 'house.dart';
 import 'junior.dart';
 import 'legacy.dart';
+import 'menu.dart';
 import 'match.dart';
 import 'off.dart';
 import 'people.dart';
@@ -27,6 +28,7 @@ export 'heart.dart';
 export 'house.dart';
 export 'junior.dart';
 export 'legacy.dart';
+export 'menu.dart';
 export 'notebook.dart';
 export 'off.dart';
 export 'people.dart';
@@ -95,6 +97,10 @@ class Lesson {
 
   /// この回の週の並び。
   List<Week> weeks = const [];
+
+  /// たまったポイント（[Pts] の順）と、噛み合った組み合わせ。
+  List<int> points = const [0, 0, 0, 0, 0, 0];
+  List<Combo> combos = const [];
 }
 
 /// 終わった1試合。
@@ -335,12 +341,25 @@ class Season {
         abilities = _ints(j['abilities']) {
     roster = Roster(j['world'] as int, born);
     if (j['tilt'] != null) tilt = _ints(j['tilt']);
+    if (j['stock'] != null) stock = _ints(j['stock']);
+    books = [for (final b in j['books'] as List? ?? const []) [for (final n in b as List) Drill.values.byName(n as String)]];
+    feat = _by(Shot.values, j['feat']);
+    featDone = j['featDone'] as int? ?? 0;
+    taught = {for (final n in j['taught'] as List? ?? const []) Shot.values.byName(n as String)};
+    primed = {for (final n in j['primed'] as List? ?? const []) Shot.values.byName(n as String)};
+    combos = {for (final n in j['combos'] as List? ?? const []) Combo.values.byName(n as String)};
+    strained = j['strained'] as bool? ?? false;
     knacks = {for (final n in j['knacks'] as List? ?? const []) Knack.values.byName(n as String)};
     mastery = {for (final e in (j['mastery'] as Map? ?? const {}).entries) Shot.values.byName(e.key as String): e.value as int};
     seenArts = {..._ints(j['seenArts'] ?? const [])};
     streak = {for (final e in (j['streak'] as Map? ?? const {}).entries) e.key as String: e.value as int};
     talents = [for (final i in _ints(j['talents'])) Talent.values[i]];
     signatures = [for (final n in j['signatures'] as List) Shot.values.byName(n as String)];
+    // 段を持たない前の保存は、決めた回数から
+    stages = j['stages'] is Map
+        ? {for (final e in (j['stages'] as Map).entries) Shot.values.byName(e.key as String): e.value as int}
+        : {for (final e in mastery.entries) e.key: Shot.stageAt(e.value)};
+    benched = j['benched'] is List ? {for (final n in j['benched'] as List) Shot.values.byName(n as String)} : signatures.skip(carryMost).toSet();
     final n = j['numbers'] as Map<String, dynamic>;
     int of(String name) => n[name] as int;
     slot = of('slot');
@@ -370,7 +389,6 @@ class Season {
     noaUp = n['noaUp'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
-    honed = [for (final h in j['honed'] as List? ?? const []) Gain(Ability.values[(h as List)[0] as int], h[1] as int)];
     flawLeft = of('flawLeft');
     firstLosses = of('firstLosses');
     noOffer = of('noOffer');
@@ -447,7 +465,8 @@ class Season {
     hobbyDays = _ints(j['hobbyDays'] ?? hobbyDays);
     library = {for (final n in j['library'] as List? ?? const []) Skill.values.byName(n as String)};
     reading = {for (final n in j['reading'] as List? ?? const []) Skill.values.byName(n as String)};
-    quest = _by(Ability.values, j['quest']);
+    // 前の版の、特訓の旅
+    if (_by(Ability.values, j['quest']) case final a?) taught.add(Shot.learnedBy(a));
     questYear = j['questYear'] as int?;
     museum = _by(Museum.values, j['museum']);
     talkCount = j['talkCount'] as int? ?? 0;
@@ -532,6 +551,16 @@ class Season {
         'court': court,
         'abilities': abilities,
         'tilt': tilt,
+        'stock': stock,
+        'books': [for (final b in books) [for (final d in b) d.name]],
+        'feat': feat?.name,
+        'featDone': featDone,
+        'taught': [for (final s in taught) s.name],
+        'primed': [for (final s in primed) s.name],
+        'stages': {for (final e in stages.entries) e.key.name: e.value},
+        'benched': [for (final s in benched) s.name],
+        'combos': [for (final c in combos) c.name],
+        'strained': strained,
         'knacks': [for (final k in knacks) k.name],
         'streak': streak,
         'mastery': {for (final e in mastery.entries) e.key.name: e.value},
@@ -594,7 +623,6 @@ class Season {
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
         'noaRead': noaRead?.name,
-        'honed': [for (final h in honed) [h.ability.index, h.amount]],
         if (wanted case (final foe, final mine)) 'wanted': [foe.index, mine.index],
         if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
         'met': {for (final e in met.entries) '${e.key}': [e.value.$1, e.value.$2]},
@@ -635,7 +663,6 @@ class Season {
         'hobbyDays': hobbyDays,
         'library': [for (final k in library) k.name],
         'reading': [for (final k in reading) k.name],
-        'quest': quest?.name,
         'questYear': questYear,
         'museum': museum?.name,
         'talkCount': talkCount,
@@ -704,12 +731,9 @@ class Season {
   final Me me;
   final List<int> abilities;
 
-  /// [Facet] ごとの、能力からのずれ。能力ごとの3つの合計はいつも0（能力そのものは変えない）。
+  /// [Facet] ごとの、能力からのずれ。能力は3つの平均なので、3つの合計はいつも -1〜1。
   List<int> tilt = List.filled(24, 0);
   int facet(Facet f) => (abilities[f.of.index] + tilt[f.index]).clamp(1, 99);
-
-  /// 練習の強さで、3つのうち伸びる所が変わる。追い込む＝攻め、軽く＝確かさ、ふつう＝技。
-  static Facet favored(Ability a, Effort e) => Facet.inside(a)[const [1, 2, 0][e.index]];
 
   void _hone(Facet f) {
     final all = Facet.inside(f.of);
@@ -823,9 +847,15 @@ class Season {
   /// 過ぎた回（[now]）の、週ごとの過ごし方。今年のぶんだけ持つ。
   Map<int, List<Week>> laid = {};
 
-  void _lay(List<Week> weeks) => laid
-    ..removeWhere((at, _) => at < year * calendar.length)
-    ..[now] = weeks;
+  void _lay(List<Week> weeks, List<Drill> menu) {
+    var i = 0;
+    laid
+      ..removeWhere((at, _) => at < year * calendar.length)
+      ..[now] = [
+        for (final w in weeks)
+          if ((w == Week.rest || w == Week.train) && i + 1 < menu.length) menu.sublist(i, i += 2).every((d) => d.base == Practice.rest) ? Week.rest : Week.train else w,
+      ];
+  }
 
   /// [slot] の週の並び。過ぎた回は実際、これからは見込み。子どもの頃は、次の大会までずっと練習。
   List<Week> weeksAt(int slot, {Practice? practice, List<Fair>? picks, Week last = Week.work}) {
@@ -872,7 +902,8 @@ class Season {
   }
 
   /// コーチの予定の案。最後の1つが、自分で戦う大会。
-  List<Fair> draft(int slot, {Event? main, Effort effort = Effort.normal}) {
+  /// [count] は合間の大会の数。
+  List<Fair> draft(int slot, {Event? main, Effort effort = Effort.normal, int? count}) {
     final e = main ?? advised(slot);
     if (e == null) return [];
     final goal = fairs(slot).firstWhere((f) => f.event == e), picks = <Fair>[];
@@ -880,7 +911,7 @@ class Season {
     final fit = [for (final f in fairs(slot)) if (f.end <= goal.at && sideOpen(f.event)) f]
       // 得意なコートを先に
       ..sort((a, b) => 10 * (style.on(b.event.surface) - style.on(a.event.surface)) + b.at - a.at);
-    final low = rank > 450 ? Tier.futures : Tier.challenger, n = sidesAt(slot, effort);
+    final low = rank > 450 ? Tier.futures : Tier.challenger, n = count ?? sidesAt(slot, effort);
     final wish = rank > 100 ? List.filled(n, low) : [...e.tier == Tier.finals ? [Tier.t1000] : sideTrips[slot], Tier.t250].take(n);
     for (final t in wish) {
       for (final tier in {t, Tier.t250, Tier.t500, Tier.challenger, Tier.futures}) {
@@ -917,22 +948,8 @@ class Season {
         f,
       ]..sort((a, b) => a.at - b.at);
 
-  /// 前の回も鍛えていた。試合で試さないまま続けると、上乗せぶんが身につかない。
-  bool get drilled => !junior && slot > 0 && switch (laid[now - 1]) { final w? => w.last == Week.event && w.contains(Week.train) && !w.contains(Week.side), null => false };
-
-  /// この練習のとき、どの過ごし方が合うかと、その理由。決め手が無ければ null。
-  (Effort, Say)? paceTip(Practice p) {
-    if (junior || p == Practice.rest || load.index >= Load.heavy.index) return null;
-    if (form <= -.8 && load == Load.light) return (Effort.light, const Say('調子が落ちている。体は軽い。試合に出て、取り戻す手もある', 'Out of form, but fresh. Playing more could bring it back.'));
-    if (drilled) return (Effort.normal, const Say('前の回で鍛えた力を、試合で試すころ', 'Time to test last block\'s training in matches.'));
-    if (p == Practice.flaw) return (Effort.hard, const Say('この課題を、早く越えられる', 'You\'ll fix this flaw sooner.'));
-    if (close case (final q, final what)? when q == p) return (Effort.hard, Say('「${what.ja}」まで、もう少し。続けて打ち込むなら今', 'Almost there: ${what.en}. Now is the time.'));
-    return null;
-  }
-
   /// この過ごし方で大会まで進んだときの、体のおよその重さ。
-  Load loadAfter(Practice p, Effort e) => Load.of((fatigue +
-          (p == Practice.rest ? p.fatigue : junior ? p.fatigue * e.tiring : p.fatigue * e.strain + sidesAt(slot, e) * sideTiring(e)))
+  Load loadAfter(List<Drill> menu, int sides) => Load.of((fatigue + tireOf(menu) + (junior ? 0 : sides * sideTiring(effortOf(slot, sides))))
       .clamp(0, 100)
       .toDouble());
 
@@ -1271,7 +1288,7 @@ class Season {
   /// できるようになった打ち方と、能力ごとの、次へのたまり具合。
   Set<Skill> skills = {};
   List<double> reach = List.filled(Ability.values.length, 0);
-  static const _needs = [6, 13, 22];
+  static const _needs = [6, 13];
 
   /// 噛み合わなかった練習。続けて取り組むと越えられる。[hitWall] は、その場面をまだ見せていない。
   Practice? stuck;
@@ -1281,13 +1298,6 @@ class Season {
   Lesson? lesson;
   List<Gain> gains = [];
 
-  /// もう伸びない能力の仕上がり。次の大会の間だけ、[Gain.amount] ぶん冴える。
-  List<Gain> honed = [];
-
-  /// 練習 [p] の [i] 番目の能力が伸びきっているときの、仕上がりの大きさ。まだ伸びるなら 0。
-  /// 1つに絞る練習は深く、2つ鍛える練習は浅く。どれかが得になりすぎないように。
-  int honeOf(Practice p, int i, [Effort effort = Effort.normal]) =>
-      junior || gainOf(p.abilities[i], second: i > 0) > 0 ? 0 : (i > 0 ? 3 : p.abilities.length > 1 ? 5 : 7) + effort.gain;
   Gap? gap;
 
   /// 型が変わった直後だけ入る。
@@ -1390,26 +1400,17 @@ class Season {
 
   /// 子どもの体は、伸びているときと重いときに追い込んでも、身につかない。
   bool get tooYoung => junior && (growing || load.index >= Load.heavy.index);
-  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -4 : e == Effort.hard && drilled ? 0 : e.gain;
+  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -4 : e.gain;
 
   bool talentKnown(Ability a) => insight[a.index] >= insightNeeded;
-
-  int gainOf(Ability a, {bool second = false, Effort effort = Effort.normal}) {
-    final v = abilities[a.index];
-    final base = v < 60 ? 4 : v < 75 ? 3 : v < 80 ? 1 : 0;
-    return (base + talents[a.index].bonus + _bonus(effort) + (_focus.contains(a) ? 1 : 0) - (second ? 1 : 0) - (tooTired ? 1 : 0)).clamp(0, max(0, capOf(a) - v));
-  }
 
   /// 才能ごとの、伸びの天井。
   int capOf(Ability a) => switch (talents[a.index]) { Talent.gift => 94, Talent.quick => 88, Talent.normal => 82, Talent.slow => 76 };
 
   /// 次にできるようになること。もう無ければ null。
   Say? targetOf(Ability a) {
-    if (_onQuest(a)) return Shot.learnedBy(a).label;
     final step = _stepOf(a);
-    if (step < 2) return _nextSkill(a, step).label;
-    final shot = Shot.learnedBy(a);
-    return signatures.contains(shot) ? null : shot.label;
+    return step < 2 ? _nextSkill(a, step).label : null;
   }
 
   int _stepOf(Ability a) => skills.where((k) => k.ability == a).length;
@@ -1428,7 +1429,7 @@ class Season {
 
   /// 近さ。0〜1。
   double nearOf(Ability a) => min(1, reach[a.index] / _needOf(a));
-  int _needOf(Ability a) => _onQuest(a) ? _needs.last : _needs[min(_stepOf(a), 2)];
+  int _needOf(Ability a) => _needs[min(_stepOf(a), 1)];
 
   void _reach(Ability a, double by, Lesson l) {
     final target = targetOf(a);
@@ -1438,7 +1439,7 @@ class Season {
     final step = _stepOf(a);
     if (reach[a.index] < _needOf(a)) return;
     reach[a.index] = 0;
-    step < 2 && !_onQuest(a) ? skills.add(_nextSkill(a, step)) : signatures.add(Shot.learnedBy(a));
+    skills.add(_nextSkill(a, step));
     l.learned.add(target);
     timeline.add((_stamp, Say('「${target.ja}」ができるようになった', 'Learned: ${target.en}')));
   }
@@ -1552,7 +1553,8 @@ class Season {
 
   /// 練習をして、大会へ向かう。[event] が null なら練習相手の仕事をして稼ぐ。
   /// [sides] は合間に出る大会。無ければコーチの案どおり。
-  void plan(Practice practice, Event? event, {Effort effort = Effort.normal, List<Fair>? sides, bool withCoach = false, bool withTrainer = false, bool mine = false}) {
+  /// [menu] は、大会の無い週の午前と午後（[framesFor]）に置く練習。無ければ [practice] だけで埋める。
+  void plan(Practice practice, Event? event, {List<Drill>? menu, Effort effort = Effort.normal, List<Fair>? sides, bool withCoach = false, bool withTrainer = false, bool mine = false}) {
     if (run != null || finished || story != null || seeking) throw StateError('今は予定を決められない');
     if (needsCare) throw StateError('違和感をどうするか決めていない');
     final resting = out > 0 || care == Care.rest;
@@ -1563,8 +1565,16 @@ class Season {
     if (withTrainer && (event == null || !trainerCan(event))) throw StateError('トレーナーは同行できない');
     if (event != null && (!canPay(event, coach: withCoach, trainer: withTrainer) || !canEnter(event))) throw StateError('出られない大会');
     final goal = junior || event == null ? null : fairOf(event);
-    final trips = goal == null || practice == Practice.rest ? const <Fair>[] : sides ?? draft(slot, main: event, effort: effort).where((f) => f != goal).toList();
+    final trips = goal == null || practice == Practice.rest && menu == null ? const <Fair>[] : sides ?? draft(slot, main: event, effort: effort).where((f) => f != goal).toList();
     if (trips.length > mostSides(slot) || trips.any((f) => f.end > goal!.at || !sideOpen(f.event) || trips.any((o) => o != f && f.clashes(o)))) throw StateError('組めない予定');
+    final frames = framesFor(event, [...trips, ?goal]), drills = menu ?? menuOf(practice, frames);
+    if (drills.length != frames || drills.contains(Drill.special) && (feat == null || !canFeat(feat!))) throw StateError('組めない練習');
+    if (menu != null) {
+      practice = themeOf(menu);
+      if (practice == Practice.prepare && event == null) practice = Practice.sparring;
+      if (!junior) effort = effortOf(slot, trips.length);
+    }
+    if (junior && menu != null) effort = toilOf(menu);
 
     talk = null;
     rivalJust = 0;
@@ -1593,8 +1603,8 @@ class Season {
       news.add(Say(resting ? '客席から声をからした。全国の団体戦は、2人では届かなかった。' : '全国の団体戦は、2人では届かなかった。', resting ? 'You shouted yourself hoarse from the stands. Two weren\'t enough at the team nationals.' : 'Two weren\'t enough at the team nationals.'));
       teamIn = false;
     }
-    _lay(weeksAt(slot, practice: practice, picks: [...trips, ?goal], last: event != null ? Week.event : resting || junior ? Week.rest : Week.work));
-    _train(practice, effort);
+    _lay(weeksAt(slot, practice: practice, picks: [...trips, ?goal], last: event != null ? Week.event : resting || junior ? Week.rest : Week.work), drills);
+    _train(practice, effort, drills);
     lesson?.weeks = laid[now]!;
     _pay(living + coach.salary);
 
@@ -1607,7 +1617,7 @@ class Season {
       return;
     }
     _pay(costOf(event, coach: withCoach, trainer: withTrainer));
-    if (practice != Practice.rest && !junior) _playGap(trips, effort);
+    if (!junior && (practice != Practice.rest || trips.isNotEmpty)) _playGap(trips, effort);
     if (protectedLeft > 0) {
       if (protectedRank < rank) _teach(Rule.protect);
       protectedLeft--;
@@ -1625,9 +1635,10 @@ class Season {
       seeded: seeded,
       coach: withCoach,
       trainer: withTrainer,
-      edge: practice == Practice.prepare ? 5.0 + effort.gain * 2 : 0,
+      edge: min(5, drills.where((d) => d == Drill.film).length * 1.5),
       guard: care == Care.guard ? pain : null,
     );
+    runPoints = List.filled(Pts.values.length, 0);
     // 名前を呼んでくれる町では、気持ちが上がる
     if (memory?.loved ?? false) _feel(.3);
     if (farewell) _feel(.2);
@@ -1659,44 +1670,46 @@ class Season {
     talk = requests.firstWhere((t) => t.id == (told.contains('ask_good') || told.contains('ask_pledge') ? 'ask_again' : good ? 'ask_good' : 'ask_pledge'));
   }
 
-  void _train(Practice p, Effort effort) {
+  void _train(Practice p, Effort effort, List<Drill> menu) {
     final day = _dayOf(p), worked = p == Practice.flaw ? [flaw!] : p.abilities;
     if (day == Day.through) {
       moments.add(Photo(Snap.through, age, slot, null, Say('噛み合わなかった「${p.label.ja}」が、急に音を変えた日。', 'The day it finally clicked: ${p.label.en}.'), base: ground));
     }
     final l = lesson = p == Practice.rest ? null : Lesson(p, worked.firstOrNull, day, wordOf(coach, day, p, now, worked.firstOrNull));
-    gains = [
-      for (final (i, a) in p.abilities.indexed)
-        if (gainOf(a, second: i > 0, effort: effort) + day.gain case final g when g > 0) Gain(a, g),
-    ];
-    // 天井に届いた能力は、次の大会へ向けて仕上げる。噛み合わない日は冴えない
-    honed = [
-      for (final (i, a) in p.abilities.indexed)
-        if (day != Day.off && !tooTired && !gains.any((g) => g.ability == a))
-          if (honeOf(p, i, effort) case final h when h > 0) Gain(a, h),
-    ];
+    gains = [];
+    final (raw, found) = forecast(menu);
+    final got = [for (final v in raw) (v * const [1.0, 1.3, .7, 1.5][day.index]).round()];
+    _bank(got);
+    combos.addAll(found);
+    l
+      ?..points = got
+      ..combos = found;
     for (final (i, a) in worked.indexed) {
-      final by = 3 + _bonus(effort) + (_focus.contains(a) ? 1 : 0) + (junior && way == Way.academy && court <= 2 ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && open.contains(Who.noa) ? 2 : 0);
+      final by = 3 + _bonus(effort) + (_focus.contains(a) ? 1 : 0) + (junior && way == Way.academy && court <= 2 ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && a == Ability.mental ? 1 : 0);
       _reach(a, max(1, by) * day.reach, l!);
     }
     for (final a in p.abilities) {
       insight[a.index] += coach == Coach.yuna ? 6 : 3;
-    }
-    for (final g in gains) {
-      _grow(g.ability, g.amount);
-      if (g.amount > 0) _hone(favored(g.ability, effort));
     }
     if (p == Practice.sparring && open.contains(Who.noa)) {
       final seen = known[Roster.rivalId] ?? {}, hidden = roster.rivalHabits.where((h) => !seen.contains(h)).firstOrNull;
       if (hidden != null) known[Roster.rivalId] = {...seen, hidden};
     }
     if (p.style case final s?) _leanTo(s, 3);
-    if (schemeOf(p) case final s?) _craft(s, 2 + effort.gain, l);
-    _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * (junior ? effort.tiring : effort.strain));
+    final main = schemeOf(p);
+    if (main != null) _craft(main, 2 + effort.gain, l);
+    // 中心でなくても、2枠入れた練習の組み立ては少し身につく
+    for (final q in Practice.values) {
+      if (q.scheme case final s? when s != main && menu.where((d) => d.base == q && d != Drill.special).length > 1) _craft(s, 1);
+    }
+    _tire(tireOf(menu));
+    strained = tooHard(menu);
+    _special(menu.where((d) => d == Drill.special).length, l);
     if (p != Practice.flaw) return;
     final a = flaw!;
     insight[a.index] += coach == Coach.yuna ? 6 : 3;
-    flawLeft -= max(1, 2 + _bonus(effort) + day.gain + (coach == Coach.dante ? 1 : 0));
+    final frames = menu.where((d) => d.trains(a)).length;
+    flawLeft -= max(1, 1 + (frames > 1 ? 1 : 0) + (frames > 3 ? 1 : 0) + day.gain + (coach == Coach.dante ? 1 : 0) - (tooYoung && effort == Effort.hard ? 2 : 0));
     exposure = 0;
     if (flawLeft > 0) return;
     // 負けて見つけた課題を越えたときだけ、才能の天井を少し破れる
@@ -1707,15 +1720,286 @@ class Season {
     gains = [if (by > 0) Gain(a, by)];
     _feel(1);
     news.add(Say('課題を克服した。「${flawOf(a).ja}」は、もう過去のこと。', 'Flaw fixed: "${flawOf(a).en}" is behind you.'));
+    // 越えた課題の技は、能力が足りなくても特訓を始められる
     final shot = Shot.learnedBy(a);
-    if (!signatures.contains(shot)) {
-      signatures.add(shot);
-      l!.learned.add(shot.label);
+    if (!signatures.contains(shot) && taught.add(shot) && !junior) {
+      news.add(Say('必殺技「${shot.arts.first.ja}」の特訓を、始められるようになった。', 'You can now train for a special: ${shot.arts.first.en}.'));
     }
     lastFlaw = a;
     flaw = null;
     calm = now + (junior ? 1 : 3);
     if (stuck == Practice.flaw) stuck = null;
+  }
+
+  // ---- ポイントと、枠に置く練習 ----
+
+  /// たまっているポイント（[Pts] の順）と、いまの大会でもらった分。
+  List<int> stock = List.filled(Pts.values.length, 0), runPoints = List.filled(Pts.values.length, 0);
+
+  /// とっておいた組み方。[booksMost] つまで。
+  List<List<Drill>> books = [];
+  static const booksMost = 3;
+  void keepBook(int i, List<Drill> menu) => i < books.length ? books[i] = [...menu] : books = [...books, [...menu]].take(booksMost).toList();
+
+  /// 見つけた組み合わせ。
+  Set<Combo> combos = {};
+
+  /// きつい練習を続けた。次の大会のあとまで、体を痛めやすい。
+  bool strained = false;
+
+  void _bank(List<int> got) {
+    for (var i = 0; i < got.length; i++) {
+      stock[i] += got[i];
+    }
+  }
+
+  /// 能力 [f] を1つ上げるのに使うポイント。
+  Map<Pts, int> costToRaise(Facet f) {
+    final all = priceOf(facet(f), talents[f.of.index]), most = (all * .7).ceil();
+    final (main, sub) = f.kinds;
+    return {main: most, sub: all - most};
+  }
+
+  bool canAfford(Map<Pts, int> cost) => cost.entries.every((e) => stock[e.key.index] >= e.value);
+  bool capped(Facet f) => facet(f) >= capOf(f.of);
+
+  /// ほかの2つより伸びすぎている。先にそちらを上げる。
+  static const tiltMost = 8;
+  bool lopsided(Facet f) => tilt[f.index] >= tiltMost;
+  bool canRaise(Facet f) => !capped(f) && !lopsided(f) && canAfford(costToRaise(f));
+
+  void _use(Map<Pts, int> cost) {
+    if (!canAfford(cost)) throw StateError('ポイントが足りない');
+    cost.forEach((p, n) => stock[p.index] -= n);
+  }
+
+  /// ポイントを振って、[f] を1つ上げる。能力8つは3つの平均で動く。
+  void raise(Facet f) {
+    if (!canRaise(f)) throw StateError('上げられない: $f');
+    _use(costToRaise(f));
+    final a = f.of.index, all = Facet.inside(f.of), now = [for (final x in all) abilities[a] + tilt[x.index] + (x == f ? 1 : 0)];
+    abilities[a] = (now.reduce((x, y) => x + y) / 3).round();
+    for (final (i, x) in all.indexed) {
+      tilt[x.index] = now[i] - abilities[a];
+    }
+  }
+
+  /// コーチに任せる。覚えたい技と型に合う所を少し先にして、安いものから上げる。上げた数を返す。
+  Map<Facet, int> autoSpend() {
+    final done = <Facet, int>{};
+    // もうすぐ進化する技が先。足りなければ、そのぶんは残しておく
+    final next = carried.where((s) => stageOf(s) < 2 && !primed.contains(s) && (mastery[s] ?? 0) + 1 >= Shot.steps[stageOf(s)]).firstOrNull;
+    if (next != null && canPrime(next)) prime(next);
+    final hold = next == null || primed.contains(next) || junior ? const <Pts, int>{} : next.evolveCost(stageOf(next));
+    final likes = {for (final s in Scheme.first(style)) ...s.facets, for (final (f, _) in (feat ?? wishes.firstOrNull)?.needs ?? const <(Facet, int)>[]) f};
+    while (true) {
+      Facet? best;
+      var low = double.infinity;
+      for (final f in Facet.values) {
+        if (!canRaise(f) || costToRaise(f).entries.any((e) => hold.containsKey(e.key) && stock[e.key.index] - e.value < 0)) continue;
+        final v = priceOf(facet(f), talents[f.of.index]) * (likes.contains(f) ? .85 : 1.0);
+        if (v < low) (best, low) = (f, v);
+      }
+      if (best == null) return done;
+      raise(best);
+      done[best] = (done[best] ?? 0) + 1;
+    }
+  }
+
+  /// 1試合でもらえるポイント。5〜30。格上・大きな大会・接戦ほど多く、負けても入る。
+  List<int> matchPoints(TennisMatch m, Tier tier) {
+    final close = m.sets.length > 2, tight = m.sets.any((s) => s.$1 + s.$2 >= 12), gap = m.foe.overall - hero.overall;
+    final double sum = (6 + tier.index * (junior ? .3 : .6) + (gap * .5).clamp(-4, 8) + (close ? 4 : 0) + (tight ? 2 : 0) + (m.winner == Side.me ? 2 : 0)).clamp(5, 30);
+    // 心は使う能力が少ないので、ふだんは入りにくい
+    final w = [for (final p in Pts.values) p == Pts.heart ? .3 : 1.0];
+    void add(Pts p, double by) => w[p.index] += by;
+    switch (m.my.scheme) {
+      case Scheme.attack:
+        add(Pts.power, 2);
+        add(Pts.speed, 1);
+      case Scheme.grind:
+        add(Pts.body, 2);
+        add(Pts.steady, 1);
+      case Scheme.net:
+        add(Pts.touch, 2);
+        add(Pts.speed, 1);
+      case Scheme.counter:
+        add(Pts.steady, 2);
+        add(Pts.speed, 1);
+      case Scheme.mix:
+        add(Pts.touch, 2);
+        add(Pts.heart, 1);
+    }
+    if (m.heldEasily) add(Pts.power, 2);
+    if (close) add(Pts.body, 2);
+    if (tight || m.saved > 0) add(Pts.heart, 1);
+    final all = w.reduce((a, b) => a + b);
+    return [for (final v in w) (sum * matchRate * (junior ? .75 : 1) * v / all).round()];
+  }
+
+  /// 大会 [event]（無ければ仕事か休み）までに、練習を置ける枠の数。1週に午前と午後の2つ。
+  int framesFor(Event? event, List<Fair> picks) {
+    final weeks = weeksAt(slot, picks: picks, last: event != null ? Week.event : junior ? Week.rest : Week.work);
+    return 2 * (junior ? weeks.length - 1 : weeks.where((w) => w == Week.rest || w == Week.train).length);
+  }
+
+  /// 練習でもらえるポイントの、いちばん大きな調整つまみ。
+  static const drillRate = .78, matchRate = .43, tireRate = .16;
+
+  /// 噛み合う組み合わせの日は、疲れも軽い。
+  double tireOf(List<Drill> menu) => [
+        for (final (i, d) in menu.indexed)
+          d.tire * tireRate * (d.tire > 0 && (i.isOdd ? Combo.of(menu[i - 1], d) : i + 1 < menu.length ? Combo.of(d, menu[i + 1]) : null) != null ? .5 : 1)
+      ].fold(0, (a, b) => a + b);
+
+  /// その組み方でたまるポイントと、噛み合う組み合わせ。出来（[Day]）で上下する前のもの。
+  (List<double>, List<Combo>) forecast(List<Drill> menu) {
+    final (got, found) = yieldOf(menu);
+    final focused = menu.where((d) => d.base.abilities.any(_focus.contains)).length;
+    final rate = drillRate *
+        (1 + .2 * focused / max(1, menu.length)) *
+        (tooTired ? .7 : 1) *
+        (tooYoung && toilOf(menu) == Effort.hard ? .4 : 1) *
+        (junior ? .78 : 1) *
+        (junior && way == Way.academy && court <= 2 ? 1.1 : 1);
+    return ([for (final v in got) v * rate], found);
+  }
+
+  /// 17歳までの、組み方のきつさ。
+  static Effort toilOf(List<Drill> menu) {
+    final v = menu.isEmpty ? 0 : menu.fold(0, (n, d) => n + d.tire) / menu.length;
+    return v >= 10 ? Effort.hard : v < 5 ? Effort.light : Effort.normal;
+  }
+
+  /// その組み方の中心。課題に3枠に1つ以上使えば、課題に取り組んだことになる。
+  Practice themeOf(List<Drill> menu) {
+    if (flaw case final a? when menu.isNotEmpty && menu.where((d) => d.trains(a)).length * 3 >= menu.length) return Practice.flaw;
+    final count = <Practice, int>{};
+    for (final d in menu.where((d) => d.base != Practice.rest)) {
+      count[d.base] = (count[d.base] ?? 0) + 1;
+    }
+    return count.isEmpty ? Practice.rest : count.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+  }
+
+  /// [p] だけで [frames] 枠を埋める。
+  List<Drill> menuOf(Practice p, int frames) {
+    final of = p == Practice.flaw ? [for (final d in Drill.values) if (d != Drill.special && d.trains(flaw!)) d] : p == Practice.rest ? [Drill.off] : [for (final d in Drill.values) if (d != Drill.special && d.base == p) d];
+    return [for (var i = 0; i < frames; i++) of[i % of.length]];
+  }
+
+  /// コーチの組み方。課題と特訓を先に置き、足りないポイントを埋め、重くなる前に休みを入れる。
+  /// 噛み合う組み合わせ（[Combo]）は考えない。見つけて組むのは遊ぶ人の分。
+  List<Drill> coachMenu(int frames) {
+    final out = <Drill>[], seen = <Drill, int>{};
+    final need = [
+      for (final p in Pts.values) .2 + Facet.values.where((f) => !capped(f)).fold<double>(0, (n, f) => n + (f.kinds.$1 == p ? 1 : f.kinds.$2 == p ? .4 : 0)),
+    ], have = [for (final v in stock) v + 12.0];
+    // 前に負けた相手に勝てる手か、もうすぐ覚えるもの
+    final lesson0 = wanted != null ? Practice.teaching(wanted!.$2) : close?.$1;
+    var body = fatigue, hard = 0;
+    var feats = feat != null && canFeat(feat!) ? min(featNeed(feat!) - featDone, frames ~/ 2) : 0, flaws = flaw == null ? 0 : (frames / 2).ceil();
+    while (out.length < frames) {
+      Drill best = Drill.off;
+      var top = double.negativeInfinity;
+      final total = [for (var i = 0; i < need.length; i++) need[i] / have[i]].reduce((a, b) => a + b);
+      for (final d in Drill.values) {
+        if (d == Drill.special && feats == 0 || d.hard && hard > 1) continue;
+        var v = d == Drill.special ? 14.0 : 0.0;
+        d.points.forEach((p, n) => v += n * need[p.index] / have[p.index] / total * 3);
+        // 同じ日に同じ練習は並べない
+        if (d != Drill.special && d != Drill.off) v *= out.length.isOdd && out.last == d ? .6 : (seen[d] ?? 0) > 1 ? .5 : 1;
+        if (flaws > 0 && d.trains(flaw!)) v += 8;
+        if (d.base == lesson0 && (seen[d] ?? 0) == 0) v += 3;
+        v -= max(0, body + d.tire * tireRate - 24) * 3;
+        if (v > top) (best, top) = (d, v);
+      }
+      out.add(best);
+      seen[best] = (seen[best] ?? 0) + 1;
+      best.points.forEach((p, n) => have[p.index] += n * drillRate);
+      body = max(0, body + best.tire * tireRate);
+      hard = best.hard ? hard + 1 : 0;
+      if (best == Drill.special) feats--;
+      if (flaw != null && best.trains(flaw!)) flaws--;
+    }
+    return out;
+  }
+
+  // ---- 必殺技の特訓と進化 ----
+
+  /// いま特訓している技と、終えた枠の数。
+  Shot? feat;
+  int featDone = 0;
+
+  /// 手ほどきを受けたか、課題を越えて、能力が足りなくても特訓できる技。
+  Set<Shot> taught = {};
+
+  /// 技の段。[primed] は、次の段のためのポイントを払って仕込んである技。
+  Map<Shot, int> stages = {};
+  Set<Shot> primed = {};
+
+  /// 試合に持っていかない技。持っていけるのは [carryMost] つまで。
+  Set<Shot> benched = {};
+  static const carryMost = 3;
+  List<Shot> get carried => signatures.where((s) => !benched.contains(s)).take(carryMost).toList();
+
+  void carry(Shot s, bool on) {
+    if (on ? carried.length >= carryMost : carried.length < 2) throw StateError('持ち替えられない');
+    on ? benched.remove(s) : benched.add(s);
+  }
+
+  void _gainShot(Shot s) {
+    if (carried.length >= carryMost) benched.add(s);
+    signatures.add(s);
+  }
+
+  /// 次に決めれば進化する技。
+  Set<Shot> get ready => {for (final s in primed) if (stageOf(s) < 2 && (mastery[s] ?? 0) + 1 >= Shot.steps[stageOf(s)]) s};
+
+  bool meets(Shot s) => taught.contains(s) || s.needs.every((n) => facet(n.$1) >= n.$2);
+
+  /// 特訓できるか。覚えていない技は条件の能力がそろったとき、覚えた技はノアに見切られたとき。
+  bool canFeat(Shot s) => !junior && (signatures.contains(s) ? noaRead == s : meets(s));
+  int featNeed(Shot s) => signatures.contains(s) ? 2 : 4;
+
+  /// まだ覚えていない技。条件に近いものから。
+  List<Shot> get wishes {
+    int far(Shot s) => meets(s) ? 0 : s.needs.fold(0, (n, x) => n + max(0, x.$2 - facet(x.$1)));
+    return [for (final s in Shot.values) if (s.signature && !signatures.contains(s)) s]..sort((a, b) => far(a) - far(b));
+  }
+
+  void aimFeat(Shot? s) {
+    if (s != null && !canFeat(s)) throw StateError('まだ特訓できない: $s');
+    if (s != feat) featDone = 0;
+    feat = s;
+  }
+
+  Map<Pts, int> evolveCost(Shot s) => s.evolveCost(min(1, stageOf(s)));
+  bool canPrime(Shot s) => signatures.contains(s) && stageOf(s) < 2 && !primed.contains(s) && canAfford(s.evolveCost(stageOf(s)));
+
+  /// ポイントを払って、次の段を仕込む。決めた回数が足りていれば、次に決めた1球で進化する。
+  void prime(Shot s) {
+    if (!canPrime(s)) throw StateError('仕込めない: $s');
+    _use(s.evolveCost(stageOf(s)));
+    primed.add(s);
+  }
+
+  void _special(int frames, Lesson? l) {
+    final s = feat;
+    if (s == null || frames == 0) return;
+    featDone += frames;
+    if (featDone < featNeed(s)) return;
+    feat = null;
+    featDone = 0;
+    final name = s.arts[stageOf(s)];
+    if (signatures.contains(s)) {
+      noaRead = null;
+      news.add(Say('「${name.ja}」を磨き直した。ノアには、もう読まれない。', 'You reworked ${name.en}. Noa can no longer read it.'));
+      return;
+    }
+    _gainShot(s);
+    l?.learned.add(Say('必殺技「${name.ja}」', 'Special: ${name.en}'));
+    news.add(Say('特訓の末に、必殺技「${name.ja}」を覚えた。', 'After all that training, you learned a special: ${name.en}.'));
+    timeline.add((_stamp, Say('必殺技「${name.ja}」を覚えた', 'Learned a special: ${name.en}')));
   }
 
   /// 合間の大会は、近くを続けて回るので安い。
@@ -1736,6 +2020,7 @@ class Season {
         final pro = roster.near(tier.main[round], _rng, seen, year);
         seen.add(pro.id);
         final m = _match(pro.on(f.event.surface, tier.label, _rng.nextInt(5) - 2.0))..playOut();
+        _bank(matchPoints(m, tier));
         if (m.winner == Side.foe) break;
         round++;
       }
@@ -1834,12 +2119,12 @@ class Season {
 
   TennisMatch _match(Opponent foe, {Set<Habit> known = const {}, Random? random}) {
     final r = run, guard = care == Care.guard ? pain : null;
-    final mine = guard == null && !growing && honed.isEmpty
+    final mine = guard == null && !growing
         ? hero
         : Player(hero.name, style, [
             for (final a in Ability.values)
               // 背が伸びている間は、足がもつれる
-              abilities[a.index] + honed.where((h) => h.ability == a).fold<int>(0, (n, h) => n + h.amount) - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
+              abilities[a.index] - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
           ], tilt: tilt);
     return TennisMatch(
       mine,
@@ -1856,7 +2141,7 @@ class Season {
       eye: (coach == Coach.mira ? .16 : .05) + min(.12, max(0, year) * .01),
       tiring: r?.trainer ?? false ? .5 : 1,
       known: known,
-      signatures: signatures,
+      signatures: carried,
       skills: skills,
       coach: junior ? null : coach,
       open: _open,
@@ -1865,7 +2150,8 @@ class Season {
       note: notes[foe.id],
       knacks: knacks,
       traits: !junior,
-      mastery: mastery,
+      stages: stages,
+      ready: ready,
       foeArt: artOf(foe)?.$1,
       foeStage: artOf(foe)?.$2 ?? 0,
       foeRead: seenArts.contains(foe.id),
@@ -1913,7 +2199,7 @@ class Season {
 
   /// 決め技ごとの、自分で決めた回数。必殺技の段階のもと。
   Map<Shot, int> mastery = {};
-  int stageOf(Shot s) => Shot.stageAt(mastery[s] ?? 0);
+  int stageOf(Shot s) => stages[s] ?? 0;
 
   /// 必殺技を見たことのある相手。
   Set<int> seenArts = {};
@@ -1927,7 +2213,9 @@ class Season {
   void _land(Shot s, [int by = 1]) {
     final before = stageOf(s);
     mastery[s] = (mastery[s] ?? 0) + by;
-    if (stageOf(s) == before) return;
+    if (before == 2 || !primed.contains(s) || mastery[s]! < Shot.steps[before]) return;
+    stages[s] = before + 1;
+    primed.remove(s);
     final a = s.arts[before], b = s.arts[before + 1];
     news.insert(0, Say('必殺技が進化した。「${a.ja}」は、「${b.ja}」になった。', 'Your special has evolved. ${a.en} is now ${b.en}.'));
     timeline.add((_stamp, Say('必殺技「${b.ja}」が生まれた', 'New special: ${b.en}')));
@@ -1937,6 +2225,7 @@ class Season {
   Set<String> get finds => {
         for (final s in signatures) for (var i = 0; i <= stageOf(s); i++) 'art:${s.name}:$i',
         for (final k in knacks) 'knack:${k.name}',
+        for (final c in combos) 'combo:${c.name}',
         for (final d in fame.nicks) 'nick:${d.name}',
       };
 
@@ -2023,6 +2312,11 @@ class Season {
     final r = run!, won = m.winner == Side.me, foe = m.opponent, title = r.event.title;
     _learn(m, r);
     _master(m);
+    final got = matchPoints(m, r.event.tier);
+    _bank(got);
+    for (var i = 0; i < got.length; i++) {
+      runPoints[i] += got[i];
+    }
     live = null;
     final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null);
     r.played.add(match);
@@ -2258,7 +2552,7 @@ class Season {
   // ---- 体 ----
 
   /// 大会のあとに違和感が出る割合。
-  double get painRisk => (-tilt[Facet.bodyTough.index] * .006 + (junior ? .06 : .15) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
+  double get painRisk => (-tilt[Facet.bodyTough.index] * .006 + (junior ? .06 : .15) + (strained ? .06 : 0) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
 
   void _body() {
     final p = pain;
@@ -2418,7 +2712,7 @@ class Season {
     _dropLastYear();
     _pay(living + coach.salary);
     final e = out > 0 || pain != null ? null : stops.where((e) => inMain(e) && canPay(e)).lastOrNull;
-    _lay(weeksOf(slot, main: e == null ? null : (fairOf(e).at, fairOf(e).weeks), resting: true, last: out > 0 || pain != null ? Week.rest : Week.work));
+    _lay(weeksOf(slot, main: e == null ? null : (fairOf(e).at, fairOf(e).weeks), resting: true, last: out > 0 || pain != null ? Week.rest : Week.work), const []);
     if (out > 0 || pain != null) return _heal(out > 0);
     if (e == null) return _earn(jobPay);
     _pay(costOf(e));
@@ -2474,7 +2768,7 @@ class Season {
     return p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
   }
 
-  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, mastery: mastery, foeArt: artOf(sendoffFoe)?.$1, foeStage: artOf(sendoffFoe)?.$2 ?? 0, foeRead: seenArts.contains(sendoffFoe.id), signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id], studied: sendoffFoe.id == Roster.rivalId ? noaSaw : null);
+  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, stages: stages, ready: ready, foeArt: artOf(sendoffFoe)?.$1, foeStage: artOf(sendoffFoe)?.$2 ?? 0, foeRead: seenArts.contains(sendoffFoe.id), signatures: carried, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id], studied: sendoffFoe.id == Roster.rivalId ? noaSaw : null);
 
   /// 引退試合の結果。勝敗の数や順位には入れない。
   void endSendoff(TennisMatch m) {
@@ -2654,6 +2948,9 @@ class Season {
   /// 17歳の終わりから、18歳のプロ1年目へ。育ち方の形は残し、強さは18歳の新人にそろえる。道の違いは形にだけ出る。
   void turnPro(Coach partner, Goal first) {
     if (!leavingHome) throw StateError('まだプロになれない');
+    // 18歳でそろえる前に、ためた分も能力にする
+    autoSpend();
+    stock = List.filled(Pts.values.length, 0);
     final sum = abilities.reduce((a, b) => a + b), mean = sum / abilities.length;
     // 遊び方の良し悪しは、18歳で±12（全部の能力の合計）まで残る
     final goal8 = (488 + ((sum - _expected) * .25).clamp(-12, 12)).round();
@@ -2876,7 +3173,7 @@ class Season {
         break;
       case Act.teach:
         final shot = lessonLeft!, name = nameOf(Who.coach);
-        signatures.add(shot);
+        _gainShot(shot);
         timeline.add((_stamp, Say('${name.ja}から「${shot.label.ja}」を教わった', '${name.en} taught you: ${shot.label.en}')));
       case Act.open:
         open.add(t.who);
@@ -3059,20 +3356,17 @@ class Season {
   List<Skill> choicesOf(Ability a) => _stepOf(a) > 1 ? const [] : [for (final b in [true, false]) Skill.of(a, _stepOf(a) + 1, bold: b)];
   Skill? nextOf(Ability a) => _stepOf(a) > 1 ? null : _nextSkill(a, _stepOf(a));
 
-  /// 特訓の旅で決め技の手ほどきを受けた能力。その決め技を、ほかの「できること」より先に練習する。旅は年に1度。
-  Ability? quest;
+  /// 特訓の旅。その技は、能力が足りなくても特訓を始められる（[taught]）。旅は年に1度。
   int? questYear;
   static const questCost = 400000;
 
-  bool canQuest(Ability a) => !junior && questYear != year && !_onQuest(a) && !signatures.contains(Shot.learnedBy(a));
-  bool _onQuest(Ability a) => quest == a && !signatures.contains(Shot.learnedBy(a));
+  bool canQuest(Ability a) => !junior && questYear != year && !taught.contains(Shot.learnedBy(a)) && !signatures.contains(Shot.learnedBy(a));
 
   void journey(Ability a) {
     if (!canQuest(a) || money < questCost) throw StateError('まだ旅に出られない: $a');
     _pay(questCost);
-    quest = a;
+    taught.add(Shot.learnedBy(a));
     questYear = year;
-    // やりかけの分は、そのまま決め技の練習になる
     timeline.add((_stamp, Say('特訓の旅で「${Shot.learnedBy(a).label.ja}」の手ほどきを受けた', 'Trained with a master: ${Shot.learnedBy(a).label.en}')));
   }
 
@@ -3235,6 +3529,8 @@ class Season {
       changedTo = s;
       final shot = Shot.specialOf(s);
       signatures = [shot, ...signatures.where((x) => x != shot)];
+      benched.remove(shot);
+      benched.addAll(signatures.where((x) => !carried.contains(x)).toList());
     }
   }
 }

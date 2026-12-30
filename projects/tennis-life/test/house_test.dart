@@ -117,10 +117,8 @@ void main() {
 
     // 旅：決め技が先になる。1年に1度
     s.journey(a);
-    expect(s.targetOf(a), Shot.learnedBy(a).label);
+    expect(s.taught, contains(Shot.learnedBy(a)));
     expect(s.canQuest(Ability.serve), false);
-    s.signatures.add(Shot.learnedBy(a));
-    expect(s.targetOf(a), other.label);
 
     expect(() => s.build(Museum.hut), throwsStateError);
     s

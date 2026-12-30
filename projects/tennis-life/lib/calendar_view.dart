@@ -113,11 +113,10 @@ class _Slot {
 
 /// 予定の画面。月の表と1年の表を切り替え、週を押すとその週の大会が見られる。
 class CalendarView extends StatefulWidget {
-  const CalendarView(this.s, {super.key, this.practice, required this.picks, this.onPick, required this.onBack});
+  const CalendarView(this.s, {super.key, required this.picks, this.onPick, required this.onBack});
   final Season s;
 
-  /// 決めてある練習と、いまの回の予定。
-  final Practice? practice;
+  /// いまの回の予定。
   final List<Fair> picks;
 
   /// いまの回の予定を変える。無ければ見るだけ。
@@ -155,7 +154,7 @@ class _CalendarViewState extends State<CalendarView> {
         continue;
       }
       final picks = slot < s.slot ? const <Fair>[] : slot == s.slot ? widget.picks : s.draft(slot);
-      final weeks = s.weeksAt(slot, practice: slot == s.slot ? widget.practice : null, picks: slot < s.slot ? null : picks);
+      final weeks = s.weeksAt(slot, picks: slot < s.slot ? null : picks);
       for (final (i, w) in weeks.indexed) {
         out[startOf(slot) + i] = _Slot(w);
       }
@@ -406,8 +405,6 @@ class _CalendarViewState extends State<CalendarView> {
                           ? tr('もう終わった週', 'This week is over')
                           : !here
                               ? tr('この時期が来たら、予定に入れられる', 'You can plan this when the time comes')
-                              : widget.practice == Practice.rest
-                                  ? tr('休むと決めた回は、出られる大会は1つだけ', 'While resting, you can enter just one event')
                                   : room > 0
                                       ? tr('合間の大会は、あと$roomつ入れられる', 'Room for $room more extra ${room == 1 ? 'event' : 'events'}')
                                       : tr('合間の大会は、これでいっぱい', 'No room for more extra events'),
@@ -424,7 +421,7 @@ class _CalendarViewState extends State<CalendarView> {
   /// 入れる・外す。できないときは null。
   VoidCallback? _change(Fair f, VoidCallback redraw) {
     final picks = widget.picks, on = picks.contains(f);
-    final next = on ? [for (final p in picks) if (p != f) p] : s.pick(widget.practice == Practice.rest ? const [] : picks, f);
+    final next = on ? [for (final p in picks) if (p != f) p] : s.pick(picks, f);
     // 最後の1つが、自分で戦う大会になる
     if (next.isNotEmpty && (!s.canEnter(next.last.event) || !s.canPay(next.last.event))) return null;
     if (!on && (!s.canEnter(f.event) || next.length - 1 > mostSides(s.slot))) return null;

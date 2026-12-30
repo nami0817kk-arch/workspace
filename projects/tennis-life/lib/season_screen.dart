@@ -13,9 +13,9 @@ import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
 import 'match_screen.dart';
+import 'menu_view.dart';
 import 'pass_view.dart';
 import 'people_view.dart';
-import 'radar.dart';
 import 'stage.dart';
 import 'talk_view.dart';
 import 'ui.dart';
@@ -42,7 +42,7 @@ Color _courtColor(Surface s) => switch (s) { Surface.hard => const Color(0xff0f4
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, practice, events, house, calendar, book, town }
+enum _Place { home, raise, practice, events, house, calendar, book, town }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -93,10 +93,25 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 試合の画面が前に出ている間は、後ろの3Dを渡しておく。
   bool _playing = false;
 
-  /// 決めた練習と、選びかけの練習。
-  Practice? _practice;
-  Practice _looking = Practice.forehand;
-  Effort _effort = Effort.normal;
+  /// 自分で組んだ練習。null ならコーチの案。[_set] は、この回の組み方を決めたか。
+  List<Drill>? _menu;
+  bool _set = false;
+
+  /// 合間の大会の数。null ならコーチの案。
+  int? _sides;
+
+  void _unplan() {
+    _menu = null;
+    _set = false;
+    _sides = null;
+    _custom = null;
+  }
+
+  /// 大会 [e] に向かうときの、練習の組み方と、コーチの案。
+  (List<Drill>, List<Drill>) _drills(Season s, Event? e, List<Fair> picks) {
+    final coach = s.coachMenu(s.framesFor(e, picks));
+    return (refit(s, _menu ?? coach, coach), coach);
+  }
 
   /// 自分で組み直した予定。null ならコーチの案。[_from] は、予定の画面から戻る所。
   List<Fair>? _custom;
@@ -105,9 +120,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// いまの回の予定。最後の1つが、自分で戦う大会。[main] を渡すと、それを軸にした予定。
   List<Fair> _picks(Season s, {Event? main}) {
     if (s.junior || s.finished) return const [];
-    final mine = _custom, all = mine != null && (main == null || mine.lastOrNull?.event == main) ? mine : s.draft(s.slot, main: main, effort: _effort);
-    // 休む回は、大会を1つだけ
-    return (_place == _Place.practice ? _looking : _practice) == Practice.rest && all.isNotEmpty ? [all.last] : all;
+    final mine = _custom, all = mine != null && (main == null || mine.lastOrNull?.event == main) ? mine : s.draft(s.slot, main: main, count: _sides);
+    return all;
   }
 
   /// 選べる大会。予定で別の大会を軸にしたら、それも並べる。
@@ -194,7 +208,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
           art: _practiceArt(l.practice, l.ability),
           noa: l.practice == Practice.prepare && s.noaAround || l.practice == Practice.sparring && s.open.contains(Who.noa),
           gains: s.gains,
-          honed: s.honed,
           strip: !_passing,
           onDone: () => setState(() => s.lesson = null));
     }
@@ -237,10 +250,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
     return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s,
-          practice: _practice,
           picks: _picks(s),
           onPick: (p) => setState(() => _custom = p),
-          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.book => NotebookView(s, onBack: () => setState(() => _place = _Place.home)), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
+          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, change: _do, onBack: () => setState(() => _place = _Place.home)), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.book => NotebookView(s, onBack: () => setState(() => _place = _Place.home)), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -550,7 +562,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ? () => _do(() {
                       s.take(_way);
                       _place = _Place.home;
-                      _practice = null;
+                      _unplan();
                     })
                 : null),
         SideButton(school ? tr('もう1つの道を見る：海外のアカデミー', 'See the other path: an academy abroad') : tr('もう1つの道を見る：町の高校', 'See the other path: high school at home'),
@@ -653,7 +665,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         bottom: [NextButton(tr('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'), () => _do(() {
                 s.nextYear();
                 _place = _Place.home;
-                _practice = null;
+                _unplan();
               }))],
         children: [
           Text(tr('${_ladder(s).ja}の順位', '${_ladder(s).en} ranking'), style: bold(16)),
@@ -1004,7 +1016,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   }
 
   Widget _homeView(Season s) {
-    final p = _practice, wall = s.wall, gap = wall?.gap ?? 0;
+    final wall = s.wall, gap = wall?.gap ?? 0;
     // この回で自分が戦う大会
     final main = s.junior ? null : _picks(s).lastOrNull;
     return poster(
@@ -1053,12 +1065,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 2, children: [
             Expanded(
               child: _slab(
-                p == null ? 'shoe' : _practiceArt(p, s.flaw),
-                title: p == null ? tr('練習', 'Practice') : '${p.label}',
-                note: p != null
-                    ? p == Practice.rest
-                        ? tr('練習を選び直す', 'Change practice')
-                        : tr('${s.junior ? _effort.label : _effort.pace}・選び直す', '${s.junior ? _effort.label : _effort.pace} · tap to change')
+                _set && _menu != null ? _practiceArt(s.themeOf(_menu!), s.flaw) : 'shoe',
+                title: tr('練習', 'Practice'),
+                note: _set
+                    ? tr('${s.framesFor(main?.event, _picks(s))}枠・組み直す', '${s.framesFor(main?.event, _picks(s))} sessions · change')
                     : s.load == Load.limit
                         ? tr('${s.trainerName}「今日は休もう」', '${s.trainerName}: "Rest today."')
                         : s.flaw != null
@@ -1067,10 +1077,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                 : tr('課題が1つある', 'You have a flaw to fix')
                             : s.close != null
                                 ? tr('もうすぐ「${s.close!.$2}」', 'Almost: ${s.close!.$2}')
-                                : tr('まず1つ選ぶ', 'Pick one first'),
-                gold: p == null,
+                                : tr('コーチの案がある', 'Your coach has a plan'),
+                gold: !_set,
                 onTap: () => setState(() {
-                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : s.wanted != null ? Practice.teaching(s.wanted!.$2) : s.close?.$1 ?? Practice.forehand);
                   _place = _Place.practice;
                 }),
               ),
@@ -1081,13 +1090,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 title: tr('大会へ', 'Events'),
                 note: main != null
                     ? '${main.at == 0 ? tr('今週', 'This week') : tr('あと${main.at}週', 'In ${main.at} wk')}\n${main.event.title}'
-                    : p == null
-                        ? tr('練習を決めてから', 'Choose a practice first')
-                        : s.junior
-                            ? tr('3つから選ぶ', 'Choose one of three')
-                            : tr('大会を選ぶ', 'Choose an event'),
-                gold: p != null,
-                onTap: p == null ? null : () => setState(() => _openEvents(s)),
+                    : s.junior
+                        ? tr('3つから選ぶ', 'Choose one of three')
+                        : tr('大会を選ぶ', 'Choose an event'),
+                gold: _set,
+                onTap: () => setState(() => _openEvents(s)),
               ),
             ),
           ]),
@@ -1099,6 +1106,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   s.comeHome();
                   _place = _Place.house;
                 })),
+          _door(Icons.trending_up, tr('能力', 'Raise'), dot: Facet.values.any(s.canRaise) || s.signatures.any(s.canPrime), () => setState(() => _place = _Place.raise)),
           _door(Icons.calendar_month, tr('予定', 'Plan'), () => _openPlan(_Place.home)),
           _door(Icons.menu_book, tr('手帳', 'People'), dot: s.bookSeen < factsKnown(s), () => _do(() {
                 s.bookSeen = factsKnown(s);
@@ -1211,143 +1219,48 @@ class _SeasonScreenState extends State<SeasonScreen> {
           },
       };
 
-  String _why(Season s, Practice p) => switch (p) {
-        Practice.serve => tr('自分のゲームを楽にする', 'Make your own games easy'),
-        Practice.forehand => tr('攻めの中心を磨く', 'Sharpen your main weapon'),
-        Practice.backhand => tr('狙われても崩れない形を作る', 'Hold firm when they target it'),
-        Practice.net => tr('前に出て、早く決める', 'Come forward and finish early'),
-        Practice.running => tr('振られても追いつく足に', 'Legs that reach every ball'),
-        Practice.sparring => tr('競った場面に強くなる', 'Get used to tight matches'),
-        Practice.prepare => tr('この大会のあいだ、点を取りやすくなる', 'Points come easier at this event'),
-        Practice.rest => s.schooled ? tr('疲れを抜く。学校のことも、少し片づく', 'Recover, and catch up on schoolwork') : s.junior ? tr('疲れを抜く。食堂で、ゆっくり食べる', 'Recover, with a long meal at the canteen') : tr('疲れを抜く。合間の大会にも出ない', 'Recover. You also skip the events in between'),
-        Practice.flaw => '${flawOf(s.flaw!)}',
-      };
-
-  Widget _practicePic(Season s, Practice p) => ColoredBox(
-        color: deepColor,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: FractionallySizedBox(
-            heightFactor: .72,
-            widthFactor: 1,
-            child: Push(art(_practiceArt(p, s.flaw), alignment: const Alignment(0, -.75)), key: ValueKey(p)),
-          ),
-        ),
-      );
-
   Widget _practiceView(Season s) {
-    final p = _looking, growing = p == Practice.flaw ? [s.flaw!] : p.abilities, small = MediaQuery.sizeOf(context).height < 700;
-    return poster(
-      key: ValueKey('practice${s.slot}'),
-      back: [
-        if (kidLook && herTour)
-          Backdrop({'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': _drill(p, s.flaw), 'noa': p == Practice.prepare && s.noaAround}, still: _practicePic(s, p))
-        else
-          _practicePic(s, p),
-        small ? sink(deepColor, .12, .45) : sink(deepColor, .26, .58),
-      ],
-      top: Align(alignment: Alignment.centerLeft, child: RoundBack(() => setState(() => _place = _Place.home))),
-      bottom: [
-        Text('${p.label}', style: bold(27, Colors.white).copyWith(height: 1.2)),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_why(s, p), style: const TextStyle(fontSize: 15, height: 1.45)),
-              const SizedBox(height: 4),
-              for (final a in growing)
-                Text.rich(
-                    TextSpan(
-                        text: p.abilities.length > 1 || p == Practice.flaw ? '${a.label} ' : tr('今 ', 'Now '),
-                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: p != Practice.flaw && s.honeOf(p, growing.indexOf(a)) > 0 ? '' : '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
-                    style: const TextStyle(fontSize: 14, height: 1.4)),
-              // 能力の中の3つ。この強さで伸びる所だけ明るく
-              if (p != Practice.flaw)
-                for (final a in growing)
-                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text.rich(
-                      TextSpan(children: [
-                        for (final f in Facet.inside(a))
-                          TextSpan(
-                              text: '${f == Season.favored(a, _effort) ? '▲' : ''}${'${f.label}'.replaceFirst(RegExp('^(フォア|バック)の'), '')} ${s.facet(f)}　',
-                              style: f == Season.favored(a, _effort) ? bold(12, const Color(0xff8fe0ff)) : null),
-                      ]),
-                      style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4)))),
-              if (p != Practice.flaw && growing.isNotEmpty)
-                Text(tr('▲は${Season.favored(growing.first, _effort).when}に効く', '▲ helps: ${'${Season.favored(growing.first, _effort).when}'.toLowerCase()}'),
-                    style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4))),
-              if (p == Practice.flaw)
-                Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
-                    style: const TextStyle(fontSize: 14, height: 1.4)),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          Radar(s.abilities, growing, 7 + _effort.gain * 3, size: small ? 140 : 170),
-        ]),
-        const SizedBox(height: 4),
-        // 見せるのは次の1つだけ
-        if (growing.where((a) => s.targetOf(a) != null).firstOrNull case final a?)
-          Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, Colors.white).copyWith(height: 1.45)),
-        if (s.schemeOf(p) case final c?)
-          Text(
-              s.polished(c)
-                  ? tr('試合の手「${c.label}」は、もう得意', 'Game plan: ${c.label} (mastered)')
-                  : s.knows(c)
-                      ? tr('試合の手「${c.label}」が得意になるまで：${_near(s.craftNear(c))}', 'Mastering ${c.label}: ${_near(s.craftNear(c))}')
-                      : s.wanted?.$2 == c
-                          ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
-                          : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
-              style: bold(14, s.wanted?.$2 == c ? const Color(0xff8fe0ff) : Colors.white).copyWith(height: 1.45)),
-        if (p != Practice.flaw && [for (var i = 0; i < p.abilities.length; i++) s.honeOf(p, i)].any((h) => h > 0))
-          Text(tr('仕上げれば、次の大会で冴える', 'Tune up: sharper at the next event'), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.45)),
-        if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(children: [
-            for (final q in {if (s.load == Load.limit) Practice.rest, if (s.flaw != null) Practice.flaw, if (s.wanted case (_, final w)?) Practice.teaching(w), ?s.close?.$1, ...Practice.values.where((q) => q != Practice.flaw)})
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: _chip('${q.label}', on: q == p, onTap: () => setState(() => _looking = q)),
-              ),
-          ]),
-        ),
-        const SizedBox(height: 10),
-        if (!s.junior) ...[
-          WeekStrip(s.weeksAt(s.slot, practice: p, picks: _picks(s))),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-                p != Practice.rest && _effort == Effort.hard && s.drilled
-                    ? tr('鍛えるのが続く。試合で試さないと、身につきにくい', 'Training again. Without matches in between, less of it sinks in.')
-                    : tr('体は、いま「${s.load.label}」→ 大会の前「${s.loadAfter(p, _effort).label}」', 'Body: ${s.load.label} now, ${s.loadAfter(p, _effort).label} before the event'),
-                style: const TextStyle(fontSize: 14, height: 1.4)),
-          ),
-          if (s.paceTip(p) case (final f, final why)? when !(_effort == Effort.hard && s.drilled))
-            Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('${f.pace}：$why', '${f.pace}: $why'), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.4))),
-        ],
-        if (p == Practice.rest)
-          Text(tr('体が軽くなる', 'Your body recovers'), textAlign: TextAlign.center, style: bold(15, Colors.white))
-        else
-          Row(children: [
-            for (final f in s.junior ? Effort.values : Effort.values.reversed)
-              Expanded(
-                child: _chip(s.junior ? '${f.label}\n${f.cost}' : '${f.pace}\n${f.aim}', on: f == (_custom == null ? _effort : effortOf(s.slot, max(0, _custom!.length - 1))),
-                    onTap: () => setState(() {
-                          _effort = f;
-                          _custom = null;
-                        })),
-              ),
-          ]),
-        const SizedBox(height: 12),
-        NextButton(
-            p == Practice.rest ? tr('この回は休む', 'Rest this time') : tr('この練習に決める', 'Choose this practice'),
-            () => setState(() {
-                  _practice = p;
-                  _place = _Place.home;
-                })),
-      ],
+    final picks = _picks(s), main = picks.lastOrNull?.event;
+    final (menu, coach) = _drills(s, s.junior ? s.stops.first : main, picks);
+    final theme = s.themeOf(menu), sides = max(0, picks.length - 1);
+    return MenuView(
+      s,
+      menu: menu,
+      coach: coach,
+      weeks: s.weeksAt(s.slot, picks: s.junior ? null : picks),
+      sides: sides,
+      mostSides: main == null ? 0 : mostSides(s.slot),
+      notes: _notes(s, theme),
+      onSides: (n) => setState(() {
+        _sides = n;
+        _custom = null;
+      }),
+      onMenu: (m) => setState(() => _menu = m),
+      change: _do,
+      onDone: () => setState(() {
+        _menu = menu;
+        _set = true;
+        _place = _Place.home;
+      }),
+      onBack: () => setState(() => _place = _Place.home),
     );
   }
+
+  /// 組み方の中心 [p] で、近づくこと。
+  List<(String, bool)> _notes(Season s, Practice p) => [
+        if (p == Practice.flaw) (tr('課題「${flawOf(s.flaw!)}」に取り組む。残り${s.flawLeft}', 'Working on your flaw: ${flawOf(s.flaw!)}. ${s.flawLeft} to go'), true),
+        if (p.abilities.where((a) => s.targetOf(a) != null).firstOrNull case final a?) (tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), true),
+        if (s.schemeOf(p) case final c? when !s.polished(c))
+          (
+            s.knows(c)
+                ? tr('試合の手「${c.label}」が得意になるまで：${_near(s.craftNear(c))}', 'Mastering ${c.label}: ${_near(s.craftNear(c))}')
+                : s.wanted?.$2 == c
+                    ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
+                    : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
+            true
+          ),
+        ?_sense(s, p),
+      ];
 
   static String _near(double v) => v < .34
       ? tr('まだ遠い', 'still far')
@@ -1380,31 +1293,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return grasp > .25 ? (tr('調子がいい。何かつかめそうだ', 'You feel sharp. Something may click.'), true) : null;
   }
 
-  /// 選んだものが白くなる、小さなボタン。
-  Widget _chip(String label, {required bool on, required VoidCallback onTap}) => Semantics(
-        button: true,
-        selected: on,
-        child: Material(
-          color: on ? Colors.white : const Color(0x24ffffff),
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: EdgeInsets.symmetric(horizontal: label.contains('\n') ? 4 : 14, vertical: 5),
-              alignment: label.contains('\n') ? Alignment.center : null,
-              child: Center(widthFactor: 1, child: Text(label, textAlign: TextAlign.center, style: bold(14, on ? inkColor : Colors.white).copyWith(height: 1.3))),
-            ),
-          ),
-        ),
-      );
-
   // ---- 大会選び ----
 
   Widget _eventView(Season s) {
-    final all = _choices(s), p = _practice!, e = _poster < all.length ? all[_poster] : null, seen = e ?? all.last;
+    final all = _choices(s), e = _poster < all.length ? all[_poster] : null, seen = e ?? all.last;
     final enter = e == null || s.canEnter(e), coach = e != null && _withCoach && s.coachCan(e), trainer = e != null && _withTrainer && s.trainerCan(e);
     final asks = e != null && s.mustAsk(e);
-    final pays = e == null || s.canPay(e, coach: coach, trainer: trainer), needs = e == null && p == Practice.prepare;
+    final pays = e == null || s.canPay(e, coach: coach, trainer: trainer);
     void turn(int by) => _posters.animateToPage(_poster + by, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
@@ -1465,24 +1360,21 @@ class _SeasonScreenState extends State<SeasonScreen> {
                           ? tr('母に頼む', 'Ask Mom')
                           : !enter
                           ? s.grounded > 0 ? tr('今は出られない', 'Not this time') : tr('まだ出られない', 'Not eligible yet')
-                          : needs
-                              ? tr('備える大会を選ぶ', 'Pick an event to prepare for')
-                              : !pays
+                          : !pays
                                   ? tr('お金が足りない', 'Not enough money')
                                   : e == null
                                       ? s.schooled ? tr('机に向かって次の月へ', 'Study and move on') : s.junior ? tr('1日休んで次の月へ', 'Take a day off and move on') : tr('仕事をして次の月へ', 'Work and move on')
                                       : tr('${e.title}に出る', 'Enter the ${e.title}'),
                       asks
                           ? () => _do(s.askMother)
-                          : !enter || needs || !pays
+                          : !enter || !pays
                           ? null
                           : () => _do(() {
                                 final sides = [if (e != null) for (final f in _picks(s, main: e)) if (f.event != e) f];
-                                s.plan(p, e, effort: s.junior || _custom == null ? _effort : effortOf(s.slot, sides.length), sides: s.junior || e == null ? null : sides, withCoach: coach, withTrainer: trainer, mine: _mine);
+                                final menu = _drills(s, e, e == null || s.junior ? const [] : [...sides, s.fairOf(e)]).$1;
+                                s.plan(s.themeOf(menu), e, menu: menu, sides: s.junior || e == null ? null : sides, withCoach: coach, withTrainer: trainer, mine: _mine);
                                 _place = _Place.home;
-                                _practice = null;
-                                _effort = Effort.normal;
-                                _custom = null;
+                                _unplan();
                                 _passing = e != null && !s.junior && !MediaQuery.disableAnimationsOf(context);
                                 _withCoach = _withTrainer = false;
                               }),
@@ -1675,6 +1567,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ..._news(s),
         if (_gapText(s) case final t?) Text(t, style: _note),
         for (final p in r.played) _playedRow(p),
+        if (pointLine(s.runPoints) case final t when t.isNotEmpty) Text(tr('試合でもらったポイント　$t', 'Points from matches  $t'), style: bold(15, blueColor)),
         const SizedBox(height: 14),
         ..._runResult(s),
       ],
@@ -1892,7 +1785,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       bottom: [NextButton(tr('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'), () => _do(() {
               s.nextYear();
               _place = _Place.home;
-              _practice = null;
+              _unplan();
             }))],
       children: [
         Text(tr('世界の順位', 'World ranking'), style: bold(16)),

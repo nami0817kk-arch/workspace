@@ -12,7 +12,37 @@ import 'package:tennis_life/game/tactic.dart';
 import 'readers.dart';
 export 'readers.dart';
 
-typedef Plan = (Practice, Event?, Effort) Function(Season);
+/// 練習が null なら、コーチの組み方（[Season.coachMenu]）。
+typedef Plan = (Practice?, Event?, Effort) Function(Season);
+
+/// コーチの組み方で予定を決める。
+void coached(Season s, Event? e, [Effort f = Effort.normal]) {
+  if (s.feat == null) s.aimFeat(s.noaRead ?? s.wishes.where(s.canFeat).firstOrNull);
+  final goal = s.junior || e == null ? null : s.fairOf(e), sides = goal == null ? <Fair>[] : s.draft(s.slot, main: e, effort: f).where((x) => x != goal).toList();
+  final menu = s.coachMenu(s.framesFor(e, [...sides, ?goal]));
+  s.plan(Practice.forehand, e, sides: goal == null ? null : sides, menu: clever ? matched(s, menu) : menu);
+}
+
+/// 次に決める組み方を、噛み合う組み合わせに直すか。[careful] が立てる。
+bool clever = false;
+
+/// コーチの案を、疲れを増やさずに、噛み合う組み合わせへ差し替える。
+List<Drill> matched(Season s, List<Drill> menu) {
+  double worth(List<Drill> m) {
+    final got = s.forecast(m).$1;
+    return [for (final p in Pts.values) log(s.stock[p.index] + got[p.index] + 12)].reduce((a, b) => a + b);
+  }
+
+  final most = s.tireOf(menu) + 1;
+  for (var i = 0; i + 1 < menu.length; i += 2) {
+    if ({menu[i], menu[i + 1]}.any((d) => d == Drill.special || d.base == s.close?.$1) || s.flaw != null && (menu[i].trains(s.flaw!) || menu[i + 1].trains(s.flaw!))) continue;
+    for (final c in Combo.values) {
+      final next = [...menu]..setRange(i, i + 2, [c.first, c.then]);
+      if ((s.flaw == null || s.themeOf(next) == Practice.flaw || s.themeOf(menu) != Practice.flaw) && s.tireOf(next) <= most && !tooHard(next) && worth(next) > worth(menu)) menu = next;
+    }
+  }
+  return menu;
+}
 
 /// オフを過ごす。[want] があれば、札に出ている限りそれを選ぶ。
 void winter(Season s, int seed, [Off? want]) {
@@ -46,8 +76,14 @@ int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Car
     } else if (s.needsCare) {
       s.decideCare(care);
     } else {
+      clever = false;
       final (p, e, f) = plan(s);
-      s.plan(p == Practice.prepare && e == null ? Practice.running : p, e, effort: f);
+      if (p == null) {
+        coached(s, e, f);
+      } else {
+        s.plan(p == Practice.prepare && e == null ? Practice.running : p, e, effort: f);
+      }
+      s.autoSpend();
     }
     expect(s.money, greaterThanOrEqualTo(0));
     expect(s.fatigue, inInclusiveRange(0, 100));
@@ -68,19 +104,18 @@ Event? pickEvent(Season s) {
   return fit.firstOrNull;
 }
 
-/// 一番伸びる練習。
-Practice growth(Season s) => Practice.values.take(6).reduce((a, b) {
-      int v(Practice p) => [for (final (i, x) in p.abilities.indexed) s.gainOf(x, second: i > 0)].fold(0, (a, b) => a + b);
-      return v(b) > v(a) ? b : a;
-    });
+/// 練習はコーチの案を、噛み合う組み合わせに直す。1年目は合間の大会を1つ多くして点をかせぐ。
+(Practice?, Event?, Effort) careful(Season s) {
+  clever = true;
+  return (null, pickEvent(s), paceOf(s));
+}
 
-/// 疲れたら休み、課題を直し、あとは伸びる練習。プロになったら、1年目は点をかせぎ、次の年からは鍛えた力を試合で試す。
-(Practice, Event?, Effort) careful(Season s) =>
-    (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), paceOf(s));
+/// 足りないポイントの練習だけを続ける。
+Practice growth(Season s) => const [Practice.serve, Practice.running, Practice.running, Practice.net, Practice.forehand, Practice.sparring][s.stock.indexOf(s.stock.reduce(min))];
 
 Effort paceOf(Season s) => s.junior
     ? s.fatigue > 30 ? Effort.light : Effort.normal
-    : s.year == 0 ? (s.fatigue < 24 ? Effort.light : Effort.normal) : s.drilled ? Effort.normal : Effort.hard;
+    : s.year == 0 ? (s.fatigue < 24 ? Effort.light : Effort.normal) : Effort.normal;
 
 (Practice, Event?, Effort) always(Season s, Practice p, [Effort e = Effort.normal]) => (p, pickEvent(s), e);
 
@@ -92,7 +127,7 @@ final ways = <String, (Plan, Reader)>{
   '課題を無視': ((s) => (s.fatigue > 45 ? Practice.rest : growth(s), pickEvent(s), Effort.normal), best),
   '課題を直すだけ': ((s) => (s.flaw != null ? Practice.flaw : Practice.rest, pickEvent(s), Effort.normal), best),
   '試合に出るだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.light), best),
-  'ふつうだけ': ((s) => (careful(s).$1, pickEvent(s), Effort.normal), best),
+  'ふつうだけ': ((s) => (null, pickEvent(s), Effort.normal), best),
   '鍛えるだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.hard), best),
 };
 
@@ -252,7 +287,8 @@ void main() {
     }
     expect(times, inInclusiveRange(2, 5));
     expect(s.abilities[Ability.backhand.index], before + 7);
-    expect(s.signatures, contains(Shot.backFlash));
+    expect(s.taught, contains(Shot.backFlash));
+    expect(s.canFeat(Shot.backFlash), isTrue, reason: '越えた課題の技は、すぐ特訓できる');
     expect(() => s.plan(Practice.flaw, null), throwsStateError);
   });
 
@@ -377,10 +413,9 @@ void main() {
         if (before != null && s.flaw == null) fixed = s.now;
         if (s.flaw != null && before == null && fixed != null) expect(s.now - fixed!, greaterThanOrEqualTo(3));
         before = s.flaw;
-        final c = careful(s);
         all++;
-        if (c.$1 == Practice.flaw) flaws++;
-        return c;
+        if (s.lesson?.practice == Practice.flaw) flaws++;
+        return careful(s);
       }, best);
     }
     // ignore: avoid_print
@@ -471,51 +506,6 @@ void main() {
     expect(met, greaterThan(5));
   });
 
-  test('伸びきった能力の練習は、次の大会の間だけ冴える', () {
-    var tuned = 0;
-    for (var i = 0; i < 20; i++) {
-      final s = Season(heroes[0], random: Random(i))
-        ..talk = null
-        ..flaw = null;
-      expect(s.honeOf(Practice.serve, 0), 0, reason: 'まだ伸びるうちは、仕上げない');
-      s.abilities[Ability.serve.index] = 94;
-      s.plan(Practice.serve, s.stops.first);
-      // つかんだ日は、天井を少し越えて伸びる
-      if (s.gains.isNotEmpty) {
-        expect(s.honed, isEmpty);
-        continue;
-      }
-      expect(s.abilities[Ability.serve.index], 94);
-      if (s.lesson!.day == Day.off) {
-        expect(s.honed, isEmpty);
-        continue;
-      }
-      tuned++;
-      expect(s.honed.single.amount, 7);
-      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).honed.single.amount, 7);
-      if (!s.run!.over) expect(s.newMatch().hero[Ability.serve], 101);
-    }
-    expect(tuned, greaterThan(8));
-  });
-
-  test('過ごし方のすすめは、理由があるときだけ出て、続けて鍛えろとは言わない', () {
-    final s = Season(heroes[0], random: Random(1))..talk = null;
-    s
-      ..flaw = null
-      ..fatigue = 0
-      ..form = 0;
-    expect(s.paceTip(Practice.rest), isNull);
-    s.form = -1;
-    expect(s.paceTip(Practice.serve)?.$1, Effort.light);
-    s.fatigue = 50;
-    expect(s.paceTip(Practice.serve), isNull, reason: '重い体に、詰めこめとは言わない');
-    s
-      ..form = 0
-      ..fatigue = 0
-      ..flaw = Ability.serve;
-    expect(s.paceTip(Practice.flaw)?.$1, Effort.hard);
-  });
-
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
     for (var i = 0; i < calendar.length; i++) {
       for (final e in Effort.values) {
@@ -538,7 +528,7 @@ void main() {
       final plan = s.weeksAt(0, picks: s.draft(0, main: s.stops.first, effort: e)), before = s.events;
       s.plan(Practice.serve, s.stops.first, effort: e);
       expect(s.events - before - 1, sidesAt(0, e));
-      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).laid[0], plan);
+      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).laid[0]!.where((w) => w != Week.train), plan.where((w) => w != Week.train && w != Week.rest));
     }
   });
 
@@ -599,21 +589,10 @@ void main() {
     expect(s.lastTime(swap.event)!.points, s.log.first.points);
   });
 
-  test('鍛えるのを続けると上乗せが消え、合間に試合へ出ると戻る', () {
-    final s = Season(heroes.first, random: Random(2))..slot = 1;
-    int gain() => s.gainOf(Ability.serve, effort: Effort.hard);
-    final fresh = gain();
-    s.laid[0] = weeksOf(0, main: (3, 1));
-    expect(gain(), fresh - 1);
-    s.laid[0] = weeksOf(0, main: (3, 1), sides: [(2, 1)]);
-    expect(gain(), fresh);
-  });
-
   test('噛み合わなかった練習に続けて取り組むと、必ず越えられる', () {
     final s = Season(heroes.first, random: Random(1))..stuck = Practice.serve;
-    final before = s.abilities[Ability.serve.index], gain = s.gainOf(Ability.serve);
     s.plan(Practice.serve, null);
-    expect((s.lesson!.day, s.stuck, s.abilities[Ability.serve.index]), (Day.through, null, before + gain + Day.through.gain));
+    expect((s.lesson!.day, s.stuck), (Day.through, null));
     s
       ..story = null
       ..stuck = Practice.serve;
