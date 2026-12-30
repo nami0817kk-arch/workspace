@@ -1810,7 +1810,8 @@ class Season {
   List<int> matchPoints(TennisMatch m, Tier tier) {
     final close = m.sets.length > 2, tight = m.sets.any((s) => s.$1 + s.$2 >= 12), gap = m.foe.overall - hero.overall;
     final double sum = (6 + tier.index * (junior ? .3 : .6) + (gap * .5).clamp(-4, 8) + (close ? 4 : 0) + (tight ? 2 : 0) + (m.winner == Side.me ? 2 : 0)).clamp(5, 30);
-    final w = List.filled(Pts.values.length, 1.0);
+    // 心は使う能力が少ないので、ふだんは入りにくい
+    final w = [for (final p in Pts.values) p == Pts.heart ? .3 : 1.0];
     void add(Pts p, double by) => w[p.index] += by;
     switch (m.my.scheme) {
       case Scheme.attack:
@@ -1831,7 +1832,7 @@ class Season {
     }
     if (m.heldEasily) add(Pts.power, 2);
     if (close) add(Pts.body, 2);
-    if (tight || m.saved > 0) add(Pts.heart, 2);
+    if (tight || m.saved > 0) add(Pts.heart, 1);
     final all = w.reduce((a, b) => a + b);
     return [for (final v in w) (sum * matchRate * v / all).round()];
   }
@@ -1843,7 +1844,7 @@ class Season {
   }
 
   /// 練習でもらえるポイントの、いちばん大きな調整つまみ。
-  static const drillRate = .78, matchRate = .75, tireRate = .16;
+  static const drillRate = .78, matchRate = .43, tireRate = .16;
 
   double tireOf(List<Drill> menu) => menu.fold(0, (n, d) => n + d.tire * tireRate);
 
@@ -1882,6 +1883,7 @@ class Season {
   }
 
   /// コーチの組み方。課題と特訓を先に置き、足りないポイントを埋め、重くなる前に休みを入れる。
+  /// 噛み合う組み合わせ（[Combo]）は考えない。見つけて組むのは遊ぶ人の分。
   List<Drill> coachMenu(int frames) {
     final out = <Drill>[], seen = <Drill, int>{};
     final need = [
@@ -1897,9 +1899,8 @@ class Season {
       final total = [for (var i = 0; i < need.length; i++) need[i] / have[i]].reduce((a, b) => a + b);
       for (final d in Drill.values) {
         if (d == Drill.special && feats == 0 || d.hard && hard > 1) continue;
-        final combo = out.length.isOdd ? Combo.of(out.last, d) : null;
         var v = d == Drill.special ? 14.0 : 0.0;
-        d.points.forEach((p, n) => v += n * need[p.index] / have[p.index] / total * 3 * (combo?.boosts.contains(p) ?? false ? Combo.rate : 1));
+        d.points.forEach((p, n) => v += n * need[p.index] / have[p.index] / total * 3);
         // 同じ日に同じ練習は並べない
         if (d != Drill.special && d != Drill.off) v *= out.length.isOdd && out.last == d ? .6 : (seen[d] ?? 0) > 1 ? .5 : 1;
         if (flaws > 0 && d.trains(flaw!)) v += 8;

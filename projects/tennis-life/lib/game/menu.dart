@@ -69,7 +69,7 @@ enum Combo {
   const Combo(this.first, this.then, this.boosts);
   final Drill first, then;
   final List<Pts> boosts;
-  static const rate = 1.3;
+  static const rate = 1.5;
 
   Say get label => Say('${first.label.ja} → ${then.label.ja}', '${first.label.en}, then ${then.label.en}');
   static Combo? of(Drill am, Drill pm) => values.where((c) => c.first == am && c.then == pm).firstOrNull;

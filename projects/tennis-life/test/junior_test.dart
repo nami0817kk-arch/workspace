@@ -7,7 +7,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
 
-import 'season_test.dart' show Plan, winter, playYear, best, careful, growth, pickEvent;
+import 'season_test.dart' show clever, Plan, winter, playYear, best, careful, growth, pickEvent;
 
 Me someone(int seed) => Me(
       family: const Say('高瀬', 'Takase'),
@@ -27,6 +27,7 @@ Season child(int seed, [Legend? elder]) => Season.teen(someone(seed), childOf(Sp
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
 (Practice?, Event?, Effort) wise(Season s) {
+  clever = true;
   final effort = s.growing || s.fatigue > 30 || s.schooled && s.grade < 45 ? Effort.light : s.fatigue < 16 && (!s.schooled || s.grade > 55) ? Effort.hard : Effort.normal;
   return (s.fatigue > 45 ? Practice.rest : null, s.schooled && s.grade < 36 ? null : pickEvent(s), effort);
 }
@@ -42,7 +43,7 @@ final plans = <String, Plan>{
   '考えて選ぶ': wise,
   '追い込むだけ': (s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.hard),
   '休むだけ': (s) => (Practice.rest, pickEvent(s), Effort.normal),
-  '軽くだけ': (s) => (careful(s).$1, pickEvent(s), Effort.light),
+  '軽くだけ': (s) => (null, pickEvent(s), Effort.light),
   '近くだけ': (s) => (wise(s).$1, s.stops.where((e) => !e.far && s.canEnter(e)).lastOrNull, wise(s).$3),
 };
 

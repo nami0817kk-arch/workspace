@@ -186,7 +186,7 @@ class MenuView extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         Text(tr('もらえるポイント　${pointLine(raw)}', 'You will earn  ${pointLine(raw)}'), style: bold(15, Colors.white)),
-        for (final c in combos.toSet()) Text(tr('噛み合う：${c.label}（${c.boosts.map((b) => b.label).join('と')}が3割多い）', '${c.label}: 30% more ${c.boosts.map((b) => b.label).join(' and ')}'), style: small.copyWith(color: _light)),
+        for (final c in combos.toSet()) Text(tr('噛み合う：${c.label}（${c.boosts.map((b) => b.label).join('と')}が5割多い）', '${c.label}: 50% more ${c.boosts.map((b) => b.label).join(' and ')}'), style: small.copyWith(color: _light)),
         Text(tr('体は、いま「${s.load.label}」→ 大会の前「${after.label}」', 'Body: ${s.load.label} now, ${after.label} before the event'), style: small.copyWith(color: after.index >= Load.heavy.index ? _warn : null)),
         if (tooHard(menu)) Text(tr('きつい練習が3つ続く。体を痛めやすい', 'Three hard sessions in a row. You may get hurt'), style: small.copyWith(color: _warn)),
         if (Drill.values.any((d) => d != Drill.special && d.points.isNotEmpty && menu.where((x) => x == d).length > 2)) Text(tr('同じ練習は、3つ目から半分しか身につかない', 'The third time you repeat a drill, you get half'), style: small.copyWith(color: _warn)),
@@ -299,7 +299,7 @@ class _RaiseViewState extends State<RaiseView> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(children: [
                 Expanded(child: Text('${f.label}', style: bold(15))),
-                Text(full ? tr('上限', 'Max') : costLine(s.costToRaise(f)), style: TextStyle(fontSize: 13, color: can ? blueColor : subColor, fontWeight: can ? FontWeight.w900 : FontWeight.w400)),
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(full ? tr('上限', 'Max') : costLine(s.costToRaise(f)), style: TextStyle(fontSize: 13, color: can ? blueColor : subColor, fontWeight: can ? FontWeight.w900 : FontWeight.w400)))),
                 SizedBox(width: 44, child: Text('${s.facet(f)}', textAlign: TextAlign.end, style: digits(24))),
               ]),
             ),

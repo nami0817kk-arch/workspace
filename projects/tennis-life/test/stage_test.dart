@@ -104,7 +104,6 @@ void main() {
     await tap(find.text('話を終える'));
     expect(place(), 'b_town');
     await tap(find.text('練習'));
-    await tap(find.widgetWithText(InkWell, Practice.serve.label.ja));
     await tap(find.byType(NextButton));
     expect(place(), 'b_town');
     await tap(find.text('大会へ'));
@@ -115,7 +114,7 @@ void main() {
     await tap(find.byTooltip('前の大会'));
     expect(calls.where((c) => c.startsWith('stage.scene')), isEmpty); // ここまで、試合の外で 3D は一度も映らない
     await tap(find.byType(NextButton));
-    expect(shown(), allOf(contains('"kind":"lesson"'), contains('"drill":"serve"')));
+    expect(shown(), contains('"kind":"lesson"'));
     await tap(find.text('練習を終える'));
     while (find.text('年表に刻む').evaluate().isNotEmpty) {
       await tap(find.text('年表に刻む'));

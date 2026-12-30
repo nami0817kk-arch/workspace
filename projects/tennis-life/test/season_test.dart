@@ -19,7 +19,29 @@ typedef Plan = (Practice?, Event?, Effort) Function(Season);
 void coached(Season s, Event? e, [Effort f = Effort.normal]) {
   if (s.feat == null) s.aimFeat(s.noaRead ?? s.wishes.where(s.canFeat).firstOrNull);
   final goal = s.junior || e == null ? null : s.fairOf(e), sides = goal == null ? <Fair>[] : s.draft(s.slot, main: e, effort: f).where((x) => x != goal).toList();
-  s.plan(Practice.forehand, e, sides: goal == null ? null : sides, menu: s.coachMenu(s.framesFor(e, [...sides, ?goal])));
+  final menu = s.coachMenu(s.framesFor(e, [...sides, ?goal]));
+  s.plan(Practice.forehand, e, sides: goal == null ? null : sides, menu: clever ? matched(s, menu) : menu);
+}
+
+/// 次に決める組み方を、噛み合う組み合わせに直すか。[careful] が立てる。
+bool clever = false;
+
+/// コーチの案を、疲れを増やさずに、噛み合う組み合わせへ差し替える。
+List<Drill> matched(Season s, List<Drill> menu) {
+  double worth(List<Drill> m) {
+    final got = s.forecast(m).$1;
+    return [for (final p in Pts.values) log(s.stock[p.index] + got[p.index] + 12)].reduce((a, b) => a + b);
+  }
+
+  final most = s.tireOf(menu) + 1;
+  for (var i = 0; i + 1 < menu.length; i += 2) {
+    if (menu[i] == Drill.special || menu[i + 1] == Drill.special || s.flaw != null && (menu[i].trains(s.flaw!) || menu[i + 1].trains(s.flaw!))) continue;
+    for (final c in Combo.values) {
+      final next = [...menu]..setRange(i, i + 2, [c.first, c.then]);
+      if ((s.flaw == null || s.themeOf(next) == Practice.flaw || s.themeOf(menu) != Practice.flaw) && s.tireOf(next) <= most && !tooHard(next) && worth(next) > worth(menu)) menu = next;
+    }
+  }
+  return menu;
 }
 
 /// オフを過ごす。[want] があれば、札に出ている限りそれを選ぶ。
@@ -54,6 +76,7 @@ int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Car
     } else if (s.needsCare) {
       s.decideCare(care);
     } else {
+      clever = false;
       final (p, e, f) = plan(s);
       if (p == null) {
         coached(s, e, f);
@@ -81,15 +104,18 @@ Event? pickEvent(Season s) {
   return fit.firstOrNull;
 }
 
-/// 練習はコーチの組み方。プロになったら、1年目は点をかせぎ、次の年からは鍛える回と試合の回を混ぜる。
-(Practice?, Event?, Effort) careful(Season s) => (null, pickEvent(s), paceOf(s));
+/// 練習はコーチの案を、噛み合う組み合わせに直す。1年目は合間の大会を1つ多くして点をかせぐ。
+(Practice?, Event?, Effort) careful(Season s) {
+  clever = true;
+  return (null, pickEvent(s), paceOf(s));
+}
 
 /// 足りないポイントの練習だけを続ける。
 Practice growth(Season s) => const [Practice.serve, Practice.running, Practice.running, Practice.net, Practice.forehand, Practice.sparring][s.stock.indexOf(s.stock.reduce(min))];
 
 Effort paceOf(Season s) => s.junior
     ? s.fatigue > 30 ? Effort.light : Effort.normal
-    : s.year == 0 ? (s.fatigue < 24 ? Effort.light : Effort.normal) : s.slot.isOdd ? Effort.normal : Effort.hard;
+    : s.year == 0 ? (s.fatigue < 24 ? Effort.light : Effort.normal) : Effort.normal;
 
 (Practice, Event?, Effort) always(Season s, Practice p, [Effort e = Effort.normal]) => (p, pickEvent(s), e);
 
@@ -101,7 +127,7 @@ final ways = <String, (Plan, Reader)>{
   '課題を無視': ((s) => (s.fatigue > 45 ? Practice.rest : growth(s), pickEvent(s), Effort.normal), best),
   '課題を直すだけ': ((s) => (s.flaw != null ? Practice.flaw : Practice.rest, pickEvent(s), Effort.normal), best),
   '試合に出るだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.light), best),
-  'ふつうだけ': ((s) => (careful(s).$1, pickEvent(s), Effort.normal), best),
+  'ふつうだけ': ((s) => (null, pickEvent(s), Effort.normal), best),
   '鍛えるだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.hard), best),
 };
 
