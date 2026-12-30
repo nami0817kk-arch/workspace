@@ -11,7 +11,8 @@ import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
 import { Rider, loadKit } from './rider.js';
 import { makeChase } from './chase.js';
-import { TEAM } from '../chibi/cast.js';
+import { TEAM, ACES } from '../chibi/cast.js';
+import { looks } from './traits.js';
 import { makeWorld, PLACE as SPOTS, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
@@ -42,6 +43,7 @@ export const LOOKS = {
 /* 新入生 n1〜。髪型と色は、会話の絵と同じ表（tool/chibi/cast.js）から取る */
 const hex = c => parseInt(c.slice(1), 16);
 Object.entries(TEAM).filter(([k]) => /^n\d/.test(k)).forEach(([k, p], i) => { LOOKS[k] = { ...GREEN, cap: hex(p.helm), hair: hex(p.hair), eye: hex(p.iris), skin: hex(p.skin), style: /messy|spiky|up|curly|ahoge|buzz/.test(p.style) ? 'hairSpiky' : 'hairShort', flip: i % 2 > 0, num: String(50 + i), build: { big: .010, slim: -.004 }[p.build] || 0, tall: .96 + i % 5 * .02, ...(p.extra.includes('glasses') ? { glasses: 0x3a3d46 } : {}), shape: { eye: [{ big: 1.12, narrow: .78, sleepy: .8 }[p.eye] || .92, p.tilt / 50], brow: [{ thin: .85, mid: 1.2, thick: 2.2 }[p.brow], .002, p.tilt / 45], jaw: { big: .1, slim: -.04 }[p.build] || 0, fringe: p.style === 'buzz' ? [.12, .12] : p.style === 'up' ? [.3, .42] : [.75, 1] } }; });
+for (const [k, p] of Object.entries({ ...TEAM, ...ACES })) if (LOOKS[k]) Object.assign(LOOKS[k], looks(p)); // 顔と髪の特徴は、会話の絵と同じ表から
 /* 卒業後（o.pro）は、緑だった人も青いジャージで走る */
 export const lookOf = id => { const base = id.replace('+', ''); return id.endsWith('+') ? { ...LOOKS[base], ...BLUE } : LOOKS[base]; };
 const COLOR = { kiryu: '紫', matteo: '黄色', kamishiro: '水色' };

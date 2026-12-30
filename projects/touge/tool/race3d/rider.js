@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import glb from './rider.glb';
 import { V, cel, ink, canvas, clamp, ease, mix, rnd } from './look.js';
+import { trimHair, moreHair, FACE, marks } from './traits.js';
 import { Bike, FarBike, helmet, curve, pedalAt, HOOD, SADDLE } from './bike.js';
 
 const Q = () => new THREE.Quaternion(), _m = new THREE.Matrix4(), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
@@ -54,10 +55,10 @@ const flipped = {}; // 髪を左右に返した形
 const mirror = (n, g) => { if (!flipped[n]) { const c = flipped[n] = g.clone(); for (const k of ['position', 'normal']) { const a = c.attributes[k]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)); } const x = c.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return flipped[n]; };
 
 /* 顔つき。eye=目の縦 [倍率, つり上がり] brow=眉 [太さ, 下げ(m), 角度] jaw=あごの幅 long=あごの長さ fringe=前髪と [前, 横と後ろ] の長さ。loud=小さく出す絵のために目・眉・口を大きくする倍率。目のまわりは顔の皮も一緒に動かす */
-function shaped(mesh, { eye = [1, 0], brow = [1, 0, 0], jaw = 0, long = 0, loud = 1 }) {
+function shaped(mesh, { eye = [1, 0], brow = [1, 0, 0], jaw = 0, long = 0, loud = 1, lips = 1 }) {
   const mid = n => { const a = mesh[n].geometry.attributes.position, m = [0, 0]; for (let i = 0; i < a.count; i++) { m[0] += Math.abs(a.getX(i)) / a.count; m[1] += a.getY(i) / a.count; } return m; }, [ex, ey] = mid('iris'), [bx, by] = mid('brow'), my = mid('mouth')[1], near = (u, v, r) => Math.exp(-((u / r) ** 4) - ((v / r) ** 4));
   for (const n of ['face', ...EYES]) { if (!mesh[n]) continue; const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position;
-    for (let i = 0; i < a.count; i++) { let x = a.getX(i), y = a.getY(i); if (loud > 1) { const s = Math.sign(x) || 1, k = loud - 1, e = n === 'brow' || n === 'mouth' ? 0 : k * near(Math.abs(x) - ex, y - ey, .032), m = n === 'brow' ? 0 : k * 1.3 * near(x, y - my, .034); x += s * (Math.abs(x) - ex) * e + x * m; y += (y - ey) * e + (y - my) * m; if (n === 'brow') y = by + (y - by) * (1 + k * 4 / brow[0] ** 2); } const u = Math.abs(x) - ex, v = y - ey, w = n === 'brow' ? 0 : Math.exp(-((u / .024) ** 4) - (v / .022) ** 4), d = clamp((ey - .012 - y) / .055), out = Math.abs(x) - bx;
+    for (let i = 0; i < a.count; i++) { let x = a.getX(i), y = a.getY(i); if (loud > 1) { const s = Math.sign(x) || 1, k = loud - 1, e = n === 'brow' || n === 'mouth' ? 0 : k * near(Math.abs(x) - ex, y - ey, .032), m = n === 'brow' ? 0 : lips * k * 1.3 * near(x, y - my, .034); x += s * (Math.abs(x) - ex) * e + x * m; y += (y - ey) * e + (y - my) * m; if (n === 'brow') y = by + (y - by) * (1 + k * 4 / brow[0] ** 2); } const u = Math.abs(x) - ex, v = y - ey, w = n === 'brow' ? 0 : Math.exp(-((u / .024) ** 4) - (v / .022) ** 4), d = clamp((ey - .012 - y) / .055), out = Math.abs(x) - bx;
       if (n === 'brow') y = by - brow[1] + (y - by) * brow[0] + out * brow[2]; else y += v * (eye[0] - 1) * w + u * eye[1] * w; x *= 1 + jaw * d; y -= long * d * d; a.setXY(i, x, y); }
     a.needsUpdate = true; }
 }
@@ -73,25 +74,26 @@ export class Rider {
     for (const b of this.list) { const n = b.name, p = b === this.B[HIPS] ? null : b.parent.name; this.up[n] = p; this.off[n] = b.position.clone(); this.rest[n] = b.position.clone().add(p ? this.rest[p] : V()); this.W[n] = Q(); this.P[n] = V(); }
     for (const [n, o] of Object.entries(mesh)) { const drop = n.startsWith('hair') ? (far ? n !== 'hairFar' : n !== L.style && n !== 'hairBack') : far ? n === 'suit' || n === 'mouth' || n === 'shine' || n === 'lash' || n === 'collar' : n === 'suitFar'; if (drop) { o.removeFromParent(); delete mesh[n]; } }
     if (!far) shaped(mesh, L.shape);
-    if (L.flip && !far && mesh[L.style]) mesh[L.style].geometry = mirror(L.style, mesh[L.style].geometry); if (!far && L.shape.fringe && mesh[L.style]) cutHair(mesh, L.style, this.rest[HEAD], L.shape.fringe); if (far) { mesh.suit = mesh.suitFar; delete mesh.suitFar; }
+    if (L.flip && !far && mesh[L.style]) mesh[L.style].geometry = mirror(L.style, mesh[L.style].geometry); if (!far && L.chibi) { trimHair(mesh, L.style, this.rest[HEAD], L.chibi); trimHair(mesh, 'hairBack', this.rest[HEAD], L.chibi); mesh.face.geometry.setAttribute('_rest', mesh.face.geometry.attributes.position.clone()); } else if (!far && L.shape.fringe && mesh[L.style]) cutHair(mesh, L.style, this.rest[HEAD], L.shape.fringe); if (far) { mesh.suit = mesh.suitFar; delete mesh.suitFar; }
     const tex = n => mesh[n] ? pick(n) : null, pick = n => { const t = mesh[n].material.map; if (t.colorSpace) { t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; } t.anisotropy = 4; return t; }, C = c => ({ value: new THREE.Color(c) }), M = {};
     const hs = this.sway = { value: V() }, skin = [1.12, .92, .90], hair = { side: THREE.DoubleSide, sway: hs, shade: [.72, .72, .9], bias: .1, rim: .9, open: .12 };
-    M.face = cel(L.skin, { map: tex('face'), shade: skin, bias: -.42, soft: .04, rim: .3, open: .15 });
+    M.face = cel(L.skin, { map: tex('face'), shade: skin, bias: -.42, soft: .04, rim: .3, open: .15, ...(L.chibi && !far ? { paint: FACE, key: 'face', uni: marks(L.chibi) } : {}) });
     M.suit = cel(far ? 0xf6d2b8 : 0xffffff, { map: far ? null : tex('suit'), shade: skin, rim: .55, open: .08, paint: SUIT, key: 'suit', uni: { uMain: C(L.main), uSub: C(L.sub), uDark: C(L.dark), uSkin: C(L.skin), uNum: { value: plate(L.num) }, uKind: { value: L.kind }, uBuild: { value: L.build } } });
     M.collar = cel(L.dark, { side: THREE.DoubleSide, rim: .6, key: 'collar', uni: { uSub: C(L.sub) }, paint: 'col = mix(col, uSub, step(1.464 + vR.z * -.24, vR.y));' });
     M.shoe = cel(L.shoe, { gloss: .10, rim: .5, key: 'shoe', paint: 'float y = vR.y; col = mix(col, uAcc, step(y, .020)); col = mix(col, uAcc, step(vR.z, -.055));', uni: { uAcc: C(L.accent) } });
-    M.hairFar = M.hairShort = M.hairSpiky = cel(L.hair, { ...hair, map: tex(far ? 'hairFar' : L.style) }); M.hairBack = cel(L.hair, { ...hair, map: tex('hairBack'), alphaTest: .5 });
-    EYES.forEach((n, i) => { if (!mesh[n]) return; M[n] = new THREE.MeshBasicMaterial({ map: tex(n), color: n === 'iris' ? L.eye : n === 'brow' ? L.brow : n === 'line' || n === 'lash' ? 0x2c1a1c : 0xffffff, transparent: true, depthWrite: n === 'white' || n === 'mouth', alphaTest: n === 'mouth' ? .5 : .02 }); mesh[n].renderOrder = 2 + i; });
+    const tone = new THREE.Color(L.hair).multiplyScalar(L.chibi && !far ? 1.3 : 1); M.hairFar = M.hairShort = M.hairSpiky = cel(tone, { ...hair, map: tex(far ? 'hairFar' : L.style) }); M.hairBack = cel(tone, { ...hair, map: tex('hairBack'), alphaTest: .5 });
+    EYES.forEach((n, i) => { if (!mesh[n]) return; M[n] = new THREE.MeshBasicMaterial({ map: tex(n), color: n === 'iris' ? new THREE.Color(L.eye).multiplyScalar(L.chibi ? 1.75 : 1) : n === 'brow' ? L.brow : n === 'line' || n === 'lash' ? 0x2c1a1c : 0xffffff, transparent: true, depthWrite: n === 'white' || n === 'mouth', alphaTest: n === 'mouth' ? .5 : .02 }); mesh[n].renderOrder = 2 + i; });
     for (const [n, o] of Object.entries(mesh)) {
       const eye = EYES.includes(n), hairy = n.startsWith('hair'); o.material = M[n]; o.frustumCulled = false; o.castShadow = !eye && n !== 'face'; o.receiveShadow = !eye && !hairy && n !== 'face';
       if (eye || far || !o.visible || n === 'hairBack') continue;
       const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .7 : hairy ? .6 : .9, { sway: hairy ? hs : null, build: n === 'suit' ? M.suit.userData.uBuild : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary; x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x);
     }
-    this.B[HEAD].add(this.cap = helmet({ color: L.cap, accent: L.capLine, far }));
+    if (L.chibi && !far) this.B[HEAD].scale.setScalar(1.07); this.B[HEAD].add(this.cap = helmet({ color: L.cap, accent: L.capLine, far }));
+    if (!far && L.chibi) { const g = moreHair(L.chibi); if (g) this.B[HEAD].add(new THREE.Mesh(g, cel(L.hair, { shade: [.72, .72, .9], bias: .05, rim: .9, open: .12, key: 'more' })), new THREE.Mesh(g, ink(.7))); }
     if (!far && L.glasses) { // めがね。レンズの縁2つと、つなぎと、つる
       const m = cel(L.glasses, { gloss: .6, rim: .4 }), h = this.B[HEAD], add = p => h.add(new THREE.Mesh(curve(p, .0026, 40, 5), m)), a = mesh.iris.geometry.attributes.position; let y = 0, z = -9; for (let i = 0; i < a.count; i++) { y += a.getY(i) / a.count; z = Math.max(z, a.getZ(i)); } y -= this.rest[HEAD].y; z += .020 - this.rest[HEAD].z;
-      for (const k of [1, -1]) { const q = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** .2; const x = .034 + .023 * c * r; q.push(V(k * x, y + .0155 * s * r, z - x * x * 6)); } add(q); add([V(k * .057, y + .006, z - .020), V(k * .078, y + .008, .045), V(k * .080, y + .006, .0)]); }
-      add([V(-.011, y + .004, z - .001), V(0, y + .007, z + .003), V(.011, y + .004, z - .001)]); }
+      for (const k of [1, -1]) { const q = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** .2; const n = L.chibi ? 1.18 : 1, x = .034 + (L.chibi ? .002 : 0) + .023 * c * r * n; q.push(V(k * x, y + .0155 * s * r * n, z - x * x * 6)); } add(q); add([V(k * .057, y + .006, z - .020), V(k * .078, y + .008, .045), V(k * .080, y + .006, .0)]); }
+      add([V(L.chibi ? -.007 : -.011, y + .004, z - .001), V(0, y + .007, z + .003), V(L.chibi ? .007 : .011, y + .004, z - .001)]); }
     if (!far && L.band) { const q = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; q.push(V(Math.sin(a) * .094, .100 + Math.cos(a) * .012, .004 + Math.cos(a) * .112)); } for (const d of [-.007, 0, .007]) this.B[HEAD].add(new THREE.Mesh(curve(q.map(p => p.clone().add(V(0, d, 0))), .0055, 48, 6), cel(L.band, { rim: .3 }))); }
     // 汗。ひたいとほおの粒
     this.drops = far ? [] : [[.050, .100, .088, .0036], [-.034, .108, .100, .0030], [.066, .040, .070, .0034], [-.070, .055, .062, .0032], [.012, -.040, .096, .0028]].map(([x, y, z, r]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8).scale(1, 1.7, .7), cel(0xe6f6ff, { shade: [1.25, 1.35, 1.35], gloss: .8, rim: 1.2 })); d.userData.at = V(x, y, z); this.B[HEAD].add(d); return d; });
