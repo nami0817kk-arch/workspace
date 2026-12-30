@@ -1,8 +1,9 @@
-// オフの過ごし方。札の出方・場面・翌年の効き目と、どれか1つが得になりすぎないかを見る。
+// オフの過ごし方。札の出方・翌年の効き目と、どれか1つが得になりすぎないかを見る。
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tennis_life/cast.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
@@ -32,11 +33,10 @@ Season _after(Off o, {int points = 0}) {
 }
 
 void main() {
-  test('毎年3つ。去年のものは出ず、ゆるめるものが必ず入り、場面は一生でほぼ全部出る', () {
-    final seen = <String>{}, picked = <Off>{};
-    for (var i = 0; i < 320; i++) {
+  test('毎年3つ。去年のものは出ず、ゆるめるものが必ず入る', () {
+    final picked = <Off>{};
+    for (var i = 0; i < 60; i++) {
       final s = whole(i, null);
-      seen.addAll(s.told);
       expect(s.offs.map((o) => o.$1).toSet().length, s.offs.length);
       for (final (n, o) in s.offs.indexed) {
         if (o.$2 < 0) continue;
@@ -44,49 +44,20 @@ void main() {
         if (n > 0) expect(o.$2, isNot(s.offs[n - 1].$2));
       }
       for (final p in s.album.where((p) => p.kind == Snap.off)) {
-        expect(offPhoto(p)['kind'], anyOf('off', 'house'));
+        expect(pictureOf(offPhoto(p)), isNotNull, reason: p.who);
       }
     }
     expect(picked, Off.values.toSet());
-    // 自動の人生は家具を買わず、36歳まではまず続けないので、道具のいる趣味と遅い年の場面は下で見る
-    const late = {'rest_kid3', 'trip_kid2', 'trip_kid3', 'camp_star1', 'camp_star2'};
-    final missing = {for (final x in offScenes) if ((x.off != Off.hobby || x.id.startsWith('hobby_none')) && !late.contains(x.id)) x.id}.difference(seen);
-    expect(missing, isEmpty, reason: '一度も出ない場面');
-    expect(offScenes.map((x) => x.id).toSet().length, offScenes.length);
     for (var seed = 0; seed < 60; seed++) {
       final s = _december(seed: seed);
       expect(s.offers.toSet().length, 3);
       expect(s.offers.any((o) => o.gentle), isTrue);
     }
-    for (var i = 0; i < 6; i++) {
-      final s = _december()..set[Spot.hobby.index] = i;
-      final a = s.offScene(Off.hobby);
-      s.told.add(a.id);
-      expect(s.offScene(Off.hobby).id, isNot(a.id));
+    // 前の版の写真は、場面の名前で残っている
+    for (final who in ['rest_mother1:mother:false:-1', 'trip_kid2:aki:true:8', 'town_grass1:noa:false:-1', 'back_haru', 'camp_star1:sasha:false:-1', 'hobby_none1::false:-1']) {
+      expect(pictureOf(offPhoto(Photo(Snap.off, 20, 3, null, const Say('冬', 'Winter'), who: who))), isNotNull, reason: who);
     }
   }, timeout: const Timeout(Duration(minutes: 10)));
-
-  test('どの場面も、条件の合う年に最後まで過ごせる', () {
-    for (final x in offScenes) {
-      var done = false;
-      for (var seed = 0; seed < 400 && !done; seed++) {
-        final s = _december(seed: seed)
-          ..year = seed % 21
-          ..decided = true
-          ..love = seed % 5 == 0 ? null : heartFolk[seed % 3];
-        s.set[Spot.hobby.index] = seed % 6;
-        if (s.love != null && seed % 2 == 0) s.kid = Child(s.year - 2 - seed % 9, true, const Say('子', 'Kid'));
-        if (!s.resting || !s.offers.contains(x.off) || !x.fits(s)) continue;
-        s.told.addAll([for (final o in offScenes) if (o.off == x.off && o != x) o.id]);
-        expect(offSceneOf(s, s.offScene(x.off))['kind'], anyOf('off', 'house'));
-        s.spend(x.off);
-        expect(s.told, contains(x.id));
-        expect(offPhoto(s.album.last)['kind'], anyOf('off', 'house'));
-        done = true;
-      }
-      expect(done, isTrue, reason: x.id);
-    }
-  });
 
   test('翌年の始まり方が、1つだけ変わる', () {
     expect(_after(Off.rest).fatigue, 0);

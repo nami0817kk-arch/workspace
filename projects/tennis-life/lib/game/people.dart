@@ -34,6 +34,17 @@ enum Coach {
   final List<Ability> focus;
 }
 
+/// 体を見る人。コーチと同じように、年の始めに雇う。名前は保存に使うので変えない。
+enum Trainer {
+  none(Say('雇わない', 'No trainer'), Say('給料はかからない。痛みの前ぶれには、自分で気づくしかない', 'No salary. You have to notice the warning signs yourself'), 0),
+  otto(Say('オットー・ベルク', 'Otto Berg'), Say('痛みになる前の張りに気づき、けがを半分防ぐ。大きな大会へ同行できる', 'Catches tightness before it hurts and prevents half of your injuries. Can travel to big events'), 200),
+  halvard(Say('ハルヴァル・リンド', 'Halvard Lind'), Say('体のほぐし方がうまく、疲れが早く抜ける。大きな大会へ同行できる', 'Works the fatigue out of you faster after every event. Can travel to big events'), 250);
+
+  const Trainer(this.label, this.note, this.salary);
+  final Say label, note;
+  final int salary;
+}
+
 /// 年の始めに自分で決める目標。難しいほど強化費が多い。
 enum Goal {
   top300(Say('世界300位に入る', 'Break into the top 300'), 2500),

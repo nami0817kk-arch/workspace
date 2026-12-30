@@ -55,7 +55,7 @@ class HouseView extends StatefulWidget {
   State<HouseView> createState() => _HouseViewState();
 }
 
-enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip, closet, phone }
+enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip, closet }
 
 class _HouseViewState extends State<HouseView> {
   /// 来たときに決める。家具を替えても、この間は同じ一瞬のまま。
@@ -66,14 +66,10 @@ class _HouseViewState extends State<HouseView> {
   late int _try = _s.set[_spot.index];
   late House _look = _s.house;
   late Car _car = _s.car ?? Car.small;
-  bool _giving = false;
   Keep? _keep;
   Ability _ability = Ability.forehand;
   Skill? _book;
   Museum _hall = Museum.hut;
-
-  /// 電話の相手。
-  Entry? _call;
 
   Season get _s => widget.season;
 
@@ -82,11 +78,9 @@ class _HouseViewState extends State<HouseView> {
         _try = _s.set[_spot.index];
         _look = _s.house;
         _car = _s.car ?? Car.small;
-        _giving = _s.keeps.isEmpty;
         _keep = _s.keeps.lastOrNull;
         _book = _s.nextOf(_ability);
         _hall = _s.museum == null ? Museum.hut : Museum.museum;
-        _call = _callers.firstOrNull;
       });
 
   void _pick(Spot p) => setState(() {
@@ -109,15 +103,14 @@ class _HouseViewState extends State<HouseView> {
       _Mode.elder => _placeScene(s, s.elder!.museum!.name, titles: s.elder!.cups.length, look: true, time: 'dusk', alone: true),
       _Mode.closet => ritualScene(s.ritual ?? Ritual.bounce, s.groundSurface, s.ground, s.month, look: '${s.shirt.name}${s.frame.name}'),
       _Mode.trip => {'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': 'fore', 'noa': false},
-      _Mode.phone => {...houseScene(s, const Life('', 'sit', 'night', [])), 'call': ?_call?.who},
       _ => houseScene(s, _life, house: _look, set: [...s.set]..[_spot.index] = goods ? _try : s.set[_spot.index], look: switch (_mode) { _Mode.goods => _spot.name, _Mode.keeps || _Mode.learn => 'keep', _ => '' }),
     };
     return poster(
       back: [
         _mode == _Mode.trip ? Push(art('impact', alignment: const Alignment(0, -.6))) : Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
-        if (_mode == _Mode.keeps && !_giving) IgnorePointer(child: _shelf()),
-        IgnorePointer(child: _mode == _Mode.keeps && _giving || _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
+        if (_mode == _Mode.keeps) IgnorePointer(child: _shelf()),
+        IgnorePointer(child: _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _mode == _Mode.live ? _next : null,
@@ -127,10 +120,10 @@ class _HouseViewState extends State<HouseView> {
       top: Row(children: [
         RoundBack(_mode == _Mode.live ? widget.onBack : () => _to(_Mode.live)),
         const SizedBox(width: 10),
-        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.closet => tr('クローゼット', 'Closet'), _Mode.phone => tr('電話', 'Phone'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
+        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.closet => tr('クローゼット', 'Closet'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
         Text(widget.usd(s.money), style: digits(24, Colors.white)),
       ]),
-      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip(), _Mode.closet => _closet(), _Mode.phone => _phone() },
+      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip(), _Mode.closet => _closet() },
     );
   }
 
@@ -166,7 +159,6 @@ class _HouseViewState extends State<HouseView> {
       ),
       const SizedBox(height: 8),
       _row([
-        if (_callers.isNotEmpty) _door(Icons.phone_outlined, tr('電話', 'Phone'), _Mode.phone),
         _door(Icons.chair_outlined, tr('家具', 'Furniture'), _Mode.goods),
         _door(Icons.checkroom, tr('服', 'Closet'), _Mode.closet),
         _door(Icons.home_outlined, tr('家', 'Homes'), _Mode.houses),
@@ -177,22 +169,6 @@ class _HouseViewState extends State<HouseView> {
         if (_s.age >= 30) _door(Icons.emoji_events_outlined, tr('記念館', 'Museum'), _Mode.museum),
         if (_s.elder?.museum != null) _door(Icons.history, tr('先代の館', 'Legacy'), _Mode.elder),
       ]),
-    ];
-  }
-
-  /// 電話をかけられる人。手帳にいて、いま言うことのある人。一緒に暮らす人は、家にいる。
-  List<Entry> get _callers => [
-        for (final e in entries)
-          if (e.id != 'haru' && e.face == null && e.met(_s) && e.word(_s) != null && painted(e.who) && !(_s.together && e.id == _s.love!.name)) e,
-      ];
-
-  /// かけても、かけなくても、何も変わらない。
-  List<Widget> _phone() {
-    final e = _call;
-    return [
-      _row([for (final c in _callers) _chip(tr(c.name(_s).ja.split('・').first, c.name(_s).en.split(' ').first), '${c.role}', c == e, () => setState(() => _call = c), width: 128)]),
-      const SizedBox(height: 8),
-      if (e != null) ConstrainedBox(constraints: const BoxConstraints(minHeight: 66), child: Text(e.id == 'noa' ? rivalVoice('${e.word(_s)}') : '${e.word(_s)}', style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow))),
     ];
   }
 
@@ -378,29 +354,16 @@ class _HouseViewState extends State<HouseView> {
     ];
   }
 
-  // ---- 思い出と贈り物 ----
+  // ---- 思い出 ----
 
   List<Widget> _keepsakes() {
-    final s = _s, list = [for (final g in gifts) if (s.canGive(g)) g];
+    final s = _s;
     return [
-      Row(children: [
-        _tab(tr('もらった物', 'Keepsakes'), !_giving, () => setState(() => _giving = false)),
-        _tab(tr('贈り物をする', 'Give a gift'), _giving, () => setState(() => _giving = true)),
-      ]),
-      const SizedBox(height: 10),
-      if (_giving) ...[
-        if (list.isEmpty) _state(tr('いま贈りたい人には、もう贈ってある。', 'You have already given to everyone close to you.')),
-        for (final g in list)
-          Tile(
-            title: tr('${s.nameOf(g.talk.who)}に　${g.label}', '${g.label} for ${s.nameOf(g.talk.who)}'),
-            note: s.money < g.cost ? tr('${widget.usd(g.cost)}・まだ足りない', '${widget.usd(g.cost)} · not enough yet') : s.tight(g.cost) ? tr('${widget.usd(g.cost)}・次の遠征が心細くなる', '${widget.usd(g.cost)} · the next trip will be tight') : widget.usd(g.cost),
-            onTap: s.money < g.cost ? null : () => widget.change(() => s.give(g)),
-          ),
-      ] else if (s.keeps.isEmpty)
-        _state(tr('まだ何も無い。優勝した町の土産や、人からもらった物が並ぶ。', 'Nothing yet. Things from towns you win in, and from people, will go here.'))
+      if (s.keeps.isEmpty)
+        _state(tr('まだ何も無い。優勝した町の土産が並ぶ。', 'Nothing yet. Things from towns you win in will go here.'))
       else ...[
         _row([for (final k in s.keeps.toList().reversed) _chip('${k.label}', null, k == _keep, () => setState(() => _keep = k))]),
-        ConstrainedBox(constraints: const BoxConstraints(minHeight: 56), child: _note(s.voice(s.love ?? Who.mother, (_keep ?? s.keeps.last).note))),
+        ConstrainedBox(constraints: const BoxConstraints(minHeight: 56), child: _note(s.voice(s.love ?? Who.aki, (_keep ?? s.keeps.last).note))),
       ],
     ];
   }

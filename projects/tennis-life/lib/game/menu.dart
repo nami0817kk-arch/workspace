@@ -41,7 +41,10 @@ enum Drill {
   special(Say('必殺技の特訓', 'Special training'), Practice.sparring, 10, {Pts.power: 3, Pts.heart: 3}, hard: true),
 
   /// 当たりそうな相手の組み立てに備える。[Season.studyOf] に効く。
-  study(Say('対策練習', 'Match prep'), Practice.prepare, 5, {Pts.touch: 4, Pts.steady: 4, Pts.heart: 4});
+  study(Say('対策練習', 'Match prep'), Practice.prepare, 5, {Pts.touch: 4, Pts.steady: 4, Pts.heart: 4}),
+
+  /// 実家で母のごはんを食べて休む。体の疲れは完全休養ほど抜けないが、沈んだ調子が戻る。
+  home(Say('実家で休む', 'A day at your mother\'s'), Practice.rest, -15, {});
 
   const Drill(this.label, this.base, this.tire, this.points, {this.hard = false});
   final Say label;

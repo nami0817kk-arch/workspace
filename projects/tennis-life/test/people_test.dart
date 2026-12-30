@@ -1,5 +1,4 @@
-// ignore_for_file: avoid_print
-// 人の手帳・変わっていく町・コーチの物語・しぐさと服。どの人生でも年月が見え、話が順に進み、別れても手紙で続くことを見張る。
+// 変わっていく町と、しぐさと服。
 import 'dart:convert';
 import 'dart:math';
 
@@ -8,80 +7,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
 
-import 'career_test.dart' show live;
-import 'season_test.dart' show careful;
-
-const _three = [Coach.mira, Coach.dante, Coach.yuna];
-
 void main() {
-  test('本拠地のひとことは、同じ文ばかりにならず、どんな仲でも必ず1つある', () {
-    for (final coach in _three) {
-      for (final love in [null, Who.aki, Who.claire, Who.frida]) {
-        for (final bond in [-3, 0, 5]) {
-          final s = Season(heroes.first, coach: coach, random: Random(1))..love = love;
-          s.bonds.fillRange(0, s.bonds.length, bond);
-          final said = <String, int>{};
-          for (s.year = 1; s.year < 15; s.year++) {
-            for (s.slot = 0; s.slot < 9; s.slot++) {
-              final w = wordToday(s);
-              expect(w.far, bond == -3);
-              said[w.say.ja] = (said[w.say.ja] ?? 0) + 1;
-            }
-          }
-          expect(said.values.reduce(max), lessThan(bond == -3 ? 22 : 16), reason: '${coach.name} ${love?.name} $bond $said');
-        }
-      }
-    }
-  });
-
-  test('コーチの物語が順に、年に1つまで進む', () {
-    final counts = <int, int>{}, facts = <int>[];
-    var letterCount = 0;
-    for (var i = 0; i < 160; i++) {
-      final when = <int, int>{};
-      var told = <String>{};
-      final s = live(i, careful, yearly: (s) {
-        final now = {for (final id in s.told) if (id.contains('_tale')) id};
-        when[s.year] = now.difference(told).length;
-        told = now;
-      }).s;
-      expect(when.values.every((n) => n <= 1), true, reason: '1年に2つ以上');
-      for (final c in _three) {
-        final got = [for (var n = 1; n <= 4; n++) s.told.contains(taleId(c, n))];
-        expect(got.lastIndexOf(true) + 1, got.where((x) => x).length, reason: '順番が飛んだ');
-        if (s.coach == c) counts[got.where((x) => x).length] = (counts[got.where((x) => x).length] ?? 0) + 1;
-        if (s.coach != c) letterCount += got.where((x) => x).length;
-      }
-      facts.add(factsKnown(s));
-    }
-    print('最後のコーチの話の数 $counts\n別れたコーチの話の数 $letterCount\n手帳の行 ${facts.reduce(min)}〜${facts.reduce(max)}');
-    expect(counts[4] ?? 0, greaterThan(20), reason: '最後まで聞ける人生が少ない');
-    expect(facts.reduce(min), greaterThan(12));
-  }, timeout: const Timeout(Duration(minutes: 8)));
-
-  test('別れたあとは、続きが手紙で届く', () {
-    for (final c in _three) {
-      final s = Season(heroes.first, coach: c, random: Random(1))
-        ..told.addAll([taleId(c, 1), '${c.name}_past'])
-        ..left = {c}
-        ..coach = Coach.alone;
-      for (final n in [2, 3, 4]) {
-        expect(taleNext(s..year = taleAges[n - 1] - 19, c), null, reason: '早すぎる');
-        s
-          ..year = taleAges[n - 1] - 18
-          ..letter = taleId(c, n);
-        expect(taleNext(s, c), n);
-        final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-        expect(back.letter, s.letter);
-        expect(letters[s.letter], isNotNull);
-        s.readLetter();
-        expect((s.letter, s.told.contains(taleId(c, n)), taleNext(s, c)), (null, true, null));
-      }
-    }
-    expect(letters.length, 9);
-    expect(tales.length, 12);
-  });
-
   test('町は5つの姿になり、優勝が無くても変わる', () {
     final s = Season(heroes.first, random: Random(1));
     final plain = <String>{}, won = <String>{};
@@ -122,22 +48,5 @@ void main() {
     // 前の版の記録には無い
     final old = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>..removeWhere((k, _) => const {'shirt', 'frame', 'ritual', 'letter', 'taleYears', 'bookSeen', 'townSeen'}.contains(k));
     expect((Season.fromJson(old).shirt, Season.fromJson(old).ritual), (Shirt.white, null));
-  });
-
-  test('手帳の条件は、実在する場面だけを見る', () {
-    final ids = {for (final t in [...talks, ...tales, ...laters, ...lasts, ...hearts, for (final v in visits.values) v.talk]) t.id};
-    // 全部見たことにすると、場面が元の行はすべて出る
-    final s = Season(heroes.first, random: Random(1))
-      ..year = 21
-      ..told = ids
-      ..newTrainer = true
-      ..ritual = Ritual.sky
-      ..met = {for (final f in Face.values) f.id: (5, 5)};
-    for (final e in entries) {
-      expect(e.met(s), true, reason: e.id);
-      expect(e.known(s).length, e.facts.length, reason: e.id);
-      expect(e.word(s), isNotNull);
-    }
-    expect({for (final e in entries) if (e.face != null) e.face}.length, Face.values.length);
   });
 }

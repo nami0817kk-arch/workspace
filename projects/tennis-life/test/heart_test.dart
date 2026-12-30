@@ -1,4 +1,4 @@
-// 大切な人。出会いから引退まで、場面が順に出て、すれ違いのあとに必ず仲直りするかを見る。
+// 大切な人。25歳の冬に選び、子どもを迎えるかを決める。手を止める会話はこの2つだけ。
 import 'dart:convert';
 import 'dart:math';
 
@@ -21,8 +21,6 @@ void main() {
       if (s.love case final w?) {
         loved++;
         expect(s.told, contains('${w.name}_yes'));
-        // 別れは無い。すれ違ったままでは終わらない
-        expect(s.told.contains('${w.name}_apart'), s.told.contains('${w.name}_again'), reason: '$i');
         expect(s.album.where((p) => p.kind == Snap.love).length, 1);
       } else {
         expect(s.kid, isNull);
@@ -31,45 +29,36 @@ void main() {
         kids++;
         expect(k.name.ja, isNot(s.me.given.ja));
       }
-      // 選んだ相手とだけ、一緒に暮らす
-      expect([for (final w in heartFolk) if (s.told.contains('${w.name}_home')) w].length, lessThanOrEqualTo(1));
+      // 手を止める会話は、一生に2回まで
+      expect(s.told.where((id) => id != 'aki_meet').length, lessThanOrEqualTo(2), reason: '$i');
     }
-    final all = {for (final t in [...hearts, ...heartDecembers, for (final v in visits.values) v.talk]) t.id};
+    final all = {for (final t in [...hearts, for (final v in visits.values) v.talk]) t.id};
     // ignore: avoid_print
     print('場面 平均${counts.reduce((a, b) => a + b) / counts.length}（${counts.reduce(min)}〜${counts.reduce(max)}） 選んだ $loved 子 $kids / 260\n${{for (final id in all) id: seen[id] ?? 0}}');
-    // 「2人で生きる」と「子どもがいる家」は、迎えるかの返事しだい（下で見る）
-    expect(all.difference(seen.keys.toSet()).where((id) => !id.endsWith('_two') && !id.endsWith('_kid')), isEmpty, reason: '一度も出ない場面');
-    expect(all.length, hearts.length + heartDecembers.length + visits.length);
-    expect(loved, greaterThan(80));
+    expect(all.difference(seen.keys.toSet()), isEmpty, reason: '一度も出ない場面');
+    expect(all.length, hearts.length + visits.length);
+    expect((loved > 80, kids > 40), (true, true));
   }, timeout: const Timeout(Duration(minutes: 10)));
 
   test('25歳の冬に選び、保存しても続く', () {
-    Season at(Map<Who, int> near) {
-      final s = Season(heroes.first, random: Random(1))
-        ..year = 7
-        ..slot = 9
-        ..talk = null;
-      near.forEach((w, n) => s.bonds[w.index] = n);
-      return s;
-    }
+    Season at() => Season(heroes.first, random: Random(1))
+      ..year = 7
+      ..slot = 9
+      ..talk = null;
 
-    expect(at({Who.aki: 2}).choosing, false);
-    final s = at({Who.aki: 3, Who.frida: 4});
-    expect(s.dear, [Who.aki, Who.frida]);
-    expect(() => s.choose(Who.claire), throwsStateError);
+    final s = at();
+    expect(() => s.choose(Who.noa), throwsStateError);
     s.choose(Who.frida);
     s.reply(s.talk!.replies.first);
     expect((s.love, s.choosing), (Who.frida, false));
 
-    // 迎えないと決めたら、2人の場面が待っている。迎えたら、子の場面
     s.year = 12;
-    final two = hearts.firstWhere((t) => t.id == 'frida_two'), kid = hearts.firstWhere((t) => t.id == 'frida_kid');
-    expect((two.fits(s), kid.fits(s)), (true, false));
+    expect([for (final t in hearts) if (t.fits(s)) t.id], ['frida_child']);
     s.talk = hearts.firstWhere((t) => t.id == 'frida_child');
     s.reply(s.talk!.replies.first);
     expect((s.kid!.since, s.kidAge), (13, -1));
     s.year = 16;
-    expect((two.fits(s), kid.fits(s)), (false, true));
+    expect(hearts.any((t) => t.fits(s)), isFalse);
 
     final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
     expect((back.love, back.chosen, back.kid!.name.ja, back.kidAge), (s.love, true, s.kid!.name.ja, 3));
@@ -77,7 +66,7 @@ void main() {
     expect((l.partner!.ja, l.kid!.girl), (s.nameOf(Who.frida).ja, s.kid!.girl));
 
     // 誰にも会いに行かない人生
-    final alone = at({Who.aki: 5})..choose(null);
+    final alone = at()..choose(null);
     expect((alone.love, alone.chosen, alone.choosing), (null, true, false));
   });
 }
