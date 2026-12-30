@@ -401,14 +401,14 @@
   /* 学校の、場面ごとの力。主役の6校は性格 STYLE で得意と苦手が分かれる。mid=この大会の難しさ（race.js ではこれを引いた数字で走る） */
   function field(C, power) {
     const six = power.slice(0, SIX), avg = six.reduce((a, f) => a + f.p, 0) / SIX, base = f => MID + (f.p - avg) * .45, sch = {};
-    for (const f of six) { const L = R.STYLE[R.SCHOOL[f.name]]; sch[f.name] = { style: R.SCHOOL[f.name], ab: Object.fromEntries(Object.keys(AB).map(a => [a, base(f) + L[a]])), legs: 100, x: 0 }; }
+    for (const f of six) { const L = R.STYLE[R.SCHOOL[f.name]]; sch[f.name] = { style: R.SCHOOL[f.name], ab: Object.fromEntries(Object.keys(AB).map(a => [a, base(f) + L[a]])), legs: 100, x: 0, men: 3 }; }
     return { mid: avg - NEED + C.dif - MID, sch, rest: power.slice(SIX).map(f => ({ n: f.name, c: base(f) })) };
   }
   /* 部内の競走。3人の力は本人の数字のまま。1人で走るぶん、少しだけ足す */
   function house(s, rng) { return start(s, 'house', R.HOUSE.line, rng, { env: 'clear', beats: R.HOUSE.beats, power: [] }); }
   const trio = s => ({ mid: -14, rest: [], sch: Object.fromEntries(R.HOUSE.three.map((id, i) => [T.PEOPLE[id].call, { id, style: R.HOUSE.style[i], ab: Object.fromEntries(Object.keys(AB).map(a => [a, eff(by(s, id), a) + 4])), legs: 100, x: 0 }])) });
-  function start(s, id, line, rng, pre = survey(s, id, rng), gear = 'light') {
-    const C = course(s, id), r = { id, line, gear, C, tune: s.f.tune || 0, env: pre.env, beats: pre.beats, power: pre.power, link: link(s, line), slot: {}, legs: {}, work: {}, segs: [], log: [], woke: [], us: US };
+  function start(s, id, line, rng, pre = survey(s, id, rng), gear = 'light', scheme = '') {
+    const C = course(s, id), r = { id, line, gear, C, tune: s.f.tune || 0, env: pre.env, sure: pre.all, scheme, beats: pre.beats, power: pre.power, link: link(s, line), slot: {}, legs: {}, work: {}, segs: [], log: [], woke: [], us: US };
     for (const k in SLOT) if (line[k]) { r.slot[line[k]] = k; r.legs[line[k]] = clamp(Math.round(108 - by(s, line[k]).fatigue * .5), 40, 100); r.work[line[k]] = { id: line[k], acts: [], spent: 0, ahead: 0, part: perks(by(s, line[k])).some(p => p.part) }; }
     const F = C.house ? trio(s) : field(C, r.power), who = k => by(s, k); Object.assign(r, F, { g: rng, i: 0, step: 0, pos: 1, left: Q.MAX, rate: C.rate || SIX / r.beats.length, used: {}, end: C.end, men: Object.fromEntries(Object.keys(r.slot).map(k => [k, { legs: r.legs[k], x: 0, ace: r.slot[k] === 'ace' }])), call: k => T.PEOPLE[k].call, near: (k, e) => bond(s, k, e), S: n => n === C.foe.school ? n + 'の' + C.foe.call : n, title: k => K.SPELL[k].n, spell: k => who(k).style,
       A: (k, a, how) => force(s, r, k, a, how) - F.mid, fx: (k, a, how) => who(k).tr.filter(t => { const p = K.TRAIT[t]; return (p.add || p.cut) && works(s, r, k, p, a, how); }), /* その場面で力か脚に効く特性。画面の印に使う */ cost: (k, a, how) => perks(who(k)).reduce((x, p) => x * (p.cut && works(s, r, k, p, a, how) ? p.cut : 1), 1) * (role(r.slot[k], a, how) ? .85 : 1) * wear(r, a), mark: (k, a) => 'GFEDCBAS'[clamp(Math.floor(ab(who(k), a) / 10) - 2, 0, 7)] });

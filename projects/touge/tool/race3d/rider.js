@@ -116,7 +116,7 @@ export class Rider {
     if (!far && L.band) { const q = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; q.push(V(Math.sin(a) * .094, .100 + Math.cos(a) * .012, .004 + Math.cos(a) * .112)); } for (const d of [-.007, 0, .007]) this.B[HEAD].add(new THREE.Mesh(curve(q.map(p => p.clone().add(V(0, d, 0))), .0055, 48, 6), cel(L.band, { rim: .3 }))); }
     // 汗。ひたいとほおの粒
     this.drops = far ? [] : [[.050, .100, .088, .0036], [-.034, .108, .100, .0030], [.066, .040, .070, .0034], [-.070, .055, .062, .0032], [.012, -.040, .096, .0028]].map(([x, y, z, r]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8).scale(1, 1.7, .7), cel(0xe6f6ff, { shade: [1.25, 1.35, 1.35], gloss: .8, rim: 1.2 })); d.userData.at = V(x, y, z); this.B[HEAD].add(d); return d; });
-    Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, tuck: 0, lean: 0, push: 0, win: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
+    Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, tuck: 0, lean: 0, push: 0, win: 0, wave: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
   }
   place(n) { this.P[n].copy(this.off[n]).applyQuaternion(this.W[this.up[n]]).add(this.P[this.up[n]]); }
   /* 服とヘルメットの色を替える（ほかの学校の人） */
@@ -150,7 +150,8 @@ export class Rider {
       this.fk(sh, chest.clone().multiply(about(Y, -k * .34)).multiply(about(Z, k * .10))); this.place(ua);
       const hx = V(-k * .10, -.22, 1).normalize(), hy = V(k * .72, .68, .1), hz = V().crossVectors(hx.clone().multiplyScalar(k), hy).normalize(), xx = hx.clone().multiplyScalar(k), hq = about(Z, tilt).multiply(Q().setFromRotationMatrix(_m.makeBasis(xx, hz.clone().cross(xx), hz)));
       const grip = onBike(V(k * (HOOD.x + .022), HOOD.y + .004, HOOD.z + .035)), wrist = grip.sub(V(k * .088, -.026, .012).applyQuaternion(hq));
-      if (win > 0) { wrist.lerp(V(k * (.50 + .02 * Math.sin(this.t * 5)), 1.98, .02), win); hq.slerp(about(Z, k * 1.25), win); }
+      const win = Math.max(ease(this.win), k > 0 ? ease(this.wave) : 0); // wave=片手だけ上げる
+      if (win > 0) { wrist.lerp(V(k * (.50 + .02 * Math.sin(this.t * 5)), this.wave ? 1.84 : 1.98, .02), win); hq.slerp(about(Z, k * 1.25), win); }
       const e = reach(P[ua], off[la].length(), off[ha].length(), wrist, V(k * (.62 + .1 * st), mix(-.62, -.1, win), -.35)), rx = V(k, 0, 0), rz = V(0, 0, -1);
       const uq = turn(e.d1, e.side, rx, rz), lq = turn(e.d2, e.side, rx, rz); lq.slerp(Q().setFromUnitVectors(V(k, 0, 0).applyQuaternion(hq), e.d2).multiply(hq), .5);
       this.fk(ua, uq); this.fk(la, lq); this.fk(ha, hq);
