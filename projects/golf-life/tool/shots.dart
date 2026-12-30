@@ -7,6 +7,8 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_life/deal.dart';
+import 'package:golf_life/flair.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
@@ -73,6 +75,29 @@ void main() {
     await shot('spend', SpendScreen(spent));
     await shot('home_points', LifeScreen(spent));
     await shot('waza', KitScreen(spent));
+    // 持ち味・相棒・契約・3球の練習
+    final own = Life.fromJson(spent.toJson())
+      ..tired = 0
+      ..flair = ['escape', 'last']
+      ..aim = 'wind'
+      ..tried = [3, 1, 2]
+      ..skills.setAll(0, [for (final p in Part.values) 30 + p.index % 5 * 3])
+      ..feats.addAll({'d1': [31, 4, 287], 'i1': [44, 6, .4], 'p3': [9, 1, 11.2]})
+      ..nicks['i1'] = 'いかずち'
+      ..owners['i1'] = ['高橋 誠'];
+    for (final p in [Part.sand, Part.rough, Part.woods, Part.tap, Part.nerve, Part.pace]) {
+      own.skills[p.index] = 53;
+    }
+    await shot('own_kit', KitScreen(own));
+    await shot('own_shop', Scaffold(body: PageFrame(child: ShopView(own, shelf: 2, changed: () {}))));
+    await shot('own_flair', FlairScreen(own));
+    await shot('own_ability', LifeScreen(own, tab: 1));
+    await shot('own_train', LifeScreen(own, pick: Act.train));
+    own.talks = [(maker: 1, gear: 'i1', goal: 'play', need: 2, fee: 60, bonus: 150), (maker: 3, gear: 'p1', goal: 'top', need: 2, fee: 480, bonus: 1120)];
+    await shot('own_talks', LifeScreen(own));
+    await shot('own_deal', DealScreen(own));
+    own.sign(own.talks.last);
+    await shot('own_signed', LifeScreen(own));
     spent.train();
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());

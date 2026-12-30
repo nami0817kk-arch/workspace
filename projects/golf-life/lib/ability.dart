@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'flair.dart';
 import 'game/life.dart';
 import 'shelf_screen.dart';
 import 'spend.dart';
@@ -47,6 +48,8 @@ class _AbilityViewState extends State<AbilityView> {
         ]),
         const SizedBox(height: 8),
         if (life.pts > 0) ...[PointsPanel(life, changed: () => setState(() {})), const SizedBox(height: 8)],
+        FlairPanel(life, changed: () => setState(() {})),
+        const SizedBox(height: 8),
         const Text(talentHow, style: small),
         if (life.faded > 0) Text(careFaded((life.drive / (1 - life.faded)).round() - life.drive), style: bold(13, clay)),
         if (life.sage > 0) Text(careSage((Life.sageRead * life.sage * 100).round(), (Life.sageNear * life.sage * 100).round()), style: bold(13, turf)),

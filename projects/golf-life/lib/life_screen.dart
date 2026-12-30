@@ -5,6 +5,8 @@ import 'package:flutter/material.dart' hide Step;
 
 import 'ability.dart';
 import 'career.dart';
+import 'deal.dart';
+import 'flair.dart';
 import 'game/gear.dart';
 import 'game/life.dart';
 import 'grew.dart';
@@ -273,10 +275,13 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
       ]),
       const SizedBox(height: 7),
+      if (life.deal != null) DealPanel(life, changed: () {}),
       if (life.pts >= 20) PointsPanel(life, changed: () => setState(() {})),
       if (life.pts < 20 || life.did != null) ..._did(),
       if (life.hurt) Text(hurtText, style: bold(14, clay)),
     ], [
+      // 来ている話は、背の低い画面でも隠れない所に出す
+      if (life.talks.isNotEmpty) DealPanel(life, changed: () => setState(() {})),
       Row(children: [Expanded(child: Text(monthAsk(life.months[life.slot]), style: bold(17))), _tired()]),
       if (life.tired >= Life.tiredMax) Text(tiredFull, style: bold(13, clay)),
       for (final a in Act.values)
@@ -306,6 +311,7 @@ class _LifeScreenState extends State<LifeScreen> {
           if (life.topUp case final p?) Text(effectGrew(life, p), style: small),
           for (final a in Area.values) if (RankUp.of(life, a)) RankUp(life, a),
           for (final (p, c) in life.reached) Learned(p, c),
+          for (final id in life.freshFlair) FlairUp(life, id),
         ],
         const SizedBox(height: 6),
       ];
@@ -315,8 +321,23 @@ class _LifeScreenState extends State<LifeScreen> {
   /// 練習で入る点を、その場で振る。
   Widget _train() {
     final full = life.tired >= Life.tiredMax;
-    return SpendView(life, heading: lessonTitle, note: full ? tiredFull : trainHow(life.dose), warn: full, budget: life.pts + life.dose, back: () => setState(() => _pick = null), done: (add) => _do(() => life.train(add)));
+    return SpendView(life, heading: lessonTitle, note: full ? tiredFull : trainHow(life.gain), warn: full, budget: life.pts + life.gain, extra: _balls(), back: () => setState(() => _pick = null), done: (add) => _do(() => life.train(add)));
   }
+
+  /// 練習の3球。打たなくても、点は入る。打ち始めたら、その月はもう打ち直せない。
+  Widget _balls() => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: life.tried != null
+            ? Text(lessonGot(life.bonus), style: bold(14, gold))
+            : Panel(
+                padding: const EdgeInsets.fromLTRB(12, 7, 8, 8),
+                onTap: () async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(life, drill: life.lesson, lesson: true)));
+                  if (mounted) setState(() {});
+                },
+                child: Row(children: [const Icon(Icons.golf_course, color: turf), const SizedBox(width: 8), Expanded(child: Text(lessonHit(life.lesson), style: bold(14, navy))), const Icon(Icons.chevron_right, color: turf)]),
+              ),
+      );
 
   /// みがく技を、3つから1つ。
   Widget _learn() => _page('studio', height: _short ? .1 : .32, [
@@ -378,7 +399,8 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [Expanded(child: Text(kitTitle, style: bold(15, navy))), Text(carryOpen, style: bold(14, turf)), const Icon(Icons.chevron_right, size: 20, color: turf)]),
           for (final (head, names) in [
-            (kitClubs, [for (final id in life.use) if (gearOf(id).price > 0) '${gearOf(id).name} ${masteryLabel(life.levelOf(id))}']),
+            (kitClubs, [for (final id in life.use) if (gearOf(id).price > 0) '${life.gearName(id)} ${masteryLabel(life.levelOf(id))}']),
+            (flairTitle, [for (final id in life.flair) flairName(id, life.flairLv(id))]),
             (kitUlt, [if (life.ult case final u?) ultTexts[u.index].$1]),
             (kitArts, [for (final w in life.carry) wazaTexts[w]!.$1]),
           ])
@@ -389,7 +411,7 @@ class _LifeScreenState extends State<LifeScreen> {
               ]),
         ]),
       );
-  bool get _packed => life.have.length > kitSlots || life.ult != null || life.waza.isNotEmpty;
+  bool get _packed => life.have.length > kitSlots || life.ult != null || life.waza.isNotEmpty || life.flair.isNotEmpty;
 
   /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
   String get _foeArt => life.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.foe == rivalFoe && life.age > 42 && !life.female ? 'rival_old' : artOf(foeArts[life.foe], life.female);
@@ -426,7 +448,9 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
         ]),
       ),
-      if (_packed) Padding(padding: const EdgeInsets.only(top: 7), child: _kit()),
+      const SizedBox(height: 7),
+      if (life.deal != null) DealPanel(life, changed: () {}),
+      if (_packed) _kit(),
       if (!life.direct) ...[
         const SizedBox(height: 9),
         Text(planTitle, style: bold(16)),
@@ -580,6 +604,7 @@ class _LifeScreenState extends State<LifeScreen> {
       const SizedBox(height: 10),
       if (life.finals.isNotEmpty) ...[_finals(), const SizedBox(height: 8)],
       if (life.tour) ...[_money(), const SizedBox(height: 8)],
+      if (life.paid > 0) ...[Panel(selected: true, child: Text(dealPaid(life.paid), style: bold(16, gold))), const SizedBox(height: 8)],
       if (life.earnedPts > 0) ...[
         Panel(child: Row(children: [Expanded(child: Text(cupPtsHeading, style: bold(15))), Text(ptsText(life.earnedPts), style: bold(20, gold))])),
         const SizedBox(height: 8),

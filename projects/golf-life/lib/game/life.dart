@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import '../text.dart';
+import 'deal.dart';
+import 'flair.dart';
 import 'gear.dart';
 
 /// 1年ぶんの表。[holes] は assets/golf/phys.js の HOLES の番号（0〜2が町、3〜5が海、6〜8が山）。
@@ -132,6 +134,9 @@ const _oldSlots = [0, 2, 4];
 
 /// 風・坂・寄せの散らばりが、いっぱいまで伸ばしたときに減る割合。
 const partCut = .3;
+
+/// 練習で打てるお題。立体の試合の drill（near 旗に寄せる・out 深い芝と砂・putt パット・tee 1打目）。
+const lessons = ['near', 'putt', 'out', 'tee'];
 
 /// ホームで選ぶ、月の過ごし方。
 enum Act { train, waza, rest, meet }
@@ -336,6 +341,42 @@ class Life {
   int get dose => _young || !tour ? 150 : age < 26 ? 85 : age < 31 ? 75 : 48;
   int get meetDose => dose ~/ 2;
 
+  /// この月の練習で打った球の出来（0〜3）。まだなら null。3球とも3なら、点が半分増える。
+  List<int>? tried;
+  int get bonus => ((tried ?? const []).fold(0, (a, n) => a + n) * dose / (6 * lessonBalls)).round();
+  int get gain => dose + bonus;
+  static const lessonBalls = 3;
+  String get lesson => lessons[(age * 5 + months[slot]) % lessons.length];
+
+  /// 付けている持ち味と、めざしている持ち味。
+  List<String> flair = [];
+  String? aim;
+  int flairLv(String id) => flairLevel(flairOf(id), skills);
+
+  /// 前の伸びで、身についたか、極まった持ち味。
+  List<String> get freshFlair => [for (final f in flairs) if (flairLevel(f, skills) > flairLevel(f, was)) f.id];
+
+  /// 持ち味 [f] の次の段まで、[p] に足りない分。
+  int flairLack(Flair f, Part p) => max(0, flairAt[min(1, flairLevel(f, skills))] - at(p));
+  bool aims(Part p) => aim != null && flairOf(aim!).parts.contains(p) && flairLack(flairOf(aim!), p) > 0;
+
+  /// 付ける・外す。いっぱいなら、先に付けたほうと入れ替わる。まだ身についていなければ、めざす。
+  void setFlair(String id) {
+    if (flairLv(id) == 0) {
+      aim = aim == id ? null : id;
+    } else if (!flair.remove(id)) {
+      if (flair.length >= flairMax) flair.removeAt(0);
+      flair.add(id);
+    }
+  }
+
+  void _fit() {
+    for (final f in flairs) {
+      if (flair.length < flairMax && !flair.contains(f.id) && flairLevel(f, skills) > 0) flair.add(f.id);
+    }
+    if (aim != null && flairLv(aim!) > 0) aim = null;
+  }
+
   /// まだ振っていない点。
   int pts = 0;
 
@@ -375,7 +416,7 @@ class Life {
       tired++;
     }
     _calm();
-    pts += dose;
+    pts += gain;
     if (add != null) spend(add);
     _pass(Act.train);
   }
@@ -394,6 +435,44 @@ class Life {
   static const pocket = 5, allowance = 2;
 
   int levelOf(String id) => masteryOf(gearOf(id), used[id] ?? 0);
+
+  /// クラブごとの歩み：[大会の数, 優勝の数, いちばんの1打]。1打は、ドライバーと長いクラブが飛んだ距離、アイアンとウェッジが旗までの残り、パターが入れた長さ（ヤード）。
+  final feats = <String, List<num?>>{};
+
+  /// 相棒に付けた名前と、前に使っていた人（古い順）。
+  final nicks = <String, String>{}, owners = <String, List<String>>{};
+  String gearName(String id) => nicks[id] ?? gearOf(id).name;
+  bool canName(String id) => gearOf(id).slot < 5 && levelOf(id) >= masteryMax;
+
+  void _feat(String id, num v) {
+    final f = feats[id] ??= [0, 0, null], less = const [2, 3].contains(gearOf(id).slot);
+    if (f[2] == null || (less ? v < f[2]! : v > f[2]!)) f[2] = v;
+  }
+
+  /// 今年の契約の話と、結んだ契約、進み具合。[paid] は、終わったばかりの大会で入った契約のお金。
+  List<Deal> talks = [];
+  Deal? deal;
+  int dealt = 0, paid = 0;
+  bool get dealOn => deal != null && use.contains(deal!.gear);
+  void sign(Deal d) {
+    deal = d;
+    dealt = 0;
+    talks = [];
+    cash += d.fee;
+  }
+
+  /// 契約の進み。果たしたら、残りのお金が入る。
+  void _count(int n) {
+    final d = deal;
+    if (d == null || n == 0 || !dealOn || dealt >= d.need) return;
+    dealt = min(d.need, dealt + n);
+    if (dealt < d.need) return;
+    cash += d.bonus;
+    paid = d.bonus;
+  }
+
+  /// 池に入れたホール（ホールの番号 → 回数）。
+  final ponds = <int, int>{};
 
   /// 店で買う。クラブや身につける物は、そのまま使う。
   bool buy(String id) {
@@ -444,6 +523,7 @@ class Life {
 
   void _pass(Act a) {
     did = a;
+    tried = null;
     if (!tour) cash += allowance;
     slot++;
     asks = [];
@@ -518,6 +598,9 @@ class Life {
       if (!l.have.contains(club)) l.have.add(club);
       l.use[gearOf(club).slot] = club;
       if (parent.used[club] case final n?) l.used[club] = n;
+      if (parent.feats[club] case final f?) l.feats[club] = [...f];
+      if (parent.nicks[club] case final n?) l.nicks[club] = n;
+      l.owners[club] = [...?parent.owners[club], parent.name];
     }
     return l;
   }
@@ -638,7 +721,7 @@ class Life {
   /// 体力の分だけは、出ても疲れない。そのあとは、出るたびに疲れが1つたまる。
   bool get tiring => tour && places.length >= restCups();
 
-  int restCups([int? n]) => freeCups(n ?? at(Part.stamina)) + (_worn('cups', 0)).round();
+  int restCups([int? n]) => freeCups(n ?? at(Part.stamina)) + _worn('cups', 0).round();
 
   /// 今年の相手（[foeNames] の番号）。物語の無い大会は、同い年の3人が代わる代わる。1代目の黒瀬は、22歳でやめる。
   int get foe => isStory ? now.foe : gen < 2 && age > 22 ? ((age + leg).isEven ? rivalFoe : 4) : const [rivalFoe, 3, 4][(age + leg) % 3];
@@ -653,7 +736,9 @@ class Life {
 
   /// 今年のコースを、この人生で打つのが初めてか。
   bool get firstTime => !_beenTo(results);
-  bool _beenTo(Iterable<List<int>> rs) => rs.any((r) => (r.length > 7 && r[7] > 0 ? openCourse(r[6], r[7] - 1) : _courseOf(yearOf(0, r))) == course);
+  bool _beenTo(Iterable<List<int>> rs) => rs.any((r) => courseIn(r) == course);
+  /// その結果の、コースの番号。
+  int courseIn(List<int> r) => r.length > 7 && r[7] > 0 ? openCourse(r[6], r[7] - 1) : _courseOf(yearOf(0, r));
   int _courseOf(int year) => (gen > 1 ? heirCourses[gen % 2][year] : null) ?? years[year].holes.first ~/ 3;
   /// 今年の、ほかの大会の前にいるとした人生（予定を見せるときだけ使う）。
   Life on(int year, int leg) => Life.fromJson(toJson())
@@ -767,6 +852,8 @@ class Life {
     tactic = null;
     if (tour) fate ??= _luck();
     if (leg == 3 && !isStory && !finalist) return _endYear();
+    talks = tour && leg == 0 ? dealsFor(this) : [];
+    if (leg == 0) deal = null;
     slot = 0;
     did = null;
     _calm();
@@ -779,9 +866,10 @@ class Life {
   /// 大会の月に着く。節目の年は、先に会話がある。
   void _arrive() {
     day = [0, 0, 0];
-    gauge = trait?.id != 'stage' ? 0 : awake ? 2 : 1;
+    gauge = min(3, (trait?.id != 'stage' ? 0 : awake ? 2 : 1) + _worn('gauge', 0).round());
     slips = [0, 0, 0, 0];
     rose = [];
+    paid = 0;
     miss = null;
     past = false;
     step = isStory && taleOf(this) != null ? Step.tale : Step.home;
@@ -840,10 +928,11 @@ class Life {
       skills[p.index] = min(top, at(p) + got[p.index]);
     }
     ult ??= Power.values.where(knows).firstOrNull;
+    _fit();
   }
 
   /// 次の大会で要るもの。
-  double _need(Part p) => 1 + .4 * _use(p) + (suitsNext(p) ? 2 : 0);
+  double _need(Part p) => 1 + .4 * _use(p) + (suitsNext(p) ? 2 : 0) + (aims(p) ? 4 : 0);
   bool suitsNext(Part p) => switch (p) {
         Part.wind => sky == 'wind',
         Part.wet => _wet,
@@ -859,7 +948,7 @@ class Life {
   bool get _cold => sky == 'snow' || sky == 'dawn' || sky == 'dusk';
 
   /// ぬれた日・雪と朝夕の、輪の合う間。朝は、両方の間を取る。
-  double get _damp => [if (_wet) wetAt(at(Part.wet)), if (_cold) wetAt(at(Part.cold))].reduce((a, b) => (a + b) / 2) * (_wet ? _worn('wet') : 1);
+  double get _damp => [if (_wet) wetAt(at(Part.wet)), if (_cold) wetAt(at(Part.cold))].reduce((a, b) => (a + b) / 2) * (_wet ? _worn('wet') : 1) * (_cold ? _worn('cold') : 1);
 
   /// 終わった大会での困り方。おまかせの振り方に使う。
   double _use(Part p) => switch (p) {
@@ -942,16 +1031,23 @@ class Life {
     for (final id in {use[slot], use[5], use[6]}) {
       mixMods(m, modsAt(gearOf(id), levelOf(id)));
     }
+    if (nicks.containsKey(use[slot])) mixMods(m, const {'last': buddyLast});
+    for (final f in flair.map(flairOf)) {
+      if (f.slots.contains(slot)) mixMods(m, flairMods(f, flairLevel(f, skills)));
+    }
     // 特性の表は、木・鉄・パターの3つ
     mixMods(m, (awake ? trait?.awake : trait?.mods)?[const [0, 0, 1, 1, 2][slot]] ?? const {});
     return m;
   }
 
-  /// 持ち物全部での、効き目 [k]（[zero] は、何も無いときの値）。
+  /// 持ち物と持ち味の全部での、効き目 [k]（[zero] は、何も無いときの値）。
   double _worn(String k, [double zero = 1]) {
     final m = <String, double>{};
     for (final id in use) {
       mixMods(m, modsAt(gearOf(id), levelOf(id)));
+    }
+    for (final f in flair.map(flairOf)) {
+      mixMods(m, flairMods(f, flairLevel(f, skills)));
     }
     return m[k] ?? zero;
   }
@@ -1094,7 +1190,7 @@ class Life {
           'pow': now.pow,
           if (female || fit < 1) 'far': (female ? herFar : 1) * fit,
           'tight': 1,
-          'wild': firstTime && year > 0 ? strangeAt(at(Part.strange)) : 1,
+          'wild': firstTime && year > 0 ? strangeAt(at(Part.strange)) * _worn('strange') : 1,
           'kinds': {
             'd': [for (final p in const [Part.driver, Part.wood, Part.hybrid, Part.iron, Part.short, Part.short]) farAt(at(p))],
             'tight': [for (final p in const [Part.tee, Part.long, Part.long, Part.pin, Part.near, Part.wedge]) tightAt(at(p))],
@@ -1104,14 +1200,14 @@ class Life {
           'grade': gradeAt(at(Part.grade)) * _worn('grade'),
           'woods': woodsAt(at(Part.woods)),
           'curve': curveAt(at(Part.curve)),
-          'chase': leadAt(at(Part.chase)),
-          'hold': leadAt(at(Part.hold)),
+          'chase': leadAt(at(Part.chase)) * _worn('chase'),
+          'hold': leadAt(at(Part.hold)) * _worn('hold'),
           'pace': paceAt(at(Part.pace)) * _worn('pace'),
           'miss': missCut(at(Part.miss)),
           'loft': loftAt(at(Part.high)),
           'lob': loftAt(at(Part.lob)),
-          'clutch': nerveAt(at(Part.nerve)),
-          'rally': nerveAt(at(Part.rally)),
+          'clutch': nerveAt(at(Part.nerve)) * _worn('clutch'),
+          'rally': nerveAt(at(Part.rally)) * _worn('rally'),
           if (_wet || _cold) 'damp': _damp,
           'read': min(1, readAt(at(Part.read)) + _worn('read', 0) + sageRead * sage + (carry.contains('read') ? .3 * waza['read']! : 0)),
           'near': (1 - sageNear * sage) * cutAt(at(Part.chip)) * _worn('near'),
@@ -1165,6 +1261,9 @@ class Life {
     return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
   }
 
+  /// 練習の月に、3球だけ打つ設定。[unit] は、出来1つごとの点。
+  Map<String, Object?> lessonMatch() => {...drill(lesson), 'balls': lessonBalls, 'unit': dose / (6 * lessonBalls)};
+
   /// 1ホール終わるたびに、立体の試合から届く。
   void hole(Map<String, dynamic> m) {
     card = [for (final c in m['card'] as List) List<int>.from(c as List)];
@@ -1183,6 +1282,11 @@ class Life {
       if (gearOf(id).mods.isNotEmpty && levelOf(id) > was && !rose.contains(id)) rose.add(id);
     }
     int of(String k) => m[k] as int? ?? 0;
+    for (final (i, v) in (m['feat'] as List? ?? const []).indexed) {
+      if (v case final num v) _feat(use[i], v);
+    }
+    if (of('water') > 0) ponds.update(holes[card.length > 3 ? const [1, 0, 1, 2][(card.length - 1) % 4] : card.length - 1], (n) => n + of('water'), ifAbsent: () => of('water'));
+    if (deal?.goal == 'perf') _count(of('perf'));
     for (final (i, n) in [of('water'), of('sand'), of('putt') > 2 ? 1 : 0, of('save')].indexed) {
       slips[i] += n;
     }
@@ -1229,6 +1333,14 @@ class Life {
     _learn(place, mine);
     field = [];
     cash += prizeOf(results.last);
+    if (mine) {
+      for (final id in use.take(5)) {
+        final f = feats[id] ??= [0, 0, null];
+        f[0] = f[0]! + 1;
+        if (champion == 0) f[1] = f[1]! + 1;
+      }
+      _count(switch (deal?.goal) { 'play' => 1, 'top' when place < 6 && results.last[0] != missedCut => 1, 'win' when champion == 0 => 1, _ => 0 });
+    }
     step = Step.result;
   }
 
@@ -1372,6 +1484,8 @@ class Life {
   Map<String, Object?> toJson() => {
         'gen': gen, 'mother': mother, 'elders': [for (final e in elders) [e.name, e.wins, e.cups, e.won, e.lost, e.title]], //
         'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'past': past, 'skills': skills, 'talents': talents, 'was': was, 'slot': slot, 'did': did?.name, 'have': have, 'use': use, 'used': used, 'rose': rose, 'pts': pts, 'earnedPts': earnedPts, 'cash': cash, 'careAt': careAt, 'coachAt': coachAt, 'hired': hired == null ? null : [hired!.$1.index, hired!.$2], //
+        'tried': tried, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'owners': owners, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
+        'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
         'card': card, 'field': field, 'marks': marks, 'results': results, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'gauge': gauge, 'day': day,
         'trait': trait?.id, 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
@@ -1380,6 +1494,9 @@ class Life {
         'waza': waza, 'carry': carry, 'offers': offers, 'fresh': fresh, 'tired': tired, 'trained': trained, 'hurt': hurt, 'at': old, 'leg': leg,
         'xp': xp, 'stir': stir, 'task': task, 'met': met, 'played': played, 'slips': slips, 'miss': miss, 'missAt': missAt, 'kept': kept.map((k, v) => MapEntry('$k', v)),
       };
+
+  static List<Object> _dealOut(Deal d) => [d.maker, d.gear, d.goal, d.need, d.fee, d.bonus];
+  static Deal _dealIn(Object? v) => switch (v) { [final int m, final String g, final String k, final int n, final int f, final int b] => (maker: m, gear: g, goal: k, need: n, fee: f, bonus: b), _ => throw FormatException('$v') };
 
   factory Life.fromJson(Map<String, dynamic> j) {
     final l = Life(family: j['family'] as String, given: j['given'] as String, female: j['female'] as bool)
@@ -1485,6 +1602,19 @@ class Life {
       l.skills.setAll(0, wide(ints(j['skills'])));
       l.talents.setAll(0, wide(ints(j['talents'])));
       l.was = wide(ints(j['was']));
+      l
+        ..tried = j['tried'] == null ? null : ints(j['tried'])
+        ..flair = List<String>.from(j['flair'] as List? ?? const [])
+        ..aim = j['aim'] as String?
+        ..feats.addAll({for (final MapEntry(:key, :value) in (j['feats'] as Map? ?? const {}).entries) key as String: List<num?>.from(value as List)})
+        ..nicks.addAll(Map<String, String>.from(j['nicks'] as Map? ?? const {}))
+        ..owners.addAll({for (final MapEntry(:key, :value) in (j['owners'] as Map? ?? const {}).entries) key as String: List<String>.from(value as List)})
+        ..ponds.addAll({for (final MapEntry(:key, :value) in (j['ponds'] as Map? ?? const {}).entries) int.parse(key as String): value as int})
+        ..talks = [for (final d in j['talks'] as List? ?? const []) _dealIn(d)]
+        ..deal = j['deal'] == null ? null : _dealIn(j['deal'])
+        ..dealt = j['dealt'] as int? ?? 0
+        ..paid = j['paid'] as int? ?? 0;
+      if (!j.containsKey('flair')) l._fit(); // 0.51 までの人生は、もう届いている持ち味を付ける
       if (j['step'] == 'gift') l.leaveResult(); // 0.50 までの、クラブをもらう画面
       return l;
     }

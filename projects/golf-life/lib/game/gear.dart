@@ -7,7 +7,8 @@ import 'life.dart';
 ///
 /// 効き目の名前：d 飛ぶ割合、tight 輪の合う間、wild 散らばり、wind 風に流される割合、side 曲げ、back 逆回転、bite 落ちてからの止まりやすさ、loft 上がる角度、
 /// tough 深い芝や砂で損をしない割合（ここまではクラブごと）、sand 砂で失わない割合、near 寄せの散らばり、tap・lag 短い・長いパットの輪、pace 強さのずれ、
-/// read 道筋の見える割合、grade 上り下りの輪、wet ぬれた日の輪、lean 坂で曲がる割合、cups 疲れずに出られる大会の数。
+/// read 道筋の見える割合、grade 上り下りの輪、wet・cold ぬれた日・雪と朝夕の輪、lean 坂で曲がる割合、cups 疲れずに出られる大会の数。
+/// 持ち味（flair.dart）だけが使うもの：clutch・rally・chase・hold 最後のホール・落としたあと・追うとき・首位のときの輪、strange 初めてのコースの散らばり、gauge はじめからたまっている必殺技。last は、相棒の最後のホールの輪。
 class Gear {
   const Gear(this.id, this.slot, this.price, this.mods, [this.up = const {}, this.parts = const []]);
   final String id;
@@ -104,7 +105,7 @@ int shotsFor(Gear g, int cups) => (_usual[g.slot] * cups).ceil();
 int? shotsLeft(Gear g, int n) => switch (masteryOf(g, n)) { masteryMax => null, final v => shotsFor(g, _cups[v - 1]) - n };
 
 /// 足して重ねる効き目（ほかは掛け算）と、小さいほど良い効き目。
-const addMods = {'back', 'loft', 'tough', 'sand', 'read', 'cups'}, _lessMods = {'wind', 'wild', 'near', 'pace', 'lean'};
+const addMods = {'back', 'loft', 'tough', 'sand', 'read', 'cups', 'gauge'}, _lessMods = {'wind', 'wild', 'near', 'pace', 'lean'};
 
 /// 熟練度 [lv] のときの効き目。長所は4段で3割増し、短所は8割減る。5で、その品だけの効き目が付く。
 Map<String, double> modsAt(Gear g, int lv) {
@@ -125,6 +126,9 @@ void mixMods(Map<String, double> a, Map<String, double> b) {
     a[key] = addMods.contains(key) ? (a[key] ?? 0) + value : max(.05, (a[key] ?? 1) * value);
   }
 }
+
+/// 熟練度5のクラブに名前を付けると、相棒になる。最後のホールで、輪が合いやすい。
+const buddyLast = 1.06;
 
 /// コーチの段。1年の契約金（万円）と、担当の分野を上げる点の割合。
 const coaches = [(200, .85), (800, .75), (2500, .65)];

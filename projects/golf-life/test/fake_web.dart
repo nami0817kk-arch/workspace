@@ -16,6 +16,8 @@ class FakeWeb extends WebViewPlatform {
 
   /// その日の良かったこと。
   List<int> day = [0, 5, 0];
+  /// 月の練習の、3球の出来。
+  List<int> marks = [2, 2, 2];
   final plays = <Map<String, dynamic>>[];
 
   @override
@@ -42,6 +44,10 @@ class _Controller extends PlatformWebViewController {
   Future<void> runJavaScript(String js) async {
     final cfg = jsonDecode(js.substring('golf.play('.length, js.length - 1)) as Map<String, dynamic>;
     web.plays.add(cfg);
+    if (cfg['balls'] != null) {
+      tell({'kind': 'ball', 'marks': web.marks});
+      return tell({'kind': 'quit'});
+    }
     if (cfg['drill'] != null) {
       tell({'kind': 'drill', 'sum': 21.5});
       return tell({'kind': 'quit'});
