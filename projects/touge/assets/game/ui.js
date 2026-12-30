@@ -885,7 +885,7 @@
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.Way.start(sight);
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; }, get r() { return r; } }; // 点検用
-    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, saw: saved.meta.saw }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 版が違えば、設定だけ引き継ぐ
+    let saved = null; try { saved = JSON.parse((await readSave() || 'null').replace(/"face":"n(\d+)"/g, (_, n) => `"face":"n${(n - 1) % T.FACES.length + 1}"`)); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, saw: saved.meta.saw }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 版が違えば、設定だけ引き継ぐ。顔は、0.46の保存に n10〜n32 があるので今ある9つに丸める
     Snd.set(meta);
     for (;;) {
       if (await title(saved)) { s = C.load(saved.s); seed = saved.seed; base = { seed, s: JSON.stringify(s) }; picks = saved.picks; at = 0; }
