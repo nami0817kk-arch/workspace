@@ -140,8 +140,8 @@ final entries = <Entry>[
   ], who: 'trainer', place: Place.clinic),
   _dear(Who.aki, Place.bakery, const Say('幼なじみ', 'Childhood friend'), [
     _told('aki_meet', '夕方になると、球の音が店まで聞こえる', 'Can hear your ball from the shop in the evening'),
-    _told('aki_dough', 'ラケットの形のパンを焼いた。……のつもり', 'Baked bread shaped like a racket. ...More or less'),
-    _told('aki_dawn', 'いつか、自分の店を持ちたいと言った', 'Told you a dream: a shop of one\'s own'),
+    const Fact(_always, Say('ラケットの形のパンを焼いた。……のつもり', 'Baked bread shaped like a racket. ...More or less')),
+    const Fact(_always, Say('いつか、自分の店を持ちたいと言った', 'Told you a dream: a shop of one\'s own')),
     _told('aki_sign', '店を借りて、店主になった', 'Took over the shop'),
     _told('aki_yes', '25歳の冬、会いに行った', 'You went to visit, the winter you were 25'),
     _told('aki_home', '店の2階で、いっしょに暮らしている', 'You live together above the shop'),
