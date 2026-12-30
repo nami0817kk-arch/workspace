@@ -33,7 +33,7 @@ header:
 now:
 - {at: 1615年, text: 1615年　大坂, point: 0}
 - {at: 十三日後, text: 十三日後　京都, point: 1}
-- {at: では、, text: 1615年　大坂, point: 0}
+- {at: ではあの首は, text: 1615年　大坂, point: 0}
 timeline:
 - {label: "落城の日"}
 - {label: "十三日後"}

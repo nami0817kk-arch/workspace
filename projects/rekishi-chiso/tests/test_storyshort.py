@@ -222,6 +222,12 @@ def test_subscribe_request_drawn_above_the_cta_pill():
         assert box[0] > 60 and box[2] < S.W - 60                                      # 画面の端に寄らない
 
 
+def test_cta_moves_above_a_low_caption():
+    assert S.cta_top(None, S.TEXT_Y) is None                                           # いつもの高さの字幕なら今までどおり
+    assert S.cta_top(1700, 0.80) == 1700                                               # C は年表バーの上に決めてある
+    assert S.cta_top(None, 0.80) + 110 < S.H * 0.80 - 100                              # 2行の字幕（中心 0.8）の上に収まる
+
+
 def test_last_block_is_the_question_and_stays_long():
     lines = _lines()
     voice, blocks, _s, total = S.plan(lines, [3.0] * len(lines))
