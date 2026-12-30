@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 /* 8人 */
 #squad{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 7px 4px}
 #squad button{position:relative;border:2.5px solid #111;background:#fff;height:72px;padding:3px 4px;text-align:left;overflow:hidden}#squad img{position:absolute;left:2px;top:3px;width:34px;height:34px;border-radius:50%;background:#e4eeea}#squad b{position:absolute;left:39px;top:3px;font:800 13px/1.3 var(--disp);white-space:nowrap}
-#squad i{position:absolute;left:39px;top:22px;white-space:nowrap;font:800 11.5px/1.5 var(--disp);padding:0 4px;background:#e6ebe9}#squad .pull i{background:#2453b5;color:#fff}#squad .go i{background:var(--red);color:#fff}#squad .guard i{background:var(--teal);color:#fff}#squad .mine:not(.go) i::after{content:"●"}
+#squad i{position:absolute;left:39px;top:22px;white-space:nowrap;font:800 11.5px/1.5 var(--disp);padding:0 3px;background:#e6ebe9}#squad .pull i{background:#2453b5;color:#fff}#squad .go i{background:var(--red);color:#fff}#squad .guard i{background:var(--teal);color:#fff}#squad .mine:not(.go) i::after{content:"●"}
 #squad s{position:absolute;left:4px;right:30px;bottom:6px;height:9px;border:1.5px solid #111;background:#fff}#squad s::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--c)}#squad u{position:absolute;right:4px;bottom:2px;text-decoration:none;font:800 13px/1.3 var(--disp)}#squad em{position:absolute;left:0;bottom:18px;background:#111;color:#fff;font:800 10.5px/1.5 var(--disp);padding:0 4px}#squad .ace em{background:var(--red)}
 #squad .sel{background:var(--pick);box-shadow:0 0 0 3px var(--sun)}#squad .out{opacity:.45}
 /* 下：指示か、進め方 */
@@ -48,7 +48,7 @@ h1{font:800 26px/1.25 var(--disp);margin:0 0 6px}h2{font:800 19px/1.35 var(--dis
   <div id="road"><svg id="prof" preserveAspectRatio="none"></svg><b id="zn"></b><span id="lf"></span></div>
   <div id="view"><canvas id="way"></canvas><div id="pack"></div><canvas id="near"></canvas><div class="pips" id="pb"></div><div class="pips" id="pf"></div><div id="pop" aria-live="polite"></div></div>
   <div id="now" aria-live="polite"><img src="mori.jpg" alt="森下"><span id="msg"></span></div>
-  <div id="squad"></div><div id="deck"></div><div id="sheet"></div>
+  <div id="squad"></div><div id="deck"></div><div id="sheet"><div><h1>読み込み中…</h1></div></div>
 </div>
 <script src="way.js"></script><script src="sim.js"></script>
 <script>
