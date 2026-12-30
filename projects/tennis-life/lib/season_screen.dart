@@ -259,7 +259,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       style: bold(MediaQuery.sizeOf(context).height < 620 ? 42 : 58, Colors.white)
                           .copyWith(height: 1.12, shadows: const [Shadow(color: Color(0x990b2239), blurRadius: 14, offset: Offset(0, 2))])),
                   const SizedBox(height: 8),
-                  Text(s == null ? tr('12歳の春から、最後の1球まで。', 'From the spring you turn 12 to your very last ball.') : s.junior ? tr('${s.age}歳。まだ、誰も名前を知らない。', 'Age ${s.age}. Nobody knows your name yet.') : tr('${s.age}歳、プロ${s.year + 1}年目。', 'Age ${s.age}. Year ${s.year + 1} as a pro.'),
+                  Text(s == null ? tr('16歳の春から、最後の1球まで。', 'From the spring you turn 16 to your very last ball.') : s.junior ? tr('${s.atFork ? 16 : s.age}歳。まだ、誰も名前を知らない。', 'Age ${s.atFork ? 16 : s.age}. Nobody knows your name yet.') : tr('${s.age}歳、プロ${s.year + 1}年目。', 'Age ${s.age}. Year ${s.year + 1} as a pro.'),
                       style: bold(16, Colors.white).copyWith(shadows: const [Shadow(color: Color(0xcc0b2239), blurRadius: 10)])),
                   const Spacer(),
                   if (s != null) ...[
@@ -456,7 +456,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   void _born(Surface likes) {
     final n = Random();
-    _s = Season.child(
+    _s = Season.teen(
       Me(
         family: _family,
         given: _given,
@@ -502,7 +502,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         shade(.3),
         sink(deepColor, .34, .66),
       ],
-      top: SizedBox(width: double.infinity, child: Text(tr('15歳の春', 'The spring you turn 15'), style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
+      top: SizedBox(width: double.infinity, child: Text(tr('16歳の春', 'The spring you turn 16'), style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
       bottom: [
         Text(school ? tr('この町に残る', 'Stay in this town') : tr('海の向こうへ行く', 'Go across the sea'), style: bold(31, Colors.white).copyWith(height: 1.2)),
         const SizedBox(height: 8),
@@ -554,8 +554,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
             children: [
               Text(
                   s.way == Way.academy
-                      ? tr('空港のロビーで、名札をかばんの底にしまった。\n\n3年ぶりの町は、思っていたより小さかった。母は、思っていたよりよくしゃべった。\n\n次に出発するときは、もう生徒ではない。',
-                          'In the airport you put the tag at the very bottom of your bag.\n\nAfter three years, the town was smaller than you remembered. Mom talked more than you remembered.\n\nThe next time you leave, you won\'t be a student.')
+                      ? tr('空港のロビーで、名札をかばんの底にしまった。\n\n2年ぶりの町は、思っていたより小さかった。母は、思っていたよりよくしゃべった。\n\n次に出発するときは、もう生徒ではない。',
+                          'In the airport you put the tag at the very bottom of your bag.\n\nAfter two years, the town was smaller than you remembered. Mom talked more than you remembered.\n\nThe next time you leave, you won\'t be a student.')
                       : tr('コートの鍵を、後輩の手にのせた。まだ、少し温かかった。\n\n3人で撮った写真は、部室の壁のいちばん端に貼った。となりは、来年のために空けてある。\n\n次に打つ相手は、名前も知らない大人たちだ。',
                           'You put the key to the court in a younger kid\'s hand. It was still a little warm.\n\nThe photo of the three of you went up at the very end of the wall. The space beside it is for next year.\n\nThe next people you play will be grown-ups you have never met.'),
                   style: const TextStyle(fontSize: 17, height: 1.8)),

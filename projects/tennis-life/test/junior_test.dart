@@ -1,4 +1,4 @@
-// 12歳から18歳までを何百回も自動で回して、子どもの頃の釣り合いを確かめる。
+// 16歳から18歳までを何百回も自動で回して、子どもの頃の釣り合いを確かめる。
 import 'dart:convert';
 import 'dart:math';
 
@@ -20,7 +20,10 @@ Me someone(int seed) => Me(
       spurt: 12.5 + seed % 18 / 10,
     );
 
-Season child(int seed, [Legend? elder]) => Season.child(someone(seed), childOf(Spark.values[seed % 3], Hand.values[seed ~/ 3 % 3], Surface.values[seed ~/ 9 % 3]), elder: elder, random: Random(seed));
+/// 前の版の、12歳からの記録。
+Season _kid(int seed) => Season.child(someone(seed), childOf(Spark.values[seed % 3], Hand.right, Surface.clay), random: Random(seed));
+
+Season child(int seed, [Legend? elder]) => Season.teen(someone(seed), childOf(Spark.values[seed % 3], Hand.values[seed ~/ 3 % 3], Surface.values[seed ~/ 9 % 3]), elder: elder, random: Random(seed));
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
 (Practice, Event?, Effort) wise(Season s) {
@@ -43,15 +46,13 @@ final plans = <String, Plan>{
   '近くだけ': (s) => (wise(s).$1, s.stops.where((e) => !e.far && s.canEnter(e)).lastOrNull, wise(s).$3),
 };
 
-/// 14歳の終わりまで。1年が終わるたびに [yearly]。
-Season grow(int seed, Plan plan, {bool ask = true, void Function(Season, int hands)? yearly, Legend? elder}) => _live(child(seed, elder), plan, ask, yearly);
+/// 道を選んで、17歳の終わりまで。
+Season follow(int seed, Plan plan, Way way, {void Function(Season, int hands)? yearly, Legend? elder}) => _live(start(seed, way, elder), plan, false, yearly);
 
-/// 15歳で道を選んで、17歳の終わりまで。行けない人は、行ける成績にしてから選ぶ。
-Season follow(int seed, Plan plan, Way way, {void Function(Season, int hands)? yearly, Legend? elder}) {
-  final s = grow(seed, plan == onTheWay ? wise : plan, elder: elder);
-  if (way == Way.academy && !s.canAcademy) s.grade = 50;
-  return _live(s..take(way), plan, false, yearly);
-}
+/// 道を選んだばかりの16歳の春。
+Season start(int seed, Way way, [Legend? elder]) => child(seed, elder)
+  ..talk = null
+  ..take(way);
 
 Season _live(Season s, Plan plan, bool ask, void Function(Season, int hands)? yearly) {
   while (true) {
@@ -71,45 +72,7 @@ Season _live(Season s, Plan plan, bool ask, void Function(Season, int hands)? ye
 }
 
 void main() {
-  test('12〜14歳の数字', () {
-    final level = <String, double>{};
-    final checks = <void Function()>[];
-    for (final MapEntry(key: name, value: plan) in plans.entries) {
-      final log = <int, List<(int, int, int, double, int, int, double)>>{};
-      final kids = [
-        for (var i = 0; i < 360; i++)
-          grow(i, plan, ask: name != '近くだけ', yearly: (s, h) => (log[s.age] ??= []).add((s.rank, s.wins - s.since[0], s.losses - s.since[1], s.hero.overall, s.titles - s.since[2], h, s.grade))),
-      ];
-      double avg(num Function(Season) f) => kids.map(f).fold(0.0, (a, b) => a + b) / kids.length;
-      level[name] = avg((s) => s.hero.overall);
-      // ignore: avoid_print
-      print('$name: 合計 ${avg((s) => s.abilities.reduce((a, b) => a + b)).round()} ノア ${avg((s) => s.rivalWins).toStringAsFixed(1)}-${avg((s) => s.rivalLosses).toStringAsFixed(1)} '
-          '優勝 ${avg((s) => s.titles).toStringAsFixed(1)} 全国 ${(avg((s) => s.firsts.contains(First.nation) ? 1 : 0) * 100).round()}% 許し ${(avg((s) => s.allowed ? 1 : 0) * 100).round()}% '
-          '場面 ${avg((s) => s.told.length).toStringAsFixed(1)} 離脱 ${avg((s) => s.timeline.where((t) => t.$2.ja.contains('離脱')).length).toStringAsFixed(2)} できること ${avg((s) => s.skills.length).toStringAsFixed(1)} 決め技 ${avg((s) => s.signatures.length).toStringAsFixed(1)}');
-      for (final MapEntry(key: age, value: v) in log.entries) {
-        num m(num Function((int, int, int, double, int, int, double)) f) => v.map(f).reduce((a, b) => a + b) / v.length;
-        final r = [for (final x in v) x.$1]..sort();
-        // ignore: avoid_print
-        print('  $age歳 順位 ${r[36]}/${r[180]}/${r[324]} ${m((x) => x.$2).toStringAsFixed(1)}勝${m((x) => x.$3).toStringAsFixed(1)}敗 力 ${m((x) => x.$4).toStringAsFixed(1)} 優勝 ${m((x) => x.$5).toStringAsFixed(2)} 自分 ${m((x) => x.$6).toStringAsFixed(1)} 成績 ${m((x) => x.$7).round()}');
-        if (name == '考えて選ぶ') checks.add(() => expect(m((x) => x.$6), inInclusiveRange(2.5, 7), reason: '$age歳に自分で戦う試合'));
-      }
-      if (name != '考えて選ぶ') continue;
-      final seen = {for (final s in kids) ...s.told};
-      checks.addAll([
-        () => expect({for (final t in childhood) t.id, 'ask_good', 'ask_pledge'}.difference(seen), isEmpty, reason: '一度も出ない場面'),
-        () => expect(kids.every((s) => s.rivalLosses > 0 || s.rivalWins > 0), isTrue, reason: 'ノアに会わずに終わらない'),
-        () => expect(kids.where((s) => s.titles > 0).length / 360, greaterThan(.7), reason: '子どもの頃に、カップを1つは取れる'),
-      ]);
-    }
-    for (final c in checks) {
-      c();
-    }
-    for (final other in ['追い込むだけ', '休むだけ']) {
-      expect(level['考えて選ぶ'], greaterThan(level[other]!), reason: '「$other」が一番良い手になっている');
-    }
-  }, timeout: const Timeout(Duration(minutes: 4)));
-
-  test('15〜17歳の2つの道の数字', () {
+  test('16〜17歳の2つの道の数字', () {
     final checks = <void Function()>[];
     final level = <(Way, String), double>{};
     for (final way in Way.values) {
@@ -127,7 +90,7 @@ void main() {
         // ignore: avoid_print
         print('${way.name} $name: 合計 ${sums[18]}/${sums[90]}/${sums[162]} 夏の全国 ${pct((s) => s.firsts.contains(First.summer))}% 団体優勝 ${pct((s) => s.firsts.contains(First.crew))}% 第1 ${pct((s) => s.firsts.contains(First.center))}% '
             '4大ジュニア ${pct((s) => s.firsts.contains(First.slamJr))}% 仲間 ${avg((s) => s.bondOf(Who.trainer)).toStringAsFixed(1)} 奨学金 ${pct((s) => s.scholar)}% ノア ${avg((s) => s.rivalWins).toStringAsFixed(1)}-${avg((s) => s.rivalLosses).toStringAsFixed(1)} できること ${avg((s) => s.skills.length).toStringAsFixed(1)} 決め技 ${avg((s) => s.signatures.length).toStringAsFixed(1)}');
-        for (final MapEntry(key: age, value: v) in log.entries.where((e) => e.key >= 15)) {
+        for (final MapEntry(key: age, value: v) in log.entries) {
           String m(int k) => (v.map((x) => x[k]).reduce((a, b) => a + b) / v.length).toStringAsFixed(1);
           final r = [for (final x in v) x[0]]..sort();
           // ignore: avoid_print
@@ -136,7 +99,7 @@ void main() {
         if (name != '考えて選ぶ') continue;
         final seen = {for (final s in all) ...s.told};
         checks.addAll([
-          () => expect({for (final t in youth.where((t) => t.way == way)) t.id}.difference(seen), isEmpty, reason: '一度も出ない場面'),
+          () => expect({for (final t in youth.where((t) => t.way == way && !t.id.endsWith('_dec15'))) t.id}.difference(seen), isEmpty, reason: '一度も出ない場面'),
           () => expect({for (final t in youth.where((t) => t.way != way)) t.id}.intersection(seen), isEmpty, reason: 'もう一方の道の場面が混じらない'),
           () => expect(sums[90], inInclusiveRange(470, 505), reason: '18歳にそろえる前から、だいたい新人の強さ'),
           if (way == Way.school) ...[
@@ -185,16 +148,16 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 6)));
 
   test('アカデミーは、国内30位以内か良い成績のどちらかが要る。道の違いは保存しても残る', () {
-    final s = grow(3, wise)..grade = 20;
+    final s = child(3)..grade = 20;
     s.results = [];
     expect((s.atFork, s.canAcademy), (true, false));
     expect(() => s.take(Way.academy), throwsStateError);
     s.grade = 50;
     s.take(Way.academy);
-    expect((s.age, s.scholar, s.court, s.stops.first.tier, s.ground), (15, false, 4, Tier.ladder, 5));
+    expect((s.age, s.scholar, s.court, s.stops.first.tier, s.ground), (16, false, 4, Tier.ladder, 5));
     final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
     expect((back.way, back.stops.last.title.ja), (Way.academy, s.stops.last.title.ja));
-    final school = grow(3, wise)..take(Way.school);
+    final school = child(3)..take(Way.school);
     expect((school.stops[2].tier, school.months[1].$2.last.tier, school.canEnter(school.months[3].$2.last)), (Tier.junior, Tier.teamLocal, false));
   });
 
@@ -211,7 +174,7 @@ void main() {
     for (var i = 0; i < 240; i++) {
       final s = follow(i, onTheWay, Way.values[i % 2]);
       final past = s.met[Roster.rivalId], photos = s.album.length, wins = s.lifeRival;
-      expect(photos, 18);
+      expect(photos, 6);
       s.turnPro(Coach.values[i % 4], Goal.top300);
       expect((s.age, s.now, s.rank, s.money, s.junior, s.wins), (18, 0, Season.startRank, 6000, false, 0));
       expect(s.abilities.reduce((a, b) => a + b), inInclusiveRange(476, 500));
@@ -225,12 +188,12 @@ void main() {
     }
     ranks.sort();
     // ignore: avoid_print
-    print('12歳から育てた人の、プロ1年目の順位 ${ranks[24]}/${ranks[120]}/${ranks[216]}');
+    print('16歳から育てた人の、プロ1年目の順位 ${ranks[24]}/${ranks[120]}/${ranks[216]}');
     expect(ranks[120], inInclusiveRange(220, 360));
   }, timeout: const Timeout(Duration(minutes: 4)));
 
   test('学校をおろそかにすると大会を1つ休み、戻ると出られる。許しは破ると消える', () {
-    final s = child(4)..talk = null;
+    final s = _kid(4)..talk = null;
     s
       ..results = [(s.now - 1, 160)]
       ..grade = 60;
@@ -255,9 +218,9 @@ void main() {
     expect(s.stops.any(s.canEnter), isTrue);
   });
 
-  test('途中のどこで保存しても、同じ形で戻る', () {
+  test('途中のどこで保存しても、同じ形で戻る。前の版の12歳からの記録も続けられる', () {
     for (var i = 0; i < 90; i++) {
-      final s = child(i);
+      final s = i % 3 == 0 ? _kid(i) : child(i);
       for (var step = 0; step < i; step++) {
         s.cards.clear();
         if (s.finished) {

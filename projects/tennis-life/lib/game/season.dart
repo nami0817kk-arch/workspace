@@ -294,6 +294,37 @@ class Season {
     talk = _findTalk();
   }
 
+  /// 16歳の春の、道を選ぶ所から始める（[take]）。12歳からの3年は、もう起きたこととして持つ。
+  factory Season.teen(Me me, Player child, {Legend? elder, Random? random}) {
+    final s = Season.child(me, child, elder: elder, random: random), sum = s.abilities.reduce((a, b) => a + b);
+    s
+      ..year = -4
+      ..slot = 6
+      ..grade = 55
+      ..fatigue = 5
+      ..results = [(s.now - 1, 150 + s._rng.nextInt(260))]
+      ..rivalLosses = 3
+      ..talk = elder?.after == After.academy ? heirs.firstWhere((t) => t.id == 'heir_academy') : null;
+    s.yearBest = s.rank;
+    for (final a in Ability.values) {
+      s._grow(a, ((372 - sum) / 8).round());
+    }
+    for (final a in ([...Ability.values]..sort((a, b) => s.abilities[b.index] - s.abilities[a.index])).take(2)) {
+      s.skills.add(s._nextSkill(a, 0));
+    }
+    // 離れた人の子は、自分で1つ多く覚えている
+    for (final x in Scheme.values.where((x) => !s.knows(x)).take(elder?.after == After.away ? 2 : 1).toList()) {
+      s.craft[x] = schemeAt;
+    }
+    s.met[Roster.rivalId] = (0, 3);
+    s.firsts.add(First.meet);
+    s.told.add('aki_meet');
+    const event = Say('全国ジュニア', 'National Juniors');
+    s.cards.add(Chapter(First.meet.title, fill(First.meet.text, event, Roster.rivalName), fill(First.meet.headline, event, Roster.rivalName, 12)));
+    s.timeline.add((-6 * calendar.length, First.meet.title));
+    return s;
+  }
+
   Season.fromJson(Map<String, dynamic> j, {Random? random})
       : _rng = random ?? Random(),
         style = Style.values.byName(j['style'] as String),
@@ -1818,7 +1849,7 @@ class Season {
       skills: skills,
       coach: junior ? null : coach,
       open: _open,
-      novice: year < -5 && notes.isEmpty && elder == null,
+      novice: junior && notes.isEmpty && elder == null,
       polished: {for (final s in Scheme.values) if (polished(s)) s},
       note: notes[foe.id],
       knacks: knacks,
@@ -2504,14 +2535,21 @@ class Season {
   bool get canScholar => rank <= scholarRank || elder?.after == After.academy;
   bool get canAcademy => canScholar || grade >= 50;
 
-  /// 15歳の分かれ道。選ぶと、15歳の1年が始まる。
+  /// 16歳の分かれ道。選ぶと、16歳の1年が始まる。
   void take(Way w) {
     if (!atFork || w == Way.academy && !canAcademy) throw StateError('その道は選べない');
     scholar = w == Way.academy && canScholar;
     way = w;
     bonds[Who.coach.index] = bonds[Who.trainer.index] = 0;
-    timeline.add((_stamp, w == Way.school ? const Say('この町に残ると決めた', 'Decided to stay in your home town') : const Say('海の向こうのアカデミーへ行くと決めた', 'Decided to join an academy across the sea')));
+    // 15歳の1年は遊ばない。そのぶんは、ここで伸ばす
+    for (final a in Ability.values) {
+      _grow(a, w.focus.contains(a) ? 7 : 3);
+    }
+    if (elder?.after == After.academy) court = 3;
+    year = -3;
+    results = [for (final (at, p) in results) (at + calendar.length, p)];
     _nextChildYear();
+    timeline.add((_stamp, w == Way.school ? const Say('この町に残ると決めた', 'Decided to stay in your home town') : const Say('海の向こうのアカデミーへ行くと決めた', 'Decided to join an academy across the sea')));
   }
 
   /// 17歳の終わり。このあとは [turnPro] で18歳へ。
@@ -2540,13 +2578,16 @@ class Season {
     final grew = (height - before).round();
     news = [
       if (switch ((way, year)) {
-        (Way.school, -3) => const Say('高校の部室に、自分の名札が掛かった。テニスは3人だけの小さなチームだ。', 'Your name is up in the high school locker room. A tiny team of three.'),
-        (Way.school, -2) => const Say('壁打ちの列に、後輩が2人並んだ。', 'Two younger kids have joined the line at the practice wall.'),
+        (Way.school, -2) => const Say('高校の部室に、自分の名札が掛かった。テニスは3人だけの小さなチームだ。', 'Your name is up in the high school locker room. A tiny team of three.'),
         (Way.school, -1) => const Say('3人で戦う、最後の1年が始まる。', 'The last year for the three of you begins.'),
-        (Way.academy, -3) => const Say('海の向こうのアカデミーに着いた。名札は、第4コートの列に掛かっている。', 'You have arrived at the academy across the sea. Your name tag hangs in the Court 4 row.'),
+        (Way.academy, -2) => const Say('海の向こうのアカデミーに着いた。名札は、第4コートの列に掛かっている。', 'You have arrived at the academy across the sea. Your name tag hangs in the Court 4 row.'),
         (Way.academy, -1) => const Say('2人部屋の、片方のベッドが空いたままだ。最後の1年が始まる。', 'The other bed in your room is still empty. Your last year begins.'),
         _ => const Say('食堂のおばさんが、名前を呼んでくれるようになった。', 'The lady at the canteen calls you by name now.'),
       } case final line when way != null) line,
+      if (year == -2)
+        way == Way.school
+            ? const Say('幼なじみのアキのパン屋の前を、毎朝通る。負けた日は、パンを半分こにする約束だ。', 'Every morning you pass the bakery of Aki, your childhood friend. On days you lose, you split the bread. That is the rule.')
+            : const Say('幼なじみのアキが、焼きたてのパンを持たせてくれた。町のパン屋の匂いがした。', 'Aki, your childhood friend, sent you off with fresh bread. It smelled of the bakery back home.'),
       if (grew >= 1) Say('この冬で、背が${grew}cm伸びた。', 'You grew $grew cm over the winter.'),
       if (growing) const Say('ひざの裏が、夜になると痛む。背が伸びている印だという。練習しすぎに気をつけて。', 'The backs of your knees ache at night. A sign you\'re growing, they say. Don\'t overdo practice.'),
     ];
@@ -2752,7 +2793,7 @@ class Season {
     // 大会や練習の結果を変えないよう、別のさいころを使う
     final dice = Random(roster.seed + now * 31);
     if (talkCount >= talksAYear || fit.isEmpty || slot > 0 && dice.nextDouble() < (year <= 0 ? .25 : .6)) return null;
-    if (now == 0 || (year == -6 || year == -3) && slot == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
+    if (now == 0 || (year == -6 || year == -2) && slot == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
     // 起きたことの話が先。同じ人が続かないようにする
     int weight(Talk t) => (t.plain ? 0 : 2) + (t.who == lastWho ? 0 : 1);
     final top = fit.map(weight).reduce(max), best = [for (final t in fit) if (weight(t) == top) t];

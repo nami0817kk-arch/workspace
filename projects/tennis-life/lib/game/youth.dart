@@ -127,7 +127,7 @@ final youth = <Talk>[
   Talk('hs_captain', Who.coach, Place.court, (s) => s.year == -1, const [
     Line('キャプテンは、あなた。部員3人の、全会一致。', 'You\'re the captain. A unanimous vote of three.', _pump, _joy, _wide),
     Line('仕事は1つだけ。いちばん先に、コートの鍵を開けること。', 'There\'s only one duty. Be the first to unlock the court.', _open, _warm),
-    Line('……もう2年間、ずっとそうだったけどね。', '...You have been doing that for two years already, though.', _chest, _warm, _close),
+    Line('……もう1年間、ずっとそうだったけどね。', '...You have been doing that for a whole year already, though.', _chest, _warm, _close),
   ], const [
     Reply(Say('先生は、いつも2番目でした', 'You were always the second one here'), 2, [
       Line('気づいてたの？　1回くらい、勝ちたかったなあ。', 'You noticed? I wanted to beat you to it, just once.', _hips, _joy, _close),
@@ -258,7 +258,7 @@ final youth = <Talk>[
       Line('いま、した。', 'That was it.', _cross, _focus, _close),
     ]),
   ], coach: Coach.alone, junior: true, way: _ac),
-  Talk('ac_stay', Who.coach, Place.court, (s) => s.court >= 3 && s.year >= -2, const [
+  Talk('ac_stay', Who.coach, Place.court, (s) => s.court >= 3 && s.year == -1, const [
     Line('まだ、この列にいるのか。', 'Still in this row, I see.', _hips, _focus, _wide),
     Line('名札しか見ないと言ったが、1つだけ、別の表をつけている。', 'I said I only look at the tags. There\'s one other list I keep.', _open, _focus),
     Line('朝、だれが最初にコートへ来るかだ。……去年から、ずっと同じ名前だ。', 'Who\'s first on court in the morning. ...It has been the same name since last year.', _chest, _warm, _close),

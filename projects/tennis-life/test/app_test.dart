@@ -22,7 +22,7 @@ Finder chip(String label) => find.widgetWithText(InkWell, label);
 
 final _kana = RegExp('[ぁ-んァ-ヶ一-龠（）「」：・、。]');
 
-/// 名前を決めて12歳から始め、プロの1年目の終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
+/// 名前を決めて16歳の春から始め、プロの1年目の終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
 Future<void> playYear(WidgetTester tester, {required bool en, required Size size}) async {
   english = en;
   addTearDown(() => english = herTour = kidLook = peerAge = false);
@@ -56,9 +56,9 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${Spark.tv.label}'));
   await tap(find.text('${Hand.left.label}'));
   await tap(find.text('${groundOf(Surface.clay)}'));
-  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, false, true, Nation.france, 'Mio', Surface.clay));
-  expect((herTour, kidLook), (false, true));
-  var matches = 0, asked = 0, offs = 0, passed = 0, arts = 0;
+  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (14, false, true, Nation.france, 'Mio', Surface.clay));
+  expect((herTour, kidLook), (false, false));
+  var matches = 0, offs = 0, passed = 0, arts = 0;
   for (var i = 0; i < 3000 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
@@ -96,7 +96,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       expect(find.text(tr('海の向こうへ行く', 'Go across the sea')), findsOneWidget);
       await tap(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
       await tap(t('この町で強くなる', 'Get stronger here'));
-      expect((kept!.age, kept!.way, kidLook), (15, Way.school, false));
+      expect((kept!.age, kept!.way, kidLook), (16, Way.school, false));
     } else if (s.leavingHome && s.talk == null) {
       await tap(t('18歳へ', 'On to age 18'));
       await tap(find.byType(NextButton));
@@ -150,9 +150,6 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       final turn = Practice.values[(s.slot * 2) % Practice.values.length];
       // 出られる大会が無い月は、備えようがない
       final p = turn == Practice.prepare && !(s.canEnter(s.stops.first) && s.canPay(s.stops.first)) ? Practice.rest : turn;
-      // 遠い大会を母に頼む所を、必ず通る
-      if (s.junior && s.slot == 1 && asked == 0) s.results = [(s.now - 1, 160)];
-      // 母に頼んだあとは、選んだ練習のまま、大会を選ぶ所に戻っている
       if (find.byTooltip(tr('次の大会', 'Next')).evaluate().isEmpty) {
         await tap(t('練習', 'Practice'));
         await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
@@ -173,15 +170,6 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         await tap(find.byType(NextButton));
         await tap(t('大会へ', 'Events'));
       }
-      final ask = t('母に頼む', 'Ask Mom');
-      if (asked < 2 && s.stops.any(s.mustAsk)) {
-        for (var n = 0; n < 3 && ask.evaluate().isEmpty; n++) {
-          await tap(find.byTooltip(tr('次の大会', 'Next')));
-        }
-        asked++;
-        await tap(ask);
-        continue;
-      }
       if (s.slot == 4 && p != Practice.prepare || !s.canPay(s.stops.first) || !s.canEnter(s.stops.first)) {
         for (final _ in s.stops) {
           await tap(find.byTooltip(tr('次の大会', 'Next')));
@@ -192,7 +180,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   }
   expect(kept!.finished, isTrue);
   if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
-  expect((min(matches, asked) > 0, offs, passed > 1, arts > 0), (true, 1, true, true));
+  expect((matches > 0, offs, passed > 1, arts > 0), (true, 1, true, true));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
@@ -201,7 +189,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
 void main() {
   for (final en in [false, true]) {
     for (final size in const [Size(320, 568), Size(402, 874), Size(1032, 1376)]) {
-      testWidgets('12歳からプロの1年目まで遊べる（${en ? '英語' : '日本語'} ${size.width.toInt()}）', (t) => playYear(t, en: en, size: size));
+      testWidgets('16歳からプロの1年目まで遊べる（${en ? '英語' : '日本語'} ${size.width.toInt()}）', (t) => playYear(t, en: en, size: size));
     }
   }
 

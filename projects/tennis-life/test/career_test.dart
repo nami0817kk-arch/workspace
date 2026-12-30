@@ -218,15 +218,16 @@ void main() {
 
   test('受け継ぐもの：道ごとに始まり方が変わる', () {
     final old = _live(Season(heroes.first, random: Random(8)), 8, careful, 99, Care.guard, null).s;
-    Season next(After a) => Season.child(old.me, childOf(Spark.racket, Hand.right, Surface.clay), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
-    final plain = Season.child(old.me, childOf(Spark.racket, Hand.right, Surface.clay), random: Random(1));
+    Season next(After a) => Season.teen(old.me, childOf(Spark.racket, Hand.right, Surface.clay), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
+    final plain = Season.teen(old.me, childOf(Spark.racket, Hand.right, Surface.clay), random: Random(1));
     int gifts(Season s) => s.talents.map((t) => t.index).reduce((a, b) => a + b);
     for (final a in After.values) {
       final s = next(a);
       expect(s.signatures, contains(heirlooms(old).first));
       expect(gifts(s) - gifts(plain), a == After.away ? 0 : inInclusiveRange(0, 1));
       expect(s.canScholar, a == After.academy || s.rank <= Season.scholarRank);
-      expect(s.allowed, a == After.away);
+      expect(s.craft.keys.where(s.knows).length - plain.craft.keys.where(plain.knows).length, a == After.away ? 1 : 0);
+      expect((s..take(Way.academy)).court, a == After.academy ? 3 : 4);
       expect(s.partners.contains(Coach.elder), a == After.coach);
     }
   });
