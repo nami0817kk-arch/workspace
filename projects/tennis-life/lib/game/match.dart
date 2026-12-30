@@ -5,6 +5,7 @@ import 'data.dart';
 import 'people.dart';
 import 'rally.dart';
 import 'tactic.dart';
+import 'tally.dart';
 import 'menu.dart';
 
 enum Side {
@@ -294,6 +295,10 @@ class TennisMatch {
   /// 手ごとの、打った数と取った点。
   final Map<Object, (int, int)> count = {};
 
+  /// サーブ・エース・ミスなどの数と、相手の組み立てごとの、打った数と取った点。
+  final MatchStats tally = MatchStats();
+  final Map<Scheme, (int, int)> against = {};
+
   /// この試合で半分より多く使った組み立て。
   Scheme? get main => Scheme.values.where((s) => (count[s]?.$1 ?? 0) * 2 > _points).firstOrNull;
 
@@ -513,9 +518,12 @@ class TennisMatch {
     final fault = won != serving && r < (serving ? const [.02, .06, .12][my.serve] : const [.05, .06, .1][opponent.pace]);
     final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : _cause(won);
     return Point(server, advantage, won, cause.$1, _textOf(cause, won),
-        pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length),
+        pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving)),
         habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
   }
+
+  /// 1本目のサーブを外す割合。攻めるほど外れ、取られた点ほど2本目になっている。勝ち負けは先に決まっていて、変わらない。
+  static double _missRate(int serve, bool held) => const [.24, .37, .47][serve] + (held ? -.08 : .13);
 
   /// 大事な1点を決める。[go] なら決め技で勝負をかける。
   Point drawKey({required bool go, bool special = false}) {
@@ -567,6 +575,8 @@ class TennisMatch {
       tick(my.aim);
     }
     tick(p.server == Side.me ? ('serve', my.serve) : ('ret', my.ret));
+    tally.add(p, chance: !tiebreak && _wouldWinGame(p.server.other));
+    against[foePlan] = ((against[foePlan]?.$1 ?? 0) + 1, (against[foePlan]?.$2 ?? 0) + by);
     if (p.why == Why.scheme) p.won ? readWon++ : readLost++;
     if (!p.won) {
       _hurt[foePlan] = (_hurt[foePlan] ?? 0) + 1;

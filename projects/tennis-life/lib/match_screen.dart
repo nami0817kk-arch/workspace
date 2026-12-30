@@ -10,6 +10,7 @@ import 'game/tactic.dart';
 import 'hissatsu_view.dart';
 import 'l10n.dart';
 import 'stage.dart';
+import 'tally_view.dart';
 import 'ui.dart';
 import 'year_view.dart';
 
@@ -561,6 +562,20 @@ class _Bench extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
             _head(first ? _teller() : tr('見えたこと', 'What you see')),
             for (final (i, l) in (first ? _heard() : _seen()).indexed) _dot(l, strong: i == 0),
+            if (!m.tally.empty) ...[
+              _head(tr('ここまでの数字', 'Numbers so far')),
+              InkWell(
+                key: const ValueKey('tally'),
+                onTap: () => sheet(context, tr('ここまでの数字', 'Numbers so far'), (_) => [
+                  TallyTable(m.tally, '${m.hero.name}', '${m.foe.name}'),
+                  if (m.read case final s?) if (m.against[s] case (final n, final w)) Item(tr('相手の「${s.label}」には、$n本中$w点', 'Against ${s.label}: $w of $n points')),
+                ]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  tone(true, TallyTable(m.tally, tr('あなた', 'You'), '${m.foe.name}', short: true)),
+                  Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('押すと、全部の数字', 'Tap for all the numbers'), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: _softColor))),
+                ]),
+              ),
+            ],
             _head(tr('組み立て', 'Game plan')),
             for (final s in m.open) _scheme(s),
             if (Scheme.values.where((s) => !m.open.contains(s)).toList() case final shut when shut.isNotEmpty) _locked(shut),
@@ -820,18 +835,37 @@ class _Scoreboard extends StatelessWidget {
 
 Widget _summary(BuildContext context, TennisMatch m) {
   final won = m.winner == Side.me;
-  return page(
-    banner: Scenery(won ? 'fist' : 'slump',
-        tall: true,
-        alignment: const Alignment(0, -.75),
-        title: won ? tr('勝利', 'Victory') : tr('敗戦', 'Defeat'),
-        sub: '${m.opponent.round}${tr('・対 ', ' · vs ')}${m.foe.name}'),
+  Widget rate(String name, (int, int)? c) => c == null
+      ? const SizedBox.shrink()
+      : Item(name, tail: [
+          Cell(tr('${c.$1}本中${c.$2}点', '${c.$2} of ${c.$1}'), 92),
+          Cell('${(c.$2 * 100 / c.$1).round()}%', 40, strong: true, color: c.$1 < 5 ? null : c.$2 / c.$1 >= .55 ? blueColor : c.$2 / c.$1 <= .43 ? redColor : null),
+        ]);
+  final hints = tallyHints(m.tally);
+  return board(
+    key: const ValueKey('answers'),
+    head: SizedBox(
+      height: 96,
+      child: Stack(children: [
+        Positioned.fill(child: Align(alignment: Alignment.centerRight, child: FractionallySizedBox(widthFactor: .42, heightFactor: 1, child: fadeLeft(art(won ? 'fist' : 'slump', alignment: const Alignment(0, -.6)))))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(won ? tr('勝利', 'Victory') : tr('敗戦', 'Defeat'), style: thick(14, won ? paleColor : warnColor)),
+            Text(m.scoreText, style: digits(27, Colors.white)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text('${m.opponent.round}${tr('・対 ', ' · vs ')}${m.foe.name}', style: const TextStyle(fontSize: 12.5))),
+          ]),
+        ),
+      ]),
+    ),
     bottom: [NextButton(tr('大会へ戻る', 'Back to the event'), () => Navigator.of(context).pop())],
     children: [
-      Text(m.scoreText, style: digits(44, won ? blueColor : redColor)),
-      const SizedBox(height: 18),
-      Text(tr('答え合わせ', 'The answers'), style: bold(19)),
-      const SizedBox(height: 4),
+      if (!m.tally.empty) ...[
+        Head(tr('試合の数字', 'Match numbers')),
+        TallyTable(m.tally, '${m.hero.name}', '${m.foe.name}'),
+        if (hints.isNotEmpty) ...[Head(tr('数字から分かること', 'What the numbers say')), ...hints],
+      ],
+      Head(tr('答え合わせ', 'The answers')),
       for (final t in [
         tr('弱かったのは${m.opponent.weak.label}${m.rumor == m.opponent.weak ? '' : '（うわさは外れ）'}', 'The weak side was the ${'${m.opponent.weak.label}'.toLowerCase()}${m.rumor == m.opponent.weak ? '' : ' (the rumor was wrong)'}'),
         if (m.opponent.id == Roster.rivalId)
@@ -840,22 +874,14 @@ Widget _summary(BuildContext context, TennisMatch m) {
           tr('「${foe.label}」に勝てる手が無かった。「${mine.label}」は、練習「${Practice.teaching(mine).label}」で覚えられる', 'You had no answer to ${foe.label}. Learn ${mine.label} by practicing ${Practice.teaching(mine).label}'),
         tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),
       ])
-        Text(t, style: const TextStyle(fontSize: 15, height: 1.5)),
-      const SizedBox(height: 16),
-      Text(tr('手ごとの点', 'Points by tactic'), style: bold(19)),
-      for (final (key, name) in [
-        for (final s in Scheme.values) (s, '${s.label}'),
-        for (final t in Target.values) (t, tr('${t.label}ねらい', 'Aim: ${t.label}')),
-      ])
-        if (m.count[key] case (final n, final w))
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
-            child: Row(children: [
-              Expanded(child: Text(name, style: bold(16))),
-              Text(tr('$n本中$w点', '$w of $n'), style: digits(17)),
-            ]),
-          ),
+        Item(t),
+      Head(tr('自分の手ごと', 'Your tactics'), tr('打った数と、取った点', 'points played and won')),
+      for (final s in Scheme.values) rate('${s.label}', m.count[s]),
+      for (final t in Target.values) rate(tr('${t.label}ねらい', 'Aim: ${t.label}'), m.count[t]),
+      for (final (i, n) in serveNames.indexed) rate(tr('サーブを$n', 'Serve: $n'), m.count[('serve', i)]),
+      for (final (i, n) in returnNames.indexed) rate(tr('リターンを$n', 'Return: $n'), m.count[('ret', i)]),
+      Head(tr('相手の組み立てごと', 'Against each game plan')),
+      for (final s in Scheme.values) rate(tr('「${s.label}」に対して', 'Against ${s.label}'), m.against[s]),
     ],
   );
 }

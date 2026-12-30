@@ -14,6 +14,7 @@ import 'off.dart';
 import 'people.dart';
 import 'tactic.dart';
 import 'tale.dart';
+import 'tally.dart';
 import 'talk.dart';
 import 'things.dart';
 import 'tour.dart';
@@ -103,9 +104,16 @@ class Lesson {
   List<Combo> combos = const [];
 }
 
+/// 世界の順位の1行。[pro] が null なら自分。[before] は去年の順位。
+class Standing {
+  const Standing(this.pro, this.rank, this.before);
+  final Pro? pro;
+  final int? rank, before;
+}
+
 /// 終わった1試合。
 class Played {
-  Played(this.round, this.foe, this.foeId, this.won, this.score, {required this.auto, this.mates, this.got = const []});
+  Played(this.round, this.foe, this.foeId, this.won, this.score, {required this.auto, this.mates, this.got = const [], this.tally});
   Played.fromJson(Map<String, dynamic> j)
       : round = _say(j['round']),
         foe = _say(j['foe']),
@@ -114,7 +122,8 @@ class Played {
         score = j['score'] as String,
         auto = j['auto'] as bool,
         mates = j['mates'] as int?,
-        got = [for (final v in j['got'] as List? ?? const []) v as int];
+        got = [for (final v in j['got'] as List? ?? const []) v as int],
+        tally = j['tally'] == null ? null : MatchStats.from(j['tally'] as List);
   final Say round, foe;
   final int foeId;
   final bool won, auto;
@@ -123,13 +132,16 @@ class Played {
   /// この試合でもらったポイント（[Pts] の順）。前の保存では空。
   final List<int> got;
 
+  /// 試合の数字。結果だけの試合では null。
+  final MatchStats? tally;
+
   /// 団体戦で、仲間2人が取った数。
   final int? mates;
 
   /// 次へ進めるか。団体戦は、3試合のうち2つ取ればよい。
   bool get through => mates == null ? won : mates! + (won ? 1 : 0) >= 2;
 
-  Map<String, dynamic> toJson() => {'round': _pair(round), 'foe': _pair(foe), 'foeId': foeId, 'won': won, 'score': score, 'auto': auto, 'mates': ?mates, if (got.isNotEmpty) 'got': got};
+  Map<String, dynamic> toJson() => {'round': _pair(round), 'foe': _pair(foe), 'foeId': foeId, 'won': won, 'score': score, 'auto': auto, 'mates': ?mates, if (got.isNotEmpty) 'got': got, 'tally': ?tally?.json};
 }
 
 Say _say(dynamic v) => Say((v as List)[0] as String, v[1] as String);
@@ -171,6 +183,7 @@ class Run {
   int round;
   final List<Played> played;
 
+  int get qualifiers => _qualifiers;
   int get _qualifiers => qualifying ? event.tier.qualifying.length : 0;
   int get rounds => _qualifiers + event.tier.main.length;
   int get mainWins => max(0, round - _qualifiers);
@@ -188,6 +201,12 @@ class Run {
   bool get missedMain => over && !champion && round < _qualifiers;
   bool get rivalNext => round == rivalRound;
 
+  /// [r] 番目の試合。シードで1回戦を戦っていなければ、そのぶんずれる。繰り上がりのときは、負けた予選の試合。
+  Played? playedAt(int r) {
+    final i = r - (byeFor(event, seeded) ? 1 : 0);
+    return i >= 0 && i < played.length ? played[i] : null;
+  }
+
   int get _depth => event.tier == Tier.finals && mainWins <= groupGames ? groupWins : mainWins;
 
   /// 予選で勝った数の点は、4大大会と1000だけにある。
@@ -204,8 +223,10 @@ class Run {
   int get prize => missedMain ? event.tier.prizes.first ~/ 4 : event.tier.prizes[_depth];
 
   /// シードの無い人は、4人に1人が1回戦でシード選手に当たる。
-  bool get toughDraw => !seeded && event.tier.seeds > 0 && round == _qualifiers && Random(seed).nextInt(4) == 0;
-  int get target => toughDraw ? event.tier.main[3] : [...event.tier.qualifying.take(_qualifiers), ...event.tier.main][round];
+  bool toughAt(int r) => !seeded && event.tier.seeds > 0 && r == _qualifiers && Random(seed).nextInt(4) == 0;
+  bool get toughDraw => toughAt(round);
+  int targetAt(int r) => toughAt(r) ? event.tier.main[3] : [...event.tier.qualifying.take(_qualifiers), ...event.tier.main][r];
+  int get target => targetAt(round);
 
   /// 負けた所。
   Say get outAt => _group ? const Say('総当たり', 'Group stage') : roundName(round);
@@ -351,6 +372,8 @@ class Season {
     yearFrom = j['yearFrom'] == null ? [...abilities] : _ints(j['yearFrom']);
     if (j['flow'] case final List all) flow = [for (final v in all) _ints(v)];
     if (j['courts'] case final List all) courts = [for (final v in all) _ints(v)];
+    if (j['yearTally'] case final List v) yearTally = MatchStats.from(v);
+    yearHands = j['yearHands'] as int? ?? 0;
     books = [for (final b in j['books'] as List? ?? const []) [for (final n in b as List) Drill.values.byName(n as String)]];
     feat = _by(Shot.values, j['feat']);
     featDone = j['featDone'] as int? ?? 0;
@@ -564,6 +587,8 @@ class Season {
         'yearFrom': yearFrom,
         'flow': flow,
         'courts': courts,
+        'yearTally': yearTally.json,
+        'yearHands': yearHands,
         'books': [for (final b in books) [for (final d in b) d.name]],
         'feat': feat?.name,
         'featDone': featDone,
@@ -1751,12 +1776,17 @@ class Season {
   /// 今年の記録（画面に見せるだけ）。年の始めの能力・ポイントの出入り（練習で、試合で、使った）・コートごとの勝ち負け（[Surface] の順）。
   late List<int> yearFrom;
   List<List<int>> flow = _noFlow(), courts = _noCourts();
+  /// 今年、自分で戦った試合の数字を合わせたものと、その数。
+  MatchStats yearTally = MatchStats();
+  int yearHands = 0;
   static List<List<int>> _noFlow() => [for (var i = 0; i < 3; i++) List.filled(Pts.values.length, 0)];
   static List<List<int>> _noCourts() => [for (final _ in Surface.values) [0, 0]];
   void _newLedger() {
     yearFrom = [...abilities];
     flow = _noFlow();
     courts = _noCourts();
+    yearTally = MatchStats();
+    yearHands = 0;
   }
 
   /// とっておいた組み方。[booksMost] つまで。
@@ -2098,16 +2128,65 @@ class Season {
     final r = run!;
     if (_nextKey == (r, r.round)) return _next0!;
     _nextKey = (r, r.round);
-    final rng = Random(r.seed + r.round * 7919);
-    final day = rng.nextInt(5) - 2.0;
-    final target = r.target + _lift - (_unmet ? 4 : 0), seen = {for (final p in r.played) p.foeId};
-    final pro = r.rivalNext ? roster.rival(now, junior ? 0 : noaFire * firePower) : (junior ? null : roster.faceNear(target, r.seed + r.round, seen, year)) ?? roster.near(target, rng, seen, year);
+    final (pro, day) = _foeAt(r, r.round, {for (final p in r.played) p.foeId});
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
       day + (chased ? huntPower : 0),
     );
   }
+
+  /// [round] で待っている人と、その日の出来。[seen] は、そこまでに当たった人。
+  (Pro, double) _foeAt(Run r, int round, Set<int> seen) {
+    final rng = Random(r.seed + round * 7919), day = rng.nextInt(5) - 2.0;
+    final target = r.targetAt(round) + _lift - (_unmet ? 4 : 0);
+    final pro = round == r.rivalRound ? noaPro : (junior ? null : roster.faceNear(target, r.seed + round, seen, year)) ?? roster.near(target, rng, seen, year);
+    return (pro, day);
+  }
+
+  Pro get noaPro => roster.rival(now, junior ? 0 : noaFire * firePower);
+
+  /// 勝ち進むと当たる人。もう戦った人は、そのまま。
+  List<Pro> pathOf(Run r) {
+    final seen = <int>{}, out = <Pro>[];
+    for (var i = 0; i < r.rounds; i++) {
+      final done = i < r.round || r.over ? r.playedAt(i) : null;
+      final pro = done == null ? _foeAt(r, i, {...seen, for (final p in r.played) p.foeId}).$1 : proOf(done.foeId) ?? Pro(done.foeId, done.foe, Style.allRound, r.targetAt(i).toDouble(), const []);
+      seen.add(pro.id);
+      out.add(pro);
+    }
+    return out;
+  }
+
+  /// 世界の顔ぶれを順位の順に。17歳までは、同い年の32人を強い順に並べ、順位は出さない。
+  List<Standing> get standings {
+    if (junior) return [for (final p in [...roster.prosIn(year), if (noaPlays) noaPro]..sort((a, b) => b.level.compareTo(a.level))) Standing(p, null, null)];
+    final before = year == 0 ? const <int, int>{} : _ranksIn(year - 1, {since[6]}), now = _ranksIn(year, {rank, if (noaPlays) rivalRank});
+    return [
+      Standing(null, rank, year == 0 ? null : since[6]),
+      if (noaPlays) Standing(noaPro, rivalRank, null),
+      for (final p in _world(year)) Standing(p, now[p.id]!, before[p.id]),
+    ]..sort((a, b) => a.rank! - b.rank!);
+  }
+
+  List<Pro> _world(int year) => [...roster.prosIn(year), for (final f in roster.faces) ?roster.faceIn(f, year)]..sort((a, b) => b.level.compareTo(a.level));
+
+  /// 強さから決めた順位。[taken] は、もう埋まっている順位。
+  Map<int, int> _ranksIn(int year, Set<int> taken) {
+    final out = <int, int>{};
+    var last = 0;
+    for (final p in _world(year)) {
+      last = max(last + 1, p.level > 92 ? 1 : rankOf(_pointsFor(p.level)));
+      while (taken.contains(last)) {
+        last++;
+      }
+      out[p.id] = last;
+    }
+    return out;
+  }
+
+  /// 番号から、いまの顔ぶれの人を引く。引退した人は null。
+  Pro? proOf(int id) => id == Roster.rivalId ? (noaPlays ? noaPro : null) : Face.of(id) != null ? roster.faceIn(Face.of(id)!, year) : roster.prosIn(year).where((p) => p.id == id).firstOrNull;
 
   /// 17歳までの相手は、年ごとに強くなる。
   double get _lift => junior ? juniorLift(year) : 0;
@@ -2367,7 +2446,11 @@ class Season {
       runPoints[i] += got[i];
     }
     live = null;
-    final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null, got: got);
+    final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null, got: got, tally: auto || m.tally.empty ? null : m.tally);
+    if (match.tally case final t?) {
+      yearTally.merge(t);
+      yearHands++;
+    }
     r.played.add(match);
     known[foe.id] = {...knownHabits, ...m.known};
     final (w, l) = met[foe.id] ?? (0, 0);

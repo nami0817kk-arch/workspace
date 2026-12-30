@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
+import 'tally_view.dart';
 import 'ui.dart';
 
 /// 記録の画面。今年のポイントの出入り・能力の変化・大会・コートごとの勝敗。
@@ -49,6 +50,11 @@ class LogView extends StatelessWidget {
           ]),
         Head(tr('コートごとの勝敗', 'By surface'), tr('今年', 'this year')),
         for (final c in Surface.values) Pair('${c.label}', tr('${s.courts[c.index][0]}勝${s.courts[c.index][1]}敗', '${s.courts[c.index][0]}-${s.courts[c.index][1]}')),
+        if (s.yearHands > 0) ...[
+          Head(tr('自分で戦った試合の数字', 'Numbers from matches you played'), tr('今年・${s.yearHands}試合の合計', 'this year, ${s.yearHands} matches')),
+          TallyTable(s.yearTally, tr('あなた', 'You'), tr('相手', 'Opponents')),
+          ...tallyHints(s.yearTally, s.yearHands),
+        ],
         Head(tr('これまで', 'All time')),
         Pair(tr('勝敗', 'Record'), tr('${s.wins}勝${s.losses}敗', '${s.wins}-${s.losses}')),
         Pair(tr('優勝', 'Titles'), tr('${s.titles}回（合間の大会 ${s.minorTitles}回）', '${s.titles} (${s.minorTitles} in extra events)')),

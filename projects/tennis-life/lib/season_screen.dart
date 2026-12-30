@@ -8,6 +8,7 @@ import 'calendar_view.dart';
 import 'cast.dart';
 import 'book_view.dart';
 import 'game/data.dart';
+import 'game/draw.dart';
 import 'game/season.dart';
 import 'house_view.dart';
 import 'l10n.dart';
@@ -19,9 +20,11 @@ import 'pass_view.dart';
 import 'people_view.dart';
 import 'stage.dart';
 import 'talk_view.dart';
+import 'tally_view.dart';
 import 'ui.dart';
 import 'zukan_view.dart';
 import 'retire_view.dart';
+import 'world_view.dart';
 import 'year_view.dart';
 
 String _usd(int v) => '\$${'$v'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',')}';
@@ -41,7 +44,7 @@ Widget _ribbon(String text, {double size = 17, int back = 0x330c1012}) => Contai
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, raise, arts, practice, events, log, house, calendar, book, town }
+enum _Place { home, raise, arts, practice, events, log, world, house, calendar, book, town }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -248,7 +251,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s,
           picks: _picks(s),
           onPick: (p) => setState(() => _custom = p),
-          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), onArts: () => _go(_Place.arts), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.arts => ArtsView(s, change: _do, onBack: () => _go(_Place.raise)), _Place.log => LogView(s, onBack: () => _go(_Place.home), onAbility: _goRaise), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.book => NotebookView(s, onBack: () => setState(() => _place = _Place.home)), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
+          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), onArts: () => _go(_Place.arts), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.arts => ArtsView(s, change: _do, onBack: () => _go(_Place.raise)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s, onBack: () => _go(_Place.home), onAbility: _goRaise), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.book => NotebookView(s, onBack: () => setState(() => _place = _Place.home)), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -994,6 +997,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Pair(tr('${_ladder(s).ja}の順位', '${_ladder(s).en} ranking'), _rank(s.rank)),
         Pair(tr('いまの点', 'Points'), '${s.points}'),
         Pair(tr('最高順位', 'Best ranking'), _rank(s.bestRank)),
+        Item(tr('世界の選手を見る', 'See the world players'), tail: const [Icon(Icons.chevron_right, size: 18, color: subColor)], onTap: () {
+          Navigator.pop(context);
+          _go(_Place.world);
+        }),
         if (s.defending > 0) Pair(tr('この回で消える、去年の点', 'Last year\'s points dropping off'), '−${s.defending}', color: redColor),
         if (!s.junior) ...[
           Head(tr('出られるようになる順位', 'What each ranking opens')),
@@ -1019,9 +1026,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (s.deal case final d?) Pair(tr('契約', 'Sponsor'), tr('あと${d.until - s.now}回のうちに${d.target}位', 'No. ${d.target} within ${d.until - s.now} stops')),
       ]);
 
-  void _aboutNoa(Season s) => sheet(context, '${Roster.rivalName}', (context) => [
-        Pair(tr('いまの順位', 'Ranking'), _rank(s.rivalRank)),
-        Pair(tr('対戦', 'Head-to-head'), tr('${s.lifeRival.$1}勝${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
+  void _aboutNoa(Season s) => openPro(context, s, s.noaPro, more: [
+        if (s.junior) Pair(tr('いまの順位', 'Ranking'), _rank(s.rivalRank)),
         if (s.noaSaw case final c?) Item(tr('あなたの「${c.label}」を覚えた。次は、それに強い手で来る', 'Knows your ${c.label} game now, and will come with an answer to it')),
         if (s.noaRead case final x?) Item(tr('「${x.arts[s.stageOf(x)]}」を見切っている', 'Can read your ${x.arts[s.stageOf(x)]}')),
         if (s.noaFire >= 2) Item(tr('負けが続いて、燃えている', 'Burning after losing to you')),
@@ -1043,6 +1049,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             go();
           });
       return [
+        row('other_world', tr('世界の選手', 'World players'), tr('順位・戦い方・弱い所・対戦成績', 'Ranking, game plans, weak spots, head-to-head'), false, () => _go(_Place.world)),
         if (!s.junior)
           row('other_house', tr('家へ', 'Go home'), tr('家具・車・思い出の棚・服とラケット', 'Furniture, cars, keepsakes, clothes and racket'), life, () => _do(() {
                 s.comeHome();
@@ -1512,12 +1519,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
           if (!s.junior) (tr('賞金−費用', 'Prize − cost'), '${net < 0 ? '−' : '+'}${_usd(net.abs())}', net < 0 ? redColor : null, () => _aboutMoney(s)),
           (tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? redColor : null, () => _aboutBody(s)),
         ]),
+        if (Draw.of(s) != null) ...[const SizedBox(height: 8), Flat(tr('勝ち上がり表を見る', 'See the draw'), () => openDraw(context, s), key: const ValueKey('draw'))],
         for (final t in _aftermath(s)) Padding(padding: const EdgeInsets.only(top: 8), child: t),
         Head(tr('もらったポイント', 'Points earned'), tr('合わせて $sum', '$sum in all')),
         Numbers([for (final p in Pts.values) ('${p.label}', '+${s.runPoints[p.index]}', null)], onTap: () => openPoints(context, s)),
         Head(tr('試合ごと', 'Match by match'), tr('点の取れた手／ポイント', 'best plan / points')),
         for (final p in r.played)
-          Item('${p.won ? '○' : '●'} ${p.round}${tr('　', '  ')}${p.foe}', strong: true, note: [p.score, if (p.got.isNotEmpty && pointLine(p.got).isNotEmpty) pointLine(p.got), if (p.mates case final m?) _teamLine(p, m)].join(_dot), tail: [
+          Item('${p.won ? '○' : '●'} ${p.round}${tr('　', '  ')}${p.foe}', strong: true, note: [p.score, if (p.got.isNotEmpty && pointLine(p.got).isNotEmpty) pointLine(p.got), if (p.mates case final m?) _teamLine(p, m), if (p.tally != null) tr('押すと試合の数字', 'tap for match numbers')].join(_dot), onTap: p.tally == null ? null : () => sheet(context, '${p.round}$_dot${p.score}', (_) => [TallyTable(p.tally!, '${s.hero.name}', '${p.foe}'), ...tallyHints(p.tally!)]), tail: [
             Cell(p.auto ? tr('結果だけ', 'result only') : '${s.notes[p.foeId]?.$1.label ?? ''}', 64),
             if (p.got.isNotEmpty) Cell('+${p.got.reduce((a, b) => a + b)}', 28, color: blueColor, strong: true),
           ]),
@@ -1641,7 +1649,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
         HabitLine(foe.habits, s.knownHabits),
         if (s.notes[foe.id] case final n?)
           Padding(padding: const EdgeInsets.only(top: 6), child: Text(noteText(foe, n), style: bold(14, const Color(0xffb7cbc3)).copyWith(height: 1.45))),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
+        tone(
+            true,
+            Row(spacing: 6, children: [
+              Expanded(child: Flat(tr('相手をくわしく', 'About them'), () => openPro(context, s, s.proOf(foe.id)!), key: const ValueKey('about_foe'))),
+              if (Draw.of(s) != null) Expanded(child: Flat(tr('勝ち上がり表', 'The draw'), () => openDraw(context, s), key: const ValueKey('draw'))),
+            ])),
+        const SizedBox(height: 10),
         NextButton(s.live != null && s.live!.$2.isNotEmpty ? tr('試合のつづきから', 'Resume the match') : tr('試合をする', 'Play the match'), () => _openMatch(s)),
         SideButton(s.live != null && s.live!.$2.isNotEmpty ? tr('残りは結果だけ見る', 'Just show how it ends') : tr('この試合は結果だけ見る', 'Just show the result'), () => _do(s.skip), color: Colors.white),
       ],
