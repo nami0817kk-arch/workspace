@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_life/ability.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
@@ -54,7 +55,7 @@ void main() {
     spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('care_tired', LifeScreen(spent));
-    await shot('waza', WazaScreen(spent));
+    await shot('waza', KitScreen(spent));
     await shot('plan_hurt', LifeScreen(spent..takeCare(Care.push)..learn('low')..choose(0)..leaveHome()));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
@@ -66,7 +67,10 @@ void main() {
         if (!show) return;
         final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}';
         await shot(name, LifeScreen(l));
-        if (l.step == Step.home || (l.tour && l.step == Step.care)) await shot('${name}_schedule', ScheduleScreen(l));
+        if (l.step == Step.home || (l.tour && l.step == Step.care)) {
+          await shot('${name}_schedule', ScheduleScreen(l));
+          if (l.age == 16 || l.age == 28) await shot('${name}_ability', AbilityScreen(l));
+        }
         // 会話は、1つずつ全部撮る
         final text = switch (l.step) { Step.between => betweenOf(l)!.$3, Step.scene => sceneText(l), Step.result => afterOf(l, Life.championOf(l.results.last)), _ => '' };
         for (var i = 1; isTalk(text) && i < beatsOf(text).length + (l.step == Step.result ? 1 : 0); i++) {
@@ -75,8 +79,8 @@ void main() {
       }
       void play() {
         // 首位で並ぶと延長になって、結果の画面に進まない
-        final mine = (l.start.firstOrNull ?? 0) + (lose ? 13 : 11), foe = (l.start.elementAtOrNull(1) ?? 0) + 12;
-        l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'sum': [mine, mine == foe ? foe + 1 : foe], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
+        final top = l.start.isEmpty ? 12 : l.start.reduce(min), mine = lose ? top + 4 : top - 1, foe = l.start.isEmpty ? 12 : l.start[1];
+        l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'sum': [mine, mine == foe ? foe + 1 : foe], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'water': lose ? 1 : 0, 'sand': 1, 'putt': 5, 'save': l.year % 2, 'miss': .4, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': [for (final _ in l.start.skip(2)) [0, 1, 0]]});
         l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
       }
       await now();

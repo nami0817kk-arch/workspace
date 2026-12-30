@@ -325,7 +325,7 @@ function preview() {
     aimEnd = { x: t.x, f: t.f }; while (pts.length < 90) pts.push(t.x, t.y, -t.f);
   }
   at.array.set(pts); at.needsUpdate = true;
-  const h = max(SEA, height(aimEnd.x, aimEnd.f)), D = hypot(aimEnd.x - b.x, aimEnd.f - b.f), k = club === PUTT ? .22 : clamp(D * (.016 + .014 * (hot?.on?.k === 1 ? 0 : A().wild ?? .5)), .7, 6); // 輪の大きさは、散らばる広さ
+  const h = max(SEA, height(aimEnd.x, aimEnd.f)), D = hypot(aimEnd.x - b.x, aimEnd.f - b.f), k = club === PUTT ? .22 : clamp(D * (.016 + .014 * (hot?.on?.k === 1 ? 0 : (A().wild ?? .5) * (A().gear[groupOf(club)].wild ?? 1))), .7, 6); // 輪の大きさは、散らばる広さ
   aimG.position.set(aimEnd.x, h + .08, -aimEnd.f); ring.scale.setScalar(k); beam.visible = club !== PUTT; beam.scale.set(k * .5, clamp(D / 110, .25, 1.4), k * .5); beam.position.y = 13 * beam.scale.y;
   const g = surf(aimEnd.x, aimEnd.f); ring.material.color.set({ water: '#39b6ff', sand: '#ffe08a', rough: '#ffffff', fair: '#ffffff', green: '#ffcf33' }[g]); aimEnd.g = g; aimEnd.d = D;
 }

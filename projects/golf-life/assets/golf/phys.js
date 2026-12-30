@@ -402,16 +402,16 @@ const groupOf = i => i < 3 ? 0 : i === PUTT ? 2 : 1;
 const farOf = k => k < 1.2 ? k : 1.36 - .16 * Math.exp((1.2 - k) / .16);
 const farK = (A, i, lie, sink) => (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * (farOf(A.pow * (A.gear[groupOf(i)].d ?? 1)) * (A.far ?? 1) + (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0)) * lieFar(A, i, lie, sink);
 // 芝や砂で残る飛ぶ力（1がそのまま）と、いちばん弱いとき・強いとき
-// touch は、芝や砂に負けない割合（0〜1）。深い芝も砂も、そのぶん短い芝に近づく
-const touchOf = (A, i) => max(A.gear[groupOf(i)].tough ?? 0, min(.95, (A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
-const lieK = (A, i, lie, key, sink) => lerp(lieAt(lie, key, min(sink ?? .33, artOf(A, 'dig', .5, .25))), key === 'luck' ? 0 : 1, touchOf(A, i)) * (key === 'luck' && lie === 'sand' ? artOf(A, 'sand', .5, .2) : 1);
+// touch は、芝や砂に負けない割合（0〜1）。sandy があれば、砂はそちら。深い芝も砂も、そのぶん短い芝に近づく
+const touchOf = (A, i, lie) => max(A.gear[groupOf(i)].tough ?? 0, min(.95, ((lie === 'sand' ? A.sandy : null) ?? A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
+const lieK = (A, i, lie, key, sink) => lerp(lieAt(lie, key, min(sink ?? .33, artOf(A, 'dig', .5, .25))), key === 'luck' ? 0 : 1, touchOf(A, i, lie)) * (key === 'luck' && lie === 'sand' ? artOf(A, 'sand', .5, .2) : 1);
 const lieFar = (A, i, lie, sink) => lieK(A, i, lie, lie === 'sand' && i >= WEDGE ? 'out' : 'far', sink);
 const lieRange = (A, i, lie, sink) => [-1, 1].map(k => min(1, lieFar(A, i, lie, sink) * (1 + k * lieK(A, i, lie, 'luck', sink))));
 const tightK = (A, i, lie, sink, p, d) => (A.on?.k === 1 && A.on.up ? 1.5 : 1) * A.tight * (A.gear[groupOf(i)].tight ?? 1) * lieK(A, i, lie, 'tight', sink) * artTight(A, i, lie, p, d);
 // 球を打ち出す。必殺技はここで効く
 function shot(b, a, club, p, A, lie, side, back, wind) {
   if (back < -.3) wind = wind.map(w => w * artOf(A, 'low', .5, .2)); const up = back > .3 ? art(A, 'high') : 0;
-  const k = A.on?.k, s = launch(b, a, club, p, farK(A, club, lie, b.sink), k === 1 ? 0 : side, back, k === 1 ? [0, 0] : wind, lie, k === 0 ? 24 * deg : 0, k === 1 ? 0 : LEAN * artOf(A, 'slope', .5, .2), lieK(A, club, lie, 'bite', b.sink) * (groupOf(club) ? A.spin : 1), up * 4 * deg); // 回転の力は、鉄のクラブならどこを打っても効く
+  const k = A.on?.k, s = launch(b, a, club, p, farK(A, club, lie, b.sink), k === 1 ? 0 : side, back, k === 1 ? [0, 0] : wind, lie, k === 0 ? 24 * deg : 0, k === 1 ? 0 : LEAN * (A.lean ?? 1) * artOf(A, 'slope', .5, .2), lieK(A, club, lie, 'bite', b.sink) * (groupOf(club) ? A.spin : 1), up * 4 * deg); // 回転の力は、鉄のクラブならどこを打っても効く
   if (groupOf(club)) s.bite = 1 + .5 * (A.spin - 1); // 回転の力は、数字に出るほどには回転を増やさず、落ちてからの止まりやすさで効く
   if (up) s.bite = (s.bite ?? 1) * (1 + .25 * up);
   if (k === 0) s.over = true; if (k === 1) s.line = true; if (k === 2) { s.grip = true; s.skip = A.on.up ? 3 : 1; } return s;
@@ -423,7 +423,7 @@ const smoothOf = A => [0, .6, .9][art(A, 'fringe')]; // 外の短い芝を、パ
 function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A, lie, wind) { // luck は芝や砂での飛ぶ力のぶれ（-1〜1）
   const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q] * A.spin, off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1);
   if (club === PUTT) return Object.assign(roll(b, a + off * .5 * (.5 + Math.random() * .5), reach * p * [1, .95, .88, .75][q]), { line: A.on?.k === 1, smooth: smoothOf(A) });
-  const w = A.on?.k === 1 ? 0 : (A.wild ?? 0) * TIDY[q] * (club >= WEDGE ? A.near ?? 1 : 1); // near は、年の功で寄せが散らばらなくなる分
+  const w = A.on?.k === 1 ? 0 : (A.wild ?? 0) * (g.wild ?? 1) * TIDY[q] * (club >= WEDGE ? A.near ?? 1 : 1); // near は、寄せの細かさと年の功で、散らばらなくなる分
   return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
 }
 const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };

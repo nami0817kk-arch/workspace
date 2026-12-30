@@ -27,16 +27,35 @@ class WazaLine extends StatelessWidget {
   }
 }
 
-/// 大会へ持っていく技を選ぶ。
-class WazaScreen extends StatefulWidget {
-  const WazaScreen(this.life, {super.key});
+/// 大会への持ち物。クラブ・必殺技を替えて、持っていく技を選ぶ。
+class KitScreen extends StatefulWidget {
+  const KitScreen(this.life, {super.key});
   final Life life;
 
   @override
-  State<WazaScreen> createState() => _WazaScreenState();
+  State<KitScreen> createState() => _KitScreenState();
 }
 
-class _WazaScreenState extends State<WazaScreen> {
+class _KitScreenState extends State<KitScreen> {
+  void _do(VoidCallback act) {
+    setState(act);
+    Save.update(widget.life);
+  }
+
+  Widget _row(int mark, String name, String note, VoidCallback? swap) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Panel(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          onTap: swap == null ? null : () => _do(swap),
+          child: Row(children: [
+            Mark(mark, size: 36),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: bold(16, navy)), Text(note, style: small)])),
+            if (swap != null) const Icon(Icons.swap_horiz, color: turf),
+          ]),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final life = widget.life, left = Life.carryMax - life.carry.length;
@@ -46,21 +65,33 @@ class _WazaScreenState extends State<WazaScreen> {
           child: SafeArea(
             bottom: false,
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 8), children: [
-              Text(carryTitle, style: title(28)),
+              Text(kitTitle, style: title(28)),
               const Rule(),
-              const Text(carryText),
-              Text(carryLeft(left), style: bold(15, left > 0 ? turf : clay)),
-              const SizedBox(height: 10),
+              Text(kitClubs, style: bold(17)),
+              if (life.have.length > 3) const Text(clubsHint, style: small),
+              const SizedBox(height: 6),
+              for (final id in life.use) _row(gearOf(id).slot + 3, gearOf(id).name, gearOf(id).note, life.have.where((o) => gearOf(o).slot == gearOf(id).slot).length > 1 ? () => life.swap(gearOf(id).slot) : null),
+              if (life.ult case final u?) ...[
+                const SizedBox(height: 8),
+                Text(kitUlt, style: bold(17)),
+                const Text(ultHow, style: small),
+                const SizedBox(height: 6),
+                _row(6, ultTexts[u.index].$1, life.grown[u.index] >= Life.ultUpAt ? ultTexts[u.index].$3 : ultTexts[u.index].$2, Power.values.where(life.knows).length > 1 ? life.swapUlt : null),
+              ],
+              if (life.waza.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(carryTitle, style: bold(17)),
+                const Text(carryText, style: small),
+                Text(carryLeft(left), style: bold(15, left > 0 ? turf : clay)),
+                const SizedBox(height: 6),
+              ],
               for (final w in wazas)
                 if (life.waza[w] case final n?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Panel(
                       selected: life.carry.contains(w),
-                      onTap: () {
-                        setState(() => life.toggle(w));
-                        Save.update(life);
-                      },
+                      onTap: () => _do(() => life.toggle(w)),
                       child: Row(children: [
                         Expanded(child: WazaLine(w, n)),
                         Icon(life.carry.contains(w) ? Icons.check_circle : Icons.radio_button_unchecked, color: turf),

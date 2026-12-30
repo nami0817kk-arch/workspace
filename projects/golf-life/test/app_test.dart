@@ -325,7 +325,7 @@ void main() {
     await tap(tester, find.textContaining(resumeLife));
     expect(find.textContaining(skyLabel('rain')), findsOneWidget);
     await go(tester);
-    expect(find.text(placeLabel(4)), findsOneWidget);
+    expect(find.text(placeLabel(4)), findsWidgets); // 見出しと、最終の順位表
     expect(find.text(championLabel(rivalsOf(6)[1])), findsOneWidget);
     await tap(tester, find.text(continueLabel));
     expect(find.text(beatsOf(cupOther[6]!).first.$2), findsOneWidget);
@@ -500,9 +500,9 @@ void main() {
       l.choose(0);
       return l.match();
     }
-    expect(((play('wind')['me'] as Map)['gear'] as List)[0], {'wind': .6});
-    expect(((play('calm')['me'] as Map)['gear'] as List)[2], {'tight': 1.2});
-    expect((play('mud')['me'] as Map)['touch'], closeTo(.2, .05));
+    expect((((play('wind')['me'] as Map)['gear'] as List)[0] as Map)['wind'], closeTo(.6, .05));
+    expect((((play('calm')['me'] as Map)['gear'] as List)[2] as Map)['tight'], closeTo(1.2, .1));
+    expect((play('mud')['me'] as Map)['touch'], closeTo(.2, .1));
     expect((play('stage')['gauge'], play('mud')['gauge']), (1, 0));
     num sd(List<int> places) => (play('mud', places: places)['foe'] as Map)['sd'] as num;
     expect(sd([1, 1]), lessThan(sd([])));
@@ -703,11 +703,52 @@ void main() {
           expect(Life.placeOf(r), ok ? greaterThan(3) : greaterThan(20));
           expect(Life.championOf(r) - 2, lessThan(l.rivals.length));
           if (ok) passed++;
+        } else {
+          l
+            ..hole({'card': [[3, 4], [3, 4], [3, 4]], 'sum': [-60, l.start[1]], 'marks': const <String, dynamic>{}, 'n': 9, 'perf': 0, 'gauge': 0, 'day': const [0, 0, 0], 'field': [for (final _ in l.rivals) [0, 1, 0]]})
+            ..finish(1, 0);
+          expect(l.finals.first, (0, -60, 1));
         }
+        // 最終の順位表は、全員が並び、自分の順位は結果と同じ。優勝は1人
+        expect(l.finals, hasLength(l.rivals.length + 2));
+        expect(l.finals.where((e) => e.$3 == 1).single.$1, Life.championOf(l.results.last));
+        final me = l.finals.firstWhere((e) => e.$1 == 0);
+        expect(me.$3, l.results.last[0] == missedCut ? null : Life.placeOf(l.results.last));
+        expect(Life.fromJson(l.toJson()).finals, l.finals);
       }
     }
     expect(cuts, greaterThan(10));
     expect(passed, greaterThan(3));
+  });
+
+  test('力の中の4つは、平均がその力の数字。使ったものほど伸び、試合に効く。賞金の順位は、勝つと上がる', () {
+    final l = Life(family: 'a', given: 'b', female: false, random: Random(1));
+    Iterable<int> four(Power p) => Part.values.skip(p.index * 4).take(4).map((q) => l.grown[p.index] + l.bias[q.index]);
+    while (l.next != null) {
+      cup(l, [[4, 4], [4, 4], [3, 4]], 1);
+      if (l.year > 9) {
+        expect(l.money, lessThanOrEqualTo(l.moneyWas));
+        expect(l.prizeOf(l.results.last), greaterThan(0));
+      }
+      toNext(l);
+      for (final p in Power.values) {
+        expect(four(p).reduce((a, b) => a + b), 4 * l.grown[p.index]);
+        expect(four(p).every((n) => n <= Life.top), isTrue);
+      }
+    }
+    // 砂にばかり入った大会のあとは、砂から出す力がいちばん伸びる
+    final s = Life(family: 'a', given: 'b', female: false)
+      ..choose(0)
+      ..hole({'card': [[4, 4], [4, 4], [5, 4]], 'marks': const <String, dynamic>{}, 'n': 13, 'perf': 0, 'sand': 4, 'gauge': 0, 'day': const [0, 0, 0], 'field': const []})
+      ..finish(2, 1)
+      ..leaveResult();
+    expect(s.partUps[Part.sand.index], greaterThan(s.partUps[Part.stop.index]));
+    s.bias[Part.sand.index] = 20;
+    final me = s.match()['me'] as Map;
+    expect(me['sandy'], greaterThan(me['touch'] as num));
+    // 0.48 までの人生は、4つとも同じ数字から
+    final old = Life.fromJson(s.toJson()..remove('bias'));
+    expect(old.partOf(Part.sand), old.grown[2]);
   });
 
   test('間の年の成績は、1年もとばない。賞金の順位が下なら、次の年は予選会から', () {

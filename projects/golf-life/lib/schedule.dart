@@ -19,6 +19,7 @@ class ScheduleScreen extends StatelessWidget {
                 Text('${ageLabel(life.age)}　${schoolLabel(life.age)}', style: bold(15, turf)),
                 Text(scheduleTitle, style: title(28)),
                 const Rule(),
+                if (life.tour && life.places.isNotEmpty) Text(moneyNow(life.money, life.earned), style: bold(15, gold)),
                 if (life.tour) ...[Text(scheduleHow(life.tired), style: small), const SizedBox(height: 10)],
                 for (final (i, (month, name, now, done)) in calendarFor(life).indexed)
                   Padding(padding: const EdgeInsets.only(bottom: 8), child: _cup(i, month, name, now, done)),

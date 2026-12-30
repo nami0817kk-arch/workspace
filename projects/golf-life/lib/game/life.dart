@@ -91,6 +91,12 @@ List<String> rivalsOf(int year) {
 /// 伸ばせる力。値は [Life.grown] の番号。
 enum Power { pow, tight, spin }
 
+/// 3つの力の、くわしい中身。4つずつで、[Power] の順。平均が、その力の数字になる。
+enum Part { driver, iron, wind, slope, tee, pin, putt, read, stop, chip, rough, sand }
+
+/// 風・坂・寄せの散らばりが、いっぱいまで伸ばしたときに減る割合。
+const partCut = .25;
+
 /// 力が [Life.unit] だけ伸びるごとの効き目。飛ぶ割合・輪の合う間・パットの道筋が見える割合・球の回転・芝や砂に負けない割合。tool/golf/ の道具もここを読む。
 const growth = [.04, .09, .07, .15, .1];
 
@@ -218,6 +224,11 @@ enum Step { season, between, daily, care, train, scene, home, plan, board, resul
 class Life {
   Life({required this.family, required this.given, required this.female, this.trait, Random? random}) : _random = random ?? Random() {
     if (trait?.lean case final p?) grown[p.index] = born;
+    // 生まれつきの得意と苦手。名前で決まる
+    final from = Random((family + given).runes.fold<int>(1, (a, c) => a * 31 + c & 0xffffff));
+    for (final p in Power.values) {
+      bias.setAll(p.index * 4, [6, 2, -2, -6]..shuffle(from));
+    }
   }
 
   final String family, given;
@@ -378,6 +389,14 @@ class Life {
   int said = 0;
   final grown = [0, 0, 0];
 
+  /// [Part] ごとの、力の数字との差。力ごとに足すと、0 になる。[partUps] は、いちどに伸びた分。
+  final bias = List.filled(12, 0);
+  List<int> partUps = List.filled(12, 0);
+
+  /// くわしい力の値（[grown] と同じ物差し）。力がいっぱいなら、4つともいっぱい。
+  int partOf(Part p) => min(top, grown[p.index ~/ 4] + bias[p.index]);
+  int partScore(Part p) => scoreAt(partOf(p));
+
   /// 力の上限と、[growth] の1回ぶん。
   static const top = 60, unit = 8;
 
@@ -419,6 +438,12 @@ class Life {
   /// 大会の作戦と、いまの通算（自分、相手）。
   Power? tactic;
   List<int> sums = [];
+
+  /// 終わった大会の、全員の通算（並びは [start] と同じ。落ちた人は [missedCut]）。[_three] は、延長に入る前の自分と相手。
+  List<int> ending = [], _three = [];
+
+  /// 賞金の順位の、今年の運。年の初めに決めておき、大会のたびに順位が行ったり来たりしないようにする。
+  double? fate;
 
   /// プロの、これまでの1年ごとの成績と、いま出る権利があるか。
   List<Season> seasons = [];
@@ -509,8 +534,9 @@ class Life {
   static const herFar = .9, herTees = .92;
 
   /// 1打目で進む目安（ヤード）。落ちてから転がる分も入れる。
+  /// [n] は飛距離、[driver] はそのうちの、ドライバーの飛び。
   int get drive => driveAt(grown[0]);
-  int driveAt(int n) => (214 * farOf(_power(n) * ((_mods(0)['d'] as double?) ?? 1)) * (female ? herFar : 1) * fit + (n >= skillAt ? 10 : 0) + _run).round();
+  int driveAt(int n, [int? driver]) => (214 * farOf(_power(driver ?? min(top, n + bias[0])) * ((_mods(0)['d'] as double?) ?? 1)) * (female ? herFar : 1) * fit + (n >= skillAt ? 10 : 0) + _run).round();
 
   static const _run = 15;
 
@@ -569,12 +595,18 @@ class Life {
     gauge = trait?.id != 'stage' ? 0 : awake ? 2 : 1;
     slips = [0, 0, 0, 0];
     miss = null;
+    _calm();
+  }
+
+  void _calm() {
     ups = [0, 0, 0];
+    partUps = List.filled(12, 0);
   }
 
   /// 次の大会の前へ。物語の大会は場面から。年間最終戦は、出られる人だけ。
   void _toCup() {
     _clear();
+    if (tour) fate ??= _luck();
     if (isStory) {
       step = Step.scene;
     } else if (leg == 3 && !finalist) {
@@ -591,6 +623,7 @@ class Life {
     start = [];
     rounds = [];
     pack = [];
+    ending = [];
     cut = null;
     tactic = null;
   }
@@ -607,10 +640,42 @@ class Life {
 
   void _up(Power p, int by) {
     final n = min(by, top - grown[p.index]);
+    _share(p, n);
     grown[p.index] += n;
     ups[p.index] += n;
     if (knows(p)) ult ??= p;
   }
+
+  /// 力が [n] 伸びる分を、4つの中身に分ける。この大会で使ったもの、困ったものほど、多く伸びる。
+  void _share(Power p, int n) {
+    final own = Part.values.sublist(p.index * 4, p.index * 4 + 4), got = {for (final q in own) q: 0};
+    int at(Part q) => partOf(q) + got[q]!;
+    for (var i = 0; i < 4 * n; i++) {
+      final low = own.map(at).reduce(min);
+      final q = own.where((q) => at(q) < min(top, low + _apart)).reduce((a, b) => _use(b) / (got[b]! + 1) > _use(a) / (got[a]! + 1) ? b : a);
+      got[q] = got[q]! + 1;
+    }
+    for (final q in own) {
+      bias[q.index] += got[q]! - n;
+      partUps[q.index] += got[q]!;
+    }
+  }
+
+  /// 同じ力の中で、いちばん低いものとの差の上限。
+  static const _apart = 20;
+
+  /// この大会での、使い方と困り方。
+  int _use(Part p) => 1 + switch (p) {
+        Part.driver => 2 * day[0],
+        Part.wind => sky == 'wind' ? 3 : 0,
+        Part.slope => suit == Power.tight ? 1 : 0,
+        Part.tee => 2 * slips[0],
+        Part.iron || Part.pin || Part.stop => day[2],
+        Part.putt || Part.read => 2 * slips[2],
+        Part.chip => 1 + slips[3],
+        Part.rough => 2 * slips[3],
+        Part.sand => 2 * slips[1],
+      };
 
   /// 優勝が続いた数（続けて逃していれば、2つ目から負の数）。相手の強さが、これに合わせて少し動く。
   int get heat {
@@ -654,6 +719,20 @@ class Life {
     }
     return m;
   }
+
+  /// 試合に渡すクラブの効き目。くわしい力の、3つの力からの差を足す。
+  Map<String, Object> _swung(int slot) {
+    final m = _mods(slot), n = grown[1], tight = tightAt(partOf(const [Part.tee, Part.pin, Part.putt][slot])) / tightAt(n);
+    void by(String k, double v) => m[k] = v * (m[k] as num? ?? 1);
+    by('tight', tight);
+    if (slot > 1) return m;
+    by('d', _power(partOf(slot == 0 ? Part.driver : Part.iron)) / power);
+    by('wild', wildAt(partOf(slot == 0 ? Part.tee : Part.pin)) / wildAt(n));
+    by('wind', _cut(Part.wind));
+    return m;
+  }
+
+  double _cut(Part p) => 1 - partCut * partOf(p) / top;
 
   /// 真ん中が0、ばらつきが1の乱数。
   double _luck() => (_random.nextDouble() + _random.nextDouble() + _random.nextDouble() - 1.5) * 2;
@@ -801,13 +880,14 @@ class Life {
           if (female || fit < 1) 'far': (female ? herFar : 1) * fit,
           'tight': tightAt(grown[1]),
           'wild': wildAt(grown[1]),
-          'read': min(1, growth[2] * grown[1] / unit + sageRead * sage + (carry.contains('read') ? .3 * waza['read']! : 0)),
-          if (sage > 0) 'near': 1 - sageNear * sage,
+          'read': min(1, growth[2] * partOf(Part.read) / unit + sageRead * sage + (carry.contains('read') ? .3 * waza['read']! : 0)),
+          'near': (1 - sageNear * sage) * _cut(Part.chip),
+          'lean': _cut(Part.slope),
           'arts': {for (final w in carry) w: waza[w]},
           'artNames': {for (final w in carry) w: wazaTexts[w]!.$1},
-          'spin': 1 + growth[3] * grown[2] / unit,
-          'touch': growth[4] * grown[2] / unit + ((awake ? trait?.awakeTouch : trait?.touch) ?? 0),
-          'gear': [for (var slot = 0; slot < 3; slot++) _mods(slot)],
+          'spin': 1 + growth[3] * partOf(Part.stop) / unit,
+          for (final (k, p) in const [('touch', Part.rough), ('sandy', Part.sand)]) k: max(0, growth[4] * partOf(p) / unit + ((awake ? trait?.awakeTouch : trait?.touch) ?? 0)),
+          'gear': [for (var slot = 0; slot < 3; slot++) _swung(slot)],
           'lv': [for (final n in grown) n / unit],
           if (ult case final u?) 'ult': _ultOf(u, grown[u.index] >= ultUpAt),
           'size': 1,
@@ -853,6 +933,7 @@ class Life {
     marks = Map.of(m['marks'] as Map<String, dynamic>);
     field = [for (final f in m['field'] as List) List<int>.from(f as List)];
     sums = [for (final p in [0, 1]) (m['sum'] as List?)?[p] as int? ?? (start.elementAtOrNull(p) ?? 0) + _total(p)];
+    if (card.length <= 3) _three = [...sums];
     gauge = m['gauge'] as int;
     day = List<int>.from(m['day'] as List);
     shots += m['n'] as int;
@@ -889,7 +970,11 @@ class Life {
   /// 結果の行は、打数2つ・順位・優勝した人・年・場面の答え・歳・物語の無い大会なら何番目か（1〜4。物語は0）・相手・任せたなら1。
   static bool autoOf(List<int> r) => r.elementAtOrNull(9) == 1;
   void _close(int place, int champion, bool mine) {
-    if (cut case final line?) (place, champion) = _weekend(line);
+    if (cut case final line?) {
+      (place, champion) = _weekend(line);
+    } else if (start.isNotEmpty) {
+      ending = [...mine && _three.length == 2 ? _three : sums, for (final (i, n) in start.skip(2).indexed) n + (field.elementAtOrNull(i) ?? const <int>[]).fold<int>(0, (a, b) => a + b)];
+    }
     results.add([...start.isEmpty ? [_total(0), _total(1)] : sums, place, champion, year, said, age, isStory ? 0 : leg + 1, foe, mine ? 0 : 1]);
     met = mine && task != null && _did(task!) ? task : null;
     if (mine) task = _nextTask();
@@ -909,10 +994,36 @@ class Life {
       all[i] = n > line ? missedCut : n + (i == 0 ? _mine(2) : _round(i == 1 ? -1 : pack[i - 2], 2));
     }
     final others = all.skip(1).toList()..sort();
-    if (all[0] < missedCut) all[0] = max(all[0], others[3]);
+    if (all[0] < missedCut) all[0] = max(all[0], others[2] + 1);
     sums = all.take(2).toList();
-    return (all[0] == missedCut ? at : max(4, 1 + others.where((n) => n < all[0]).length), all.indexOf(others.first, 1));
+    ending = all;
+    return (all[0] == missedCut ? at : 1 + others.where((n) => n < all[0]).length, all.indexOf(others.first, 1));
   }
+
+  /// 最終の順位表。良い順に、番号（[board] と同じ）・通算・順位（落ちた人は null）。
+  List<(int, int, int?)> get finals {
+    if (ending.isEmpty || results.isEmpty) return const [];
+    final r = results.last, champion = championOf(r);
+    int rank(int i) => i == champion ? 1 : i == 0 ? placeOf(r) : max(2, 1 + ending.where((n) => n < ending[i]).length);
+    return [for (final (i, n) in ending.indexed) (i, n, n == missedCut ? null : rank(i))]..sort((a, b) {
+        final (x, y) = (a.$3 ?? missedCut * 2, b.$3 ?? missedCut * 2);
+        return x != y ? x - y : a.$1 - b.$1;
+      });
+  }
+
+  /// その結果の賞金（万円）。1代目の21歳までは、小さな大会しか出られない。
+  int prizeOf(List<int> r) {
+    if (r.length < 8 || r[6] < 20 || r[0] == missedCut) return 0;
+    final purse = gen < 2 && r[6] < 22 ? 400 : r[7] == 0 && r[4] == 12 ? 50000 : r[7] == 0 && r[4] == 11 ? 20000 : r[7] == 4 || r[4] == 13 && r[7] == 0 ? 15000 : r[6] < 26 ? 5000 : 10000, p = placeOf(r);
+    return max(1, (purse * (p == 1 ? .2 : .11 * pow(p - 1, -.75))).round());
+  }
+
+  /// 今年の賞金の合計（万円）。
+  int get earned => results.where((r) => r.length > 6 && r[6] == age).fold(0, (a, r) => a + prizeOf(r));
+
+  /// 今の賞金の順位と、終わったばかりの大会の前の順位。
+  int get money => _rank(places);
+  int get moneyWas => _rank(places.take(max(0, places.length - 1)).toList());
 
   bool _did(String task) => switch (task) { 'water' => slips[0] == 0, 'sand' => slips[1] == 0, 'putt' => slips[2] == 0, 'drive' => day[0] > 1, 'near' => day[2] > 1, _ => day[1] > 3 };
 
@@ -976,7 +1087,7 @@ class Life {
   void _toGrow() {
     final p = best;
     if (p == null) return leaveGrow();
-    ups = [0, 0, 0];
+    _calm();
     final late = isStory && trait?.id == 'late', grudge = isStory && trait?.id == 'grudge' && !wonOf(results.last);
     final grows = isStory || age < primeEnd, mine = !autoOf(results.last);
     for (final q in Power.values) {
@@ -1016,13 +1127,21 @@ class Life {
   /// 間の場面は、決まった歳にだけ出る。
   void leaveSeason() => (!tour || age == (_tellAt[year] ?? now.age)) && betweenOf(this) != null ? step = Step.between : leaveBetween();
 
+  /// 今年の大会の順位 [mine] での、賞金の順位。力・運・権利で決まり、5位までに入るたびに上がる。
+  int _rank(List<int> mine) {
+    final own = Power.values.fold(0, (a, p) => a + score(p)) / 3;
+    final raw = (44 - (own - foeLevels[year]! + 6) * 1.8 + (fate ?? 0) * 14 + (seat ? 0 : 10) + (age == hurtAge ? 70 : 0) + max(0, age - 40) * 2 - min(45, mine.fold(0, (a, p) => a + (p == 1 ? 25 : p < 6 ? 8 : 0)))).round().clamp(1, 140);
+    return gen < 2 && age < 22 ? seatRank + (raw + 1) ~/ 2 : raw; // 第2章の最初の2年は、小さな大会だけ。まだ権利に届かない
+  }
+
   /// 前の大会の年から、次の大会の前の年までの、プロの1年ごとの成績。賞金の順位が [seatRank] より下なら、次の年は予選会から。
   static const seatRank = 50, hurtAge = 27;
   void _live() {
     {
       final hurt = age == hurtAge, mine = places;
-      final own = Power.values.fold(0, (a, p) => a + score(p)) / 3;
-      final rank = (44 - (own - foeLevels[year]! + 6) * 1.8 + _luck() * 14 + (seat ? 0 : 10) + (hurt ? 70 : 0) + max(0, age - 40) * 2 - min(45, mine.fold(0, (a, p) => a + (p == 1 ? 25 : p < 6 ? 8 : 0)))).round().clamp(gen < 2 && age < 22 ? seatRank + 1 : 1, 140); // 第2章の最初の2年は、小さな大会だけ。まだ権利に届かない
+      fate ??= _luck();
+      final rank = _rank(mine);
+      fate = null;
       var wins = mine.where((p) => p == 1).length;
       if (!hurt && _random.nextDouble() < (30 - rank) / 32) wins++;
       if (rank < 4 && _random.nextBool()) wins++;
@@ -1075,6 +1194,7 @@ class Life {
         'ult': ult?.name, 'grew': grew?.name, 'ups': ups, 'gauge': gauge, 'day': day,
         'trait': trait?.id, 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
         'start': start, 'rounds': rounds, 'pack': pack, 'cut': cut, 'tactic': tactic?.name, 'sums': sums, 'seat': seat, 'seasons': [for (final s in seasons) [s.age, s.cups, s.wins, s.best, s.rank, s.seat ? 1 : 0]],
+        'bias': bias, 'partUps': partUps, 'ending': ending, 'three': _three, 'fate': fate,
         'waza': waza, 'carry': carry, 'offers': offers, 'fresh': fresh, 'care': care?.name, 'tired': tired, 'trained': trained, 'hurt': hurt, 'at': at, 'leg': leg,
         'xp': xp, 'stir': stir, 'task': task, 'met': met, 'played': played, 'slips': slips, 'miss': miss, 'missAt': missAt, 'kept': kept.map((k, v) => MapEntry('$k', v)),
       };
@@ -1114,6 +1234,11 @@ class Life {
       ..kept.addAll({for (final MapEntry(:key, :value) in (j['kept'] as Map? ?? const {}).entries) int.parse(key as String): value as int});
     List<int> ints(Object? v) => List<int>.from(v as List? ?? const []);
     l
+      ..bias.setAll(0, j.containsKey('bias') ? ints(j['bias']) : List.filled(12, 0)) // 0.48 までの人生は、4つとも同じ数字から
+      ..partUps = j.containsKey('partUps') ? ints(j['partUps']) : List.filled(12, 0)
+      ..ending = ints(j['ending'])
+      .._three = ints(j['three'])
+      ..fate = (j['fate'] as num?)?.toDouble()
       ..start = ints(j['start'])
       ..rounds = [for (final r in j['rounds'] as List? ?? const []) ints(r)]
       ..pack = ints(j['pack'])
