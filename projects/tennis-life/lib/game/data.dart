@@ -48,6 +48,34 @@ enum Facet {
 
   /// 組み立て（`Scheme` の順）ごとに、相手が試される2つ。
   static const tested = [footReach, returnBlock, mindFocus, bodyPower, returnReact, backPower, netApproach, servePlace, footBalance, mindReset];
+  /// いつ効くか。
+  Say get when => switch (this) {
+        servePace => const Say('サーブを速く打つとき', 'On your big serves'),
+        serveSecond => const Say('サーブを確実に入れるとき', 'On your safe serves'),
+        servePlace => const Say('サーブを打ち分けるとき', 'When you place your serve'),
+        returnAttack => const Say('前で叩くリターンのとき', 'When you attack the return'),
+        returnBlock => const Say('下がって返すリターンのとき', 'When you return from deep'),
+        returnReact => const Say('ふつうの位置のリターンのとき', 'When you return from the middle'),
+        forePower => const Say('「攻め込む」のとき', 'When you attack'),
+        foreSteady => const Say('「粘る」のとき', 'When you grind'),
+        foreAngle => const Say('相手の待ちの逆をつくとき', 'When you hit away from their guess'),
+        backPower => const Say('相手が前に出てくるとき', 'When they come to the net'),
+        backSteady => const Say('「受けて返す」のとき', 'When you counter'),
+        backSlice => const Say('「揺さぶる」のとき', 'When you mix it up'),
+        netSmash => const Say('相手が粘ってくるとき', 'When they grind'),
+        netVolley => const Say('「前に出る」のとき', 'When you go to the net'),
+        netApproach => const Say('「前に出る」のとき', 'When you go to the net'),
+        footSpeed => const Say('相手が攻めてくるとき', 'When they attack'),
+        footReach => const Say('「粘る」のとき', 'When you grind'),
+        footBalance => const Say('相手が揺さぶる・受けて返すとき', 'When they mix it up or counter'),
+        bodyPower => const Say('最終セット', 'In the deciding set'),
+        bodyRecover => const Say('セットの間と、大会のあとの疲れ', 'Between sets and after events'),
+        bodyTough => const Say('違和感の出にくさ', 'Fewer niggles'),
+        mindClutch => const Say('勝負どころの1点', 'On the big points'),
+        mindFocus => const Say('リードしているとき', 'When you are ahead'),
+        mindReset => const Say('続けて点を落としたとき', 'After losing points in a row'),
+      };
+
   static List<Facet> inside(Ability a) => values.sublist(a.index * 3, a.index * 3 + 3);
 }
 

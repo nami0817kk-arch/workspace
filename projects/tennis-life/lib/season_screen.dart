@@ -1258,6 +1258,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                               style: f == Season.favored(a, _effort) ? bold(12, const Color(0xff8fe0ff)) : null),
                       ]),
                       style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4)))),
+              if (p != Practice.flaw && growing.isNotEmpty)
+                Text(tr('▲は${Season.favored(growing.first, _effort).when}に効く', '▲ helps: ${'${Season.favored(growing.first, _effort).when}'.toLowerCase()}'),
+                    style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xffc9d6e4))),
               if (p == Practice.flaw)
                 Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
@@ -1925,7 +1928,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             _line('${a.label}$_dot${tr('伸び', 'Growth')} ${_talent(s, a)}', '${s.abilities[a.index]}'),
             Padding(
               padding: const EdgeInsets.only(left: 10, bottom: 6),
-              child: Text([for (final f in Facet.inside(a)) '${f.label} ${s.facet(f)}'].join(tr('　', '  ·  ')), style: _note),
+              child: Text([for (final f in Facet.inside(a)) '${f.label} ${s.facet(f)}$_dot${f.when}'].join('\n'), style: _note),
             ),
           ],
         const SizedBox(height: 10),

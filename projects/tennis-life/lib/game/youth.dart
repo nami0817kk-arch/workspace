@@ -39,7 +39,7 @@ final youth = <Talk>[
       Line('え、そっち？　……えっとね、雨だったんだ。すごい雨で。', 'Wait, really? ...Well, it was raining. I mean, really raining.', _neck, _joy, _close),
     ]),
   ], junior: true, way: _hs),
-  Talk('hs_three', Who.trainer, Place.locker, (s) => s.slot == 1, const [
+  Talk('hs_three', Who.trainer, Place.locker, (s) => s.slot <= 1, const [
     Line('団体戦は、3人で3試合。2つ取れば、チームの勝ち。', 'The team event is three matches, three of us. Win two and the team wins.', _open, _focus, _wide),
     Line('つまり、きみが負けても、2人が勝てば次へ行ける。', 'So even if you lose, the two of us can carry you through.', _pump, _joy),
     Line('……逆も、あるけど。うん。逆のほうが、多いけど。', '...Or the other way around. Yes. Mostly the other way around.', _neck, _worry, _close, .4),

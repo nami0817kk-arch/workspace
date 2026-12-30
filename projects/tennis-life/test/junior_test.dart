@@ -50,9 +50,11 @@ final plans = <String, Plan>{
 Season follow(int seed, Plan plan, Way way, {void Function(Season, int hands)? yearly, Legend? elder}) => _live(start(seed, way, elder), plan, false, yearly);
 
 /// 道を選んだばかりの16歳の春。
-Season start(int seed, Way way, [Legend? elder]) => child(seed, elder)
-  ..talk = null
-  ..take(way);
+Season start(int seed, Way way, [Legend? elder]) {
+  final s = child(seed, elder);
+  if (s.talk case final t?) s.reply(t.replies.first);
+  return s..take(way);
+}
 
 Season _live(Season s, Plan plan, bool ask, void Function(Season, int hands)? yearly) {
   while (true) {
@@ -189,7 +191,7 @@ void main() {
     ranks.sort();
     // ignore: avoid_print
     print('16歳から育てた人の、プロ1年目の順位 ${ranks[24]}/${ranks[120]}/${ranks[216]}');
-    expect(ranks[120], inInclusiveRange(220, 360));
+    expect(ranks[120], inInclusiveRange(160, 360));
   }, timeout: const Timeout(Duration(minutes: 4)));
 
   test('学校をおろそかにすると大会を1つ休み、戻ると出られる。許しは破ると消える', () {

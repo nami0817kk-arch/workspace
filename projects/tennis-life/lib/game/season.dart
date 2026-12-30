@@ -366,6 +366,7 @@ class Season {
     rivalWins = of('rivalWins');
     rivalLosses = of('rivalLosses');
     noaFire = n['noaFire'] as int? ?? 0;
+    hunted = n['hunted'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
     honed = [for (final h in j['honed'] as List? ?? const []) Gain(Ability.values[(h as List)[0] as int], h[1] as int)];
@@ -560,6 +561,7 @@ class Season {
           'rivalWins': rivalWins,
           'rivalLosses': rivalLosses,
           'noaFire': noaFire,
+          'hunted': hunted,
           'exposure': exposure,
           'calm': calm,
           'flawLeft': flawLeft,
@@ -1766,12 +1768,17 @@ class Season {
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
-      day,
+      day + (chased ? huntPower : 0),
     );
   }
 
   /// 17歳までの相手は、年ごとに強くなる。
   double get _lift => junior ? juniorLift(year) : 0;
+
+  /// この回まで、相手が研究してくる。上位に入った最初の1年ほど。
+  int hunted = 0;
+  static const huntPower = 3.0;
+  bool get chased => !junior && now < hunted;
 
   /// 次の相手の、見抜いてある癖。
   /// 解説者だった人からは、初めて当たる相手の癖を1つ聞ける。
@@ -2059,6 +2066,12 @@ class Season {
     _dropLastYear();
     r.event.tier == Tier.finals ? extra = (now, r.points) : results.add((now, r.points));
     _earn(r.prize);
+    for (final line in const [20, 5]) {
+      if (junior || bestRank <= line || rank > line) continue;
+      hunted = now + calendar.length;
+      news.add(Say('世界$line位に入った。ここからは追われる側だ。1年ほど、どの相手もあなたを調べ尽くして向かってくる。', 'You have broken into the top $line. Now you are the hunted. For about a year, everyone comes with a plan for you.'));
+      timeline.add((_stamp, const Say('追われる立場になった', 'Became the hunted')));
+    }
     bestRank = min(bestRank, rank);
     yearBest = min(yearBest, rank);
     if (elder case final e? when !junior && (bestRank < e.best || e.best == 1 && slams > e.slams)) _first(First.beyond, r.event.title);
@@ -2167,6 +2180,7 @@ class Season {
           2 => const Say('優勝すれば、第1コートへ', 'Win it and Court One is yours'),
           _ => const Say('決勝まで進めば、上のコートへ', 'Reach the final and you move up a court'),
         },
+      if (chased && e.tier.big) const Say('追われる1年。相手がみな、あなたを調べて来る', 'You are the hunted. Everyone has studied you'),
       if (e == noaAt) _lastMeeting ? const Say('ノアと、最後の対戦になる', 'Your last match against Noa') : noaFire >= 2 ? const Say('ノアが、借りを返しに来る', 'Noa is coming to settle the score') : const Say('ノアが出る', 'Noa will be there'),
       if (marks[e.town] case final m?) m.label(now, way),
       if (e.trait == Trait.heat && load.index >= Load.heavy.index) const Say('重い体に、この暑さはこたえる', 'Hard on heavy legs in this heat'),
@@ -2201,7 +2215,7 @@ class Season {
   // ---- 体 ----
 
   /// 大会のあとに違和感が出る割合。
-  double get painRisk => ((junior ? .06 : .15) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
+  double get painRisk => (-tilt[Facet.bodyTough.index] * .006 + (junior ? .06 : .15) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
 
   void _body() {
     final p = pain;
@@ -2300,7 +2314,7 @@ class Season {
     if (flaw != null) exposure = min(4, exposure + 1);
     slot = ending == null ? slot + 1 : months.length;
     if (grounded > 0 && played == null) grounded--;
-    _tire(-15);
+    _tire(-15 - tilt[Facet.bodyRecover.index] * .5);
     form *= .7;
     if (trainerAway > 0 && --trainerAway == 0) {
       newTrainer = true;
@@ -2748,7 +2762,7 @@ class Season {
   Shot? get lessonLeft => [for (final a in focusOf(coach)) Shot.learnedBy(a)].where((s) => !signatures.contains(s)).firstOrNull;
 
   /// 1年目は出会いが続くので多い。
-  int get talksAYear => (junior ? 4 : year == 0 ? 6 : farewell ? (love == null ? 4 : 5) : 3) + (elder == null ? 0 : 1);
+  int get talksAYear => (junior ? (way == null ? 4 : 5) : year == 0 ? 6 : farewell ? (love == null ? 4 : 5) : 3) + (elder == null ? 0 : 1);
 
   /// 次に話す場面。「話がある」は必ず、ほかは年に [talksAYear] 回まで。
   Talk? _findTalk() {

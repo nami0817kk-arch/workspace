@@ -101,7 +101,7 @@ void main() {
       final beat = avg((s) => s.rivalWins) / avg((s) => s.rivalWins + s.rivalLosses);
       expect(beat, inInclusiveRange(.5, .72), reason: 'ノアは、最後まで競り合う相手');
       expect(top[n ~/ 2], inInclusiveRange(2, 15), reason: '考えて選べば、世界の上位には届く');
-      expect(lives.where((l) => l.s.bestRank == 1).length / n, inInclusiveRange(.1, .5), reason: '世界1位は、誰でもなれるものではない');
+      expect(lives.where((l) => l.s.bestRank == 1).length / n, inInclusiveRange(.07, .28), reason: '世界1位は、うまく読んでも5〜10人に1人');
       expect(hands.take(12), everyElement(inInclusiveRange(3.5, 10)), reason: '自分で戦うのは、年に5つほど');
     }
     for (final other in ['休むだけ', '課題を無視', '無理ばかり', '試合に出るだけ', 'ふつうだけ', '鍛えるだけ']) {
@@ -109,6 +109,7 @@ void main() {
       expect(peak['考えて選ぶ'], lessThan(peak[other]! * 1.04), reason: '「$other」が一番良い手になっている');
       if (other == 'ふつうだけ') expect(titles['考えて選ぶ'], greaterThan(titles[other]!), reason: '「$other」のほうが優勝できる');
     }
+    expect(peak['考えて選ぶ']!, lessThan(peak['ふつうだけ']! * .93), reason: '過ごし方を選んでも、選ばないのと変わらない');
     expect(titles['画面のすすめどおり']!, greaterThan(titles['ふつうだけ']! * 1.15), reason: 'すすめに従っても、選ばないのと変わらない');
     expect(end['体を大事に']!, greaterThan(end['考えて選ぶ']!));
     expect(end['考えて選ぶ']!, greaterThanOrEqualTo(end['無理ばかり']!));
