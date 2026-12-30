@@ -111,6 +111,7 @@ class _MenuViewState extends State<MenuView> {
         Pair(tr('1枠で入るポイント', 'Points per session'), d.points.isEmpty ? tr('なし', 'none') : pointLine(_points(d))),
         Pair(tr('疲れ', 'Fatigue'), _toil(d)),
         if (d.base.abilities.isNotEmpty) Pair(tr('鍛える能力', 'Trains'), [for (final a in d.base.abilities) '${a.label}'].join(tr('・', ', '))),
+        if (d == Drill.home) Item(tr('母のごはんを食べて、よく眠る。疲れは完全休養ほど抜けないが、調子が沈んでいるときは戻る。', 'Your mother\'s cooking and a long sleep. It clears less fatigue than a full day off, but lifts you if your form is down.')),
         if (d == Drill.study) Item(tr('当たりそうな相手の組み立てを1つ選んで備える。相手がその形で来た試合で、点が取りやすくなり、早く読める。2枠なら、さらに効く。外れると効かない', 'Pick one game plan your likely opponents use. When someone plays it, you win more points and read it sooner. Two sessions work better. If nobody plays it, it does nothing')),
         if (d == Drill.special) Pair(tr('覚えるまで', 'To learn it'), tr('${s.featDone}／${s.featNeed(s.feat!)}枠', '${s.featDone}/${s.featNeed(s.feat!)}')),
         for (final c in _fits(d)) Pair(tr('噛み合う組（午前 → 午後）', 'Pairs well (AM, then PM)'), '${c.label}'),
@@ -135,6 +136,7 @@ class _MenuViewState extends State<MenuView> {
                   if (combo != null) tr('午前と噛み合う', 'fits the morning'),
                   if (s.flaw case final f? when d != Drill.special && d.trains(f)) tr('課題に効く', 'helps your flaw'),
                   if (d == Drill.study) tr('相手の組み立てに備える', 'for one opposing game plan'),
+                  if (d == Drill.home) tr('沈んだ調子が戻る', 'lifts you out of a slump'),
                   if (d == Drill.special) tr('あと${s.featNeed(feat!) - s.featDone}枠', '${s.featNeed(feat) - s.featDone} to go'),
                 ].join(tr('・', ' · ')),
                 onTap: () {

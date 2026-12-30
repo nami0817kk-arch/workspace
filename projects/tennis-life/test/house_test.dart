@@ -41,7 +41,7 @@ void main() {
   test('一緒に暮らすと、相手の家が無料で増える', () {
     final s = _pro()
       ..love = Who.aki
-      ..told.add('aki_home');
+      ..year = 8;
     s.moveTo(House.hers);
     expect((s.house, s.money), (House.hers, 100000));
     expect(houseScene(s, lifeOf(s))['room'], 'aki');
@@ -87,24 +87,12 @@ void main() {
     expect({for (final l in lives) l.id}.difference(seen), isEmpty);
   });
 
-  test('車・贈り物・本・旅・記念館：払った分だけ増え、保存しても残る', () {
+  test('車・本・旅・記念館：払った分だけ増え、保存しても残る', () {
     final s = _pro(money: 9000000)..coach = Coach.mira;
     expect(() => s.drive(Car.prize), throwsStateError);
     s.drive(Car.small);
     s.drive(Car.small);
     expect((s.money, s.car), (8992000, Car.small));
-
-    // 贈り物は1人に1度。お返しが棚に並び、近さは変わらない
-    final near = [...s.bonds];
-    expect([for (final g in gifts) if (s.canGive(g)) g.keep], [Keep.mother, Keep.noa, Keep.trainer, Keep.mira]);
-    for (final g in gifts.where(s.canGive).toList()) {
-      s.give(g);
-      final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-      expect(back.talk!.id, g.talk.id);
-      s.reply(s.talk!.replies.last);
-    }
-    expect((s.keeps.length, s.talkCount, gifts.any(s.canGive)), (4, 0, false));
-    expect(s.bonds, near);
 
     // 本：コーチの教え方と逆のほうを覚える。覚える数は変わらない
     final a = Ability.net, plain = s.nextOf(a)!, other = s.choicesOf(a).firstWhere((k) => k != plain), before = s.money;

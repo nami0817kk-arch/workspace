@@ -87,11 +87,11 @@ void main() {
       expect(find.byType(WebViewWidget).evaluate().length, lessThanOrEqualTo(1));
     }
 
-    var s = Season(heroes.first, random: Random(5));
+    var s = Season(heroes.first, random: Random(5))..talk = hearts.first;
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (x) => s = x!));
     await tap(find.byType(NextButton).first);
     expect(find.byType(Figure), findsNWidgets(2)); // 主人公と相手が並ぶ。人も場所も絵で、3D には頼まない
-    expect(place(), 'b_locker');
+    expect(place(), 'b_bakery');
     final talk = s.talk!, line = find.bySemanticsLabel('次のせりふへ');
     for (final l in talk.lines) {
       expect(tester.widgetList<Figure>(find.byType(Figure)).last.near, l.shot == 'close');
@@ -192,7 +192,7 @@ void main() {
       tester.view.reset();
       herTour = false;
     });
-    final s = Season.child(const Me(woman: true), heroes.first, random: Random(5))..talk = talks.firstWhere((t) => t.who == Who.mother);
+    final s = Season.child(const Me(woman: true), heroes.first, random: Random(5))..talk = hearts.first;
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (_) {}));
     await tester.tap(find.byType(NextButton).first);
     await tester.pump(const Duration(seconds: 1));
@@ -232,8 +232,5 @@ void main() {
     expect(pictureOf(houseScene(s, life, look: 'keep')), isNotNull);
     expect(pictureOf(townScene(townOf(s))), isNotNull);
     expect(pictureOf(ritualScene(Ritual.sky, Surface.hard, 0, 4)), isNotNull);
-    for (final x in offScenes.where((x) => x.mate != 'love' && !x.kid)) {
-      expect(pictureOf(offSceneOf(s, x)), isNotNull, reason: x.id);
-    }
   });
 }

@@ -86,7 +86,7 @@ class CheerView extends StatelessWidget {
       );
 }
 
-/// 25歳の冬の夜。近くなった人の中から、会いに行く1人を選ぶ。
+/// 25歳の冬の夜。3人の中から、会いに行く1人を選ぶ。
 class HeartView extends StatefulWidget {
   const HeartView(this.season, {super.key, required this.onChoose});
   final Season season;
@@ -97,7 +97,7 @@ class HeartView extends StatefulWidget {
 }
 
 class _HeartViewState extends State<HeartView> {
-  late Who _who = widget.season.dear.first;
+  late Who _who = heartFolk.first;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +117,7 @@ class _HeartViewState extends State<HeartView> {
             style: const TextStyle(fontSize: 15, height: 1.55, color: Colors.white)),
         const SizedBox(height: 10),
         Row(children: [
-          for (final w in s.dear)
+          for (final w in heartFolk)
             Expanded(
               child: Semantics(
                 button: true,
@@ -152,55 +152,31 @@ class _HeartViewState extends State<HeartView> {
 /// 子の背。大人を1とする。
 double kidTall(int age) => (.5 + age * .035).clamp(.5, .85);
 
-/// 町の子の背。
-double _haruTall(int age) => (age < 13 ? .86 - (13 - age) * .045 : .86 + (age - 13) * .026).clamp(.55, 1).toDouble();
-
-/// 家の外のオフの3D（`tool/match3d/main.js` の kind 'off'）。[who] は一緒に写る人の体の名前、[child] は [背, 女の子か]。
-Map<String, Object> _offStage(OffScene x, String who, List<Object>? child, int base) {
-  final grass = x.id.startsWith('town_grass');
-  return {
-    'kind': 'off',
-    'snap': switch (x.off) { Off.trip => 'beach', Off.back => 'court', Off.town => 'town', _ => 'road' },
-    'surface': (x.off != Off.town ? Surface.hard : grass ? Surface.grass : Surface.clay).name,
-    'venue': x.off == Off.town ? {'land': grass ? 'field' : 'hill', 'size': 0, 'title': ''} : homeOf(base, 1),
-    'who': who,
-    if (x.off == Off.trip && who.isNotEmpty) 'with': 'sit',
-    'child': ?child,
-  };
-}
-
-/// アルバムのオフの1枚。家の中は、どの家でも昔の部屋で写す。
+/// アルバムのオフの1枚。[Photo.who] は `過ごし方_土か芝:一緒に写る人`。前の版は場面の名前だが、頭は同じ。
 Map<String, Object> offPhoto(Photo p) {
-  final [id, who, girl, kid] = p.who!.split(':');
-  final x = offScenes.firstWhere((x) => x.id == id), age = int.parse(kid);
-  if (x.act.isNotEmpty) {
+  final part = p.who!.split(':'), id = part.first, who = part.length > 1 ? part[1] : '';
+  final off = Off.values.byName(id.split('_').first), grass = id.startsWith('town_grass');
+  if (off == Off.rest || off == Off.hobby) {
     return {
       'kind': 'house',
       'surface': 'hard',
       'room': House.room.name,
       'time': 'night',
-      'act': x.act,
+      'act': 'sit',
       'set': {for (final s in Spot.values) s.name: 0},
-      if (who.isNotEmpty) ...{'who': who, 'with': x.act == 'window' ? 'window' : 'tOpen'},
+      if (who.isNotEmpty) ...{'who': who, 'with': 'tOpen'},
     };
   }
-  return _offStage(x, who, x.off == Off.back ? [_haruTall(haruAge(p.age)), false] : x.kid ? [kidTall(age), girl == 'true'] : null, p.base);
+  return {
+    'kind': 'off',
+    'snap': switch (off) { Off.trip => 'beach', Off.back => 'court', Off.town => 'town', _ => 'road' },
+    'surface': (off != Off.town ? Surface.hard : grass ? Surface.grass : Surface.clay).name,
+    'venue': off == Off.town ? {'land': grass ? 'field' : 'hill', 'size': 0, 'title': ''} : homeOf(p.base, 1),
+    'who': who,
+  };
 }
 
-/// オフのいまの場面。
-Map<String, Object> offSceneOf(Season s, OffScene x) {
-  final who = switch (x.mate) { '' || 'star' => x.mate, 'love' => s.love!.name, final m => s.bodyOf(Who.values.byName(m)) };
-  if (x.act.isNotEmpty) {
-    final up = x.act == 'window';
-    return {
-      ...houseScene(s, Life(x.id, x.act, up ? 'dusk' : 'night', const [], mate: x.mate != 'love' ? null : up ? 'window' : 'sit', kid: !x.kid ? null : up ? 'window' : 'floor')),
-      if (x.mate == 'mother') ...{'who': who, 'with': 'tOpen'},
-    };
-  }
-  return _offStage(x, who, x.off == Off.back ? [_haruTall(haruAge(s.age)), false] : x.kid ? [kidTall(s.kidAge), s.kid!.girl] : null, s.bought.contains(Story.kids) ? 3 : 0);
-}
-
-/// 年末。3つの札から今年のオフを選び、その日の場面を見る。
+/// 年末。3つの中から今年のオフを選ぶ。会話は無く、来年の始まり方だけを見せる。
 class OffView extends StatefulWidget {
   const OffView(this.season, {super.key, required this.onDone});
   final Season season;
@@ -211,90 +187,15 @@ class OffView extends StatefulWidget {
 }
 
 class _OffViewState extends State<OffView> {
-  OffScene? _x;
-  int _at = 0;
-
-  /// 優勝した年は、オフの前に撮影の仕事が1つ入る。何も変わらない。
-  late int? _shoot = _s.yearShape == YearShape.title ? 0 : null;
-
-  Season get _s => widget.season;
-
-  Who? _mate(OffScene x) => x.mate == 'love' ? _s.love : Who.values.where((w) => w.name == x.mate).firstOrNull;
-
-  String _name(OffScene x, String by) => switch (by) {
-        'love' => '${_s.nameOf(_s.love!)}',
-        'kid' => '${_s.kid!.name}',
-        'haru' => _s.age < 22 ? tr('町の子', 'Town kid') : tr('ハル', 'Haru'),
-        'star' => '${Roster.starName}',
-        'me' => tr('あなた', 'You'),
-        _ => '${_s.nameOf(Who.values.byName(by))}',
-      };
-
-  String _text(OffScene x, (String, Say) line) {
-    final t = _s.voice(_mate(x) ?? Who.mother, line.$2);
-    return line.$1 == 'noa' ? rivalVoice(t) : t;
-  }
-
-  /// 誰と過ごすか。
-  String _with(OffScene x) {
-    final haru = haruAge(_s.age), n = switch (x.mate) { '' => '', final m => _name(x, m) };
-    return switch (x.off) {
-      Off.back => _s.age < 22 ? tr('$nと、町の子どもたちと', 'With $n and the town kids') : tr('$nと、町の子ハル（$haru歳）と', 'With $n and Haru, $haru'),
-      _ when n.isEmpty => tr('ひとりで', 'On your own'),
-      _ => x.kid ? tr('$nと、${_s.kid!.name}と', 'With $n and ${_s.kid!.name}') : tr('$nと', 'With $n'),
-    };
-  }
+  late Off _off = widget.season.offers.first;
 
   @override
-  Widget build(BuildContext context) => _shoot != null ? _studio() : _x == null ? _choose() : _scene(_x!);
-
-  static const _takes = [
-    Say('目線、こっちに。……そう。\nラケットは、いつもの持ち方で。', 'Eyes over here. ...That\'s it.\nHold the racket the way you always do.'),
-    Say('笑って、と言うと固くなるね。\n決勝の最後の1点を、思い出して。', 'You stiffen up when I say smile.\nThink of the last point of the final.'),
-    Say('いい顔。優勝した人は、照明が要らない。', 'There it is. A champion doesn\'t need the lights.'),
-  ];
-
-  Widget _studio() {
-    final at = _shoot!, over = at == _takes.length;
-    return Stack(children: [
-      poster(
-        key: const ValueKey('shoot'),
-        back: [const Backdrop({'kind': 'studio'}, still: ColoredBox(color: deepColor)), shade(.2), sink(deepColor, .5, .8)],
-        top: SizedBox(width: double.infinity, child: Text(tr('${_s.age}歳の冬・広告の撮影', 'Winter, age ${_s.age}: a photo shoot'), style: bold(15, Colors.white).copyWith(shadows: inkShadow))),
-        bottom: over
-            ? [
-                Text(tr('帰り道、駅の柱に、自分の顔が貼ってあった。', 'On the way home, your face was on a pillar at the station.'), style: bold(21, Colors.white).copyWith(height: 1.45)),
-                const SizedBox(height: 16),
-                NextButton(tr('撮影を終える', 'Wrap the shoot'), () => setState(() => _shoot = null)),
-              ]
-            : [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
-                    decoration: const BoxDecoration(color: blueColor),
-                    child: Text(tr('カメラマン', 'Photographer'), style: bold(15, Colors.white)),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ConstrainedBox(constraints: const BoxConstraints(minHeight: 68), child: Text('${_takes[at]}', style: bold(20, Colors.white).copyWith(height: 1.55, shadows: inkShadow))),
-                const SizedBox(height: 6),
-                Text(tr('押すと次へ', 'Tap to continue'), textAlign: TextAlign.right, style: bold(14, Colors.white)),
-              ],
-      ),
-      if (!over)
-        Positioned.fill(
-          child: Semantics(button: true, label: tr('次へ', 'Next'), child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => setState(() => _shoot = at + 1))),
-        ),
-    ]);
-  }
-
-  Widget _choose() {
-    final s = _s, pair = s.together;
+  Widget build(BuildContext context) {
+    final s = widget.season;
     return poster(
       key: const ValueKey('off'),
       back: [
-        Backdrop(houseScene(s, Life('', 'window', 'night', const [], mate: pair ? 'window' : null, kid: s.kidAge >= 2 ? 'window' : null)), still: art('home', alignment: const Alignment(0, -.7))),
+        Backdrop(houseScene(s, const Life('', 'window', 'night', [])), still: art('home', alignment: const Alignment(0, -.7))),
         shade(.25),
         sink(deepColor, .22, .6),
       ],
@@ -308,77 +209,29 @@ class _OffViewState extends State<OffView> {
       bottom: [
         Text(tr('今年のオフを、どう過ごす？', 'How will you spend your time off?'), style: bold(20, Colors.white).copyWith(shadows: inkShadow)),
         const SizedBox(height: 8),
-        for (final o in s.offers) _card(o, s.offScene(o)),
-      ],
-    );
-  }
-
-  Widget _card(Off o, OffScene x) {
-    final by = x.ask.$1, said = _text(x, x.ask).replaceAll('\n', english ? ' ' : '');
-    return Pressable(
-      onTap: () => setState(() => _x = x),
-      child: IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(width: 96, child: art(o == Off.town ? 'off_${_s.offSurface.name}' : 'off_${o.name}')),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${o.label}', style: bold(17)),
-                Text(_with(x), style: bold(13, subColor)),
-                Text(by.isEmpty ? said : tr('${_name(x, by)}「$said」', '${_name(x, by)}: "$said"'), style: const TextStyle(fontSize: 14, height: 1.4)),
-                const SizedBox(height: 2),
-                Text(tr('来年：${_s.offNote(o)}', 'Next year: ${_s.offNote(o)}'), style: bold(13, blueColor)),
+        for (final o in s.offers)
+          Pressable(
+            selected: o == _off,
+            onTap: () => setState(() => _off = o),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(width: 96, child: art(o == Off.town ? 'off_${s.offSurface.name}' : 'off_${o.name}')),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${o.label}', style: bold(17)),
+                      const SizedBox(height: 2),
+                      Text(tr('来年：${s.offNote(o)}', 'Next year: ${s.offNote(o)}'), style: bold(13, blueColor)),
+                    ]),
+                  ),
+                ),
               ]),
             ),
           ),
-        ]),
-      ),
+        NextButton(tr('これで冬を過ごす', 'Spend the winter this way'), () => widget.onDone(_off)),
+      ],
     );
-  }
-
-  Widget _scene(OffScene x) {
-    final says = _s.offCaller(x.off) ? x.says.take(1).toList() : x.says, over = _at == says.length;
-    return Stack(children: [
-      poster(
-        back: [Backdrop(offSceneOf(_s, x), still: art('home', alignment: const Alignment(0, -.7))), shade(.2), sink(deepColor, .5, .8)],
-        top: SizedBox(
-          width: double.infinity,
-          child: Text('${x.off.label}\n${_with(x)}', style: bold(15, Colors.white).copyWith(shadows: inkShadow)),
-        ),
-        bottom: over
-            ? [
-                Text(tr('来年の始まり方', 'How next year begins'), style: bold(14, Colors.white)),
-                Text('${_s.offNote(x.off)}', style: bold(21, Colors.white).copyWith(height: 1.45)),
-                const SizedBox(height: 4),
-                Text(tr('アルバムに、写真が1枚ふえた。', 'One more photo for the album.'), style: const TextStyle(fontSize: 14)),
-                const SizedBox(height: 16),
-                NextButton(tr('冬を終える', 'End the winter'), () => widget.onDone(x.off)),
-              ]
-            : [
-                if (says[_at].$1.isNotEmpty)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
-                      decoration: const BoxDecoration(color: blueColor),
-                      child: Text(_name(x, says[_at].$1), style: bold(15, Colors.white)),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 68),
-                  child: Text(_text(x, says[_at]), style: bold(20, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
-                ),
-                const SizedBox(height: 6),
-                Text(tr('押すと次へ', 'Tap to continue'), textAlign: TextAlign.right, style: bold(14, Colors.white)),
-              ],
-      ),
-      if (!over)
-        Positioned.fill(
-          child: Semantics(button: true, label: tr('次へ', 'Next'), child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => setState(() => _at++))),
-        ),
-    ]);
   }
 }
 

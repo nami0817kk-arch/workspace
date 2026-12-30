@@ -90,22 +90,17 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.leavingHome && s.talk == null) {
       await tap(t('コーチを選ぶ', 'Choose your coach'));
       await tap(find.byType(NextButton));
+      await tap(find.text('${Trainer.halvard.label}'));
+      await tap(find.byType(NextButton));
       await tap(find.text('${Ritual.sky.label}'));
       await tap(t('これにする', 'This is mine'));
       await tap(t('プロになる', 'Turn pro'));
-      expect(kept!.ritual, Ritual.sky);
+      expect((kept!.ritual, kept!.trainer), (Ritual.sky, Trainer.halvard));
       expect((kept!.age, kept!.junior, kidLook, herTour), (18, false, false, false));
     } else if (s.resting && s.talk == null) {
       offs++;
-      for (var n = 0; n < 4 && find.text('${s.offers.last.label}').evaluate().isEmpty; n++) {
-        // 優勝した年は、先に撮影の場面がある
-        await tap(t('撮影を終える', 'Wrap the shoot').evaluate().isEmpty ? find.bySemanticsLabel(tr('次へ', 'Next')) : t('撮影を終える', 'Wrap the shoot'));
-      }
       await tap(find.text('${s.offers.last.label}'));
-      for (var n = 0; n < 2 && t('冬を終える', 'End the winter').evaluate().isEmpty; n++) {
-        await tap(find.bySemanticsLabel(tr('次へ', 'Next')));
-      }
-      await tap(t('冬を終える', 'End the winter'));
+      await tap(t('これで冬を過ごす', 'Spend the winter this way'));
       expect(kept!.offs.length, 1);
     } else if (s.finished && s.talk == null) {
       await tap(find.text('${Aim.rival.label}'));
@@ -128,10 +123,6 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.talk case final talk?) {
       final say = find.text('${talk.replies[s.slot % talk.replies.length].say}'), end = t('話を終える', 'End the talk');
       await tap([say, end].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byWidgetPredicate((w) => w is GestureDetector && w.behavior == HitTestBehavior.opaque && w.onTap != null).last);
-    } else if (s.letter != null) {
-      await tap(t('引き出しにしまう', 'Put it away in the drawer'));
-    } else if (s.seeking) {
-      await tap(find.byType(NextButton));
     } else if (s.out > 0) {
       await tap(t('休んで治す', 'Rest and recover'));
     } else if (s.needsCare) {
@@ -248,6 +239,7 @@ void main() {
 
       final old = Season(heroes[1]);
       Season rich() => Season(heroes[2], coach: Coach.mira)
+        ..trainer = Trainer.otto
         ..elder = Legend.of(old, after: After.coach, shot: heirlooms(old).first, kin: Kin.child)
         ..results = [(-1, 2000)]
         ..money = 50000
@@ -311,10 +303,9 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...tales, ...lasts, ...heirs, ...decembers, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk]) {
+      for (final talk in [...hearts, for (final v in visits.values) v.talk]) {
         for (final r in talk.replies) {
           final s = rich()..kid = const Child(3, true, Say('ベアトリーチェ', 'Beatrice'));
-          if (talk.coach case final c?) s.coach = c;
           await tester.pumpWidget(MaterialApp(home: TalkView(s..talk = talk, key: UniqueKey(), onDone: (_) {})));
           for (var i = 0; i < talk.lines.length + r.back.length; i++) {
             await tester.tapAt(const Offset(160, 60));
@@ -330,9 +321,6 @@ void main() {
       final near = rich()
         ..year = 7
         ..slot = calendar.length;
-      for (final w in heartFolk) {
-        near.bonds[w.index] = 3;
-      }
       await show(near);
       for (final w in heartFolk) {
         await press(find.text('${rich().nameOf(w)}'));
@@ -357,13 +345,7 @@ void main() {
           ..toShow = 1
           ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.off ? 'rest_mother1:mother:false:-1' : k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
       }
-      await show(rich()
-        ..slot = calendar.length
-        ..left = {Coach.mira});
-      await show(rich()
-        ..coach = Coach.alone
-        ..left = {Coach.mira}
-        ..seeking = true);
+      await show(rich()..slot = calendar.length);
       for (final d in Day.values) {
         final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
         await tester.pumpWidget(MaterialApp(

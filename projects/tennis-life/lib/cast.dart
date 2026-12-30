@@ -135,8 +135,6 @@ Widget? pictureOf(Map<String, Object> scene) {
       if (const {'garage', 'hut', 'museum'}.contains(room)) return _place(_houses[room]!);
       // 電話の相手（call）は、明るい枠で割り込む
       return pair(_houses[room] ?? 'hers', seen(scene['call'] ?? scene['who']), eve: scene['time'] != 'day', phone: scene['call'] != null);
-    case 'studio':
-      return pair('studio', 'camera');
     case 'off' when scene['town'] != null:
       return _place('map', at: 1);
     case 'off':
@@ -217,15 +215,6 @@ class _Call extends CustomPainter {
 
   @override
   bool shouldRepaint(_Call old) => false;
-}
-
-/// 思い出の1枚。[place] は話した場所（`Place` の名前）、[who] は相手。
-Widget memoryPic(String place, String who) {
-  Widget one(String who, double x) => Align(
-        alignment: Alignment(x, 1),
-        child: FractionallySizedBox(heightFactor: .86, widthFactor: .62, child: Image.asset(artPath(_file(who).startsWith('p_') ? _file(who) : 'cut_${_file(who)}'), fit: BoxFit.cover, alignment: Alignment.topCenter, excludeFromSemantics: true)),
-      );
-  return ClipRect(child: Stack(fit: StackFit.expand, children: [_place(_rooms[place] ?? 'town', at: -.2), one('me', -1), if (painted(who)) one(who, 1)]));
 }
 
 /// 3D の表情の名前を、絵の表情に替える。

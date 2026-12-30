@@ -56,7 +56,7 @@ Map<String, Object> kitOf(Shirt t, Frame f) => {'shirt': t.color, 'trim': t.trim
 
 /// 育った町の、いまの姿。[title] は横断幕、[street] は通りの名の字。無ければ空。
 class Town {
-  const Town(this.stage, this.title, this.street, this.who, this.say, this.changes, {this.mother = false, this.kid});
+  const Town(this.stage, this.title, this.street, this.who, this.say, this.changes);
   final int stage;
   final Say title, street;
 
@@ -65,10 +65,6 @@ class Town {
 
   /// 変わったこと。
   final List<Say> changes;
-
-  /// 3D に立つ人。[kid] はハルの背。
-  final bool mother;
-  final double? kid;
 
   /// 前に見たときから変わったかを見る印。
   String get mark => '$stage/${title.en}/${street.en}';
@@ -89,17 +85,16 @@ Town townOf(Season s) {
               ? const Say('初優勝 おめでとう', 'Our champion!')
               : _none;
   final street = slams > 0 ? Say('${f.ja}通り', '${f.en} Street') : _none;
-  final kid = Say('ハル（$haru歳）', 'Haru, $haru'), mom = s.nameOf(Who.mother);
+  final kid = Say('ハル（$haru歳）', 'Haru, $haru');
   const baker = Say('パン屋の主人', 'The baker');
   final (who, say) = switch (at) {
-    0 => (mom, const Say('この木、あなたの背と同じくらいね。\nどっちが先に、屋根をこすかしら。', 'This tree is about your height.\nWhich of you will pass the roof first?')),
     1 when cups > 0 => (baker, const Say('あの横断幕の字は、うちで書いた。\n……小麦粉で、手がすべってな。', 'We did the lettering on that banner here.\n...There was flour on my hands.')),
     1 => (baker, const Say('遠くまで行くんだってな。\n……帰ってくる日の分も、焼いておくよ。', 'Going far away, I hear.\n...I\'ll bake for the days you come back, too.')),
     2 when cups > 0 => (kid, const Say('この旗、ぼくも縫ったんだよ。\nほら、ここ。曲がってるとこ。', 'I helped sew this banner.\nSee, right here. The crooked part.')),
     2 => (kid, const Say('テレビに出てたって、ほんと？\n今度は、ぼくが起きてるときに出て。', 'Were you really on TV?\nNext time, be on when I\'m still up.')),
     3 when slams > 0 => (kid, Say('${f.ja}通りの、${f.ja}さんですか。\n……あはは、一度言ってみたかったんだ。', 'Are you the ${f.en} of ${f.en} Street?\n...Ha! I always wanted to say that.')),
     3 => (kid, const Say('パン屋、娘さんに替わったんだ。\n味は同じ。看板だけ、青くなった。', 'The baker\'s daughter runs the shop now.\nSame taste. Only the sign turned blue.')),
-    _ => (mom, const Say('苗木のころは、あなたと同じ背だったのに。\n……木のほうが、勝ったわね。', 'It was your height when it was a sapling.\n...The tree won, did it not?')),
+    _ => (baker, const Say('苗木のころは、あんたと同じ背だったのに。\n……木のほうが、勝ったな。', 'It was your height when it was a sapling.\n...The tree won, didn\'t it?')),
   };
   return Town(at, title, street, who, say, [
     if (slams > 0) const Say('通りに、あなたの名前がついた（4大大会の優勝）', 'A street now carries your name (grand slam title)'),
@@ -134,5 +129,5 @@ Town townOf(Season s) {
           Say('ハルは$haru歳。帰ってくると、子どもたちに教えている', 'Haru is $haru, and coaches the children on visits home'),
         ],
     },
-  ], mother: at == 0 || at == 4, kid: const [null, null, .66, .88, 1.0][at]);
+  ]);
 }

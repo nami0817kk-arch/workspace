@@ -114,7 +114,6 @@ void main() {
       await snap('L8_child');
       final heir = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('湊', 'Minato'), likes: Surface.clay, spurt: 13), childOf(Spark.racket, Hand.right, Surface.clay), elder: first, random: Random(4));
       await shot('L9_heir', heir, height: 874);
-      await shot('La_talk', heir..talk = heirs.first);
       await shot('Lb_cover', heir, cover: true, width: 320, height: 568);
       hall = [first, Legend.of(Season.child(heir.me, heir.hero, elder: first, random: Random(1)), after: After.away, shot: first.shot)];
       await shot('Lc_cover', null, cover: true);
@@ -294,9 +293,6 @@ void main() {
         final o = s.offers.first;
         await press(find.text('${o.label}'));
         await snap('o2_$n');
-        for (var i = 0; i < 2 && find.text(tr('冬を終える', 'End the winter')).evaluate().isEmpty; i++) {
-          await press(find.bySemanticsLabel(tr('次へ', 'Next')));
-        }
         await snap('o3_$n');
       }
       final s = fresh();
@@ -391,9 +387,6 @@ void main() {
       final near = fresh()
         ..year = 7
         ..slot = 9;
-      for (final w in heartFolk) {
-        near.bonds[w.index] = 3;
-      }
       await shot('h0_choose', near);
       await shot('h0_small', near, width: 320, height: 568);
       await shot('h1_word', fresh()
@@ -417,7 +410,7 @@ void main() {
         }
       }
 
-      // 人の手帳・町・手紙・しぐさ・服
+      // 町・しぐさ・服
       final folk = fresh()
         ..year = 13
         ..slot = 2
@@ -441,12 +434,8 @@ void main() {
         await snap('q4$z');
         await press(find.byType(SideButton));
         await snap('q5$z');
-        await shot('q6$z', folk..letter = 'dante_tale2', width: w, height: h);
-        folk.letter = null;
         await house('q7$z', folk..ritual = null, tap: [en ? 'Closet' : '服'], width: w, height: h);
         folk.ritual = Ritual.bounce;
-        await shot('q8$z', folk..talk = tales.firstWhere((t) => t.id == 'mira_tale1'), width: w, height: h);
-        folk.talk = null;
       }
       await house('u', fresh()..money = 6000, tap: [en ? 'Furniture' : '家具', en ? 'Blue sofa' : '青い布のソファ']);
       await house('v', fresh()..money = 80500, tap: [en ? 'Homes' : '家', en ? 'A room by the sea' : '海の見える部屋'], width: 320, height: 568);
@@ -461,7 +450,6 @@ void main() {
       vet.told.add('aki_home');
       vet.kid = Child(8, true, vet.me.given);
       await house('w', vet, tap: [en ? 'Cars' : '車', en ? 'A convertible' : '屋根の開く車']);
-      await house('x', vet, tap: [en ? 'Keepsakes' : '思い出', en ? 'Give a gift' : '贈り物をする', en ? 'A new stone oven for Aki' : 'アキに　新しい石窯']);
       vet.reply(vet.talk!.replies.first);
       await house('y', vet, tap: [en ? 'Training' : '本と旅', en ? 'Net play' : 'ネットプレー', en ? 'Training trip  \$400,000' : '特訓の旅　\$400,000']);
       await house('z', vet, tap: [en ? 'Museum' : '記念館']);
