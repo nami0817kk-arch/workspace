@@ -273,7 +273,10 @@ class GradeBadge extends StatelessWidget {
       );
 }
 
-/// 力とクラブの小さな絵。0〜2 は力（飛距離・間合い・回転）、3〜5 はクラブ（木・鉄・パター）、6 は必殺技。
+/// 持ち物の枠（game/gear.dart の slot）の絵。
+int markOf(int slot) => const [3, 3, 4, 4, 5, 7, 8, 9][slot];
+
+/// 力とクラブの小さな絵。0〜2 は力（飛距離・間合い・回転）、3〜5 はクラブ（木・鉄・パター）、6 は必殺技、7 ボール、8 手袋、9 練習道具。
 class Mark extends StatelessWidget {
   const Mark(this.kind, {super.key, this.size = 40});
   final int kind;
@@ -333,6 +336,27 @@ class _MarkPainter extends CustomPainter {
           ..drawLine(const Offset(20, 6), const Offset(20, 27), steel)
           ..drawRRect(RRect.fromLTRBR(8, 25, 32, 32, const Radius.circular(2.6)), Paint()..color = const Color(0xff50616a))
           ..drawLine(const Offset(20, 26), const Offset(20, 31), pen(Colors.white, 1.8));
+      case 7:
+        c
+          ..drawCircle(const Offset(20, 20), 11, ball)
+          ..drawCircle(const Offset(20, 20), 11, pen(const Color(0xff9aa79a), 1.4));
+        for (final o in const [Offset(16, 16), Offset(23, 15), Offset(19, 21), Offset(26, 21), Offset(14, 23), Offset(22, 27)]) {
+          c.drawCircle(o, 1.3, Paint()..color = const Color(0xffb9c4b6));
+        }
+      case 8:
+        final palm = pen(const Color(0xff4b6f9c), 5);
+        c.drawRRect(RRect.fromLTRBR(12, 18, 27, 33, const Radius.circular(5)), Paint()..color = const Color(0xff4b6f9c));
+        for (final (x, y) in const [(14.5, 10.0), (19.5, 8.0), (24.5, 10.0)]) {
+          c.drawLine(Offset(x, 20), Offset(x, y), palm);
+        }
+        c
+          ..drawLine(const Offset(27, 25), const Offset(32, 19), palm)
+          ..drawLine(const Offset(13, 29), const Offset(26, 29), pen(Colors.white, 1.8));
+      case 9:
+        c
+          ..drawCircle(const Offset(20, 20), 12, Paint()..color = const Color(0xffb5322a))
+          ..drawCircle(const Offset(20, 20), 8, ball)
+          ..drawCircle(const Offset(20, 20), 4, Paint()..color = const Color(0xffb5322a));
       default: // 光る星
         final star = Path();
         for (var i = 0; i < 10; i++) {

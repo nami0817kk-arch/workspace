@@ -13,7 +13,10 @@ import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/shelf_screen.dart';
+import 'package:golf_life/shop.dart';
+import 'package:golf_life/spend.dart';
 import 'package:golf_life/text.dart';
+import 'package:golf_life/theme.dart';
 import 'package:golf_life/waza.dart';
 
 void main() {
@@ -58,8 +61,19 @@ void main() {
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('month_tired', LifeScreen(spent));
     await shot('train_tired', LifeScreen(spent, pick: Act.train));
+    spent
+      ..cash = 940
+      ..pts = 260
+      ..used.addAll({'d1': 40, 'i1': 200, 'p3': 12})
+      ..have.addAll(['d1', 'i1', 'p3', 'p2', 't1'])
+      ..use.setAll(0, ['d1', 'w0', 'i1', 'g0', 'p3', 'b0', 's0']);
+    for (var s = 0; s <= slotLabels.length; s++) {
+      await shot('shop_$s', Scaffold(body: PageFrame(child: ShopView(spent, shelf: s, changed: () {}))));
+    }
+    await shot('spend', SpendScreen(spent));
+    await shot('home_points', LifeScreen(spent));
     await shot('waza', KitScreen(spent));
-    spent.train(Area.far);
+    spent.train();
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
@@ -76,7 +90,7 @@ void main() {
           await shot('${name}_train', LifeScreen(l, pick: Act.train));
           await shot('${name}_learn', LifeScreen(l, pick: Act.waza));
           if (l.age == 17 || l.age == 28) {
-            for (final t in [1, 2, 3]) {
+            for (final t in [1, 2, 3, 4]) {
               await shot('${name}_tab$t', LifeScreen(l, tab: t));
             }
             await shot('${name}_tab1_down', LifeScreen(l, tab: 1), down: 500);
@@ -104,7 +118,7 @@ void main() {
           } else if (turn % 4 == 2 && l.asks.isNotEmpty) {
             l.meet();
           } else {
-            l.train(Area.values[turn % 6]);
+            l.train(l.suggest(l.pts + l.dose, Area.values[turn % 6]));
           }
         case Step.daily:
           l.answer(turn % 3);
@@ -125,8 +139,6 @@ void main() {
           play();
         case Step.result:
           l.leaveResult();
-        case Step.gift:
-          l.take(l.gifts.first);
         case Step.end:
       }
     }

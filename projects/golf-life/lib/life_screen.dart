@@ -5,17 +5,20 @@ import 'package:flutter/material.dart' hide Step;
 
 import 'ability.dart';
 import 'career.dart';
+import 'game/gear.dart';
 import 'game/life.dart';
 import 'grew.dart';
 import 'match_screen.dart';
 import 'name.dart';
 import 'save.dart';
 import 'schedule.dart';
+import 'shop.dart';
+import 'spend.dart';
 import 'text.dart';
 import 'theme.dart';
 import 'waza.dart';
 
-/// 人生の画面。ホーム（大会までの月）→ 大会の月 → 最後の3ホール → 大会のあと → ホーム。下の4つの札は、試合の外ならいつでも開ける。
+/// 人生の画面。ホーム（大会までの月）→ 大会の月 → 最後の3ホール → 大会のあと → ホーム。下の5つの札は、試合の外ならいつでも開ける。
 class LifeScreen extends StatefulWidget {
   const LifeScreen(this.life, {super.key, this.beat = 0, this.tab = 0, this.pick});
   final Life life;
@@ -90,6 +93,7 @@ class _LifeScreenState extends State<LifeScreen> {
               ageLabel(life.age),
               if (life.step == Step.month || life.step == Step.daily) monthLabel(life.months[life.slot]) else if (life.step != Step.end && life.step != Step.tale) ...[monthLabel(cupMonthOf(life)), cupName(life)],
               if (life.step == Step.month || life.step == Step.daily) life.tour && life.places.isNotEmpty ? '$rankHeading ${rankLabel(life.money)}' : schoolLabel(life.age),
+              if (life.step == Step.month || life.step == Step.daily) yen(life.cash),
               if (life.step == Step.end || life.step == Step.tale) life.name,
             ],
             walked: life.walked,
@@ -110,7 +114,6 @@ class _LifeScreenState extends State<LifeScreen> {
                   Step.home => _home(),
                   Step.board => _board(),
                   Step.result => _result(),
-                  Step.gift => _gift(),
                   Step.tale => _tale(),
                   Step.end => _end(),
                 },
@@ -122,8 +125,8 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   /// 札を出す所。会話と、順位表のあいだは出さない。
-  bool get _tabbed => const [Step.month, Step.daily, Step.home, Step.result, Step.gift].contains(life.step);
-  late final _views = <Widget Function()>[() => AbilityView(life, kit: _kit()), () => ScheduleView(life), () => CareerView(life)];
+  bool get _tabbed => const [Step.month, Step.daily, Step.home, Step.result].contains(life.step);
+  late final _views = <Widget Function()>[() => AbilityView(life, kit: _kit()), () => ShopView(life, changed: () => setState(() {})), () => ScheduleView(life), () => CareerView(life)];
 
   Widget _tabs() => DecoratedBox(
         decoration: const BoxDecoration(color: card, border: Border(top: BorderSide(color: line))),
@@ -243,7 +246,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final (won, lost) = life.duel(life.foe);
     return _page('home', height: _short ? .2 : .26, over: GestureDetector(onTap: () => setState(() => _tab = 1), child: Hexagon(life, size: _short ? 118 : 148)), [
       Panel(
-        onTap: () => setState(() => _tab = 2),
+        onTap: () => setState(() => _tab = 3),
         padding: const EdgeInsets.fromLTRB(14, 7, 10, 8),
         child: Row(children: [
           Expanded(
@@ -270,7 +273,8 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
       ]),
       const SizedBox(height: 7),
-      ..._did(),
+      if (life.pts >= 20) PointsPanel(life, changed: () => setState(() {})),
+      if (life.pts < 20 || life.did != null) ..._did(),
       if (life.hurt) Text(hurtText, style: bold(14, clay)),
     ], [
       Row(children: [Expanded(child: Text(monthAsk(life.months[life.slot]), style: bold(17))), _tired()]),
@@ -308,34 +312,11 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _back() => TextButton(onPressed: () => setState(() => _pick = null), child: Text(backLabel, style: bold(15, turf)));
 
-  /// 練習する分野を選ぶ。どれがいくつ伸びるかを、押す前に見せる。
-  Widget _train() => _page('spring', height: .1, [
-        Text(lessonTitle, style: title(24)),
-        const Rule(),
-        if (life.tired >= Life.tiredMax) Text(tiredFull, style: bold(14, clay)) else const Text(lessonHow, style: small),
-        const SizedBox(height: 8),
-        for (final a in Area.values)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 7),
-            child: Panel(
-              padding: const EdgeInsets.fromLTRB(14, 7, 8, 8),
-              onTap: () => _do(() => life.train(a)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(spacing: 8, children: [
-                      Text(areaTexts[a.index], style: bold(17, navy)),
-                      GradeBadge(gradeMarks[Life.gradeOf(life.areaOf(a))], Life.gradeOf(life.areaOf(a))),
-                      if (a.parts.any(life.suitsNext)) const Tag(needNext, gold),
-                    ]),
-                    Text(switch (lessonText(life.lesson(a))) { '' => lessonFull, final t => t }, style: small.copyWith(color: ink)),
-                  ]),
-                ),
-                const Icon(Icons.chevron_right, color: turf),
-              ]),
-            ),
-          ),
-      ], [_back()]);
+  /// 練習で入る点を、その場で振る。
+  Widget _train() {
+    final full = life.tired >= Life.tiredMax;
+    return SpendView(life, heading: lessonTitle, note: full ? tiredFull : trainHow(life.dose), warn: full, budget: life.pts + life.dose, back: () => setState(() => _pick = null), done: (add) => _do(() => life.train(add)));
+  }
 
   /// みがく技を、3つから1つ。
   Widget _learn() => _page('studio', height: _short ? .1 : .32, [
@@ -397,7 +378,7 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [Expanded(child: Text(kitTitle, style: bold(15, navy))), Text(carryOpen, style: bold(14, turf)), const Icon(Icons.chevron_right, size: 20, color: turf)]),
           for (final (head, names) in [
-            (kitClubs, [for (final id in life.use) if (life.have.length > 3) gearOf(id).name]),
+            (kitClubs, [for (final id in life.use) if (gearOf(id).price > 0) '${gearOf(id).name} ${masteryLabel(life.levelOf(id))}']),
             (kitUlt, [if (life.ult case final u?) ultTexts[u.index].$1]),
             (kitArts, [for (final w in life.carry) wazaTexts[w]!.$1]),
           ])
@@ -408,7 +389,7 @@ class _LifeScreenState extends State<LifeScreen> {
               ]),
         ]),
       );
-  bool get _packed => life.have.length > 3 || life.ult != null || life.waza.isNotEmpty;
+  bool get _packed => life.have.length > kitSlots || life.ult != null || life.waza.isNotEmpty;
 
   /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
   String get _foeArt => life.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.foe == rivalFoe && life.age > 42 && !life.female ? 'rival_old' : artOf(foeArts[life.foe], life.female);
@@ -599,6 +580,11 @@ class _LifeScreenState extends State<LifeScreen> {
       const SizedBox(height: 10),
       if (life.finals.isNotEmpty) ...[_finals(), const SizedBox(height: 8)],
       if (life.tour) ...[_money(), const SizedBox(height: 8)],
+      if (life.earnedPts > 0) ...[
+        Panel(child: Row(children: [Expanded(child: Text(cupPtsHeading, style: bold(15))), Text(ptsText(life.earnedPts), style: bold(20, gold))])),
+        const SizedBox(height: 8),
+        if (life.pts > 0) ...[PointsPanel(life, changed: () => setState(() {})), const SizedBox(height: 8)],
+      ],
       GrewPanel(life),
       const SizedBox(height: 8),
       if (Life.autoOf(r)) const Text(autoDone, style: small) else _review(),
@@ -627,29 +613,6 @@ class _LifeScreenState extends State<LifeScreen> {
       ]),
     );
   }
-
-  Widget _gift() => _page('studio', [
-        Text(giftTitle, style: title(28)),
-        const Rule(),
-        const Text(giftText),
-      ], [
-        for (final id in life.gifts)
-          Panel(
-            onTap: () => _do(() => life.take(id)),
-            child: Row(children: [
-              Mark(gearOf(id).slot + 3, size: 56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Tag(slotLabels[gearOf(id).slot], turf),
-                  const SizedBox(height: 4),
-                  Text(gearOf(id).name, style: title(20, navy)),
-                  Text(gearOf(id).note, style: small),
-                ]),
-              ),
-            ]),
-          ),
-      ]);
 
   Widget _end() {
     final (won, lost) = life.duel(rivalFoe);
