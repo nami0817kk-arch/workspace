@@ -45,7 +45,7 @@
     return g;
   }
   const img = (src, cls) => { const i = el('img', cls); i.src = src; i.alt = ''; return i; };
-  const A = id => s?.folk?.[id]?.face || id; // 絵の名前。2年目からの人は、顔の番号（n1〜n32）
+  const A = id => s?.folk?.[id]?.face || id; // 絵の名前。2年目からの人は、顔の番号（n1〜n9）
   const face = k => img(A(k) + '.jpg', 'fc');
   const rider = (k, pose = 'ride') => { const d = el('div', 'ride'); d.append(img(pose + '_' + A(k) + '.webp')); return d; }; // こぐ絵。up=立ちこぎ low=伏せる
   const grade = v => 'GFEDCBAS'[C.clamp(Math.floor(v / 10) - 2, 0, 7)], letter = v => { const g = grade(v); return el('b', 'g g' + g, g); }; // 30でF、10ごとに1つ上がり、90からS
@@ -61,14 +61,14 @@
 
   /* ---------- 会話 ---------- */
   /* lines は文字か、部品（change・stamp が返すもの） */
-  const MARKS = /^(?:@(\w+) ?)?([~!]?)([\s\S]*)$/, MOOD = new Set(['ace', 'iguchi', 'hayase', 'togawa', 'kusunoki', 'asahina', 'kijima', 'ashida', ...T.FACES].flatMap(k => ['smile', 'sad', 'fire'].map(m => k + '_' + m))); const feel = (pic, m) => pic.replace('.', '_' + m + '.'); let stopAt = null; // MOOD=絵のある表情
+  const MARKS = /^(?:@(\w+) ?)?([~!]?)([\s\S]*)$/, MOOD = new Set(['ace', 'iguchi', 'hayase', 'togawa', 'kusunoki', 'asahina', 'kijima', 'ashida', ...T.FACES].flatMap(k => ['smile', 'sad', 'fire'].map(m => k + '_' + m))); let stopAt = null; // MOOD=絵のある表情
   async function say(bg, who, lines, opts, name) {
     if (replay()) return opts ? must(opts, await input()) : undefined;
     if (pan) paint(); show('story'); $('story').classList.toggle('pan', pan); $('story').style.backgroundImage = pan ? '' : `url(bg_${bg}.jpg)`; if (pan) $('days').hidden = false; $('opts').replaceChildren(); $('when').textContent = stopAt == null ? when(s.t) : C.month(s.t) + '月　' + (C.DAY[stopAt].name === 'ふつう' ? 'いつもの日' : C.DAY[stopAt].name + 'の日').replace('前の日', '前').replace('来るの日', '来た日'); if (stopAt != null) $('when').prepend(icon(stopAt));
     $('who').hidden = !who; const f = $('face'), foe = who === 'rival' ? R.ACES.kiryu : who?.pic && who, mine = foe ? foe.pic : who ? CUT(who) : '', look = (src, turn) => { const pic = pan ? `url(${src}),url(bg_${bg}.jpg)` : src ? `url(${src})` : 'none'; if (f.dataset.k === pic) return; f.dataset.k = pic; f.style.backgroundImage = pic; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = turn ? 'kawaru .18s ease-out' : ''; }; look(mine);
-    if (who) { $('who').textContent = (foe || P[who]).name; const m = C.by(s, who); if (foe) $('who').append(el('u', 'gr', foe.school)); else if (m) $('who').append(gr(m)); else if (s) { const x = C.alumni(s).find(x => x.id === who); if (x) $('who').append(el('u', 'gr', C.jobOf(x).n)); } } $('who').className = foe?.school === '北稜' ? 'r' : '';
+    f.className = foe ? 'full' : ''; if (who) { $('who').textContent = (foe || P[who]).name; const m = C.by(s, who); if (foe) $('who').append(el('u', 'gr', foe.school)); else if (m) $('who').append(gr(m)); else if (s) { const x = C.alumni(s).find(x => x.id === who); if (x) $('who').append(el('u', 'gr', C.jobOf(x).n)); } } $('who').className = foe?.school === '北稜' ? 'r' : '';
     if (!foe) for (const m of ['smile', 'sad', 'fire']) if (MOOD.has(A(who) + '_' + m)) new Image().src = cut(who, m); // 先に読んでおく。替わる瞬間に顔が消えないように
-    const face1 = m => look(!m ? mine : foe ? feel(foe.pic, m) : cut(who, m), 1);
+    const face1 = m => look(m ? cut(who, m) : mine, 1);
     /* 行の頭の印どおりに、顔を変え、間をおき、揺らす */
     async function tell(l) {
       const [, m, k, t] = MARKS.exec(l), b = $('talk'); b.classList.remove('jolt'); Snd.dim(k === '~'); face1(m);
@@ -118,7 +118,7 @@
     return new Promise(res => {
       show('setup'); const lab = el('label', '', '監督の名前'), nm = el('input'), box = el('div', 'pick'); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off'; let spec = 'climb';
       box.append(...Object.entries(C.SPEC).map(([k, v]) => { const b = button(v.name, '', () => { spec = k; press(box, b); }); b.append(...v.menu.map(x => el('small', '', menuName(x)))); b.setAttribute('aria-pressed', k === spec); return b; }));
-      $('setup').replaceChildren(el('h2', '', '母校の監督になる'), img('cut_me.webp', 'pic'), lab, nm, el('p', '', '得意分野を1つ選ぶ'), box, el('p', 'soft', '選んだ2つの練習は、部員がいつもより伸びます。「作戦」は、大会の指示も通りやすくなります。'), button('就任する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, spec]); }));
+      $('setup').replaceChildren(el('h2', '', '母校の監督になる'), img('me_calm_p.webp', 'pic'), lab, nm, el('p', '', '得意分野を1つ選ぶ'), box, el('p', 'soft', '選んだ2つの練習は、部員がいつもより伸びます。「作戦」は、大会の指示も通りやすくなります。'), button('就任する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, spec]); }));
     });
   }
 
@@ -722,7 +722,7 @@
   }
   const verdict = o => o.rank === 1 ? '緑のジャージが、いちばん高い所に立った。' : o.id === 'pref' ? (o.rank <= 3 ? '3位以内。夏の全国への切符をつかんだ！' : o.good ? '4位。全国には1つ足りなかった。' + (s.ch ? 'この1つが、遠い。' : 'でも、部を残す条件は満たした。') : '3位以内には届かなかった。3年生の全国は、ここで終わった。') : o.id === 'nat' ? (o.good ? '全国の舞台で、最後まで戦った。山あいの学校の名前が、場内に流れた。' : '全国は遠かった。それでも、全員がゴールまで走りきった。') : R.RACES[o.id].keep ? (o.good ? '県で' + o.rank + '位。もう、弱い学校とは呼ばれない。' : '4位以内には届かなかった。何が足りないかは、もう分かっている。') : o.id === 'last' ? (o.good ? '3年生の最後のゴールに、緑のジャージが間に合った。' : '小さな大会の、大きな区切り。3年生が、最後のゴールを越えた。') : o.good ? '小さな大会の、小さな手ごたえ。' : '思ったようには、走れなかった。';
   async function after(o) {
-    const nth = (s.y + s.results.length) % 3, bg = season(C.month(s.t)), F = R.RACES[o.id].big && o.foe, v = F && s.vs[F.id]; if (F) await say(bg, F, [(o.won ? '@sad ' : '@smile ') + F[o.won ? 'lose' : 'win'][(o.won ? v.l + v.w : v.l) % 2], ...(F.grade > 2 && o.id !== 'spring' ? [F.call + 'たち3年生は、この夏で引退する。' + (v.w + v.l > 1 ? 'うちとは、' + v.w + '勝' + v.l + '敗だった。' : ''), F.bye[+(v.w >= v.l)]] : [])]);
+    const nth = (s.y + s.results.length) % 3, bg = season(C.month(s.t)), F = R.RACES[o.id].big && o.foe, v = F && s.vs[F.id]; if (F) await say(bg, F, [F[o.won ? 'lose' : 'win'][(o.won ? v.l + v.w : v.l) % 2], ...(F.grade > 2 && o.id !== 'spring' ? [F.call + 'たち3年生は、この夏で引退する。' + (v.w + v.l > 1 ? 'うちとは、' + v.w + '勝' + v.l + '敗だった。' : ''), F.bye[+(v.w >= v.l)]] : [])]);
     const kn = o.tips.filter(t => !t.done); if (kn.length) await say(bg, 'mori', [s.y < 2 && s.results.length < 2 ? '「大会で、コツをつかんだ人がいます。3つたまると、特性になります」' : ['「記録帳から、いい所だけ抜き出しました」', '「今日、コツをつかんだのは、この人たちです」', '「走りながら、覚えたこともあるみたいです」'][nth], kn.reduce((d, t) => { const r = el('div', 'kn'); r.append(el('b', '', call(t.id)), el('span', '', K.TRAIT[t.k].n), el('i', '', '●'.repeat(t.n) + '○'.repeat(3 - t.n))); if (t.n > 2) r.append(el('small', '', 'あとは大会で：' + K.TRAIT[t.k].do)); d.append(r); return d; }, el('div'))]); for (const t of o.tips) if (t.done) await tipped(t);
     if (o.broke) await big(o.broke.id, 'ok', '壁をこえた！', T.CARD[o.broke.id].done.up, what('「' + C.AB[o.broke.k] + '」の限界が上がった', 'まだ、伸びる')); if (o.turned) await big(o.turned.id, 'ok', '乗りこえた！', T.CARD[o.turned.id].done.up, what('「' + K.BLUE[o.turned.k].n + '」', '赤い特性「' + K.RED[o.turned.red].n + '」が、青に変わった。' + K.BLUE[o.turned.k].t)); if (o.slip) await slipped(o.slip);
     if (o.ace && C.by(s, o.ace) && !C.ending(s, C.by(s, o.ace))) await say(bg, o.ace, [(o.good ? '@smile' : '@sad') + P[o.ace][o.good ? 'win' : 'lose'][nth]]);
