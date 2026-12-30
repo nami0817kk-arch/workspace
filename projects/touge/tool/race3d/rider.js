@@ -16,7 +16,7 @@ const turn = (d, side, d0, side0) => basis(d, side).multiply(basis(d0, side0).in
 let kit; export async function loadKit() { kit = await new GLTFLoader().parseAsync(glb.slice().buffer, ''); }
 const B = n => 'J_Bip_' + n, HIPS = B('C_Hips'), SPINE = [B('C_Spine'), B('C_Chest'), B('C_UpperChest')], NECK = B('C_Neck'); export const HEAD = B('C_Head');
 export const FACES = ['calm', 'focus', 'grit', 'gasp', 'shout', 'smirk', 'joy', 'sad', 'blink'];
-const WHITE = new THREE.Color(1, 1, 1), DEEP = new THREE.Color(.42, .14, .16);
+const WHITE = new THREE.Color(1, 1, 1), DEEP = new THREE.Color(.17, .06, .07);
 const EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
 
 // A から goal へ、bend の側へ曲げて届かせる
@@ -105,10 +105,10 @@ export class Rider {
     for (const [n, o] of Object.entries(mesh)) {
       const eye = EYES.includes(n), hairy = n.startsWith('hair'); o.material = M[n]; o.frustumCulled = false; o.castShadow = !eye && n !== 'face'; o.receiveShadow = !eye && !hairy && n !== 'face';
       if (eye || far || !o.visible || n === 'hairBack') continue;
-      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? (H ? 1.5 : .7) : hairy ? (H ? 1.1 : .6) : H ? 1.3 : .9, { sway: hairy ? hs : null, build: n === 'suit' ? M.suit.userData.uBuild : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary; x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x);
+      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? (H ? 1.5 : .7) : hairy ? (H ? (L.shape.loud > 1 ? .3 : 1.1) : .6) : H ? 1.3 : .9, { sway: hairy ? hs : null, build: n === 'suit' ? M.suit.userData.uBuild : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary; x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x);
     }
     this.B[HEAD].add(this.cap = helmet({ color: L.cap, accent: L.capLine, far }));
-    if (H?.more) { const g = more(H.more); this.B[HEAD].add(new THREE.Mesh(g, cel(tone, { shade: [.72, .72, .9], bias: .12, rim: .3, open: .12, key: 'more' })), new THREE.Mesh(g, ink(1.1))); }
+    if (H?.more) { const g = more(H.more); this.B[HEAD].add(new THREE.Mesh(g, cel(tone, { shade: [.72, .72, .9], bias: .12, rim: .3, open: .12, key: 'more' })), new THREE.Mesh(g, ink(L.shape.loud > 1 ? .3 : 1.1))); }
     if (!far && L.glasses) { // めがね。レンズの縁2つと、つなぎと、つる
       const m = cel(L.glasses, { gloss: .6, rim: .4 }), h = this.B[HEAD], add = p => h.add(new THREE.Mesh(curve(p, .0026, 40, 5), m)), a = mesh.iris.geometry.attributes.position; let y = 0, z = -9; for (let i = 0; i < a.count; i++) { y += a.getY(i) / a.count; z = Math.max(z, a.getZ(i)); } y -= this.rest[HEAD].y; z += .020 - this.rest[HEAD].z;
       for (const k of [1, -1]) { const q = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** .2; const x = .034 + .023 * c * r; q.push(V(k * x, y + .0155 * s * r, z - x * x * 6)); } add(q); add([V(k * .057, y + .006, z - .020), V(k * .078, y + .008, .045), V(k * .080, y + .006, .0)]); }
