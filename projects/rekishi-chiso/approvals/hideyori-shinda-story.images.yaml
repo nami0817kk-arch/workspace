@@ -1,0 +1,758 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+ED_SEME.jpg:
+  when: 1616年 江戸の取り調べ（9月の章＝秋）
+  lines: 0,116,118
+  seen: 板の間に座る男の後ろ姿（髷、灰色の古い着物、素足）、畳の上段に肩衣袴の役人三人（月代と髷、腰に刀）、行灯、板戸、掛け軸、違い棚
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 496d5e93aa8790167d78ef44e8a97949a9378e683ae96d14dee55c044660a359
+ED_KAO.jpg:
+  when: 1616年 江戸の取り調べ（9月の章＝秋）。まとめ（今から見た振り返り）
+  lines: 0,116,117,173
+  seen: 月代の伸びかけた髷の男の顔、破れた暗い色の着物、行灯、板壁
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 07f457fd1e31417e512d321ad96d5e7faeea0875b5d61cc465a769e47d86f48d
+OC_NAKA.jpg:
+  when: 1615年5月 大坂城の山里の蔵（夏）。冒頭とまとめ
+  lines: 1,11,47,174
+  seen: 土壁の蔵、むしろ、ろうそく一本、肩衣の秀頼らしい男、紫の打掛の女性、男女あわせて約22人、月代と髷、下げ髪の女性
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 2736d94c57b5ce864b845a14f05664d81ec3df6675a2f7f6240fcacccef440ae
+RE_YOKO.jpg:
+  when: 1615年の大坂（豊臣秀頼の姿。6月の平戸のうわさに重ねる＝夏）。まとめ
+  lines: 1,69,170
+  seen: 月代と髷の若い男の横顔、紺の着物と黒い肩衣、金の襖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c95faf3919b21c2dcde96c335a1db0cb48190020d62f9903974dba6862071c89
+OC_MOERU.jpg:
+  when: 1615年5月の落城（夏）。6月の平戸と、のちの商館の話にも重ねる
+  lines: 2,6,29,71,90
+  seen: 燃える天守と櫓、黒煙、夕暮れの空と山、手前に甲冑や着物の武士の後ろ姿、左に葉の少ない低木。破風に黒い模様の列（小さく字のようにも見える）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d71796543fdde7546502b9b013b2c2146925dda408cfcfb9e71d9477cecc83ea
+SN_YORU.jpg:
+  when: 1629年 薩摩の島津屋敷。冒頭と1616年の章の終わりにも使う
+  lines: 3,132,133
+  seen: 夜、瓦を載せた土塀を越える頭巾の男、草鞋、障子に灯のともる屋敷、松と植え込み
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5e698e3d32de5c452e5064209e6b2cb40761a4a0b9cc0b8391012b70d27edc75
+SN_OTOKO.jpg:
+  when: 1629年 薩摩の屋敷の取り調べ
+  lines: 3,134,143,144,146
+  seen: 白砂に縄で縛られて座る蓬髪の男、縁側に立つ袴の武士（大小、足は白い足袋に見える）、沓脱ぎ石の上に草履の武士、松
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8c28eed15a908b97a26bfc4f177df5abff842fb54ce89d5e4466b67a655f88d4
+RE_FUDE.jpg:
+  when: 1615年5月の大名の手紙と知らせ（夏）。1629年の手紙にも使う
+  lines: 4,13,32,144
+  seen: 行灯、硯、筆を持つ手、何も書いていない和紙（右端に墨の点）、文机、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3e6196f331759a6ec6dcde0e6ae92f8163c16fd8542cad9b604765665acec633
+RE_ME.jpg:
+  when: 1615年の大坂（秀頼の目もと）。6月の幕府の探索とまとめ（夏）
+  lines: 4,76,179
+  seen: 男の目もとの大写し、髷の生え際、灯の色
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7ab40dc05a416fd7ee5ffe2880495a3731e1b65c5d417eb1d5622dd6423db74f
+KU_HI.jpg:
+  when: 1615年5月の蔵の最期（夏）。6月の平戸、1616年の手紙、江戸時代の本、まとめにも重ねる
+  lines: 5,15,27,48,72,163
+  seen: 屋根が燃える白壁の蔵、陣笠と具足の兵の後ろ姿、髷、石垣、瓦屋根の塀、緑の松
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d31c83200734f00e93f615429603eac14b3f0bc734a756e96dbd3ea3c633e5ae
+OC_JIN.jpg:
+  when: 1615年5月7日 家康の陣（夏）
+  lines: 6,7,10,50
+  seen: 陣幕の中で床几に座る白い髭の老将（足袋と草鞋）、手をつく男（素足）、床几、飾られた具足と兜、敷物と土
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0527ff06970dd4ba1c0a10bb3e755a8df25da0224023925a67c41c1f22bfb78e
+OC_KURA.jpg:
+  when: 1615年5月の蔵（夏）。6月の平戸の話にも使う
+  lines: 7,25,27,50,54,67
+  seen: 夜、黒焦げの柱と残り火の中に立つ瓦屋根の白壁の蔵
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: aea20b3c362bc1c5ef1a03004caf2f6e563c839ec17237de37eb1e47e33d776b
+RE_SOUDAN.jpg:
+  when: 1615年6月以降の武士の相談、同年秋の上方のうわさ、江戸時代後期（約200年後）の話
+  lines: 7,77,88,165,166
+  seen: 月代の武士5人、肩衣と袴、白足袋、行灯、畳、ふすま、屏風ふうの絵
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ebe7f1e15e7e3aff199a7fcad6a41fc615a8eff0aaba227b845a4be9ca9ae6c2
+RE_HAHA.jpg:
+  when: 1615年5月の秀頼と淀殿（夏）。6月の平戸の話、1616年の神父の報告にも使う
+  lines: 8,110
+  seen: 金の松襖の部屋、燭台のろうそく、肩衣袴の若い男、紫の打掛で下げ髪の女性（襟合わせは正しい）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c1da1018289f8eff59acd7d68b8d17bcd0d95973e8ff7b51de32688530a1f9b2
+RE_HIDE.jpg:
+  when: 1615年の大坂（秀頼の姿。5月と6月＝夏）。まとめ
+  lines: 8,70,180
+  seen: 肩衣袴で座る月代の若い男、松の金襖、障子、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d8a891cac9a2b8c826a4a98bf2caa4c4f9cebbbca22c9fda194ae17d66740baa
+RE_SEN.jpg:
+  when: 1615年5月 落城後の千姫（夏）
+  lines: '9'
+  seen: 縁側に立つか座る下げ髪の女性、桃色の小袖（襟合わせは正しい）、庭に赤と橙の紅葉、石組み。庭の紅葉は若葉の緑に直した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e6f8fd0c566570512c78f3a8eebd019ea8644bdaa9d767b1cd9ff7f06e842582
+RE_IEJIN.jpg:
+  when: 1615年5月の家康の陣（夏）。6月の話にも使う
+  lines: 10,14
+  seen: 白髪の髷の老人、茶の着物と羽織、幕を張った板の間、燭台のろうそく（針が炎の下の手前に重なる）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 616af7ccd3ac63caa43073fc61154f9d5fdf202979c25c02197a601e93b6043e
+KU_ASA.jpg:
+  when: 1615年5月8日の朝から昼 大坂城の蔵（夏）
+  lines: 11,12,14,28,47
+  seen: 朝もやの白壁の蔵、取り囲む具足の兵（陣笠・兜、槍や鉄砲）、幕、焼けた材木、緑の森、右奥に葉のない木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 410caeb8a444a94829fabef076621f1c5a5286600224e5301213058b56cc784c
+KU_KATSU.jpg:
+  when: 1615年5月8日の朝 徳川の陣（夏）
+  lines: '12'
+  seen: 陣幕の前で片膝をつく白髪交じりの武将、灰色の羽織と具足、脇差、土と草、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 7992d61d765b4c80a29bc900b459689238a1d473c39d7a852bee583c0e8c3600
+KU_HIDE.jpg:
+  when: 1615年5月の将軍秀忠（夏）。落城の53日後の手紙にも使う
+  lines: '13'
+  seen: 月代と口ひげの武将の正面顔、黒い陣羽織と具足、陣幕、奥に緑の木立
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: b0477bdee37aa0932822f7fe9249db494cb81d5f7ebf5a91f4905fee1774525e
+RE_SO.jpg:
+  when: 1615年5月の僧の日記（夏）。50日後の日記にも使う
+  lines: 15,17,45,170
+  seen: 剃髪の老僧、黒い衣と灰色の着物、筆と硯、和紙の小さな崩し字ふうの墨（読めない）、障子、窓の外に薄黄緑の葉
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8734c2b250c4bc5a36a61bad2711d00cfa974433aec1a902e80054af7c082cb5
+KU_TEPPO.jpg:
+  when: 1615年5月8日の鉄砲の撃ちかけ（夏）
+  lines: '15'
+  seen: 火縄銃を構えて膝をつく足軽の後ろ姿（髷・陣笠・具足・刀）、白煙、幕、緑の草木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 6d53f3c457cf2ed4554227118800442783284ef47bcff96ae1740d8be3f9b3db
+RK_MAKI.jpg:
+  when: 1615年5月の名簿と日記（夏）。1616年の役人の日記、まとめにも使う
+  lines: 16,20,36,37,46,79,119,172
+  seen: 文机に開いた白紙の巻物、素焼きの灯火具、硯、筆と筆置き、畳、板壁
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f0f045c60e1f195ff7b287e51a6e53b356d7304364287039a5d993053d66b7a3
+KU_DAISUKE.jpg:
+  when: 1615年5月の蔵の中の真田大助（夏）
+  lines: '16'
+  seen: 板の間に座る赤い具足の少年（前髪と後ろで束ねた髪で少女にも見える）、格子窓からの光、土壁、尻の下の足に緒のある草鞋らしい物。足元は暗く落とした
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: c6fe0eebaa30d6244fdaed3ff505a1fc3905cd050e309bda25f3e50779bd65f6
+KU_NII.jpg:
+  when: 1615年5月 蔵から出る二位局（夏）
+  lines: 17,18,19
+  seen: 蔵の板戸と鋲、板の間に立つ打掛の女性（襟合わせは正しい）、足元は草履、刀掛け、外に瓦塀と石垣と松。足元は暗く落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: df6d5c423df42730feb7267274dcabd9f0d7b3b60789feb9fd6b02dbe3e457b1
+KU_NAGORI.jpg:
+  when: 1615年5月の焼け跡（夏）。6月の平戸、1629年の話、まとめにも使う
+  lines: 20,32,34,40,43,139,173
+  seen: 黒焦げの柱と梁、灰と水たまり、煙、石垣と白壁の塀、緑の木、曇り空
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: a9f3884e71df9f3f1a34051b0e12088a393556ce1f965ff30a8c50926b082d80
+KY_AME.jpg:
+  when: 1615年5月9日 京都の醍醐寺、雨（夏）
+  lines: 21,22,25
+  seen: 雨の寺の堂と階段、賽銭箱、雨を落とす鎖、五重塔、青もみじ
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 7511be61227a6e826ca4632b63cb55e7ecf8008676bdc0331549c2e76eb041a5
+KY_GIEN.jpg:
+  when: 1615年5月9日 醍醐寺の義演（夏）。1616年の春の京の僧の日記にも使う
+  lines: 22,23,131
+  seen: 剃髪の僧、紫の衣、筆と硯と白紙、開いた障子、雨の庭の緑
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 967157bec501ca20f3e2810f3b074aab96c3482fa27ce9da15d7df53ffb5776e
+KY_KUGE.jpg:
+  when: 1615年5月9日 京都の公家（夏）。まとめ
+  lines: 24,25,32
+  seen: 立烏帽子と白い狩衣の公家、置かれた白紙の文、行灯、掛け軸、障子、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b007842b14477040e102849d66a852342cf7b3c262592f2e15ec760fc4238243
+KY_HIKYAKU.jpg:
+  when: 1615年5月 落城直後に飛び交う手紙（夏）
+  lines: '26'
+  seen: 雨上がりの松並木、箱を棒で担いで走る二人、鉢巻、尻はしょりの着物の下に短い股引、脚絆、草鞋か素足、水たまり
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 95e233a14d811256ead5634830ed0287860c46a068aa356399b9553effabd971
+SA_IEHISA.jpg:
+  when: 1615年の島津家久（5月の知らせ＝夏）。1616年のうわさにも使う
+  lines: 26,95,97
+  seen: 座敷で白紙の手紙を両手で持つ口ひげの武士、黒い着物、脇差の柄、障子、掛け軸、違い棚
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0422523840f23fe358adb95abd389bd631c97a06064128adc44cb285fb24ce1f
+RE_FUMI.jpg:
+  when: 1615年の手紙（秀頼の息子の探索）、1629年の家老の手紙
+  lines: 27,78,141
+  seen: 黒漆の文箱と蓋、折った白い手紙、畳、障子、床の間、左上に透明な窓ガラスの戸。左上の戸は障子紙に直した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d2473037df288d18136f2e742cea47a5cdff659a79319646dd0059745e1226f7
+RE_CASTLE.jpg:
+  when: 1615年5月の大坂城（夏）。1616年のうわさ、2011年の話、まとめにも使う
+  lines: 27,46,177
+  seen: 朝もやの堀、石垣と黒い板張りの天守（熊本城に似た姿）、櫓、赤や黄に色づいた木と枯れ色の草。木と草は緑に直した。城の形は想像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 42962fe29a2473498edad4bbd433e20554340493f10fa225d040a866c1b1a3fd
+RE_HIRO.jpg:
+  when: 1615年の大坂の御殿（夏）。1616年のうわさにも使う
+  lines: 27,104
+  seen: 金襖の大広間、燭台、畳の中央に座る肩衣袴の後ろ姿（素足）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 389acebf0249c29ea8c611b3633e2a334d9c07447f5dee6119094b80873a7aab
+TO_SAGA.jpg:
+  when: 1615年5月 佐賀の大名が知らせを聞く（夏）
+  lines: 29,30
+  seen: 座敷で向かい合う紺の着物の大名と白髪交じりの男（刀を差す）、風呂敷包み、掛け軸、壺、開いた戸の外に緑の庭。商人の足元は暗く落とした
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: a6a6e10786f8531af14b1cba0b8dc5c3c68c7cb42e2cf77a02dad008440dc610
+TO_YADO.jpg:
+  when: 1615年5月17日ごろ 島津家の家来の宿（夏）
+  lines: '31'
+  seen: 夜の座敷、行灯、筆を持つ月代の武士、白紙の巻紙、硯、後ろに刀、開いた戸の外の庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 82d0aee84b70af4334cdb338402294494b2f1cd1327c106ba3b822a19dad2632
+TO_NARA.jpg:
+  when: 1615年5月から6月の町のうわさ（夏）。1616年の手紙の推測にも使う
+  lines: 33,55,87
+  seen: 町家の軒先で寄り合う男二人と女二人、月代と髷、結い髪、格子、壁の四角い軒灯と上へ延びる細い線、軒の雨どい、五重塔。軒の紙の灯の下げ緒は細い線だけ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 57ae29bce0699fed4c9ec8454bec795751076499363421e1279a4001787133ee
+KB_OKE.jpg:
+  when: 1615年5月8日の首実検（夏）。1629年の話、まとめにも使う
+  lines: 35,36,38,139
+  seen: 陣幕の前の床几に座る武将の後ろ姿、台に並ぶ白木の桶三つ、土と草、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 659771732a7c4565a3039c578fbb5c404ca419b45374e49923407bd3f564d93c
+KB_DOKEN.jpg:
+  when: 1615年5月8日の首と、13日後の京都の大仏あたりの捕縛（夏）
+  lines: 36,39
+  seen: 寺の門、中央に立つ茶の着物の男（刀を差す）、具足の兵が刀や長柄で囲む、伏せた笠、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 61d578ab37ad27821c3df23098b0747061b293af1b8cb693a946c711d6380452
+RE_HON.jpg:
+  when: 現代の図書館で後の世の本を調べる場面（1615年の話の裏づけ）。1616年と江戸時代の本の話にも使う
+  lines: 41,80,126,148
+  seen: 本棚、机に積んだ和綴じ本と開いたページ（ぼけて読めない）、虫眼鏡、白手袋、窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f9a84abd3874e5e6d00258a935b777dee427c8c6e24df928c0b2ddd3c05ae0c2
+KB_MASA.jpg:
+  when: 1615年5月8日 蔵をのぞく本多正純（夏）
+  lines: 41,42,173
+  seen: 白壁の蔵の板戸のすき間、月代と髷の武士、黒い陣羽織と籠手、脇差、緑の植え込み
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 7fedbd413e038278ed66a3384f62f4fee550287a12e27fa0bd4e058e45e635f9
+RK_HON.jpg:
+  when: 1615年の記録を調べる場面（落城からひと月＝夏）。のちの本、江戸時代の本、まとめ以外の本の話にも使う
+  lines: 43,47,80,149,157,163
+  seen: 文机の開いた綴じ本（字はほぼ無く点だけ）、硯、筆、灯明皿、巻物、障子、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5df1084825c87dc7af5237a42bc2d0a88d7ecaa56c68ac2139725ceb7f6a0d62
+KB_TACHI.jpg:
+  when: 1615年5月の焼け跡の刀（夏）。50日後の日記にも使う
+  lines: 44,45
+  seen: 灰と炭の上の抜き身の刀（柄巻と鍔、刀身はほぼ直）、焦げた材木
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 734e09c8da337e66763c83f099981d813ca6ffdf77c22944a2bd8acdb5fe049f
+SO_ROJIN.jpg:
+  when: 落城から百年あまり後の聞き書き。生き残った人の話全般
+  lines: 49,51,52,53
+  seen: 白髪の老いた武士が手振りで語り、若い武士が帳面に筆をとる。硯、低い机、障子、畳、座布団
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9e71ed133f5a4e1285480569a123c783e27cfcd66e375800e9f95f54c693505e
+SO_USHI.jpg:
+  when: 1615年5月7日夜から8日 米村権右衛門の牛小屋（夏）
+  lines: '50'
+  seen: 茅葺きの牛小屋、藁の上で横になって眠る男、足半か草履、脇の刀、黒い牛、桶、緑の木と日差し
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: b2350b1ec2d92270967bf2305940a76a87db0dd3a7c5e5577da3a7c3a9f55396
+SO_SAMU.jpg:
+  when: 1615年5月8日 燃える櫓を見る侍（夏）
+  lines: 52,98,129
+  seen: 燃える櫓と天守、石垣、曇り空、汚れた着物と籠手の侍の後ろ姿、両手に刀の柄や鞘、腰にも刀（本数が多めに見える）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 77c36134216d148e04a69fae4fd6b42144ebbaa98904a54afe764178db082145
+SO_JIJO.jpg:
+  when: 1615年5月の城から逃げる侍女（夏）
+  lines: 53,67
+  seen: 夜道、風呂敷包みを抱える結い髪の女性（襟合わせは正しい）、竹垣、土塀、奥の灯り
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 57065b292c012314ca24d50a9e3828225c46c536a9fceb5af31143f45b8c75a0
+HI_MINATO.jpg:
+  when: 1615年6月の平戸の港（夏）。1616年の平戸、江戸時代の平戸にも使う
+  lines: 56,66,103,169
+  seen: 緑の山の入り江、瓦屋根の町並み、和船、こぎ舟の二人、沖の南蛮船、町の裏に白い器具の付いた細い柱。木立の中の柱は消した
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 2732df3ca9d12a889bdcb1d7217fe92e89c5e9dcc64de1ee4360c031783e61cb
+HI_COCKS.jpg:
+  when: 1615年6月（落城後まもなく）、平戸のイギリス商館（夏）。1615〜1616年の同商館、江戸時代の平戸、まとめ
+  lines: 56,57,68,85,98,105,169,178
+  seen: ひだ襟と黒い上着の赤毛ひげの西洋人、羽根ペン、帳面、インク瓶、低い机、畳、障子、外は青葉、机の右手前に透明な物。机の上の透明な物は消した
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: f90530b324d6978374468155344ccb9c3eae1db222ba53fdfaecb362a2ff4aa3
+HI_TEGAMI.jpg:
+  when: 1615年6月〜秋、1616年、1617年初め、平戸の商館
+  lines: 58,63,91,109,124,128
+  seen: 赤毛ひげの西洋人、白い襟と黒い上着、折り目のある白紙の手紙、暗い室内
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8a8cf224d29aba598af2909d8631b03c4479f121917b24999bcde5557903cc79
+HI_SHIMPU.jpg:
+  when: 1615年6月（落城後まもなく）、平戸のイギリス商館（落城13日後）。1616年の神父の報告
+  lines: 59,110
+  seen: 戸口の疲れた西洋人の神父、裾の汚れた黒い長衣、靴、板戸と障子、土間、瓦屋根と青葉、床に鉄の輪2つ
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: a32154c0247afae612031ea24706edecb979c5b3abbcfb5da92acc30f38f0bf2
+RE_RONIN.jpg:
+  when: 1615年6月の神父の話（大坂に集まった軍）。1615年秋、平戸で次の戦を考える場面
+  lines: 60,106
+  seen: 熊本城ふうの黒い天守、石垣、大勢の浪人、たき火、むしろ、荷包み、葉の落ちた木、曇り空。浪人が集まった冬の陣の光景として使う。木の葉は少ないが季節は決められない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 6c2d3c33463c9a23e883c11b12f29ac512ffd576d68401ecd4a0bfd41471171f
+HI_SHOKU.jpg:
+  when: 1615年6月（落城後まもなく）、平戸のイギリス商館（夏）
+  lines: 60,61
+  seen: ひだ襟の西洋人と汚れた黒衣の神父、木の机、パン、干し魚、木の椀と匙、丸い銀貨、ろうそく、格子窓の外は青葉
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 859d7572797fb17770015c3e9bb3fa60b5e70edf43c98e5c19af248cb803ae55
+HI_PEN.jpg:
+  when: 1615年6月〜1616年の平戸、1616年9月の江戸とその後
+  lines: 61,65,92,128,130
+  seen: 白い帳面、羽根に金属のペン先が付いた筆記具、両手、インク瓶、燭台、木の机。金属に見えたペン先を羽根の軸の色に直した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 41d63b2272058dc069d51a1ca7caceb8f1087e7015078b0c7d702f1c00944cc8
+HI_TORRES.jpg:
+  when: 1615年6月（落城直後、夏）、大坂から逃げる道
+  lines: '62'
+  seen: 黒い長衣で裸足の西洋人、土の道、穂の出たすすき、白い陣幕と幟、山、夕暮れ。穂の出た草。夏の初めにも穂の出る草はあり、秋とは決められない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 27bf79d4b1a88b692a941abdfc60e328eca1c15d3d190c6509bb4be42d51c649
+HI_HAMA.jpg:
+  when: 1615年6月（落城後まもなく）、平戸のイギリス商館（落城22日後、夏）。1615年秋
+  lines: 64,69,91,99
+  seen: つば広の帽子、白い襟、黒い上着の西洋人の後ろ姿、砂浜、流木、波、夕空。帽子は山の高い形に直した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 08ca1a5daa3be63032b8833dd1c9e3913134cdcba975dac9d60e0ae3d55393bd
+OT_FUNE.jpg:
+  when: 1615年6月〜夏、1616年初め、1629年、江戸時代のうわさ、まとめ
+  lines: 66,72,84,98,146,149,164,175
+  seen: 菅笠の侍の後ろ姿、刀、帆を張った木の小舟、夜明け前の海、島
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5ee88b1fb487520dfdfba2e6b191251fc90b7cc2f7b7ece238dfbf40e9479374
+HI_HITO.jpg:
+  when: 1615年6月（夏）、1616年の平戸のうわさ、まとめ
+  lines: 69,106,178
+  seen: 月代の男2人と女4人、紺や茶の着物と前掛け、草履、漁網、かご、浜、帆柱の舟、左に白い小舟。左の舟は木の色に直した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fd2c8bf31dfab30605b092c7911f4ccfd5a8bb6c45b91289714ed20f197a2a45
+HI_KERAI.jpg:
+  when: 1615年6月の翌日、平戸の商館。1615〜1616年の薩摩のうわさ
+  lines: 71,72
+  seen: 月代の侍が耳打ち、青い肩衣と袴、脇差、黒い上着の西洋人、畳、障子、掛け軸、庭の緑
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a79a7265cc235ec039ebdd8ae7c3eb5b5c3dca831590c914df8b5e26976b4ebd
+HI_ORANDA.jpg:
+  when: 1615年6月（落城後まもなく）、平戸のイギリス商館（落城38日後、夏）
+  lines: 73,74
+  seen: 西洋人4人、白い襟、黒や茶の上着、つば広の高い帽子、錫の杯、料理、木の机、軒下、瓦屋根、青葉
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: ae3b9f396a21fd9972362df09d4872d614c967ebf83030bcaa5608cc55340b86
+HI_SHIRABE.jpg:
+  when: 1615年6月（落城後まもなく）、平戸のイギリス商館（夏）の町の取り調べ
+  lines: 75,94
+  seen: 提灯を持つ月代の侍3人、刀、戸口の町人、草履、夜の町並み。提灯に小さな読めない印
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: a7caba217aa54dce3407fbf8e38c796223243b98af453496e89dca4f6fde4017
+OT_SEKI.jpg:
+  when: 1615年6月（落城4日後〜）の渡し場の改め。まとめ
+  lines: 76,77,171
+  seen: 胴丸の番人3人、槍、刀、かごを持つ女、笠の男、旅人、渡し舟、葦、曇り空、遠くに長い橋。遠くの橋は岸の草むらに直した
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: d557eaf78372f95e14bcac1bb8a445ec64029a1d043ccd7632d33dc74f9dcf9e
+ED_JUSHIN.jpg:
+  when: 1616年9月の幕府の重臣。1629年の貞昌の返事の「江戸の方々」
+  lines: 77,115,119,136,140
+  seen: 肩衣袴の月代の重臣5人、刀、畳の座敷、掛け軸、違い棚、外に紅葉
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: db6101aec94ed71d9a14c2d79dd162dc790d867f7c990310b5fe3cd824e59e43
+OT_NARA.jpg:
+  when: 1615年の奈良の寺の家さがし。まとめ
+  lines: 81,172
+  seen: 仏像、提灯と松明を持つ月代の侍、僧、白い裳と草履、板の床、柱、格子戸。松明の先は炎で包み、右下の足元は暗く落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 896af744489d5f2d409b1acbdb7e3db5a0d159e0d11b007231dc6a1383246d89
+SA_SHIMA.jpg:
+  when: 1615年の薩摩と南の島。江戸時代の明の本・約200年後の話
+  lines: 82,83,85,86,93,163,166
+  seen: 噴煙の桜島ふうの山、黒い浜、木の小舟、帯刀の侍、漁民、対岸に白い建物の町。対岸の白い建物は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f48411fe084b93b5d5dac67b0fed002f704667a8f7f20c3537473e9ddcf0ba25
+TO_TEGAMI.jpg:
+  when: 1615年5月の手紙と記録（夏）。1629年の手紙にも使う
+  lines: 82,87,138
+  seen: 畳の上の折りたたんだ和紙の手紙五通（字なし）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5c4ec15a2ccb294b1b135530a5b66bcaf973177b1d537a2b7e5ddce083428fb5
+OT_SADA.jpg:
+  when: 1615年の手紙を書く伊勢貞昌。1629年の手紙の場面
+  lines: 83,135,141,142
+  seen: 月代の侍、緑の羽織、筆、巻紙（崩れた小さい字）、硯、水滴、机、刀、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fa66b03bd2f4683fd7a921ddf42aecb7b1a1501936a7a1bb97f0e9b01c15009a
+SA_EATON.jpg:
+  when: 1615年の落城80日後の真夜中、平戸の商館
+  lines: '88'
+  seen: 洋服の若い男とひげの男、板戸、板壁、夜、ガラスと金属の手提げランプ。手の灯は紙の提灯に差し替えた
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bfb20c9dd2eb91cd287f3cc8d4cf81882bb737a381f5cbb1785af799bc296340
+SA_RYUKYU.jpg:
+  when: 1615年の琉球の王府（同年冬の手紙）
+  lines: 89,96
+  seen: 冠をかぶった琉球の役人5人、黒い文箱、月代の帯刀の武士、赤い柱、畳、障子、掛け軸
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 68fee773cad61e0b6020477de94451ff3db517fd2c6f16ba46be9b60c7057b0e
+RE_ROKA.jpg:
+  when: 1615年6月の生存のうわさ、1616年の御所・伏見のうわさ
+  lines: '99'
+  seen: 髷を結った袴姿の後ろ姿の男、紺と黒の着物、足袋、板の廊下、障子、夜の庭と松
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: a941f3e86c15bf005a5c5289a2bc34a680fd88db602cfd0590b73fe55172adc8
+YU_FUNE.jpg:
+  when: 1616年の春、長崎から出る13隻の船。1615〜1616年のうわさ、明の本
+  lines: 100,101
+  seen: 帆船の群れ、港の町、長い防波堤、丘で見送る髷の人々の後ろ姿、青葉。女の人の頭は黒髪に、防波堤は消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5413136f43af5599e909149f95dead79b886711b4fd3372157e34eab2ffc74c3
+RE_IEATO.jpg:
+  when: 1616年（旧暦4月、春の終わり）の家康の死と直後
+  lines: '102'
+  seen: 主のいない座敷、脇息、たたんだ羽織、畳、障子、石灯籠の庭、黄色く色づいた木。庭の黄緑は若葉と見る
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9d765d4b44aa16247b25c42ea6f9eabbf27f4a4b7a95cbf8d8112e3a6e793a53
+YU_GOSHO.jpg:
+  when: 1616年の御所にかくまわれているといううわさ
+  lines: 103,105,112,145
+  seen: 御簾越しに座る髷の人影、房、灯、畳、障子、ふすま
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 657646e91be14ed6b7470f45698651d4ed509b03476ee1c112831f2e544a71d8
+YU_TABI.jpg:
+  when: 1616年夏の終わり、江戸へ向かう街道。1616年のうわさ
+  lines: 107,108,111,113
+  seen: 馬に乗る帽子の西洋人と白髪まじりひげの着物の男（二本差し）、鐙、松並木、青い下草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 7f8c164171bd0e7021e13e49c907e33ebf2a89354b9142e879ecea2c3d7eacc4
+YU_TADA.jpg:
+  when: 1616年の松平忠輝（夏の終わりのうわさ）
+  lines: '107'
+  seen: 月代の若い侍が正座、紺の肩衣と袴、脇差、刀掛けの刀、床の刀、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 15766f49aab1898c6a2e7fa284fa9c1351c332d147eadedd1b10431cfb5a2639
+ED_SHIRO.jpg:
+  when: 1616年9月（落城482日後）の江戸城
+  lines: 113,114,120
+  seen: 三重の白い櫓、白枠のガラス窓ふうの窓、高麗門、石垣、堀、木の橋、袴の武士、紅葉。櫓の窓は白壁に直した
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: cf3abb75ba0617b79abc636de15f9e0dc9ba70f98d62a1734d84a5909962fe8c
+AN_MON.jpg:
+  when: 1616年9月の江戸城に入る三浦按針
+  lines: '114'
+  seen: 白髪まじりの男の後ろ姿、羽織袴、二本差し、草履、大きな門、白壁、石垣、紅葉と落ち葉
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 2a90dd41b1dce3a63a43c96cc11bc1615edbf90a9d501f897b5a25150dc5f1f2
+AN_HANASU.jpg:
+  when: 1616年9月以降の江戸の宿、按針とコックス
+  lines: 114,121,129,130
+  seen: 白ひげの着物の男（二本差し）と黒い洋服の男、行灯、行灯の下に黒いコードのような線、畳、ふすま。行灯の下の線は消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3ffd32cbbc61b40e7f4f7c61c1440a2613c233f1ce5de4372ba3cd7ab6e4ebfd
+AN_YORU.jpg:
+  when: 1616年9〜10月の江戸の宿
+  lines: 122,123,124
+  seen: 黒い上着の西洋人、羽根ペン、紙、インク瓶、机、畳、開いた窓の外に夜の町の灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ca29d66f0b7d5574c7dc37ffba5b7f6342f7225ef777a9c685edd578b0fcba28
+AN_NAGA.jpg:
+  when: 1616年12月の長崎（冬）
+  lines: 125,126,127
+  seen: 雪の降る石段の町、陣笠と胴の兵の列、槍、瓦屋根、石垣
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: bf5b3a1196454904fcbf475a02a926ffac09c794db043af54f9639b4a2cd8e33
+RE_EDO.jpg:
+  when: 1616年の江戸、1628〜1629年の江戸、江戸時代の本
+  lines: 132,135,157
+  seen: 武家屋敷の門と白壁、土の通り、笠や帯刀の人々、松、遠くの白い天守
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: a5fce6aca999832fe7fabc7da1b3d1ab5fceb67492a2570c75609e7b81855e64
+SN_SADA.jpg:
+  when: 1629年の江戸の伊勢貞昌。まとめ
+  lines: 135,136,137,140,171
+  seen: 白髪の月代の侍、緑の羽織、折り目の手紙、行灯、畳、ふすま
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3ba8ed33180f890b899b147453e90123cb24d17375ad32ab21724eb32aa28da9
+SN_KAGO.jpg:
+  when: 1629年の男の護送。江戸で処刑の話
+  lines: 143,145,167
+  seen: 船の甲板、縄をかけた黒い駕籠と担ぎ棒、帯刀の侍4人、足袋と草履、帆柱、海
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b60a691428c5d6122023a2f1a8d08317ef00a39772d574253c7bbd4d74cbee9b
+HA_UTA.jpg:
+  when: 1615年の京の町の若者の歌（江戸時代の伝え）。まとめ
+  lines: 147,148,150
+  seen: 鉢巻や手ぬぐいの若者6人、着物を端折る、草履、町家、柳、夕日
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 21daff2c2841868bd7a25e7e056eb47b84331cedff17a06240f28e6e779d177b
+HA_YOPPA.jpg:
+  when: 江戸時代の本の中の薩摩（谷山）の話
+  lines: 151,152
+  seen: 徳利を抱えて寝る男、草履、村人、茅葺き屋根、芭蕉、青葉、土の道
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 2e98022c81b95070e0c0c08d5d3ff6a7c9e432d2e2228dcbf81caca60835249d
+BU_TE.jpg:
+  when: 江戸時代（約200年後）の書き手。谷山の話を書きとめる場面
+  lines: 152,165,168
+  seen: 紺の袖の手元、筆、紙の字、硯、筆箱、行灯、机、畳。紙の上と硯の右ににじんだ影のような像。紙の上の薄い影は手の影、筆は硯のわきに置いた物
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 93eb344e5aee9f5c8b612b19fa8187f4b826b336607914fa50679db545c95dba
+HA_SENNIN.jpg:
+  when: 江戸時代の本の肥後の仙人の話・秀頼の没年の話
+  lines: 153,157,164
+  seen: 白いひげの老人、杖、刀、蓑ふうの袖なし、脚絆と草鞋、岩、松、霧の山
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8ef760481e3873d6a78ea784db33e6abaf19a46566e49b701c35b5e4f65e4d31
+HA_ARIMA.jpg:
+  when: 江戸時代の本の有馬の温泉
+  lines: 154,155
+  seen: 白髪の老人と帯刀の侍、縁側、老人は裸足、障子、湯けむりの露天の湯、霧の山、黄ばんだ木と枯れ枝
+  season: 秋
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f70ae2ed388f5f8b3d159a39d633d419032833ad1afd00d082b817e4907b5a8e
+HA_KOMO.jpg:
+  when: 江戸時代の本の脱出の話（落城の夜）
+  lines: '156'
+  seen: 夜の堀に浮かぶ薦包み、石垣、櫓、門、かがり火、松
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d3887bfed318baf446f2d502e9b14ea57d0ab40cd892312e32d28574e2545dd6
+HA_HAKA.jpg:
+  when: 江戸時代の熊本の侍の墓探し（薩摩）
+  lines: 158,159
+  seen: 苔むした大きな石塔、ひざまずく侍、二本差し、松2本、枯れ草、茅葺きの家
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: f8aea4b7d4b3dbc3f2cbd80c38a05b865da396a6f1b7ab01cf226ff2f18aa1e4
+HA_GYOSHI.jpg:
+  when: 江戸時代の阿波の漁師の話（薩摩の浜）
+  lines: 160,161
+  seen: 開いた門、五輪塔ふうの石塔3基（読めない彫り）、掃き清めた砂、海、紺の着物の漁師の後ろ姿
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7d6ff62d2c30c7c129fddffb36cf3d67adafb0373e85e23c0b087704c96aa083
+HA_SHIBAI.jpg:
+  when: 江戸時代の人形芝居
+  lines: '162'
+  seen: 舞台の若武者の人形と黒衣、燭台のろうそく、正座の客、人形の上げた手から煙。手の先の煙は消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fd3142906caaf87a12a2786b2a816b1de1e5b50a942ef9fa5e0c2e9b70fba9ea
+RE_HARU.jpg:
+  when: まとめ：玉造稲荷の鳥居の話（現代から振り返る、雰囲気の絵）
+  lines: 176,180
+  seen: 熊本城ふうの黒い天守、石垣、広い土の地面、若葉の枝、夕空
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: e46a3a8a135895b030f9c38ef04d3a90004418a1b796bca3f21bef5d468e6357
+RE_YAMATO.jpg:
+  when: まとめ：逃げのびたのかの問いかけ（1615年の想像）
+  lines: '179'
+  seen: 髷の男と垂髪の女2人の後ろ姿、草履、荷馬と人足、山道、谷の町と遠い城、青葉、朝霧。遠景の白い建物は霧の色に落とした
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 45041beb2a690a8a69cef2a83371d3c65522a85ce2934c3ef9d4180629c900c2

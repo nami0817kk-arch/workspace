@@ -1,0 +1,93 @@
+# ショート 秀頼は本当に死んだのか s2（2026-12-31）。本編 scripts/hideyori-shinda-story.yaml の第四章（平戸のコックス）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カード（hideyori-shinda_facts_20261230.yaml）の quote と、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第七章（江戸。拷問された男の一か月後、コックスは打ち消さなくなる）。
+title: 26日後、遺体が見つからない
+yt_title: 落城から26日後「秀頼の遺体が見つからない」　イギリス人の日記に残る、逃げたといううわさの理由
+description: |-
+  大坂城の落城から二十六日後。平戸にいたイギリス商館長リチャード・コックスの日記に、「秀頼の遺体が見つからない」という話が出てきます。
+
+  コックスは、信じませんでした。人々は、そうあってほしいように話しているだけだ、と書いています。
+
+  出どころ：リチャード・コックスの日記（1615年）。くわしい出典は本編の概要欄にあります。
+
+  本編では、秀頼の生き死にを、落城の日から記録の日付順に追っています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀頼', '#大坂の陣', '#戦国時代', '#江戸時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/hideyori_shinda
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyori_shinda_story_s2
+header:
+  tag: イギリス人の日記と、秀頼
+  title: 遺体が、《見つからない》
+now:
+- {at: 二十六日後, text: 落城から　二十六日, point: 2}
+- {at: 知らせが, text: 落城から　十日, point: 0}
+- {at: 二十二日後, text: 落城から　二十二日, point: 1}
+- {at: その四日後, text: 落城から　二十六日, point: 2}
+timeline:
+- {label: "十日"}
+- {label: "二十二日"}
+- {label: "二十六日"}
+shots:
+  C1: {kind: film, film: ep-hideyori, cut: 82, text_y: 0.8}
+  C2: {kind: film, film: ep-hideyori, cut: 108, text_y: 0.8}
+  C3: {kind: film, film: ep-hideyori, cut: 111, text_y: 0.8}
+  C4: {kind: film, film: ep-hideyori, cut: 123, text_y: 0.8}
+  C5: {kind: film, film: ep-hideyori, cut: 133, text_y: 0.8}
+  C6: {kind: film, film: ep-hideyori, cut: 137, text_y: 0.8}
+  C7: {kind: film, film: ep-hideyori, cut: 129, text_y: 0.8}
+  C8: {kind: film, film: ep-hideyori, cut: 131, text_y: 0.8}
+  C9: {kind: film, film: ep-hideyori, cut: 132, text_y: 0.8}
+  C10: {kind: film, film: ep-hideyori, cut: 225, text_y: 0.8}
+lines:
+  # fact: hsB-05
+- 語り: "落城から、二十六日後。秀頼の遺体が、《見つからない》。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: hsD-04, hsB-05
+- 語り: "そう日記に書いたのは、長崎の平戸にいた、イギリス人。商館長の、コックスだ。"
+  shot: C2
+  tone: しみじみ
+  pause: 0.12
+  # fact: hsB-02
+- 語り: "初めは、知らせが、はっきりしていた。秀頼は、母と子と一緒に、腹を切った。"
+  shot: C3
+  tone: しみじみ
+  pause: 0.12
+  # fact: hsB-04
+- 語り: "ところが、二十二日後。｜秀頼は、生きている。多くの大名が、味方をしに行った。"
+  shots: [C4, C5]
+  tone: 重い
+  pause: 0.12
+  # fact: hsB-05
+- 語り: "その四日後には、遺体が無い、という話だ。だから、ひそかに逃げたと思う者が、多い。"
+  shot: C6
+  tone: 重い
+  pause: 0.12
+  # fact: hsB-05
+- 語り: "けれど、コックスは、書いた。《私には、信じられない》。"
+  shot: C7
+  tone: 強調
+  pause: 0.12
+  # fact: hsB-06
+- 語り: "この南の国々の人は、そうあってほしいように、話しているだけだ。｜年寄りの家康より、若い秀頼を、好いているから。"
+  shots: [C8, C9]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hsB-04, hsB-05, hsB-23, hsB-26
+- 語り: "一年あまりあと、江戸で、この人は、うわさを打ち消さなくなる。何を、見聞きしたのか。"
+  shot: C10
+  tone: 疑問
+  pause: 0.12
