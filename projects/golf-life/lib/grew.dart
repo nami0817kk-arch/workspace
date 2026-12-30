@@ -6,18 +6,24 @@ import 'game/life.dart';
 import 'text.dart';
 import 'theme.dart';
 
+int _driveWas(Life life) => life.driveAt(life.grown[0] - life.ups[0], life.partOf(Part.driver) - life.partUps[0]);
+
+/// 力が [was] から [n] になって、何がどれだけ変わったか。[from]・[to] は1打目のヤード。
+String _effect(Life life, Power power, int was, int n, int from, int to) => switch (power) {
+      Power.pow => driveGrew(from, to),
+      Power.tight => '${tightGrew(((Life.tightAt(was) - 1) * 100).round(), ((Life.tightAt(n) - 1) * 100).round())}\n${wildGrew(((1 - Life.wildAt(was) / Life.wildAt(0)) * 100).round(), ((1 - Life.wildAt(n) / Life.wildAt(0)) * 100).round())}',
+      Power.spin => touchGrew(Life.touchAt(was), Life.touchAt(n)),
+    };
+
 /// 伸びる前と後の数字。飛距離なら、1打目のヤードも。
 class GrewLine extends StatelessWidget {
-  const GrewLine(this.life, this.power, {super.key, this.brief = false});
-
-  /// 数字だけ。必殺技の札が並んで、場所が足りないとき。
-  final bool brief;
+  const GrewLine(this.life, this.power, {super.key});
   final Life life;
   final Power power;
 
   @override
   Widget build(BuildContext context) {
-    final n = life.grown[power.index], was = n - life.ups[power.index];
+    final n = life.grown[power.index], was = n - life.ups[power.index], parts = partsGrew(life, power);
     List<Widget> at(int n, Color color) => [
           GradeBadge(gradeMarks[Life.gradeOf(Life.scoreAt(n))], Life.gradeOf(Life.scoreAt(n))),
           const SizedBox(width: 5),
@@ -30,12 +36,9 @@ class GrewLine extends StatelessWidget {
         const Icon(Icons.arrow_right_alt, color: gold),
         ...at(n, gold),
       ]),
-      if (!brief) Text(
-          switch (power) {
-            Power.pow => driveGrew(life.driveAt(was), life.driveAt(n)),
-            Power.tight => '${tightGrew(((Life.tightAt(was) - 1) * 100).round(), ((Life.tightAt(n) - 1) * 100).round())}\n${wildGrew(((1 - Life.wildAt(was) / Life.wildAt(0)) * 100).round(), ((1 - Life.wildAt(n) / Life.wildAt(0)) * 100).round())}',
-            Power.spin => touchGrew(Life.touchAt(was), Life.touchAt(n)),
-          },
+      if (parts.isNotEmpty) Text(parts, style: bold(13, turf)),
+      Text(
+          _effect(life, power, was, n, _driveWas(life), life.driveAt(n)),
           style: small),
     ]);
   }
@@ -73,6 +76,48 @@ class Learned extends StatelessWidget {
   }
 }
 
+/// 段が上がったときだけの札。前の段の始めからの伸びを、まとめて見せる。
+class RankUp extends StatelessWidget {
+  static bool of(Life life, Power p) => Life.gradeOf(life.score(p)) > _before(life, p);
+  /// 上がる前の段の、始めの力。
+  static int start(Life life, Power p) => max(0, _before(life, p) * 10 + 30 - Life.scoreAt(0));
+  static int _before(Life life, Power p) => Life.gradeOf(Life.scoreAt(life.grown[p.index] - life.ups[p.index]));
+  const RankUp(this.life, this.power, {super.key});
+  final Life life;
+  final Power power;
+
+  @override
+  Widget build(BuildContext context) {
+    final was = _before(life, power), now = Life.gradeOf(life.score(power)), n = life.grown[power.index], from = start(life, power);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Panel(
+        child: Row(children: [
+          GradeBadge(gradeMarks[was], was, size: 34),
+          const Icon(Icons.arrow_right_alt, color: gold),
+          TweenAnimationBuilder(
+            tween: Tween<double>(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.elasticOut,
+            builder: (_, t, child) => Transform.scale(scale: t, child: child),
+            child: GradeBadge(gradeMarks[now], now, size: 58),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(rankUp(powerTexts[power.index].$1, gradeMarks[now]), style: bold(17, navy)),
+              Text(rankTexts[power.index][now - 1], style: bold(15)),
+              const SizedBox(height: 3),
+              const Text(rankWas, style: small),
+              Text(_effect(life, power, from, n, life.driveAt(from), life.driveAt(n)), style: small),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 /// 伸びた差を1球で見せる絵。飛距離は飛ぶ先、間合いは輪の合う幅、回転は落ちてからの戻り。
 class GrewView extends StatelessWidget {
   const GrewView(this.life, this.power, {super.key});
@@ -81,7 +126,7 @@ class GrewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = life.grown[power.index], by = life.ups[power.index];
+    final n = life.grown[power.index], up = RankUp.of(life, power), by = up ? n - RankUp.start(life, power) : life.ups[power.index]; // 段が上がったときは、前の段の始めから
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
@@ -89,7 +134,7 @@ class GrewView extends StatelessWidget {
         child: TweenAnimationBuilder(
           tween: Tween<double>(begin: 0, end: 1),
           duration: const Duration(milliseconds: 1800),
-          builder: (_, t, _) => CustomPaint(painter: _Painter(power, t, n, by, life.driveAt(n - by), life.driveAt(n), DefaultTextStyle.of(context).style)),
+          builder: (_, t, _) => CustomPaint(painter: _Painter(power, t, n, by, up ? life.driveAt(n - by) : _driveWas(life), life.driveAt(n), DefaultTextStyle.of(context).style)),
         ),
       ),
     );

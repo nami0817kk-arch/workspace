@@ -3,7 +3,7 @@
 /// 立体の試合の中の文だけは assets/golf/game.js と index.html にある。
 library;
 
-import 'game/life.dart' show Life, Power, crowd, missedCut, rivalFoe, route, slots, years;
+import 'game/life.dart' show Life, Part, Power, crowd, missedCut, rivalFoe, route, slots, years;
 
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
@@ -57,6 +57,34 @@ const powerTexts = [
   ('間合い', '輪の合う間が長く、球の散らばりが小さくなる'),
   ('回転', '球がよく止まり、芝や砂に負けない'),
 ];
+/// 3つの力の、くわしい中身。[Part] と同じ並び。
+const partTexts = [
+  ('ドライバーの飛び', '1打目で、遠くへ飛ばす'),
+  ('アイアンの飛び', '2打目からの、鉄のクラブが飛ぶ'),
+  ('風への強さ', '風に流されにくい'),
+  ('坂への強さ', '足元が傾いていても、曲がらない'),
+  ('ドライバーの正確さ', '1打目の輪が合いやすく、散らばらない'),
+  ('アイアンの正確さ', '鉄のクラブの輪が合いやすく、散らばらない'),
+  ('パットの正確さ', 'パットの輪が、合いやすい'),
+  ('グリーンを読む力', 'パットの曲がる道筋が、先まで見える'),
+  ('球を止める力', '落ちた球が、転がらずに止まる'),
+  ('寄せの細かさ', '短い距離で、旗のそばに集まる'),
+  ('深い芝から出す力', '深い芝でも、力が落ちない'),
+  ('砂から出す力', '砂からでも、力が落ちない'),
+];
+const abilityTitle = '能力', abilityOpen = '2人の能力を見る';
+const abilityHow = '力の数字は、中の4つの平均。試合で使ったものと、困ったものほど、よく伸びる';
+String partsGrew(Life l, Power p) => [for (final q in Part.values.skip(p.index * 4).take(4)) if (l.partUps[q.index] > 0) '${partTexts[q.index].$1}+${l.partUps[q.index]}'].join('　');
+
+/// 段が上がったとき、何ができるようになったか。力ごとに、E から S まで。
+const rankTexts = [
+  ['1打目で、置いていかれなくなった', '長いホールの2打目が、少し短いクラブになる', '1打目を、相手より前に置ける日が増える', '長いホールで、2打でグリーンに届く日がある', '2打目に、いつも短いクラブが持てる', '長いホールは、もう長くない'],
+  ['まっすぐ飛ぶ球が、続くようになった', '1打目が、道に残るようになった', '狭い道でも、思い切り振れる', '池のそばの旗を、まっすぐ狙える', '大きなミスが、ほとんど出ない', '狙った所に、球が落ちる'],
+  ['砂や深い芝から、1回で出せるようになった', 'グリーンで、球が止まり始めた', '外しても、旗のそばに寄せられる', '奥の旗でも、手前でも、球を止められる', 'どこからでも、打数を落とさない', '球は、思った所で止まる'],
+];
+String rankUp(String name, String mark) => '$nameが、$markになった';
+const rankWas = '前の段の始めから、今まで';
+
 /// 力が C に届くと、いつも効く。
 const skillTexts = ['1打目が、さらに10ヤード伸びる', '外しても、曲がりが半分になる', '深い芝と砂から、さらに力強く出せる'];
 
@@ -85,7 +113,8 @@ const wazaTexts = {
 const wazaKinds = ['遠くへ', '寄せ', 'パット', '心'];
 const trainTitle = '今年みがく技', trainText = '1つ選ぶ。2回選ぶと、極まって強くなる。', trainFast = '体を整えたので、今年は1年で極まる。';
 const wazaNew = '新しい技', wazaMore = '極める', wazaOne = '覚えた', wazaTwo = '極めた';
-const carryHeading = '持っていく技', carryTitle = '持っていく技', carryText = '3つまで。押すと、入れたり外したりできる。';
+const kitTitle = '持ち物', kitClubs = 'クラブ', kitUlt = '必殺技', kitArts = '技';
+const carryTitle = '持っていく技', carryText = '3つまで。押すと、入れたり外したりできる。';
 const carryOpen = '入れ替える', carryDone = 'これで行く';
 String carryLeft(int n) => n > 0 ? 'あと$nつ、入る' : 'いっぱい。替えるには、先に1つ外す';
 String wazaLearned(String name, bool two) => '「$name」を、${two ? '極めた' : '覚えた'}';
@@ -283,7 +312,7 @@ const planTexts = [('長いホールで攻める', '飛ばして稼ぐ。日に�
 String planSkill(String power, int score) => '$power $score';
 const planSuits = 'このコースに合う', planStyle = '自分の型';
 String adviceText(Life l) => '${caddieName(l)}「${const ['ここは、飛ばした人が勝ちます', '曲げなければ、勝てます', '寄せで、差がつきます'][l.advice.index]}」';
-const noSeatText = '今年の権利が無く、予選会から勝ち上がって出る。その分、少し不利になる';
+const noSeatText = '今年の権利が無く、予選会から出る。少し不利になる';
 String boardTitle(Life l) => l.cut == null ? (l.dayCount < 3 ? '2日目、残り3ホール' : '最終日、残り3ホール') : '2日目、残り3ホール';
 String totalLabel(int over) => over > 0 ? '通算$overオーバー' : over < 0 ? '通算${-over}アンダー' : '通算パーと同じ';
 String scoreOf(int over) => over == missedCut ? '予選落ち' : over > 0 ? '+$over' : over < 0 ? '−${-over}' : '0';
@@ -293,6 +322,15 @@ const dayHeads = ['1日目', '2日目', '3日目', '4日目'];
 const untilHole = '15番まで';
 const goLast = '最後の3ホールへ', goCutHoles = '予選通過をかけた3ホールへ';
 const missedHeadline = '予選落ち';
+const finalsHeading = '最終の順位表', prizeHeading = '賞金', rankHeading = '賞金の順位';
+String yen(int man) => man >= 10000 && man % 10000 == 0 ? '${man ~/ 10000}億円' : man >= 10000 ? '${man ~/ 10000}億${man % 10000}万円' : '$man万円';
+String earnedText(int man) => '今年の合計　${yen(man)}';
+String moneyText(int rank) => rank <= Life.finalRank
+    ? '来年の大会にも、来年の年間最終戦にも、出られる位置'
+    : rank <= Life.seatRank
+        ? '来年の大会に出られる位置。来年の年間最終戦まで、あと${rank - Life.finalRank}つ'
+        : '来年の権利が取れる50位まで、あと${rank - Life.seatRank}つ';
+String moneyNow(int rank, int man) => '今の賞金の順位　$rank位（${yen(man)}）';
 String totalLine(int mine, int theirs, String foe) => 'あなた ${scoreOf(mine)}　$foe ${scoreOf(theirs)}';
 String cutAfter(bool missed) => missed ? '2日目の夕方、順位表の線の、下に名前があった。\n荷物をまとめて、駐車場へ歩く。遠くで、だれかの歓声が上がった。\n\n残りの2日は、練習場で打った。' : '線の、内側に残った。\n残りの2日、上には届かなかった。それでも、4日目の夕方まで芝の上にいた。\n\n賞金の紙に、自分の名前があった。';
 
