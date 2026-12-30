@@ -4,11 +4,13 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 
 import 'ability.dart';
+import 'book.dart';
 import 'career.dart';
 import 'deal.dart';
 import 'flair.dart';
 import 'game/gear.dart';
 import 'game/life.dart';
+import 'game/peer.dart';
 import 'grew.dart';
 import 'match_screen.dart';
 import 'name.dart';
@@ -136,6 +138,7 @@ class _LifeScreenState extends State<LifeScreen> {
           top: false,
           child: Row(children: [
             for (final (i, t) in tabTexts.indexed)
+              if (i != 2 || life.opens(Guide.shop))
               Expanded(
                 child: Semantics(
                   selected: i == _tab,
@@ -246,6 +249,7 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _hub() {
     final (won, lost) = life.duel(life.foe);
+    final tiny = MediaQuery.sizeOf(context).height < 600;
     return _page('home', height: _short ? .2 : .26, over: GestureDetector(onTap: () => setState(() => _tab = 1), child: Hexagon(life, size: _short ? 118 : 148)), [
       Panel(
         onTap: () => setState(() => _tab = 3),
@@ -275,6 +279,7 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
       ]),
       const SizedBox(height: 7),
+      if (life.guide case final g? when tiny) _guide(g),
       if (life.deal != null) DealPanel(life, changed: () {}),
       if (life.pts >= 20) PointsPanel(life, changed: () => setState(() {})),
       if (life.pts < 20 || life.did != null) ..._did(),
@@ -282,10 +287,11 @@ class _LifeScreenState extends State<LifeScreen> {
     ], [
       // 来ている話は、背の低い画面でも隠れない所に出す
       if (life.talks.isNotEmpty) DealPanel(life, changed: () => setState(() {})),
+      if (life.guide case final g? when !tiny) _guide(g),
       Row(children: [Expanded(child: Text(monthAsk(life.months[life.slot]), style: bold(17))), _tired()]),
       if (life.tired >= Life.tiredMax) Text(tiredFull, style: bold(13, clay)),
       for (final a in Act.values)
-        if ((a != Act.waza || life.offers.isNotEmpty) && (a != Act.meet || life.asks.isNotEmpty))
+        if ((a != Act.waza || life.offers.isNotEmpty && life.opens(Guide.waza)) && (a != Act.meet || life.asks.isNotEmpty))
           Panel(
             padding: const EdgeInsets.fromLTRB(14, 7, 8, 8),
             onTap: a == Act.rest ? () => _do(life.rest) : a == Act.meet ? () => _do(life.meet) : () => setState(() => _pick = a),
@@ -302,6 +308,33 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
     ]);
   }
+
+  /// 開いたばかりのものへの案内。押すと、その場所が開く。
+  Widget _guide(Guide g) => Panel(
+        selected: true,
+        padding: const EdgeInsets.fromLTRB(14, 7, 8, 8),
+        onTap: () {
+          setState(() {
+            life.guided.add(g);
+            switch (g) {
+              case Guide.points: _pick = Act.train;
+              case Guide.waza: _pick = Act.waza;
+              case Guide.shop: _tab = 2;
+              case Guide.flair: _tab = 1;
+            }
+          });
+          Save.update(life);
+        },
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(guideTexts[g.index].$1, style: bold(15, navy)),
+              Text(guideTexts[g.index].$2, style: small),
+            ]),
+          ),
+          const Icon(Icons.chevron_right, color: turf),
+        ]),
+      );
 
   /// 前の月にしたことと、伸びたもの。はじめの月は、近ごろの知らせ。
   List<Widget> _did() => [
@@ -428,7 +461,7 @@ class _LifeScreenState extends State<LifeScreen> {
       Text('${placeNames[life.course]}・${skyLabel(life.sky)}${life.year > 0 ? '　${cupLength(life.dayCount)}' : ''}', style: bold(13, turf)),
       Text(life.isStory ? cupNote(life) : cupStake(life), style: bold(14)),
       const Rule(),
-      Text(courseTexts[life.course], style: bold(14)),
+      BookLine(life),
       if (life.did != null) ..._did(),
       if (life.year > 10 && !life.seat && life.card.isEmpty) Text(noSeatText, style: bold(13, clay)),
       if (life.tiring && life.card.isEmpty) Text(tiringText(life.tired), style: bold(13, life.tired >= Life.tiredMax ? clay : turf)),
@@ -443,7 +476,7 @@ class _LifeScreenState extends State<LifeScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(TextSpan(text: '${life.foeName}　', style: bold(16), children: [TextSpan(text: duelLabel(won, lost), style: small)])),
               Text(weakText(life), style: bold(13, turf)),
-              if (life.counter != null) Text(counterTexts[life.style!.index], style: bold(13, clay)) else if (life.heat > 1) Text(foeHot, style: bold(13, clay)),
+              if (foeFormText(life) case final t when t.isNotEmpty) Text(t, style: bold(13, life.foeForm > 0 ? clay : turf)) else if (life.mended > 0) Text(mendText, style: bold(13, clay)) else if (life.counter != null) Text(counterTexts[life.style!.index], style: bold(13, clay)) else if (life.heat > 1) Text(foeHot, style: bold(13, clay)),
             ]),
           ),
         ]),
@@ -577,6 +610,7 @@ class _LifeScreenState extends State<LifeScreen> {
           builder: (context, v, _) => CustomPaint(size: const Size(double.infinity, 40), painter: _RankLine(v, DefaultTextStyle.of(context).style)),
         ),
         if (!life.finale) Text(moneyText(now), style: small),
+        Text(peersLine(life.peersIn(life.age)), style: small.copyWith(color: ink)),
       ]),
     );
   }

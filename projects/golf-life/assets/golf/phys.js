@@ -400,7 +400,9 @@ const ripe = (k, first, b, pin) => k ? surf(b.x, b.f) !== 'green' && hypot(pin[0
 const groupOf = i => i < 3 ? 0 : i === PUTT ? 2 : 1, kitOf = i => i < 1 ? 0 : i < 4 ? 1 : i < WEDGE ? 2 : i < PUTT ? 3 : 4, gearOf = (A, i) => A.gear[kitOf(i)]; // groupOf は見た目と回転（木・鉄・パター）、kitOf は持ち物の枠
 // 36の能力のうち、クラブの種類ごとに違う分。kinds は { d 飛ぶ割合, tight 輪の合う間, wild 散らばり } で、どれも [ドライバー, ウッド, ユーティリティ, 5〜7番, 8・9番, 100ヤード以内]。putts は [3ヤードまで, 6.5ヤード, 10ヤードから]
 const kin = (A, k, i) => A.kinds?.[k][i === 0 ? 0 : i < 3 ? 1 : i < 4 ? 2 : i < 7 ? 3 : i < WEDGE ? 4 : 5] ?? 1, puttK = (A, d = 99) => A.putts ? d < 6.5 ? lerp(A.putts[0], A.putts[1], clamp((d - 3) / 3.5, 0, 1)) : lerp(A.putts[1], A.putts[2], clamp((d - 6.5) / 3.5, 0, 1)) : 1;
-const mindK = A => (A.final ? A.clutch ?? 1 : 1) * (A.sad ? A.rally ?? 1 : 1) * (A.lead > 0 ? A.hold ?? 1 : A.lead < 0 ? A.chase ?? 1 : 1) * (A.damp ?? 1); // 最後のホール・打数を落としたあと・首位にいるときと追うとき（lead）・ぬれた芝や雪と朝夕
+// 試合の流れ（-3〜3）。会心が2つ続くと輪が合いやすく、大きなミスが2つ続くと合いにくい。会心で前のミスは消え、ミスで前の会心は消える
+const flowK = n => [.94, .97, 1, 1, 1, 1.04, 1.07][n + 3], flowOn = (n, q) => q > 1 ? max(-3, min(n, 0) - 1) : q ? n - Math.sign(n) : min(3, max(n, 0) + 1);
+const mindK = A => flowK(A.flow ?? 0) * (A.final ? A.clutch ?? 1 : 1) * (A.sad ? A.rally ?? 1 : 1) * (A.lead > 0 ? A.hold ?? 1 : A.lead < 0 ? A.chase ?? 1 : 1) * (A.damp ?? 1); // 最後のホール・打数を落としたあと・首位にいるときと追うとき（lead）・ぬれた芝や雪と朝夕
 // その場所だけのこと。のぼりとくだりのパット（1ヤード分より大きい差）と、木のそばの深い芝。pin は旗
 const spotK = (A, i, lie, b, pin) => (A.final ? gearOf(A, i).last ?? 1 : 1) * (i === PUTT ? A.grade && abs(climb(b, pin)) > 1 ? A.grade : 1 : A.woods && lie === 'rough' && TREES.some(t => hypot(t.x - b.x, t.f - b.f) < 7) ? A.woods : 1); // last は、名前を付けた相棒の、最後のホール
 // 力・クラブ・特性・技が重なったぶんは、1.2倍を超えるとゆるやかに伸び、1.36倍で頭打ち。飛距離の技の10ヤードは、その上に足す（ドライバーのキャリー約300ヤード、球の速さ約190mph＝男子ツアーでいちばん飛ばす人。life.dart の farOf と同じ式）。far は女子の0.9（いちばん飛ばす人で、キャリー約270ヤード）
