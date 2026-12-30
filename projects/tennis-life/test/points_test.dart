@@ -37,6 +37,24 @@ void main() {
     expect(_back(s).stock, s.stock);
   });
 
+  test('記録：入ったポイントから使った分を引くと、いまの残りになる。保存しても残る', () {
+    final s = _new(), start = [...s.stock], from = [...s.abilities];
+    s.plan(Practice.serve, s.stops.first);
+    while (!s.run!.over) {
+      s.skip();
+    }
+    s.stock = [for (final v in s.stock) v + 40];
+    s.autoSpend();
+    expect(s.yearFrom, from);
+    expect([for (var i = 0; i < 6; i++) start[i] + 40 + s.flow[0][i] + s.flow[1][i] - s.flow[2][i]], s.stock);
+    final played = s.run!.played;
+    expect(played.every((p) => p.got.length == 6), isTrue);
+    expect([for (var i = 0; i < 6; i++) played.fold<int>(0, (n, p) => n + p.got[i])], s.runPoints);
+    expect(s.courts.fold<int>(0, (n, c) => n + c[0] + c[1]), s.wins + s.losses - s.since[0] - s.since[1]);
+    final back = _back(s);
+    expect((back.flow, back.courts, back.yearFrom, back.run!.played.first.got).toString(), (s.flow, s.courts, s.yearFrom, played.first.got).toString());
+  });
+
   test('値段は60台が約10、80台は約25。得意は安く、苦手は高い', () {
     expect(priceOf(62, Talent.normal), inInclusiveRange(8, 11));
     expect(priceOf(82, Talent.normal), inInclusiveRange(22, 34));

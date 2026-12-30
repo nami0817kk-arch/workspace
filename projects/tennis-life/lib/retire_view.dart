@@ -77,7 +77,7 @@ class _RetireViewState extends State<RetireView> {
         ...heroAt({'kind': 'home', 'surface': 'hard', 'venue': homeOf(s.base, s.month, eve: true), 'pose': 'carry', 'mood': 'smile'},
             art('home', alignment: const Alignment(0, 1))),
         shade(.3),
-        sink(const Color(0xf2071a2c), .5, .84),
+        sink(const Color(0xf20c1012), .5, .84),
       ],
       bottom: [
         Text(tr('${s.age}歳、引退', 'Retired at ${s.age}'), style: bold(34, Colors.white)),
@@ -141,7 +141,7 @@ class _RetireViewState extends State<RetireView> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(children: [
-              const Icon(Icons.emoji_events, color: Color(0xffc79a1e)),
+              const Icon(Icons.emoji_events, color: Color(0xffb08a3c)),
               const SizedBox(width: 8),
               Expanded(child: Text(e.key, style: bold(16))),
               if (e.value > 1) Text('×${e.value}', style: digits(18)),

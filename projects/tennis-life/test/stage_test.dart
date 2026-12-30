@@ -102,17 +102,13 @@ void main() {
       await tap(line);
     }
     await tap(find.text('話を終える'));
-    expect(place(), 'b_town');
-    await tap(find.text('練習'));
+    // 本拠地から大会まで。どの画面でも 3D は映らない
     await tap(find.byType(NextButton));
-    expect(place(), 'b_town');
-    await tap(find.text('大会へ'));
-    // めくると、その大会の会場に替わる
-    expect(place(), 'b_academy');
-    await tap(find.byTooltip('次の大会'));
-    expect(place(), 'b_field_clay');
-    await tap(find.byTooltip('前の大会'));
-    expect(calls.where((c) => c.startsWith('stage.scene')), isEmpty); // ここまで、試合の外で 3D は一度も映らない
+    await tap(find.byType(NextButton));
+    await tap(find.byType(NextButton));
+    await tap(find.byKey(const ValueKey('event1')));
+    await tap(find.byKey(const ValueKey('event0')));
+    expect(calls.where((c) => c.startsWith('stage.scene')), isEmpty);
     await tap(find.byType(NextButton));
     expect(shown(), contains('"kind":"lesson"'));
     await tap(find.text('練習を終える'));
@@ -146,12 +142,10 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final s = Season(heroes.first, random: Random(5))
-      ..talk = null
       ..shirt = Shirt.clay
       ..frame = Frame.blue;
-    await tester.pumpWidget(TennisLifeApp(saved: s, save: (_) {}));
-    await tester.tap(find.byType(NextButton).first);
-    await tester.pump(const Duration(seconds: 1));
+    dressAs(s.me, 20, kit: s.kit);
+    await tester.pumpWidget(MaterialApp(home: Stack(children: heroAt({'kind': 'home', 'surface': 'hard', 'venue': homeOf(0, 4), 'pose': 'stand', 'mood': 'focus', 'calm': false}, const SizedBox()))));
     final colors = [for (final i in tester.widgetList<Image>(find.descendant(of: find.byType(Figure), matching: find.byType(Image)))) ?i.color];
     expect(colors, [for (final c in [Shirt.clay.color, Shirt.clay.shorts, Shirt.clay.trim, Frame.blue.color]) Color(0xff000000 | c)]);
     await tester.pumpWidget(const SizedBox());
