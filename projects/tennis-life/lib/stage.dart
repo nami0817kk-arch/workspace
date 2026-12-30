@@ -129,6 +129,9 @@ class Stage {
   /// 家の中を、指で見回す。
   void pan(double dx) => _send('pan(${dx.toStringAsFixed(3)})');
 
+  /// 必殺技の音。
+  void art(String shot, int stage) => _send('art(${jsonEncode(shot)},$stage)');
+
   void idle() => _send('idle()');
   void aim(String shot) => _send('aim(${jsonEncode(shot)})');
   void finish(bool won) => _send('finish($won)');

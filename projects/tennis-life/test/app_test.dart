@@ -64,7 +64,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
       final skip = t('決めどころへ', 'Next decision'), dare = t('勝負をかける', 'Go for it'), stay = t('このままいく', 'Stay the course');
-      final art = find.byType(Hissatsu), special = find.textContaining(tr('必殺技「', 'Special: '));
+      final art = find.byType(Hissatsu), special = find.textContaining(RegExp(tr('^必殺技「', '^Special: ')));
       final next = [art, back, go, skip, if (i.isEven && dare.evaluate().isNotEmpty) special, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
       if (next == art) arts++;
       // 作戦を替えてからコートへ

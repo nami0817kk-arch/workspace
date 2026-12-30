@@ -49,7 +49,7 @@ void main() {
     }
     expect(picked, Off.values.toSet());
     // 自動の人生は家具を買わず、36歳まではまず続けないので、道具のいる趣味と遅い年の場面は下で見る
-    const late = {'trip_kid2', 'trip_kid3', 'camp_star1', 'camp_star2'};
+    const late = {'rest_kid3', 'trip_kid2', 'trip_kid3', 'camp_star1', 'camp_star2'};
     final missing = {for (final x in offScenes) if ((x.off != Off.hobby || x.id.startsWith('hobby_none')) && !late.contains(x.id)) x.id}.difference(seen);
     expect(missing, isEmpty, reason: '一度も出ない場面');
     expect(offScenes.map((x) => x.id).toSet().length, offScenes.length);

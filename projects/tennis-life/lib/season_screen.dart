@@ -19,6 +19,7 @@ import 'radar.dart';
 import 'stage.dart';
 import 'talk_view.dart';
 import 'ui.dart';
+import 'zukan_view.dart';
 import 'retire_view.dart';
 import 'year_view.dart';
 
@@ -45,11 +46,13 @@ enum _Place { home, practice, events, house, calendar, book, town }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
-  const SeasonScreen({super.key, this.saved, required this.save, this.hall = const [], this.saveHall});
+  const SeasonScreen({super.key, this.saved, required this.save, this.hall = const [], this.saveHall, this.found = const {}, this.saveFound});
   final Season? saved;
   final void Function(Season?) save;
   final List<Legend> hall;
   final void Function(List<Legend>)? saveHall;
+  final Set<String> found;
+  final void Function(Set<String>)? saveFound;
 
   @override
   State<SeasonScreen> createState() => _SeasonScreenState();
@@ -63,6 +66,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
   bool _carry = true;
   Legend? get _heritage => _hall.lastOrNull?.kin == null ? null : _hall.last;
   Legend? get _elder => _carry ? _heritage : null;
+
+  /// 図鑑。前の版からの続きの人生でも、いま持っているものから始まる。
+  late final _found = {...widget.found, ...?widget.saved?.finds};
+  void _find() {
+    final n = _found.length;
+    _found.addAll(_s?.finds ?? const {});
+    if (_found.length > n) widget.saveFound?.call(_found);
+  }
 
   /// 表紙。起動したときだけ出る。
   bool _cover = true;
@@ -137,6 +148,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   void _do(VoidCallback change) {
     setState(change);
     widget.save(_s);
+    _find();
   }
 
   @override
@@ -272,6 +284,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   ] else
                     NextButton(tr('新しい人生を始める', 'Start a new life'), () => setState(() => _cover = false)),
                   if (_hall.isNotEmpty) SideButton(tr('殿堂', 'Hall of fame'), () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HallView(_hall))), color: Colors.white),
+                  if (_found.isNotEmpty) SideButton(tr('図鑑　${_found.length} / ${ZukanView.total}', 'Collection: ${_found.length} / ${ZukanView.total}'), () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ZukanView(_found))), color: Colors.white),
                 ]),
               )),
             ),

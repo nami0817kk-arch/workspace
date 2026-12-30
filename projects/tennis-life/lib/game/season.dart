@@ -367,6 +367,7 @@ class Season {
     rivalLosses = of('rivalLosses');
     noaFire = n['noaFire'] as int? ?? 0;
     hunted = n['hunted'] as int? ?? 0;
+    noaUp = n['noaUp'] as int? ?? 0;
     exposure = of('exposure');
     calm = n['calm'] as int? ?? calm;
     honed = [for (final h in j['honed'] as List? ?? const []) Gain(Ability.values[(h as List)[0] as int], h[1] as int)];
@@ -401,6 +402,7 @@ class Season {
     if (j['live'] case [final int seed, final List moves]) live = (seed, [for (final v in moves) _ints(v)]);
     if (j['wanted'] case [final int foe, final int mine]) wanted = (Scheme.values[foe], Scheme.values[mine]);
     if (j['noaSaw'] case final int i) noaSaw = Scheme.values[i];
+    if (j['noaRead'] case final String n) noaRead = Shot.values.byName(n);
     met = {for (final e in (j['met'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as int)};
     firsts = {for (final n in j['firsts'] as List) First.values.byName(n as String)};
     cards = [for (final c in j['cards'] as List) Chapter(_say(c[0]), _say(c[1]), _say(c[2]))];
@@ -562,6 +564,7 @@ class Season {
           'rivalLosses': rivalLosses,
           'noaFire': noaFire,
           'hunted': hunted,
+          'noaUp': noaUp,
           'exposure': exposure,
           'calm': calm,
           'flawLeft': flawLeft,
@@ -590,6 +593,7 @@ class Season {
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
         'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
         'noaSaw': noaSaw?.index,
+        'noaRead': noaRead?.name,
         'honed': [for (final h in honed) [h.ability.index, h.amount]],
         if (wanted case (final foe, final mine)) 'wanted': [foe.index, mine.index],
         if (live case (final seed, final moves) when moves.isNotEmpty) 'live': [seed, moves],
@@ -1865,6 +1869,7 @@ class Season {
       foeArt: artOf(foe)?.$1,
       foeStage: artOf(foe)?.$2 ?? 0,
       foeRead: seenArts.contains(foe.id),
+      readShot: foe.id == Roster.rivalId ? noaRead : null,
       last: r != null && r.round == r.rounds - 1,
       grand: r?.event.tier.grand ?? false,
       studied: foe.id == Roster.rivalId ? noaSaw : null,
@@ -1915,13 +1920,51 @@ class Season {
 
   void _master(TennisMatch m) {
     if (m.foeShown) seenArts.add(m.opponent.id);
-    for (final s in m.landed) {
-      final before = stageOf(s);
-      mastery[s] = (mastery[s] ?? 0) + 1;
-      if (stageOf(s) == before) continue;
-      final a = s.arts[before], b = s.arts[before + 1];
-      news.insert(0, Say('必殺技が進化した。「${a.ja}」は、「${b.ja}」になった。', 'Your special has evolved. ${a.en} is now ${b.en}.'));
-      timeline.add((_stamp, Say('必殺技「${b.ja}」が生まれた', 'New special: ${b.en}')));
+    m.landed.forEach(_land);
+    if (m.opponent.id == Roster.rivalId && !junior) _duel(m);
+  }
+
+  void _land(Shot s, [int by = 1]) {
+    final before = stageOf(s);
+    mastery[s] = (mastery[s] ?? 0) + by;
+    if (stageOf(s) == before) return;
+    final a = s.arts[before], b = s.arts[before + 1];
+    news.insert(0, Say('必殺技が進化した。「${a.ja}」は、「${b.ja}」になった。', 'Your special has evolved. ${a.en} is now ${b.en}.'));
+    timeline.add((_stamp, Say('必殺技「${b.ja}」が生まれた', 'New special: ${b.en}')));
+  }
+
+  /// 図鑑に載るもの。いま持っている技の段・特性・異名の印。
+  Set<String> get finds => {
+        for (final s in signatures) for (var i = 0; i <= stageOf(s); i++) 'art:${s.name}:$i',
+        for (final k in knacks) 'knack:${k.name}',
+        for (final d in fame.nicks) 'nick:${d.name}',
+      };
+
+  /// ノアに見切られた自分の技と、破られたノアが磨き直した段。
+  Shot? noaRead;
+  int noaUp = 0;
+
+  /// ノアとの、技の破り合い。
+  void _duel(TennisMatch m) {
+    final s = m.specialShot;
+    if (s != null) {
+      final a = s.arts[stageOf(s)];
+      if (m.specialWon! && noaRead == s) {
+        noaRead = null;
+        news.add(Say('見切られていた「${a.ja}」で、ノアを破り返した。ノアは笑って言った。「……そう来るのか」', 'You broke through Noa with ${a.en}, the very shot he had figured out. He laughed. "...So that\'s your answer."'));
+        timeline.add((_stamp, Say('「${a.ja}」で、ノアを破り返した', 'Broke back through Noa with ${a.en}')));
+        _land(s, 2);
+      } else if (!m.specialWon! && m.winner != Side.me && noaRead != s) {
+        noaRead = s;
+        news.add(Say('「${a.ja}」が、ノアに返された。「それは、もう見えてる」。次も同じ技なら、読まれている。', 'Noa sent ${a.en} back. "I can see that one now." Use it again and he will be waiting.'));
+        timeline.add((_stamp, Say('「${a.ja}」を、ノアに破られた', 'Noa broke ${a.en}')));
+      }
+    }
+    if (m.foeBroken == true && noaUp == 0 && m.foeStage < 2) {
+      final b = m.foeArt!.arts[m.foeStage];
+      noaUp = 1;
+      news.add(Say('ノアの「${b.ja}」を破った。ノアは長いあいだ、落ちた球を見ていた。次に会うとき、あの技は変わっている。', 'You broke Noa\'s ${b.en}. He stood looking at the ball for a long time. Next time, that shot will be different.'));
+      timeline.add((_stamp, Say('ノアの「${b.ja}」を破った', 'Broke Noa\'s ${b.en}')));
     }
   }
 
@@ -1929,7 +1972,7 @@ class Season {
   (Shot, int)? artOf(Opponent foe) => junior
       ? null
       : foe.id == Roster.rivalId
-          ? (Shot.backFlash, year < 4 ? 0 : year < 10 ? 1 : 2)
+          ? (Shot.backFlash, min(2, (year < 4 ? 0 : year < 10 ? 1 : 2) + noaUp))
           : Face.of(foe.id) != null || foe.player.overall >= 78
               ? (Shot.specialOf(foe.player.style), foe.player.overall >= 84 ? 1 : 0)
               : null;

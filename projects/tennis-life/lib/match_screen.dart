@@ -247,7 +247,9 @@ class _MatchScreenState extends State<MatchScreen> {
 
   Future<void> _hit(bool go, {bool special = false}) async {
     final m = _m.moment!, shot = go ? m.shot! : _m.plainShot, p = _m.drawKey(go: go, special: special);
+    final spark = go && p.won && _m.sparks(shot);
     _foeCame = m.foe;
+    _backAt = special && shot == _m.readShot;
     setState(() {
       _result = p;
       _phase = _Phase.play;
@@ -256,13 +258,13 @@ class _MatchScreenState extends State<MatchScreen> {
       await _showArt((done) => Hissatsu(_m.foeArt!, _m.foeStage, key: const ValueKey('foe'), foe: _m.opponent, done: done));
       if (!mounted) return;
     }
-    if (special) {
-      await _showArt((done) => Hissatsu(shot, _m.stageOf(shot), key: const ValueKey('me'), done: done));
+    if (special || spark) {
+      await _showArt((done) => Hissatsu(shot, _m.stageOf(shot) + (spark ? 1 : 0), key: const ValueKey('me'), spark: spark, done: done));
       if (!mounted) return;
     }
     await _stage.hit({
       'shot': shot.name,
-      'name': '${special ? shot.arts[_m.stageOf(shot)] : go ? shot.label : _m.my.scheme.label}',
+      'name': '${special || spark ? shot.arts[_m.stageOf(shot) + (spark ? 1 : 0)] : go ? shot.label : _m.my.scheme.label}',
       'hot': go,
       'won': p.won,
       'strokes': [for (final s in p.strokes) s.json],
@@ -278,6 +280,9 @@ class _MatchScreenState extends State<MatchScreen> {
 
   /// 終わった1点で、相手が必殺技を出したか。
   bool _foeCame = false;
+
+  /// 見切られている技を、あえて使ったか。
+  bool _backAt = false;
 
   void _continue() {
     setState(() => _result = null);
@@ -411,7 +416,9 @@ class _MatchScreenState extends State<MatchScreen> {
         const SizedBox(height: 10),
         if (_m.canSpecial)
           _askTile(tr('必殺技「${m.shot!.arts[_m.stageOf(m.shot!)]}」', 'Special: ${m.shot!.arts[_m.stageOf(m.shot!)]}'),
-              tr('1試合に1回。決まれば次の2点も流れが来る。外せば相手に渡る', 'Once a match. Land it and the next two points lean your way. Miss and they lean theirs'), _m.oddsOf(go: true, special: true), () => _hit(true, special: true), hot: true),
+              m.shot == _m.readShot
+                  ? tr('ノアに見切られている。それでも通せば、技がひと回り大きくなる', 'Noa has figured this one out. Force it through anyway and it grows')
+                  : tr('1試合に1回。決まれば次の2点も流れが来る。外せば相手に渡る', 'Once a match. Land it and the next two points lean your way. Miss and they lean theirs'), _m.oddsOf(go: true, special: true), () => _hit(true, special: true), hot: true),
         if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: !_m.canSpecial),
         _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
         SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),
@@ -447,7 +454,7 @@ class _MatchScreenState extends State<MatchScreen> {
         if (p.special || _foeCame)
           Text(
               p.special && p.won
-                  ? tr('必殺技が決まった。流れが来ている', 'Your special landed. The match is leaning your way')
+                  ? _backAt ? tr('見切られた技で、破り返した！　流れが来ている', 'You broke through with the shot he had figured out! The match is leaning your way') : tr('必殺技が決まった。流れが来ている', 'Your special landed. The match is leaning your way')
                   : p.won
                       ? tr('相手の必殺技を破った！　流れが来ている', 'You broke their special! The match is leaning your way')
                       : p.special
@@ -576,6 +583,9 @@ class _Bench extends StatelessWidget {
     );
   }
 
+  /// ノアに見切られている技の名前。
+  String? get _mine => m.readShot == null ? null : '${m.readShot!.arts[m.stageOf(m.readShot!)]}';
+
   /// 相手の強い所・弱い所と、それが効く組み立て。
   List<String> _edges() {
     final o = m.opponent;
@@ -587,6 +597,7 @@ class _Bench extends StatelessWidget {
   }
 
   List<String> _heard() => [
+        if (_mine case final a?) tr('「$a」は、前の試合で見切られた。別の決め技か、それでも通すか', '$a was figured out last time. Pick another shot, or force it through'),
         if (m.studied case final s?)
           tr('あなたの「${s.label}」を覚えて、備えてきた。「${s.beaters[0].label}」か「${s.beaters[1].label}」で来そうだ', 'They have studied your ${s.label}. Expect ${s.beaters[0].label} or ${s.beaters[1].label}')
         else if (m.tip case final s?)
