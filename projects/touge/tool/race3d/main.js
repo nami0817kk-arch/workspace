@@ -74,7 +74,14 @@ const CLOTHES = [[0xffffff, 0xf4a259], [0xf4a259, 0xffffff], [0x5fa8d3, 0xffffff
 const K = (...a) => a;
 const LANE = [[[1.4, 1.8], .95], [[.3, .1], -1], [[-.9, -.6], 1.05], [[2.9, 2.6], -.75], [[-2.1, -1.9], -.55], [[3.9, 4.2], .45]]; // 集団の中。主人公のまわりの6人の [始めと終わりの前後, 横]
 const crowd = (end, back = 0) => Object.fromEntries(LANE.map(([[a, b], u], i) => [i, [K([0, a - back], [end * .5, (a + b) / 2 + .35 * (i % 2 ? 1 : -1) - back], [end, b - back], [end + 4, b * 1.6 - back]), K([0, u], [end, u])]]));
+/* 場面の頭に T 秒足して、仲間（mate）がエースの前を引き、横へよける所から始める */
+const later = (d, T) => { const k = l => l.map(([t, v]) => [t + T, v]), kk = o => o && Object.fromEntries(Object.entries(o).map(([i, a]) => [i, a.map(k)])), n = o => o && Object.fromEntries(Object.entries(o).map(([i, v]) => [i, v + T])), l = a => a.map(([t, ...x]) => [t + T, ...x]); return { ...d, end: d.end + T, split: d.split < 0 ? d.split : d.split + T, hv: k(d.hv), act: kk(d.act), ...(d.ext ? { ext: kk(d.ext) } : {}), go: n(d.go), ...(d.cross ? { cross: n(d.cross) } : {}), ...(d.fade ? { fade: n(d.fade) } : {}), ...(d.glance ? { glance: Object.fromEntries(Object.entries(d.glance).map(([i, [a, b, v]]) => [i, [a + T, b + T, v]])) } : {}), slow: d.slow.map(([a, b, v]) => [a + T, b + T, v]), cuts: d.cuts.map(([a, b, ...x]) => [a + T, b + T, ...x]), shots: l(d.shots), talk: l(d.talk) }; };
+function pulled(d, o) {
+  const T = 3.2, x = later(d, T), u = d.act[0][1][0][1]; x.act[6] = [K([0, 1.95], [1.7, 1.95], [2.6, 1.2], [3.6, -1.2], [6, -14], [9, -60]), K([0, u], [1.3, u], [2.5, u + 1.15], [6, u + 1.3])]; x.go = { ...x.go, 6: 0 }; x.fade = { ...x.fade, 6: 1.9 };
+  return { ...x, cuts: [[1.5, 2.7, 'M', '行け！'], ...x.cuts], shots: [[0, 'front', 6], [1.45, 'face', 6], [2.75, 'side', 0], ...x.shots], talk: [[0, o.mateName + 'が、' + o.meName + 'の前で、最後の力を使う！'], [1.7, o.mateName + 'が、横へよけた！'], ...x.talk] };
+}
 function script(o) {
+  if (o.type === 'self' && o.mate) return pulled(script({ ...o, mate: '' }), o);
   if (o.type === 'self') { const n = o.rank; return script({ ...o, win: n === 1, type: n > o.field * .4 && n > 10 ? 'alone' : n > 10 ? 'bunch' : n > 3 ? 'points' : o.sprint ? 'duel' : o.from > 3 ? 'hunt' : 'attack' }); }
   if (o.type === 'lead') o = { ...o, win: o.rank === 1 };
   const w = o.win, ok = o.ok, R = o.rivalName, A = o.aceName, col = o.color || COLOR[o.rival] || '黄緑', me = o.meName, n = o.rank;
@@ -150,7 +157,7 @@ async function make(canvas, over) {
     clock += dt; dt *= rate(); t += dt; const v = hv(t), E = D.end, over_ = D.goal ? ease((t - E - .1) / .7) : 0; lead += v * dt; tail += (t < D.split ? v : 5.3) * dt;
     for (const [i, r] of Object.entries(main)) {
       const a = D.act[i], go = D.go[i] ?? 99, st = ease((t - go) / .5) * (D.fade && t > (D.fade[i] ?? 99) ? 0 : 1), end = D.goal && t > E - 4, gl = D.glance?.[i], won = D.goal && D.win === +i, X = D.cross?.[i] ?? E, f = t - (D.fade?.[i] ?? 99) > 0;
-      Object.assign(r, { speed: v, cad: over_ ? mix(1.6, .4, over_) : D.duel ? 2 : D.cad && i === '0' ? D.cad : mix(1.35, 1.72, st), stand: Math.max(0, st - over_ * 1.2) * (D.duel || t - go < 5 || end || !D.goal ? 1 : ease((Math.sin((t + +i) * .9) + .55) * 2)), push: st, win: won ? ease((t - X - (D.duel ? .45 : .05)) / .6) : 0, thr: D.duel ? ease((t - E + .9) / .55) * (1 - ease((t - E - .3) / .4)) : 0, sweat: 1,
+      Object.assign(r, { speed: v, cad: over_ ? mix(1.6, .4, over_) : D.duel ? 2 : D.cad && i === '0' ? D.cad : mix(1.35, 1.72, st), stand: Math.max(0, st - over_ * 1.2) * (D.duel || t - go < 5 || end || !D.goal ? 1 : ease((Math.sin((t + +i) * .9) + .55) * 2)), push: st, win: won ? ease((t - X - (D.duel ? .45 : .05)) / .6) : 0, thr: D.duel ? ease((t - E + .9) / .55) * (1 - ease((t - E - .3) / .4)) : 0, sweat: 1, wave: i === '6' ? ease((t - 1.5) / .3) * (1 - ease((t - 3) / .4)) : 0,
         yaw: gl ? gl[2] * ease((t - gl[0]) / .4) * (1 - ease((t - gl[1]) / .3)) : 0, pitch: won && t > E ? -.05 : over_ && !won ? .5 * over_ : st > .5 ? .10 * Math.max(0, 1 - (t - go) / 1.2) : .03,
         mood: over_ > .3 ? (won ? { shout: .9 } : i === '0' && D.after || { sad: .9 }) : f ? { gasp: 1, sad: .3 } : D.fail && +i === 0 && t > D.fail || D.cad && i === '0' ? { gasp: .7, grit: .4 } : D.smirk && i === '1' && t < D.smirk ? (t < 1.75 ? { calm: 1 } : { smirk: 1 }) : end ? { shout: +i === 1 ? .2 : .75, grit: .4 } : st > .5 ? { grit: 1 } : { focus: .7, gasp: .35 } });
       at(r, s0 + lead + keys(a[0], t), keys(a[1], t)); r.root.visible = !(D.hide && i === '1'); r.update(dt);
@@ -165,7 +172,7 @@ async function make(canvas, over) {
   const shake = (k, f = clock) => V(Math.sin(f * 31) * k, Math.sin(f * 43 + 1) * k, Math.sin(f * 37 + 2) * k), look = V();
   function shoot() {
     let i = 0; D.shots.forEach((c, k) => { if (t >= c[0]) i = k; }); let [a0, m, who_] = D.shots[i], a1 = D.shots[i + 1]?.[0] ?? D.end + (D.goal ? 1.5 : 0); if (pick !== 'auto') { m = pick; who_ = D.focus(t); a0 = 0; a1 = 1; }
-    const id = i + m + who_, h = main[who_] ?? main[0]; let e = who_ === 1 ? main[0] : who_ === 0 && t < 7.9 && D.fade ? main[5] : main[1]; const u = clamp((t - a0) / (a1 - a0)); if (D.with && who_ === 0) e = main[D.with]; if (Math.abs(e.s - h.s) > (D.only && (m === 'front' || m === 'low') ? 3 : 14) || D.hide && e === main[1]) e = h; if (id !== shot) { shot = id; anchor = h.s; } h.root.updateMatrixWorld(true); e.root.updateMatrixWorld(true);
+    const id = i + m + who_, h = main[who_] ?? main[0]; let e = who_ === 1 ? main[0] : who_ === 6 ? main[0] : main[6] && t < 3.2 ? main[6] : who_ === 0 && t < 7.9 && D.fade && main[5] ? main[5] : main[1]; const u = clamp((t - a0) / (a1 - a0)); if (D.with && who_ === 0) e = main[D.with]; if (Math.abs(e.s - h.s) > (D.only && (m === 'front' || m === 'low') ? 3 : 14) || D.hide && e === main[1]) e = h; if (id !== shot) { shot = id; anchor = h.s; } h.root.updateMatrixWorld(true); e.root.updateMatrixWorld(true);
     const L = (x, y, z, r = h) => r.root.localToWorld(V(x, y, z)), tall = W < H, sgn = h.u > e.u ? 1 : -1; let p, a, f, roll = 0, k = .005;
     if (m === 'pass') { p = P(anchor + 11.5, 2.35, .42); a = L(.3, .85 + .1 * u, .1); f = mix(34, 46, u); k = .004 + .01 * u; }                                   // 道ばたの低い所。目の前を通りすぎる
     else if (m === 'face') { const c = h.head(), x = who_ === 1 && !D.goal ? .72 : who_ === 1 ? .42 : -.40; a = c.clone().add(V(0, .045, 0)); p = c.clone().add(L(x - .12 * x * u, -.10, 1.62 - .22 * u).sub(L(0, 0, 0))); f = 27; roll = who_ === 1 ? 0 : -.06; k = .004; }  // 顔の大写し
@@ -197,7 +204,7 @@ async function make(canvas, over) {
   function standing() {
     const id = D.focus(t), h = main[id]; if (D.goal && t >= D.end) return { place: id === 0 && opt.type === 'lead' ? opt.me : opt.rank, lag: null };
     if (D.rank) return { place: Math.round(mix(D.rank[0], D.rank[1], clamp(t / D.end))), lag: null };
-    const all = [...Object.values(main), ...pack.filter((r, i) => D.ext?.[i])].map(r => r.s); return { place: 1 + all.filter(x => x > h.s + .02).length, lag: (Math.max(...all) - h.s) / hv(t) };
+    const all = [...Object.values(main).filter(r => D.goal ? r !== main[6] : 1), ...pack.filter((r, i) => D.ext?.[i])].map(r => r.s); return { place: 1 + all.filter(x => x > h.s + .02).length, lag: (Math.max(...all) - h.s) / hv(t) };
   }
   function stop() { if (!on) return; on = false; opt.cut?.(null); const d = done; done = null; if (d) d(); }
   /* 流す絵は秒30こまに抑え、くり返す（電池と熱のため） */

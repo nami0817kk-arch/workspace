@@ -3,7 +3,7 @@ description: "峠の向こうへ — 自転車部の監督になって学校を�
 publish_to: 'none'
 
 # ビルド番号（+N）は TestFlight に上げるたびに1つ上げる。同じ番号は二度上げられない
-version: 0.49.0+59
+version: 0.50.0+60
 
 environment:
   sdk: ^3.13.2
