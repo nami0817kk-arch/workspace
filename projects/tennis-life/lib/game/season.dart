@@ -258,6 +258,7 @@ class Season {
         style = hero.style,
         born = hero.style,
         abilities = [...hero.abilities] {
+    yearFrom = [...abilities];
     lean[hero.style] = 12;
     final to = const {Style.power: 0, Style.grinder: 1, Style.net: 2}[hero.style];
     if (to != null) tilt = [for (var i = 0; i < 24; i++) i % 3 == to ? 2 : -1];
@@ -277,6 +278,7 @@ class Season {
         style = child.style,
         born = child.style,
         abilities = [...child.abilities] {
+    yearFrom = [...abilities];
     year = -6;
     lean[child.style] = 6;
     for (final s in Scheme.values) {
@@ -1747,7 +1749,7 @@ class Season {
   List<int> stock = List.filled(Pts.values.length, 0), runPoints = List.filled(Pts.values.length, 0);
 
   /// 今年の記録（画面に見せるだけ）。年の始めの能力・ポイントの出入り（練習で、試合で、使った）・コートごとの勝ち負け（[Surface] の順）。
-  late List<int> yearFrom = [...abilities];
+  late List<int> yearFrom;
   List<List<int>> flow = _noFlow(), courts = _noCourts();
   static List<List<int>> _noFlow() => [for (var i = 0; i < 3; i++) List.filled(Pts.values.length, 0)];
   static List<List<int>> _noCourts() => [for (final _ in Surface.values) [0, 0]];
