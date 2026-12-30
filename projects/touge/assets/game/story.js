@@ -19,22 +19,6 @@
   const TEAM = [M('ace', 3, 'climb', 46, 60, [56, 49, 43, 54, 46, 48, 52]), M('iguchi', 3, 'flat', 40, 42, [43, 48, 38, 50, 43, 46, 44]), M('hayase', 2, 'sprint', 34, 58, [38, 48, 56, 40, 40, 40, 34]), M('togawa', 2, 'tech', 36, 50, [40, 40, 34, 38, 38, 54, 50]),
     M('kusunoki', 2, 'flat', 44, 56, [43, 51, 40, 50, 46, 36, 35]), M('asahina', 1, 'climb', 28, 54, [53, 40, 45, 44, 38, 40, 44]), M('kijima', 1, 'climb', 50, 64, [33, 29, 26, 38, 44, 24, 28]), M('ashida', 1, 'brk', 36, 62, [36, 46, 40, 42, 45, 38, 32])];
 
-  /* ---------- 就任 ---------- */
-  const INTRO = [
-    ['school', 'coach', ['「帰ってきたか、{me}」。山あいの古い県立高校。久保寺先生の杖が、砂利を鳴らした。', '「見てのとおり、わしはもう坂を登れん。…この部を、頼む」']],
-    ['school', 'agent', ['「自転車部ですね。はっきり言います。来年の3月で、廃部にする予定です」', '「ただし、6月・10月・3月の県の大会で、1度でも4位以内に入れば認めましょう。去年は、最高で9位でしたがね」']],
-    ['spring', 'mori', ['「マネージャーの森下です。選手だったころの監督の走り、見てました。…{S}、教えてくれますか？」']],
-    ['spring', 'ace', ['「主将の三枝です。膝は、だましだまし。…おれたち3年の夏は、あと4か月です」']],
-    ['spring', 'iguchi', ['「井口です。のんびりやってます。…あ、風よけなら、きらいじゃないですよ」']],
-    ['spring', 'hayase', ['@fire「2年の早瀬！　監督、あとで勝負しません？　ゴール前なら負けないんで」']],
-    ['spring', 'togawa', ['「…戸川、です」。目は、監督の自転車の変速機を見ている。']],
-    ['spring', 'kusunoki', ['@smile「楠です！　おにぎり、多めににぎってきました。監督もどうぞ！」']],
-    ['spring', 'asahina', ['「1年の朝比奈です。…失礼ですが、監督って、教えるのは初めてですよね」']],
-    ['spring', 'kijima', ['「き、木島です！　おれは、全部初めてです！　よろしくお願いします！」']],
-    ['spring', 'ashida', ['@smile「芦田っす！　おれ、逃げるんで。テレビ映り、いいっすよ」']],
-    ['spring', 'mori', ['「この8人です。最初の大会は、5月の記録会。まず、今月の個人練習を決めましょう。名前を押すと、変えられます」']],
-  ];
-
   /* 就任の日の、部内の競走 */
   const DAY1 = {
     ask: ['「言葉より、走って見せてください。裏の峠まで。…ぼくら3人は、指示なしで行きます」', '早瀬と芦田が、もうヘルメットをかぶっている。'],
@@ -386,5 +370,5 @@
       : o.id === 'pref' && n <= 3 ? ['県' + n + '位　夏の全国へ', o.ace] : x.first ? ['廃部を免れる　' + race + 'で' + n + '位', o.ace] : o.good ? [race + 'で' + n + '位　もう、まぐれではない', o.ace] : o.lack <= 15 ? ['あと' + o.lack + '秒　' + x.goal + '位に届かず', o.ace] : [n + '位　' + (x.grade(x.top) || '') + '年の' + who.call + 'が光る', x.top];
     return { id, h };
   }
-  return { news, HUM, STOPS, ECHO, RIDE, DAYS, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, INTRO, DAY1, MAIN, SMALL, QUIT, RETIRE, LASTRUN, BENCH, END, LINES };
+  return { news, HUM, STOPS, ECHO, RIDE, DAYS, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, DAY1, MAIN, SMALL, QUIT, RETIRE, LASTRUN, BENCH, END, LINES };
 });
