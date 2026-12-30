@@ -366,7 +366,7 @@ def problems(doc: dict) -> list[str]:
     max_shots, max_ai = int(doc.get("max_shots", 7)), int(doc.get("max_ai", 3))       # 第7版：12〜14カットなので台本で広げる
     if not 5 <= len(used) <= max_shots:
         out.append(f"絵が{len(used)}枚です（5〜{max_shots}枚）")
-    if sum(shots[k].get("kind", "ai") == "ai" for k in used if k in shots) > max_ai:
+    if sum(shots[k].get("kind", "ai") in ("ai", "film") for k in used if k in shots) > max_ai:
         out.append(f"AI絵が{max_ai}枚を超えています")
     for k in used:
         s = shots.get(k)
@@ -378,6 +378,8 @@ def problems(doc: dict) -> list[str]:
             out.append(f"絵{k}に prompt がありません")
         if kind in ("real", "composite") and not str(s.get("credit", "")).strip():
             out.append(f"絵{k}（実在の絵）に credit（出典）がありません")
+        if kind == "film" and not (s.get("film") and s.get("cut")):
+            out.append(f"絵{k}（本編の動く絵）に film（回の名前）か cut（カットの番号）がありません")
         if kind == "real" and not s.get("image"):
             out.append(f"絵{k}に image がありません")
         if kind == "composite" and not s.get("images"):
@@ -782,6 +784,53 @@ def _frac_crop(im: Image.Image, crop) -> Image.Image:
     return im.crop((int(x0 * im.width), int(y0 * im.height), int(x1 * im.width), int(y1 * im.height)))
 
 
+class Film:
+    """本編の動く絵（kind: film）。film-kit が縦に描き直した動画を、コマの番号で引く。1本ぶんを jpg のまま持つ（1秒あたり約5MB）。"""
+    width, height = W, 1632          # 画面の下に合わせて置く。上の 288 画素は題名の黒い帯（312 画素）の下
+
+    def __init__(self, path):
+        import cv2
+        cap = cv2.VideoCapture(str(path))
+        self.fps, self.jpg = cap.get(cv2.CAP_PROP_FPS) or 24.0, []
+        while True:
+            ok, f = cap.read()
+            if not ok:
+                break
+            self.jpg.append(cv2.imencode(".jpg", f, [cv2.IMWRITE_JPEG_QUALITY, 96])[1])
+        cap.release()
+        if not self.jpg:
+            raise ValueError(f"動く絵が読めません: {path}")
+
+    def at(self, t: float) -> Image.Image:
+        """切り替わりの溶け合いで、区間の外を聞かれたら、端のコマのまま。"""
+        import cv2
+        f = cv2.imdecode(self.jpg[min(max(int(t * self.fps + 1e-6), 0), len(self.jpg) - 1)], cv2.IMREAD_COLOR)
+        im = Image.new("RGB", (W, H), BLACK)
+        im.paste(Image.fromarray(f[:, :, ::-1]), (0, H - self.height))
+        return im
+
+
+def film_clips(shots: list, spans: list, kit: Path, out: Path) -> dict:
+    """kind: film の区間を、film-kit で縦に描く。{区間の番号: 動画}。同じ絵・同じ長さなら前の控えを使う。"""
+    import json
+    import os
+    import subprocess
+    import sys
+    want: dict = {}
+    for k, (s, sp) in enumerate(zip(shots, spans)):
+        if s.get("kind") == "film":
+            x, zoom = s.get("x"), s.get("zoom", 1)
+            want.setdefault(s["film"], []).append((k, f"{s['cut']}:{sp.end - sp.start + FADE:.2f}:{'' if x is None else x}:{zoom}"))
+    clips = {}
+    for film, items in want.items():
+        r = subprocess.run([sys.executable, "film.py", "tate", str(kit / film / "film.yaml"), str(out), *[w for _, w in items]], cwd=kit,
+                           env={**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": ""}, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        if r.returncode:
+            raise RuntimeError(f"本編の動く絵が描けませんでした（{film}）: {r.stdout[-800:]}")
+        clips.update(zip([k for k, _ in items], json.loads(r.stdout.splitlines()[-1])))
+    return clips
+
+
 USE_PLACEHOLDER = False       # build(draft=True) のあいだだけ True
 PLACEHOLDERS_USED: list = []
 
@@ -1026,8 +1075,8 @@ def _title_rows(title: str, font) -> list[str]:
     if font.getlength(plain) <= TITLE_MAX_W:
         return [title]
     i = title.find("、")
-    if i < 0:
-        i = len(title) // 2
+    if i < 0:                                        # 「、」が無ければ《 の前（題が《 で始まれば 》の後ろ）。印も無ければ真ん中
+        i = title.find("《") - 1 if title.find("《") > 0 else title.find("》") if "》" in title[:-1] else len(title) // 2
     return [title[:i + 1], title[i + 1:]]
 
 
@@ -1384,13 +1433,14 @@ class Renderer:
         self.src, self.label = [], []
         self.overlay = ov = Overlay(doc.get("header_style"), doc.get("header"), self.font_of,
                                     [x["label"] for x in (doc.get("timeline") or [])])
-        for sp, shot in zip(self.spans, self.shots):
-            im0 = load_source(shot, sp.shot, assets, art_dir, self.font_of)
-            if shot.get("bright"):                       # 掴みの絵は暗すぎないよう明るくする（shot の bright: 倍率）
+        clips = film_clips(self.shots, self.spans, assets.parent / "film-kit-next", assets.parent / "film-kit-next" / "tate")
+        for k, (sp, shot) in enumerate(zip(self.spans, self.shots)):
+            im0 = Film(clips[k]) if k in clips else load_source(shot, sp.shot, assets, art_dir, self.font_of)
+            if shot.get("bright") and k not in clips:                       # 掴みの絵は暗すぎないよう明るくする（shot の bright: 倍率）
                 im0 = ImageEnhance.Brightness(im0).enhance(float(shot["bright"]))
-            self.src.append(_prescale(im0))
+            self.src.append(im0 if k in clips else _prescale(im0))
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            if shot.get("kind", "ai") == "ai":
+            if shot.get("kind", "ai") in ("ai", "film"):
                 ly = ov.label_y if ov.style else (34 if doc.get("now") else (HEADER_H + 6 if doc.get("header") else 40))
                 draw_label(lay, self.font_of, ly, right=bool(doc.get("now")) or bool(ov.style))
             elif shot.get("credit"):
@@ -1432,6 +1482,8 @@ class Renderer:
     def _picture(self, k: int, t: float, n: int) -> Image.Image:
         sp, shot, im = self.spans[k], self.shots[k], self.src[k]
         a, b = sp.start - FADE / 2, sp.end + FADE / 2
+        if isinstance(im, Film):                         # 色と周りの暗さは film-kit が付けてある
+            return im.at(t - a)
         z, dx, dy = motion(shot.get("move", "in"), (t - a) / (b - a), sp.zoom or shot.get("zoom", ZOOM), shot.get("ease", ""))
         box = cover_window(im.width, im.height, shot.get("focus", (0.5, 0.5)), z, dx, dy)
         return self.grade(zoom_crop(im, box), n)

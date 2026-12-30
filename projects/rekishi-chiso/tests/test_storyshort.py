@@ -568,3 +568,33 @@ def test_over_equals_compositing_the_whole_layer(alpha):
     a.alpha_composite(S._fade_layer(layer, alpha))
     S._over(b, layer, alpha)
     assert a.tobytes() == b.tobytes()
+
+
+def test_film_shot_uses_the_clip_as_is(tmp_path):
+    """kind: film（本編の動く絵）：時刻のコマを、画面の下に合わせて置く。外の時刻は端のコマのまま。"""
+    import cv2
+    import numpy as np
+    p = tmp_path / "a.mp4"
+    out = cv2.VideoWriter(str(p), cv2.VideoWriter_fourcc(*"mp4v"), 24, (S.W, S.Film.height))
+    for v in range(0, 240, 10):                                   # 1秒ぶん、だんだん明るく
+        out.write(np.full((S.Film.height, S.W, 3), v, np.uint8))
+    out.release()
+    f = S.Film(p)
+    assert f.at(0).size == (S.W, S.H) and f.at(0.5).getpixel((9, 100)) == (0, 0, 0)          # 上は題名の帯の下
+    lum = [f.at(t).getpixel((500, 1200))[0] for t in (-1, 0, 0.5, 0.96, 9)]
+    assert lum[0] == lum[1] < lum[2] < lum[3] == lum[4] and abs(lum[2] - 120) < 8
+
+
+def test_film_shot_needs_film_and_cut():
+    doc = S.load(SCRIPT)
+    k = S.lines_of(doc)[0].parts[0].shot
+    doc["shots"][k] = {"kind": "film", "film": "ep"}
+    assert any("cut" in e for e in S.problems(doc))
+
+
+def test_title_rows_do_not_split_the_red_mark():
+    class F:
+        getlength = staticmethod(lambda t: len(t) * 104)
+    assert S._title_rows("敵の屋敷に《逃げていない》", F) == ["敵の屋敷に", "《逃げていない》"]
+    assert S._title_rows("《逃げていない》石田三成の話", F) == ["《逃げていない》", "石田三成の話"]
+    assert S._title_rows("信長の跡継ぎは、《3歳》の子だ", F) == ["信長の跡継ぎは、", "《3歳》の子だ"]
