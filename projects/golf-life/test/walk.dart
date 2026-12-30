@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/game/life.dart';
+import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/match_screen.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/text.dart';
+import 'package:golf_life/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -29,6 +31,9 @@ void pass(Life l, [Area area = Area.far]) {
       l.leaveTale();
     case Step.home:
       l.skip();
+    case Step.draft:
+      l.plans = [for (var i = 0; i < legs; i++) i == l.storyLeg ? self : off];
+      l.depart();
     default:
       fail('${l.step}');
   }
@@ -97,7 +102,7 @@ void walk(Size size, bool female) {
           await tap(tester, find.text(continueLabel));
         case Step.month:
           // 次の大会と、下の5つの札は、いつも見えている
-          expect(find.text(cupName(at)), findsOneWidget);
+          expect(find.text(at.tour ? cupTitle(at, at.cupAt(at.ahead)) : cupName(at)), findsAtLeast(1));
           expect(find.text(tabTexts.last), findsOneWidget);
           months++;
           if (months % 9 == 4) {
@@ -115,9 +120,7 @@ void walk(Size size, bool female) {
             }
             await tap(tester, find.text(shopCoach));
             await tap(tester, find.text(tabTexts[3]));
-            for (var i = 0; at.tour && i < 4; i++) {
-              await tester.scrollUntilVisible(find.text(cupName(cupOn(at, i)!)), 60, scrollable: find.byType(Scrollable).last);
-            }
+            if (at.tour) await tester.scrollUntilVisible(find.text(cupTitle(at, at.cupAt(legs - 1))), 60, scrollable: find.byType(Scrollable).last);
             await tap(tester, find.text(tabTexts[4]));
             expect(find.text(endWins(at.results.where(Life.wonOf).length, at.results.length)), findsOneWidget);
             await tap(tester, find.text(tabTexts[0]));
@@ -147,7 +150,8 @@ void walk(Size size, bool female) {
             await tap(tester, find.text(areaTexts[months % 6]));
             await tap(tester, find.text(months.isEven ? spendAuto : spendAll));
             await tap(tester, find.byType(FilledButton));
-            expect(Save.read()!.did, Act.train);
+            // 任せる大会がすぐ続くと、もう次の月にいる
+            expect(Save.read()!.did, Save.read()!.digest.isEmpty && Save.read()!.age == at.age && Save.read()!.leg == at.leg ? Act.train : anything);
           }
         case Step.daily:
           expect(at.told, isNull);
@@ -159,20 +163,21 @@ void walk(Size size, bool female) {
           await tap(tester, find.text(continueLabel));
         case Step.home:
           // 今の大会は、1年の予定の中に1つだけ
-          expect(calendarFor(at).where((c) => c.$3), hasLength(1));
-          expect(find.text(cupName(at)), findsNWidgets(2)); // 上の帯と、見出し
-          expect(find.text(at.isStory ? cupNote(at) : cupStake(at)), findsOneWidget);
+          if (!at.tour) expect(calendarFor(at).where((c) => c.$3), hasLength(1));
+          expect(find.text(cupName(at)), findsAtLeast(2)); // 上の帯と、見出し
+          expect(find.text(cupNote(at)), findsOneWidget);
+          if (!at.isStory) expect(find.text(cupStake(at)), findsOneWidget);
           // 物語の無い大会は、出なくてもいいし、任せてもいい
           expect(find.text(passLabel), at.tour && !at.isStory ? findsOneWidget : findsNothing);
           expect(find.text(autoLabel), at.tour ? findsOneWidget : findsNothing);
-          final way = at.isStory ? 'play' : at.leg == 0 && at.age % 6 == 2 ? 'play' : at.leg == 1 && at.age.isEven ? 'auto' : 'pass';
+          final way = at.isStory ? 'play' : at.places.isEmpty && at.age % 6 == 2 ? 'play' : at.age.isEven && at.leg < 8 ? 'auto' : 'pass';
           ways.add(way);
           if (way == 'pass') {
             await tap(tester, find.text(passLabel));
           } else if (way == 'auto') {
             await tap(tester, find.text(autoLabel));
             expect(find.text(autoDone), findsOneWidget);
-            expect(Save.read()!.results.last.sublist(6), [at.age, at.leg + 1, at.foe, 1]);
+            expect(Save.read()!.results.last.sublist(6), [at.age, at.leg + 1, at.foe, 1, at.kind.index, at.course]);
           } else {
             web.day = [for (var i = 0; i < 3; i++) i == y % 3 ? 9 : 0];
             y == 0 ? await tap(tester, find.text(goCup)) : await go(tester, y % 3);
@@ -189,6 +194,23 @@ void walk(Size size, bool female) {
           }
         case Step.result:
           await tap(tester, find.text(find.text(goHome).evaluate().isEmpty ? continueLabel : goHome));
+        case Step.draft:
+          // 日程は、おまかせのまま始める。3年に1度は、終わりの大会を1つ替える
+          expect([for (final p in at.plans) if (p == self) p], hasLength(inInclusiveRange(3, 4)));
+          expect(tester.getRect(find.text(draftGo)).bottom, lessThan(size.height));
+          if (at.age % 3 == 0) {
+            await tap(tester, find.text(draftAuto));
+            final i = [for (var i = 0; i < legs; i++) if (at.canPlan(i)) i].first, row = find.ancestor(of: find.text(cupTitle(at, at.cupAt(i))), matching: find.byType(Panel)).first;
+            await tester.scrollUntilVisible(row, 60, scrollable: find.byType(Scrollable).last);
+            await tap(tester, row);
+            expect(Save.read()!.plans[i], (at.plans[i] + 2) % 3);
+          }
+          if (at.tiersOpen.contains(2) && at.tier < 2) {
+            await tester.scrollUntilVisible(find.text(tierNames[2]), -60, scrollable: find.byType(Scrollable).last);
+            await tap(tester, find.text(tierNames[2]));
+            expect(Save.read()!.tier, 2);
+          }
+          await tap(tester, find.text(draftGo));
         case Step.board || Step.end:
           fail('${at.step}');
       }

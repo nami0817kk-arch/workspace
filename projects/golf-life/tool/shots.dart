@@ -11,6 +11,7 @@ import 'package:golf_life/book.dart';
 import 'package:golf_life/deal.dart';
 import 'package:golf_life/flair.dart';
 import 'package:golf_life/game/life.dart';
+import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
@@ -103,6 +104,25 @@ void main() {
     own.book.addAll({for (var h = 0; h < 12; h++) h: [1 + h % 3, 3 + h % 3], own.course * 3: [2, 4], own.course * 3 + 1: [2, 3], own.course * 3 + 2: [2, 5]});
     own.ponds[4] = 2;
     own.results.addAll([for (var i = 0; i < 5; i++) [-9, -5, 1, 0, 13, 0, 44, 1, own.foe, 0]]);
+    // 世界ツアーの年：日程・ホーム・メジャーの前
+    final far = Life.fromJson(own.toJson())
+      ..year = 12
+      ..old = 34
+      ..tier = 2
+      ..wp = 420
+      ..called = true
+      ..seasons.addAll([(age: 32, cups: 8, wins: 1, best: 1, rank: 4, seat: true, tier: 1, world: 61), (age: 33, cups: 7, wins: 1, best: 1, rank: 38, seat: true, tier: 2, world: 24)])
+      ..results.addAll([[-9, -5, 1, 0, 12, 0, 33, 2, 5, 0, Kind.flower.index, 14], [-3, -5, 9, 4, 12, 0, 33, 5, 6, 1, Kind.world.index, 7]])
+      ..step = Step.draft
+      ..setTier(2);
+    await shot('world_draft', LifeScreen(far));
+    await shot('world_career', LifeScreen(far, tab: 4));
+    far.depart();
+    await shot('world_month', LifeScreen(far));
+    while (far.step == Step.month) {
+      far.rest();
+    }
+    await shot('world_home', LifeScreen(far));
     await shot('new_career', LifeScreen(own, tab: 4));
     await shot('new_book', BookScreen(own));
     final cupAt = Life.fromJson(own.toJson())..step = Step.home;
@@ -185,6 +205,10 @@ void main() {
           play();
         case Step.result:
           l.leaveResult();
+        case Step.draft:
+          if (l.tiersOpen.contains(2)) l.setTier(2);
+          if (const [20, 28, 35].contains(l.age)) await shot('${l.age}_draft', LifeScreen(l));
+          l.depart();
         case Step.end:
       }
     }

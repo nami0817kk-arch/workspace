@@ -18,7 +18,7 @@ const _shadow = [BoxShadow(color: Color(0x1f5a4a20), blurRadius: 10, offset: Off
 String artPath(String name) => 'assets/art/$name.webp';
 
 /// 女子の主人公のときに、絵も女子のものへ替える名前。
-const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'summer', 'winter', 'rival', 'amano', 'kurose', 'grad', 'caddie', 'pass', 'farewell', 'heir', 'hero'};
+const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'summer', 'winter', 'rival', 'amano', 'kurose', 'halldor', 'ortega', 'moreau', 'grad', 'caddie', 'pass', 'farewell', 'heir', 'hero'};
 /// 季節の練習場の絵。何も付かないものは子どもの姿なので、男子は大人の姿の _m を使う。
 const _seasons = {'spring', 'summer', 'autumn', 'winter'};
 String artOf(String name, bool female) => female && _girls.contains(name) ? '${name}_f' : !female && _seasons.contains(name) ? '${name}_m' : name;

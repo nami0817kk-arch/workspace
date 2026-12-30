@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'life.dart';
+import 'tour.dart';
 
 /// 同い年の3人（氷室・黒瀬・天野。[foeNames] の番号）の、その年のようす。
 enum Shape { fit, hurt, back, gone }
@@ -37,9 +38,9 @@ extension Peers on Life {
     return ((at(age) + at(age - 1)) * .75).clamp(-1.0, 1.0);
   }
 
-  /// [age]歳の3人。順位の良い順。今年なら、大会が進むにつれて順位が動く。
+  /// [age]歳の3人。いつも国内にいる。順位の良い順。今年なら、大会が進むにつれて順位が動く。
   List<Peer> peersIn(int age) {
-    final now = age == this.age, taken = {if (now) money else ...[for (final s in seasons) if (s.age == age) s.rank]};
+    final now = age == this.age, taken = {if (!now) ...[for (final s in seasons) if (s.age == age && s.tier == 1) s.rank] else if (tier == 1) money};
     final list = <Peer>[];
     for (final foe in peers) {
       final shape = shapeOf(foe, age), form = formOf(foe, age);
@@ -47,7 +48,7 @@ extension Peers on Life {
         list.add((foe: foe, shape: shape, form: form, rank: null, wins: 0));
         continue;
       }
-      final drift = now ? (_dice(foe + 10, age * 4 + leg).nextDouble() * 2 - 1) * 7 * (1 - leg / 4) : 0;
+      final drift = now ? (_dice(foe + 10, age * legs + leg).nextDouble() * 2 - 1) * 7 * (1 - leg / legs) : 0;
       final raw = (const {rivalFoe: 9, 3: 26, 4: 16}[foe]! - form * 14 + drift + max(0, 24 - age) * 5 + max(0, age - 38) * 2).round().clamp(1, 140);
       var rank = gen < 2 && age < 22 ? Life.seatRank + (raw + 1) ~/ 2 : raw;
       while (!taken.add(rank)) {

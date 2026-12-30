@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'book.dart';
 import 'game/life.dart';
 import 'game/peer.dart';
+import 'game/tour.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -36,8 +37,35 @@ class Standing extends StatelessWidget {
             ]),
           ),
         );
-    final rows = [for (final p in all) line(p.rank, foeNames[p.foe], peerLine(p), false)]..insert(at, line(life.money, youLabel, '', true));
+    // 3人は国内にいる。自分がほかの舞台のときは、順位を比べず、いる場所だけ
+    final rows = [for (final p in all) line(p.rank, foeNames[p.foe], peerLine(p), false)]..insert(life.tier == 1 ? at : 0, line(life.money, youLabel, life.tier == 1 ? '' : tierNames[life.tier], true));
     return Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text('$standHeading　$rankHeading', style: bold(15, navy)), const SizedBox(height: 4), ...rows]));
+  }
+}
+
+/// 世界ランキングと、勝ったメジャー。
+class Majors extends StatelessWidget {
+  const Majors(this.life, {super.key});
+  final Life life;
+
+  @override
+  Widget build(BuildContext context) {
+    final won = life.majorWins;
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Expanded(child: Text(worldHeading, style: bold(15, navy))), Text(worldLabel(life.worldRank), style: bold(18, turf))]),
+        const SizedBox(height: 6),
+        Text(majorsHeading, style: bold(15, navy)),
+        for (final MapEntry(key: k, value: n) in won.entries)
+          Row(children: [
+            Icon(n > 0 ? Icons.emoji_events : Icons.emoji_events_outlined, size: 18, color: n > 0 ? gold : sub),
+            const SizedBox(width: 8),
+            Expanded(child: Text(majorNames[k]!, style: bold(14, n > 0 ? ink : sub))),
+            if (n > 0) Text(winsLabel(n), style: bold(14, gold)),
+          ]),
+        Text(won.values.every((n) => n > 0) ? majorsDone : majorsHow, style: small),
+      ]),
+    );
   }
 }
 
@@ -63,6 +91,8 @@ class CareerView extends StatelessWidget {
       if (life.tour) ...[
         const SizedBox(height: 8),
         Standing(life),
+        const SizedBox(height: 8),
+        Majors(life),
         const SizedBox(height: 14),
         Text(seasonTitle, style: title(20)),
         const Rule(),
@@ -73,11 +103,11 @@ class CareerView extends StatelessWidget {
               for (final s in life.seasons.reversed) ...[
                 const SizedBox(height: 4),
                 Row(children: [
-                  cell(ageLabel(s.age), bold(15)),
+                  cell('${s.age} ${tierShort[s.tier]}', bold(14)),
                   cell('${s.cups}', bold(15)),
                   cell('${s.wins}', bold(15, s.wins > 0 ? gold : ink)),
-                  cell(rankLabel(s.best), bold(15)),
-                  cell(rankLabel(s.rank), bold(15, s.rank > Life.seatRank ? clay : ink)),
+                  cell(rankLabel(s.rank), bold(15)),
+                  cell(s.world == 0 ? '' : worldLabel(s.world), bold(15, navy)),
                 ]),
                 Align(alignment: Alignment.centerRight, child: Text(peersLine(life.peersIn(s.age)), style: small)),
               ],

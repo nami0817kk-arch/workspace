@@ -6,6 +6,7 @@ import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
+import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/game/records.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/match_screen.dart';
@@ -203,6 +204,7 @@ void main() {
   });
 
   test('36の能力は、どれも試合に渡す数字を変える。伸ばすほど、説明の数字も良くなる', () {
+    final full = [for (var i = 0; i < 6; i++) [0, 0, 9, 2, 11, 0, 28, i + 1, 2, 0, 1, 1]]; // もう6つ出た年
     for (final p in Part.values) {
       final l = Life(family: 'a', given: 'b', female: false)
         ..year = 7
@@ -211,14 +213,14 @@ void main() {
       l.hurt = p == Part.tough;
       final sky = p == Part.wet ? 6 : p == Part.cold ? 13 : 7;
       l.year = sky;
-      final was = '${l.match()}', say = partEffect(l, p, 10), tiring = (l..old = 28..year = 11..results.add([0, 0, 9, 2, 11, 0, 28, 1, 2, 0])).tiring;
+      final was = '${l.match()}', say = partEffect(l, p, 10), tiring = (l..old = 28..year = 11..results.addAll(full)).tiring;
       l
         ..old = null
         ..results.clear()
         ..year = sky
         ..skills[p.index] = 50;
       if (p == Part.stamina) {
-        l..old = 28..year = 11..results.add([0, 0, 9, 2, 11, 0, 28, 1, 2, 0]);
+        l..old = 28..year = 11..results.addAll(full);
         expect((tiring, l.tiring), (true, false));
       } else {
         expect('${l.match()}', isNot(was), reason: p.name);
@@ -580,102 +582,179 @@ void main() {
     expect([for (final s in l.seasons) s.age], [for (var a = 20; a < 45; a++) a]);
     expect(l.seasons.first.seat, isFalse);
     for (var i = 1; i < l.seasons.length; i++) {
-      expect(l.seasons[i].seat, l.seasons[i - 1].rank <= Life.seatRank);
+      final s = l.seasons[i - 1];
+      if (s.age != Life.hurtAge) expect(l.seasons[i].seat, s.tier == 2 || s.rank <= const [20, Life.seatRank][s.tier]);
     }
     expect(l.seasons.firstWhere((s) => s.age == Life.hurtAge + 1).seat, isFalse);
   });
 
-  test('プロは毎年、大会が4つ。出ないことも、任せることもできる。2つ目からは疲れがたまり、いっぱいで出ると、けが', () {
-    final l = Life(family: 'a', given: 'b', female: false, random: Random(3))
-      ..year = 11
-      ..old = 28
-      ..seat = true
-      ..step = Step.month;
-    while (l.step != Step.home) {
-      pass(l);
-    }
-    // 物語の無い年。1つ目は出ない、2つ目は任せる
-    expect((l.age, l.leg, l.isStory, cupName(l), l.tiring), (28, 0, false, '春の開幕戦', false));
-    expect(calendarFor(l).map((c) => c.$4), [null, null, null, null]);
-    final course = l.course;
-    l.skip();
-    expect((l.leg, l.course == course, l.sky == 'snow'), (1, false, false));
-    while (l.step != Step.home) {
-      pass(l);
-    }
-    l.tired = 0;
-    final grown = [...l.skills];
-    l.auto();
-    expect((l.step, l.tired, l.tiring), (Step.result, 0, true));
-    expect(l.results.single.sublist(4), [11, 0, 28, 2, l.foe, 1]);
+  Life at28({int seed = 3}) => Life(family: 'a', given: 'b', female: false, random: Random(seed))
+    ..year = 11
+    ..old = 28
+    ..seat = true
+    ..tier = 1
+    ..step = Step.draft;
+
+  test('プロは年の初めに、12大会の日程を組む。任せる・休むは、試合の画面を出さずに進む', () {
+    final l = at28();
+    l.setTier(1);
+    final cups = [for (var i = 0; i < legs; i++) l.cupAt(i)];
+    expect(cups.map((c) => c.course).toSet(), hasLength(legs)); // 同じコースは並ばない
+    expect(cups.map((c) => cupTitle(l, c)).toSet(), hasLength(legs));
+    expect(l.plans.where((p) => p == self), hasLength(3));
+    expect(l.loadIn(l.plans), lessThanOrEqualTo(l.restLoad)); // おまかせは、疲れない
+    // 押すと、打つ → 任せる → 休み → 打つ
+    l.plans = List.filled(legs, self);
+    expect([for (var i = 0; i < 3; i++) (l..flip(4)).plans[4]], [leave, off, self]);
+    l
+      ..plans = [for (var i = 0; i < legs; i++) const {1: leave, 2: leave, 4: self}[i] ?? off]
+      ..depart();
     expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
-    l.leaveResult();
-    expect((l.step, l.leg), (Step.month, 2));
-    // 終わった大会の成績が、1年の予定に残る
-    expect(calendarFor(l).map((c) => c.$4), ['休み', Life.wonOf(l.results.last) ? '優勝' : l.results.last[0] == missedCut ? missedHeadline : placeLabel(Life.placeOf(l.results.last)), null, null]);
-    expect(l.skills, grown); // 任せた大会では、伸びない
+    final grown = [...l.skills];
+    var told = 0;
     while (l.step != Step.home) {
       l.rest();
+      told = max(told, l.digest.length);
     }
-    // 3つ目は自分で打つ。その年2つ目なので、疲れが1つ
-    l.go(Power.pow);
-    expect(l.tired, 1);
-    l
-      ..hole({'card': [[4, 4], [4, 4], [4, 5]], 'sum': [l.start[0] + 12, l.start[1] + 13], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': 0, 'gauge': 0, 'day': const [0, 3, 0], 'field': const []})
-      ..finish(3, 2);
-    expect([l.skills, l.earnedPts > 0], [grown, true]); // 自分で打てば、点が入る
+    expect((l.leg, told, l.places.length), (4, 2, 2));
+    expect([for (final r in l.results) r.sublist(6)], [for (final i in const [1, 2]) [28, i + 1, cups[i].foe, 1, cups[i].kind.index, cups[i].course]]);
+    expect([l.skills, l.pts], [grown, 0]); // 任せた大会では、伸びない
+    expect(l.rested, isTrue);
+    expect([legDone(l, 0), legDone(l, 1) != planTags[off]], [planTags[off], true]);
+    // まだ先の大会だけ、替えられる
+    expect([for (final i in const [3, 4, 5]) l.canPlan(i)], [false, false, true]);
+    l.auto();
+    l.leaveResult();
+    expect(l.digest, isEmpty);
+    while (l.step != Step.draft) {
+      pass(l);
+    }
+    expect((l.age, l.leg, l.seasons.last.cups), (29, 0, 3));
     // 疲れがいっぱいのまま出ると、けがをする
-    final t = Life(family: 'a', given: 'b', female: false)
-      ..year = 11
-      ..old = 28
+    final t = at28()
+      ..setTier(1)
+      ..plans = List.filled(legs, self)
       ..tired = Life.tiredMax
-      ..results.add([0, 0, 9, 2, 11, 0, 28, 1, 2, 0])
+      ..leg = 10
+      ..results.addAll([for (var i = 0; i < 10; i++) [0, 0, 9, 2, 11, 0, 28, i + 1, 2, 0, 2, 1]])
       ..step = Step.home;
     t.auto();
-    expect((t.hurt, t.tired), (true, 1));
-    // 年間最終戦は、前の年に30位までか、その年に5位までの人だけ。出られなければ、年が明ける
-    for (final rank in [20, 60]) {
-      final f = Life(family: 'a', given: 'b', female: false)
-        ..year = 11
-        ..old = 28
-        ..leg = 2
-        ..seat = true
-        ..seasons.add((age: 27, cups: 20, wins: 0, best: 9, rank: rank, seat: true))
-        ..step = Step.home
-        ..skip();
-      expect((f.age, f.leg, f.step), rank < 30 ? (28, 3, Step.month) : (29, 0, Step.month));
-      if (rank > 30) expect((f.seasons.last.age, f.seasons.length), (28, 2));
+    expect(t.hurt, isTrue);
+    // 最終戦は、同じ舞台で前の年に30位までか、その年に5位までの人だけ
+    for (final (tier, rank, ok) in const [(1, 20, true), (1, 60, false), (0, 1, false)]) {
+      final f = at28()..seasons.add((age: 27, cups: 5, wins: 0, best: 9, rank: rank, seat: true, tier: tier, world: 90));
+      expect(f.finalist, ok);
+      f.results.add([0, 0, 1, 0, 11, 0, 28, 1, 2, 0, 2, 1]);
+      expect(f.finalist, isTrue);
     }
-    // 出る権利の無い年でも、優勝すれば年間最終戦に出られる
-    for (final place in [1, 3]) {
-      final w = Life(family: 'a', given: 'b', female: false)
-        ..year = 11
-        ..old = 28
-        ..leg = 2
-        ..seat = false
-        ..results.add([0, 0, place, place - 1, 11, 0, 28, 1, 2, 0]);
-      expect(w.finalist, place == 1);
+  });
+
+  test('物語の大会は、日程にはじめから入っていて、休めない', () {
+    for (final (year, age) in const [(10, 23), (11, 30), (12, 38), (13, 45)]) {
+      final l = at28()
+        ..year = year
+        ..old = age
+        ..setTier(1);
+      final at = l.storyLeg!;
+      expect((l.plans[at], l.canPlan(at), cupTitle(l, l.cupAt(at))), (self, false, cupNames[year]));
+      l
+        ..plans = [for (var i = 0; i < legs; i++) i == at ? self : off]
+        ..depart();
+      while (l.step != Step.home && l.step != Step.tale) {
+        pass(l);
+      }
+      expect((l.leg, l.isStory, cupName(l)), (at, true, cupNames[year]));
     }
-    // 物語の大会は、決まった月。出ないことは選べない
-    final s = Life(family: 'a', given: 'b', female: false)
-      ..year = 11
-      ..old = 30
-      ..leg = 1
-      ..step = Step.home
-      ..skip();
-    expect((s.leg, s.isStory, s.step, cupName(s)), (2, true, Step.month, cupNames[11]));
-    // 物語の大会が終わって先の年へ進んでも、予定には、その大会の名前と成績が残る
-    final after = Life(family: 'a', given: 'b', female: false)
-      ..year = 13
-      ..old = 38
-      ..leg = 2
-      ..results.add([0, 0, 7, 2, 12, 0, 38, 0, 2, 0]);
-    expect(calendarFor(after)[1], (7, '世界', false, placeLabel(7)));
-    expect([for (var i = 0; i < 4; i++) cupOn(after, i)!.isStory], [false, true, false, false]);
-    expect([cupName(cupOn(after, 1)!), cupName(cupOn(after, 2)!)], [cupNames[12], cupName(after)]);
-    // 0.46 までのプロの途中は、物語の大会の前から続く
-    final old = Life.fromJson((Life(family: 'a', given: 'b', female: false)..year = 12).toJson()..remove('at')..remove('leg'));
-    expect((old.age, old.leg, old.isStory), (38, 1, true));
+  });
+
+  test('強くなると舞台が上がり、世界とメジャーに出られる。下がれば、戻る', () {
+    Life next(int tier, int rank, {double wp = 0, int invite = 0, bool seat = true}) {
+      final l = at28()
+        ..setTier(tier)
+        ..seat = seat
+        ..wp = wp
+        ..invite = invite
+        ..seasons.add((age: 28, cups: 5, wins: 0, best: 9, rank: rank, seat: seat, tier: tier, world: 100))
+        ..old = 29;
+      return l;
+    }
+
+    expect([next(1, 40).tiersOpen, next(1, 5).tiersOpen, next(2, 70).tiersOpen, next(2, 71).tiersOpen, next(0, 40, seat: false).tiersOpen], [[1], [1, 2], [1, 2], [1], [0]]);
+    expect(next(1, 40, wp: 270).tiersOpen, [1, 2]);
+    // 年が明けるときの、舞台と招待
+    for (final (wp, invite, called) in const [(0.0, 0, false), (400.0, 0, true), (0.0, 40, true)]) {
+      final l = at28()
+        ..setTier(1)
+        ..wp = wp
+        ..invite = invite
+        ..plans = List.filled(legs, off)
+        ..depart();
+      while (l.step != Step.draft) {
+        pass(l);
+      }
+      expect((l.age, l.called), (29, called));
+      expect([for (var i = 0; i < legs; i++) if (l.cupAt(i).kind.major) i], called ? [1, 3, 4, 5] : isEmpty);
+      if (called) expect([for (final k in [Kind.flower, Kind.rock, Kind.hill, Kind.wind]) l.cupAt(const {Kind.flower: 1, Kind.rock: 3, Kind.hill: 4, Kind.wind: 5}[k]!).course], [14, 18, 4, 5]);
+    }
+    // 世界は国内より、国内は下部より、相手が強い
+    final field = <double>[], levels = <int>[];
+    for (final t in const [0, 1, 2]) {
+      final l = at28()..setTier(t);
+      l.step = Step.home;
+      levels.add(l.level);
+      field.add([for (final r in l.match()['rivals'] as List) (r as Map)['s'] as num].fold<double>(0, (a, b) => a + b));
+    }
+    expect(levels[0] < levels[1] && levels[1] < levels[2], isTrue);
+    expect(field[0] > field[1] && field[1] > field[2], isTrue);
+    // 勝った大会の点と賞金は、舞台が上がるほど大きい
+    final w = at28(), rows = [for (final k in const [Kind.low, Kind.home, Kind.world, Kind.wind]) [-9, 0, 1, 0, 11, 0, 28, 6, 2, 0, k.index, 5]];
+    for (final f in [w.prizeOf, w.worldPoints]) {
+      final v = [for (final r in rows) f(r)];
+      expect(v, [...v]..sort());
+      expect(v.toSet(), hasLength(4));
+    }
+    w.results.add(rows.last);
+    expect([w.majorWins[Kind.wind], w.majorWins[Kind.rock]], [1, 0]);
+    // 初めての世界・初めてのメジャー・4つそろったときの文
+    final said = <String?>{};
+    w.results.clear();
+    for (final k in const [Kind.home, Kind.world, Kind.wind, Kind.rock, Kind.hill, Kind.flower]) {
+      w.results.add([-9, 0, 1, 0, 11, 0, 28, 6, 2, 0, k.index, 5]);
+      said.add(factOf(w));
+    }
+    expect(said, hasLength(6));
+    expect(factOf(w), contains('全部'));
+    // 38歳の大会の文は、世界で戦ってきたかで変わる
+    final far = at28()..year = 12..old = 38..leg = 5..tier = 1, note = cupNote(far);
+    expect(cupNote(far..tier = 2), isNot(note));
+  });
+
+  test('0.53 までのプロの途中は、12大会の日程の、近い所から続く', () {
+    Map<String, dynamic> old(int year, int age, int leg, Step step) => (at28()
+          ..year = year
+          ..old = age
+          ..leg = leg
+          ..seasons.add((age: age - 1, cups: 20, wins: 1, best: 1, rank: 12, seat: true, tier: 0, world: 0))
+          ..step = step)
+        .toJson()
+      ..removeWhere((k, _) => const ['plans', 'tier', 'wp', 'called', 'invite', 'digest'].contains(k))
+      ..update('seasons', (s) => [for (final x in s as List) (x as List).sublist(0, 6)]);
+    for (final (year, age, leg, step, at, then) in const [(11, 28, 1, Step.home, 5, Step.home), (12, 38, 1, Step.board, 5, Step.board), (11, 30, 2, Step.home, 8, Step.home), (13, 45, 3, Step.home, 11, Step.home), (11, 28, 2, Step.month, 8, null)]) {
+      final l = Life.fromJson(old(year, age, leg, step));
+      expect((l.leg, l.tier, l.plans.length), (at, 1, legs));
+      if (then != null) expect(l.step, then);
+      expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
+      while (l.age == age && l.step != Step.end) {
+        l.step == Step.board || l.step == Step.home && l.isStory ? toNext(cup(l, [[4, 4], [4, 4], [4, 5]], 4)) : pass(l);
+      }
+    }
+    // 0.46 までは、歳も、何番目かも無い
+    final j = old(12, 38, 1, Step.home)..remove('at')..remove('leg');
+    final l = Life.fromJson(j);
+    expect((l.age, l.leg, l.isStory), (38, 5, true));
+    // 前の結果の行も、名前と賞金が読める
+    final r = [0, 0, 7, 2, 12, 0, 36, 3, 2, 0];
+    expect([cupNameOf(l, 0, r), l.prizeOf(r) > 0, l.kindOf(r)], [openCup(l, 36, 2), true, Kind.home]);
   });
 
   test('0.32 の大会の途中と、プロの途中は、そのまま続けられる', () {

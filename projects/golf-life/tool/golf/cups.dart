@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
+import 'package:golf_life/game/tour.dart';
 
 /// 店での買い方。練習道具と、いま使っている物より高いクラブを、安い順に買う。余ったお金でコーチを呼ぶ。
 void shop(Life l) {
@@ -21,9 +22,9 @@ void shop(Life l) {
 }
 
 void main(List<String> args) {
-  final lives = int.parse(args.first), rng = Random(7), out = <String, List<Object?>>{};
+  final lives = int.parse(args.first), rng = Random(7), out = <String, List<Object?>>{}, sums = <String, List<double>>{};
   // 腕ごとの、優勝の割合の見込み。力の伸び・クラブ・相手の備えが、これで変わる
-  for (final (who, wins) in [('good', .4), ('usual', .2), ('new', .0)]) {
+  for (final (who, wins) in [('good', .4), ('usual', .2), ('new', .1)]) {
     for (var n = 0; n < lives; n++) {
       final k = n % 3, l = Life(family: 'a', given: 'b', female: args.length > 2, trait: traits[n % traits.length], random: Random(n));
       if (args.length > 1) l.gen = int.parse(args[1]);
@@ -51,23 +52,45 @@ void main(List<String> args) {
               ..leaveDaily();
           case Step.tale:
             l.leaveTale();
-          // 出るのは年に1つ。物語の年は物語の大会、ほかの年は春。測るのは、物語の大会と、その前の年の1つ
-          case Step.home when !l.isStory && (l.places.isNotEmpty || l.age == l.now.age):
-            l.skip();
           case Step.home when l.year > 0:
             l.go(l.advice);
           case Step.home || Step.board:
-            if (l.isStory || l.age == l.now.age - 1) (out['$who ${l.year} ${l.age}'] ??= []).add({...l.match(), 'par': l.start.isEmpty ? null : l.start, 'pts': l.grown, 'areas': [for (final a in Area.values) l.areaOf(a)], 'seat': l.seat, 'lately': l.seasons.isEmpty ? null : l.seasons.last.rank});
-            final won = rng.nextDouble() < wins;
+            // 物語の大会は歳ごと、ほかは格と10歳きざみごとに測る。1つの組は200まで
+            final key = l.isStory ? '$who ${l.year} ${l.age}' : '$who ${l.kind.name} ${l.age ~/ 10}0-${l.kind.name}';
+            if ((out[key]?.length ?? 0) < 200) (out[key] ??= []).add({...l.match(), 'par': l.start.isEmpty ? null : l.start, 'pts': l.grown, 'areas': [for (final a in Area.values) l.areaOf(a)], 'seat': l.seat, 'lately': l.seasons.isEmpty ? null : l.seasons.last.rank});
+            // 世界では、勝つ割合が落ちる
+            final won = rng.nextDouble() < wins * (l.tour && l.kind.hard > 1.5 ? .6 : 1);
             l
               ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': 2, 'water': rng.nextInt(2), 'putt': 3, 'used': [2, turn.isEven ? 1 : 2, turn.isEven ? 3 : 2, 2, 4], 'gauge': 0, 'day': [for (var p = 0; p < 3; p++) p == k ? 3 : 1], 'field': const []})
-              ..finish(won ? 1 : 4, won ? 0 : 2);
+              ..finish(won ? 1 : 2 + rng.nextInt(20), won ? 0 : 2);
           case Step.result:
             l.leaveResult();
+          case Step.draft:
+            if (l.tiersOpen.contains(2)) l.setTier(2);
+            l.depart();
           case Step.end:
+        }
+      }
+      for (final from in const [20, 23, 28, 33, 39]) {
+        // 年の割合（下部・国内・世界）、世界50位以内の年
+        final s = [for (final x in l.seasons) if (x.age >= from && x.age < const {20: 23, 23: 27, 28: 33, 33: 39, 39: 46}[from]!) x], add = sums['$who $from歳から 下部・国内・世界・50位以内（％） 賞金の順位・世界の順位'] ??= List.filled(6, 0);
+        for (final (i, x) in [for (var t = 0; t < 3; t++) s.where((x) => x.tier == t).length, s.where((x) => x.world <= 50).length].indexed) {
+          add[i] += 100 * x / s.length / lives;
+        }
+        add[5] += s.fold(0, (a, x) => a + x.world) / s.length / lives;
+        add[4] += s.fold(0, (a, x) => a + x.rank) / s.length / lives;
+      }
+      for (final kind in Kind.values) {
+        final rs = [for (final r in l.results) if (r.length > 10 && r[9] == 1 && r[10] == kind.index) r], add = sums['$who 任せた${kind.name} 回数・優勝・5位まで・予選落ち（1人生）'] ??= List.filled(4, 0);
+        for (final (i, x) in [rs.length, rs.where(Life.wonOf).length, rs.where((r) => Life.placeOf(r) < 6).length, rs.where((r) => r[0] == missedCut).length].indexed) {
+          add[i] += x / lives;
         }
       }
     }
   }
   stdout.write(jsonEncode(out));
+  // 舞台の上がり方と、任せた大会の成績
+  for (final MapEntry(key: k, value: v) in sums.entries) {
+    stderr.writeln('$k ${v.map((x) => x.toStringAsFixed(1)).join(' ')}');
+  }
 }
