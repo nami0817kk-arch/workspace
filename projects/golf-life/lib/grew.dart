@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'flair.dart';
 import 'game/life.dart';
 import 'text.dart';
 import 'theme.dart';
@@ -23,17 +24,26 @@ class GrewPanel extends StatelessWidget {
             Text(traitTexts[life.trait!.id]!.$5, style: bold(15)),
           ]),
         ),
+      if (life.rose.isNotEmpty)
+        Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final id in life.rose) ...[
+              Text(masteryUp(life.gearName(id), life.levelOf(id)), style: bold(15, gold)),
+              if (life.canName(id) && !life.nicks.containsKey(id)) const Text(buddyReady, style: small),
+            ],
+          ]),
+        ),
       for (final a in Area.values) if (RankUp.of(life, a)) RankUp(life, a),
       for (final (p, c) in life.reached) Learned(p, c),
+      for (final id in life.freshFlair) FlairUp(life, id),
       if (all.isNotEmpty)
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(grewHeading, style: bold(16, navy)),
-            Text(learnedWhy(life), style: small.copyWith(color: ink)),
             for (final p in all.take(3)) ...[
               const SizedBox(height: 5),
               Row(children: [
-                SizedBox(width: 128, child: Text(partTexts[p.index], style: bold(13.5))),
+                SizedBox(width: 150, child: Text(partTexts[p.index], style: bold(13.5))),
                 Expanded(child: Meter(life.partScore(p), from: Life.scoreAt(life.was[p.index]))),
                 SizedBox(width: 30, child: Text('${life.partScore(p)}', textAlign: TextAlign.right, style: bold(14))),
                 SizedBox(width: 30, child: Text('+${life.upOf(p)}', textAlign: TextAlign.right, style: bold(14, gold))),

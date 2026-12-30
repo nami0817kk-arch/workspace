@@ -123,13 +123,17 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('これで来年へ', 'Set for next year'));
       expect((kept!.aim, kept!.nextCoach), (Aim.rival, s.coach));
     } else if (s.run != null) {
-      await tap(s.run!.over
-          ? s.slot + 1 < s.months.length
-              ? t('次の月へ', 'Next month')
-              : t('1年の終わりへ', 'End of the year')
-          : matches < 3
-              ? t('試合をする', 'Play the match')
-              : t('この試合は結果だけ見る', 'Just show the result'));
+      if (s.run!.over) {
+        if (find.byKey(const ValueKey('auto')).evaluate().isEmpty) {
+          await tap(t('能力アップへ', 'Raise your abilities'));
+          if (Facet.values.any(s.canRaise)) spent++;
+          if (find.byKey(ValueKey('tip_${s.tips.firstOrNull?.name}')) case final up when up.evaluate().isNotEmpty) await tap(up);
+          await tap(find.byKey(const ValueKey('auto')));
+        }
+        await tap(find.byType(NextButton));
+      } else {
+        await tap(matches < 3 ? t('試合をする', 'Play the match') : t('この試合は結果だけ見る', 'Just show the result'));
+      }
     } else if (s.story != null) {
       await tap(find.text('${s.slot.isEven ? s.story!.yes : s.story!.no}'));
     } else if (s.talk case final talk?) {
@@ -144,44 +148,52 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.needsCare) {
       await tap(find.text('${Care.values[s.slot % 3].label}'));
     } else {
-      if (find.byTooltip(tr('次の大会', 'Next')).evaluate().isEmpty) {
+      Finder key(String k) => find.byKey(ValueKey(k));
+      if (key('event0').evaluate().isEmpty) {
         // ポイントを振る
-        await tap(t('能力', 'Raise'));
-        await tap(find.byKey(ValueKey('facet_${Facet.values[(s.slot * 5) % 24].name}')));
-        if (Facet.values.any(s.canRaise)) spent++;
-        await tap(t('コーチに任せて、全部振る', 'Let your coach spend them all'));
+        await tap(key('tab_raise'));
+        final f = Facet.values[(s.slot * 5) % 24];
+        await tap(key('ab_${f.of.name}'));
+        await tap(key('facet_${f.name}'));
+        await tap(key('auto'));
         expect(s.stock.reduce((a, b) => a + b), lessThan(400));
-        await tap(t('必殺技', 'Specials'));
-        if (s.wishes.where(s.canFeat).firstOrNull case final x? when s.feat == null) await tap(find.byKey(ValueKey('feat_${x.name}')));
-        await tap(find.byTooltip(tr('戻る', 'Back')));
-        await tap(t('練習', 'Practice'));
-        if (find.byKey(const ValueKey('frame1')).evaluate().isNotEmpty) {
-          await tap(find.byKey(const ValueKey('frame1')));
-          await tap(find.byKey(ValueKey('drill_${Drill.values[(s.slot * 4 + 1) % 18].name}')));
-          await tap(find.byKey(const ValueKey('book0')));
-        }
-        if (find.byKey(const ValueKey('sides0')).evaluate().isNotEmpty && s.slot == 1) await tap(find.byKey(const ValueKey('sides0')));
+        await tap(key('arts'));
+        if (s.wishes.where(s.canFeat).firstOrNull case final x? when s.feat == null) await tap(key('feat_${x.name}'));
         await tap(find.byType(NextButton));
-        await tap(t('予定', 'Plan'));
+        await tap(find.byType(NextButton));
+        await tap(key('tab_log'));
+        await tap(find.byType(NextButton));
+        // 予定は練習より先に
+        await tap(key('tab_plan'));
         if (!s.junior && s.slot == 0) {
           // 最初の週に、下部の大会を1つ足す
           final add = s.fairs(0).firstWhere((f) => f.at == 0 && f.event.tier == Tier.futures).event;
-          await tap(find.byKey(const ValueKey('week0')));
-          await tap(find.byKey(ValueKey('fair${add.title.ja}')));
+          await tap(key('week0'));
+          if (find.descendant(of: key('fair${add.title.ja}'), matching: t('入れる', 'Add')).evaluate().isNotEmpty) await tap(key('fair${add.title.ja}'));
           expect(t('外す', 'Remove'), findsWidgets);
           await tester.tapAt(const Offset(160, 5));
           await tester.pumpAndSettle();
           expect(find.text('${add.title}'), findsOneWidget);
           added = add;
         }
-        await tap(find.byType(NextButton));
-        await tap(t('大会へ', 'Events'));
-      }
-      if (s.slot == 4 || !s.canPay(s.stops.first) || !s.canEnter(s.stops.first)) {
-        for (final _ in s.stops) {
-          await tap(find.byTooltip(tr('次の大会', 'Next')));
+        if (!s.junior && s.slot == 2) {
+          await tap(key('month5'));
+          await tester.tapAt(const Offset(160, 5));
+          await tester.pumpAndSettle();
         }
+        await tap(find.byType(NextButton));
+        await tap(key('step0'));
+        await tap(key('own'));
+        if (key('frame1').evaluate().isNotEmpty) {
+          await tap(key('frame1'));
+          await tap(key('drill_${Drill.values[(s.slot * 4 + 1) % 18].name}'));
+          await tap(key('books'));
+          await tap(key('book0'));
+        }
+        await tap(find.byType(NextButton));
+        await tap(find.byType(NextButton));
       }
+      if (s.slot == 4 || !s.canPay(s.stops.first) || !s.canEnter(s.stops.first)) await tap(key('event${s.stops.length}'));
       await tap(find.byType(NextButton));
     }
   }
@@ -262,27 +274,34 @@ void main() {
         await tester.pump();
       }
 
-      // ひとことは契約の期限から始まり、押すと次へ進んで、最後に目標、その次は始めに戻る
-      final deal = find.textContaining(tr('契約：', 'Sponsor: '), findRichText: true), goal = find.textContaining(tr('目標：', 'Goal: '), findRichText: true);
-      expect(deal, findsOneWidget);
-      final pages = int.parse((tester.widget<Text>(find.textContaining(RegExp(r'^1/\d$'))).data!).split('/').last);
-      for (var i = 1; i < pages; i++) {
-        await press(find.text('$i/$pages'));
-      }
-      expect(goal, findsOneWidget);
-      await press(find.text('$pages/$pages'));
-      expect(deal, findsOneWidget);
-      await press(find.text(tr('練習', 'Practice')));
-      await press(find.byKey(const ValueKey('frame0')));
+      expect(find.text(tr('あと3回のうちに20位', 'No. 20 within 3 stops')), findsOneWidget);
+      expect(find.text(tr('目標', 'Goal')), findsOneWidget);
+      Finder key(String k) => find.byKey(ValueKey(k));
+      // その他・記録・くわしい説明も崩れない
+      await press(key('tab_other'));
       await tester.pumpAndSettle();
-      await press(find.byKey(const ValueKey('drill_film')));
+      expect(key('other_house'), findsOneWidget);
+      await tester.tapAt(const Offset(160, 5));
+      await tester.pumpAndSettle();
+      for (final name in [tr('調子', 'Form'), tr('お金', 'Money'), tr('ノア', 'Noa')]) {
+        await press(find.text(name).first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tapAt(const Offset(160, 5));
+        await tester.pumpAndSettle();
+      }
+      await press(key('step0'));
+      await press(key('own'));
+      await press(key('frame0'));
+      await tester.pumpAndSettle();
+      await press(key('drill_film'));
       await tester.pumpAndSettle();
       await press(find.byType(NextButton));
-      await press(find.text(tr('大会へ', 'Events')));
+      await press(find.byType(NextButton));
       // 出る義務のある大会が、始めから見えている
-      expect(find.text('${s.stops.last.title}'), findsOneWidget);
-      await press(find.text(tr('トレーナーを連れて行く', 'Bring the trainer')));
-      await press(find.text(tr('${Coach.mira.label}を連れて行く', 'Bring ${Coach.mira.label}')));
+      expect(find.text('${s.stops.last.title}'), findsWidgets);
+      await press(key('with_trainer'));
+      await press(key('with_coach'));
       await press(find.byType(NextButton));
       await tester.pump();
       await press(find.text(tr('練習を終える', 'Finish practice')));
@@ -296,10 +315,10 @@ void main() {
         ..slot = calendar.length - 1
         ..results = [for (var i = 0; i < 8; i++) (i, 700)];
       await show(top);
-      await press(find.text(tr('練習', 'Practice')));
       await press(find.byType(NextButton));
-      await press(find.text(tr('大会へ', 'Events')));
-      expect(find.text('${calendar.last.$2.last.title}'), findsOneWidget);
+      await press(find.byType(NextButton));
+      await press(find.byType(NextButton));
+      expect(find.text('${calendar.last.$2.last.title}'), findsWidgets);
       for (final story in Story.values) {
         await show(rich()..story = story);
       }

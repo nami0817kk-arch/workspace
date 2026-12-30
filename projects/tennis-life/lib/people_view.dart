@@ -34,7 +34,7 @@ Widget tabs<T>(List<(T, String)> items, T now, void Function(T) onTap) => Single
                 constraints: const BoxConstraints(minHeight: 46, minWidth: 56),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: const Color(0xb3071a2c), border: Border(bottom: BorderSide(width: 4, color: v == now ? sunColor : Colors.transparent))),
+                decoration: BoxDecoration(color: const Color(0xb30c1012), border: Border(bottom: BorderSide(width: 4, color: v == now ? sunColor : Colors.transparent))),
                 child: Text(label, style: bold(16, Colors.white)),
               ),
             ),
@@ -94,7 +94,7 @@ class _NotebookViewState extends State<NotebookView> {
     final s = widget.season, e = _at, known = e?.known(s) ?? const <Say>[];
     final drawn = e != null && e.face == null && e.id != 'haru' && painted(e.who);
     return poster(
-      back: [Backdrop(_scene(s, e), still: art(drawn ? 'court' : 'line')), if (drawn) Transform.translate(offset: const Offset(0, 36), child: Figure(e.who, key: ValueKey(e.id))), shade(.2), sink(const Color(0xf2071a2c), .5, .9)],
+      back: [Backdrop(_scene(s, e), still: art(drawn ? 'court' : 'line')), if (drawn) Transform.translate(offset: const Offset(0, 36), child: Figure(e.who, key: ValueKey(e.id))), shade(.2), sink(const Color(0xf20c1012), .5, .9)],
       top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _title(widget.onBack, tr('人の手帳', 'People')),
         const SizedBox(height: 8),
@@ -222,7 +222,7 @@ class _TownViewState extends State<TownView> {
               }),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(26, 12, 26, 14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40), border: Border.all(color: deepColor, width: 4), boxShadow: const [BoxShadow(color: Color(0x660b2239), blurRadius: 10, offset: Offset(0, 4))]),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40), border: Border.all(color: deepColor, width: 4), boxShadow: const [BoxShadow(color: Color(0x660c1012), blurRadius: 10, offset: Offset(0, 4))]),
                 child: Text(label, style: bold(29, deepColor).copyWith(height: 1.1)),
               ),
             ),
@@ -250,7 +250,7 @@ class _TownViewState extends State<TownView> {
           ),
         ),
         IgnorePointer(child: shade(.2)),
-        IgnorePointer(child: sink(const Color(0xf2071a2c), .86, 1)),
+        IgnorePointer(child: sink(const Color(0xf20c1012), .86, 1)),
       ],
       top: _title(widget.onBack, tr('${s.age}歳の町', 'Your town at ${s.age}')),
       bottom: [Text(tr('どこへ行く？', 'Where to?'), textAlign: TextAlign.center, style: bold(18, Colors.white).copyWith(shadows: inkShadow))],
@@ -263,7 +263,7 @@ class _TownViewState extends State<TownView> {
   Widget _square() {
     final t = townOf(_s);
     return poster(
-      back: [Backdrop({'kind': 'home', 'surface': 'hard', 'venue': homeOf(0, _s.month), 'bare': true}, still: art('line')), ...duo(t.mother && painted('mother') ? 'mother' : null), shade(.2), sink(const Color(0xf2071a2c), .5, .86)],
+      back: [Backdrop({'kind': 'home', 'surface': 'hard', 'venue': homeOf(0, _s.month), 'bare': true}, still: art('line')), ...duo(t.mother && painted('mother') ? 'mother' : null), shade(.2), sink(const Color(0xf20c1012), .5, .86)],
       top: _title(_back, tr('広場', 'Square')),
       bottom: [
         _paper([
@@ -286,7 +286,7 @@ class _TownViewState extends State<TownView> {
         Backdrop({'kind': 'talk', 'surface': s.me.nation.home.name, 'venue': homeOf(0, s.month), 'who': e?.who ?? 'me', 'place': spot, 'bare': true}, still: art('line')),
         ...duo(e?.who),
         shade(.2),
-        sink(const Color(0xf2071a2c), .5, .86),
+        sink(const Color(0xf20c1012), .5, .86),
       ],
       top: _title(_back, spot == 'court' ? tr('町のコート', 'Town court') : spot == 'home' ? tr('実家', 'Home') : '${place.label}'),
       bottom: [
@@ -324,7 +324,7 @@ class LetterView extends StatelessWidget {
       back: [
         Backdrop({'kind': 'home', 'surface': season.groundSurface.name, 'venue': homeOf(season.ground, season.month, eve: true), 'bare': true}, still: art('home', alignment: const Alignment(0, -.7))),
         shade(.2),
-        sink(const Color(0xf2071a2c), .5, .86),
+        sink(const Color(0xf20c1012), .5, .86),
       ],
       top: Text(tr('手紙が、届いていた', 'A letter was waiting for you'), style: bold(17, Colors.white).copyWith(shadows: inkShadow)),
       bottom: [

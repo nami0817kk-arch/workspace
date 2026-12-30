@@ -117,7 +117,7 @@ class _HouseViewState extends State<HouseView> {
         _mode == _Mode.trip ? Push(art('impact', alignment: const Alignment(0, -.6))) : Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
         if (_mode == _Mode.keeps && !_giving) IgnorePointer(child: _shelf()),
-        IgnorePointer(child: _mode == _Mode.keeps && _giving || _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf2071a2c), .3, .62) : sink(const Color(0xf2071a2c), .56, .84)),
+        IgnorePointer(child: _mode == _Mode.keeps && _giving || _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _mode == _Mode.live ? _next : null,
@@ -153,7 +153,7 @@ class _HouseViewState extends State<HouseView> {
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
                 padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
-                decoration: const ShapeDecoration(color: blueColor, shape: Slant(8)),
+                decoration: const BoxDecoration(color: blueColor),
                 child: Text(name, style: bold(15, Colors.white)),
               ),
             ConstrainedBox(
@@ -252,7 +252,7 @@ class _HouseViewState extends State<HouseView> {
             constraints: const BoxConstraints(minHeight: 44, minWidth: 52),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(color: const Color(0xb3071a2c), border: Border(bottom: BorderSide(width: 4, color: on ? sunColor : Colors.transparent))),
+            decoration: BoxDecoration(color: const Color(0xb30c1012), border: Border(bottom: BorderSide(width: 4, color: on ? sunColor : Colors.transparent))),
             child: Text(label, style: bold(16, Colors.white)),
           ),
         ),

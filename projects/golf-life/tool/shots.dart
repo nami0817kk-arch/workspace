@@ -7,13 +7,19 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_life/book.dart';
+import 'package:golf_life/deal.dart';
+import 'package:golf_life/flair.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/shelf_screen.dart';
+import 'package:golf_life/shop.dart';
+import 'package:golf_life/spend.dart';
 import 'package:golf_life/text.dart';
+import 'package:golf_life/theme.dart';
 import 'package:golf_life/waza.dart';
 
 void main() {
@@ -58,8 +64,62 @@ void main() {
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('month_tired', LifeScreen(spent));
     await shot('train_tired', LifeScreen(spent, pick: Act.train));
+    spent
+      ..cash = 940
+      ..pts = 260
+      ..used.addAll({'d1': 40, 'i1': 200, 'p3': 12})
+      ..have.addAll(['d1', 'i1', 'p3', 'p2', 't1'])
+      ..use.setAll(0, ['d1', 'w0', 'i1', 'g0', 'p3', 'b0', 's0']);
+    for (var s = 0; s <= slotLabels.length; s++) {
+      await shot('shop_$s', Scaffold(body: PageFrame(child: ShopView(spent, shelf: s, changed: () {}))));
+    }
+    await shot('spend', SpendScreen(spent));
+    await shot('home_points', LifeScreen(spent));
     await shot('waza', KitScreen(spent));
-    spent.train(Area.far);
+    // 持ち味・相棒・契約・3球の練習
+    final own = Life.fromJson(spent.toJson())
+      ..tired = 0
+      ..flair = ['escape', 'last']
+      ..aim = 'wind'
+      ..tried = [3, 1, 2]
+      ..skills.setAll(0, [for (final p in Part.values) 30 + p.index % 5 * 3])
+      ..feats.addAll({'d1': [31, 4, 287], 'i1': [44, 6, .4], 'p3': [9, 1, 11.2]})
+      ..nicks['i1'] = 'いかずち'
+      ..owners['i1'] = ['高橋 誠'];
+    for (final p in [Part.sand, Part.rough, Part.woods, Part.tap, Part.nerve, Part.pace]) {
+      own.skills[p.index] = 53;
+    }
+    await shot('own_kit', KitScreen(own));
+    await shot('own_shop', Scaffold(body: PageFrame(child: ShopView(own, shelf: 2, changed: () {}))));
+    await shot('own_flair', FlairScreen(own));
+    await shot('own_ability', LifeScreen(own, tab: 1));
+    await shot('own_train', LifeScreen(own, pick: Act.train));
+    own.talks = [(maker: 1, gear: 'i1', goal: 'play', need: 2, fee: 60, bonus: 150), (maker: 3, gear: 'p1', goal: 'top', need: 2, fee: 480, bonus: 1120)];
+    await shot('own_talks', LifeScreen(own));
+    await shot('own_deal', DealScreen(own));
+    own.sign(own.talks.last);
+    await shot('own_signed', LifeScreen(own));
+    // 案内・同い年の3人・攻略帳
+    own.book.addAll({for (var h = 0; h < 12; h++) h: [1 + h % 3, 3 + h % 3], own.course * 3: [2, 4], own.course * 3 + 1: [2, 3], own.course * 3 + 2: [2, 5]});
+    own.ponds[4] = 2;
+    own.results.addAll([for (var i = 0; i < 5; i++) [-9, -5, 1, 0, 13, 0, 44, 1, own.foe, 0]]);
+    await shot('new_career', LifeScreen(own, tab: 4));
+    await shot('new_book', BookScreen(own));
+    final cupAt = Life.fromJson(own.toJson())..step = Step.home;
+    await shot('new_cup', LifeScreen(cupAt));
+    final first = Life(family: '高橋', given: '樹', female: girl)
+      ..year = 6
+      ..step = Step.month
+      ..asks = [0]
+      ..results.add([12, 11, 2, 1, 0, 0]);
+    await shot('new_guide', LifeScreen(first));
+    final second = Life.fromJson(first.toJson())
+      ..year = 7
+      ..results.add([1, 0, 3, 1, 6, 0])
+      ..guided.add(Guide.points)
+      ..offers = ['low', 'sand', 'read'];
+    await shot('new_guide2', LifeScreen(second));
+    spent.train();
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
@@ -76,7 +136,7 @@ void main() {
           await shot('${name}_train', LifeScreen(l, pick: Act.train));
           await shot('${name}_learn', LifeScreen(l, pick: Act.waza));
           if (l.age == 17 || l.age == 28) {
-            for (final t in [1, 2, 3]) {
+            for (final t in [1, 2, 3, 4]) {
               await shot('${name}_tab$t', LifeScreen(l, tab: t));
             }
             await shot('${name}_tab1_down', LifeScreen(l, tab: 1), down: 500);
@@ -104,7 +164,7 @@ void main() {
           } else if (turn % 4 == 2 && l.asks.isNotEmpty) {
             l.meet();
           } else {
-            l.train(Area.values[turn % 6]);
+            l.train(l.suggest(l.pts + l.dose, Area.values[turn % 6]));
           }
         case Step.daily:
           l.answer(turn % 3);
@@ -125,8 +185,6 @@ void main() {
           play();
         case Step.result:
           l.leaveResult();
-        case Step.gift:
-          l.take(l.gifts.first);
         case Step.end:
       }
     }

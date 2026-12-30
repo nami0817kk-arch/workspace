@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'game/life.dart';
+import 'shop.dart';
 import 'life_screen.dart';
 import 'save.dart';
 import 'text.dart';
@@ -143,16 +144,7 @@ class _NameScreenState extends State<NameScreen> {
                     Panel(
                       selected: _club == id,
                       onTap: () => setState(() => _club = id),
-                      child: Row(children: [
-                        Mark(gearOf(id).slot + 3, size: 34),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(gearOf(id).name, style: bold(15, navy)),
-                            Text(gearOf(id).note, style: small),
-                          ]),
-                        ),
-                      ]),
+                      child: GearLine(parent, id),
                     ),
                     const SizedBox(height: 8),
                   ],

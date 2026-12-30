@@ -79,14 +79,14 @@ class _LessonViewState extends State<LessonView> {
                 Text('${l.word}', style: const TextStyle(fontSize: 17, height: 1.6)),
                 const SizedBox(height: 8),
                 if (widget.gains.isNotEmpty)
-                  Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xff8fe0ff))),
-                if (pointLine(l.points) case final t when t.isNotEmpty) Text(t, style: bold(18, const Color(0xff8fe0ff)).copyWith(height: 1.4)),
+                  Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xffb7cbc3))),
+                if (pointLine(l.points) case final t when t.isNotEmpty) Text(t, style: bold(18, const Color(0xffb7cbc3)).copyWith(height: 1.4)),
                 for (final c in l.combos.toSet()) Text(tr('噛み合った：${c.label}', 'It clicked together: ${c.label}'), style: bold(14, Colors.white).copyWith(height: 1.4)),
                 for (final t in l.learned)
                   Container(
                     margin: const EdgeInsets.only(top: 12),
                     padding: const EdgeInsets.fromLTRB(26, 10, 26, 12),
-                    decoration: const ShapeDecoration(color: sunColor, shape: Slant(14)),
+                    decoration: const BoxDecoration(color: sunColor),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr('できるようになった', 'You can now do this'), style: bold(14)),
                       Text('$t', style: bold(23).copyWith(height: 1.3)),
@@ -97,7 +97,7 @@ class _LessonViewState extends State<LessonView> {
                   Container(
                     margin: const EdgeInsets.only(top: 12),
                     padding: const EdgeInsets.fromLTRB(26, 10, 26, 12),
-                    decoration: const ShapeDecoration(color: sunColor, shape: Slant(14)),
+                    decoration: const BoxDecoration(color: sunColor),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(l.mastered ? tr('組み立てが得意になった', 'Game plan mastered') : tr('新しい組み立てを覚えた', 'New game plan'), style: bold(14)),
                       Text('${s.label}', style: bold(23).copyWith(height: 1.3)),

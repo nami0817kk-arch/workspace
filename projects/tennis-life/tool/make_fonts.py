@@ -1,4 +1,4 @@
-"""Windows 同梱の Noto Sans JP（OFL）から、本文・極太・数字用（横に細くした数字）を切り出す。
+"""Windows 同梱の Noto Sans JP（OFL）から、本文・太字・数字用（横に細くした数字）を切り出す。
 
 画面の文を変えたら: PYTHONUTF8=1 python tool/make_fonts.py
 """
@@ -28,6 +28,6 @@ def make(w,chars,family,out,squeeze=None):
     f['name'].setName(family,4,3,1,0x409);f['name'].setName(family.replace(' ',''),6,3,1,0x409)
     f.save(out);print(out,os.path.getsize(out))
 d=root+'/assets/fonts/';os.makedirs(d,exist_ok=True)
-make(500,text,'Tennis Text Medium',d+'TennisText-Medium.ttf')
-make(900,text,'Tennis Text Black',d+'TennisText-Black.ttf')
-make(900,"0123456789$,+-.→/% ",'Tennis Number',d+'TennisNumber.ttf',.74)
+make(400,text,'Tennis Text Regular',d+'TennisText-Regular.ttf')
+make(700,text,'Tennis Text Bold',d+'TennisText-Bold.ttf')
+make(600,"0123456789$,+-.→/% ",'Tennis Number',d+'TennisNumber.ttf',.74)

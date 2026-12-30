@@ -64,6 +64,10 @@ jobs:
         if: ${{ inputs.skip_analyze != true }}
         run: flutter analyze
 
+      # 池へ転がるパットで、読みが終わらず試合が固まったことがある
+      - name: パットの読みが終わるか
+        run: node tool/golf/putts.js
+
       - name: Run tests
         env:
           # 入力を run の中へ直接展開しない(スクリプト注入を避ける)。
