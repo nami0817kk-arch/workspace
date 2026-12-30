@@ -66,6 +66,48 @@
     for (const o of out) o.crew = o.duo === 'bait' ? [] : suggest(r, o.who).filter(k => k !== o.mate).slice(0, TUG.includes(o.k) ? 1 : 2);
     return out.slice(0, 3);
   }
+  /* ---------- かんたんな札（0.52.0）---------- */
+  /* 森下のおすすめ。hot=前の区間とつながる時か、相手に効く連携。ほかは、登りは強い人が引き、最後の区間までだれも前に出ていなければ出て、あとは休ませる */
+  function tip(r, l) {
+    const c = link(r), h = l.findIndex(o => o.k === 'send' && r.men[o.who].legs > 30 && (c || (o.duo && o.duo !== 'pair' && suit(r, o.duo).v > 0))); if (h >= 0) return { i: h, hot: 1 };
+    const at = k => l.findIndex(o => o.k === k), a = sec(r).ab, e = star(r), able = k => { const o = l[at(k)]; return o && o.who !== e && r.men[o.who].legs > 25; }, late = r.i > last(r) - 1 && !placed(r);
+    const go = at('fetch') >= 0 && r.men[aid(r)?.to]?.ace ? 'fetch' : a === 'climb' && able('pull') && r.A(l[at('pull')].who, a, 'pull') > 48 ? 'pull' : late ? ['ally', 'send', 'pull', 'chase'].find(able) : ''; return { i: Math.max(0, at(go || 'wait')), hot: 0 };
+  }
+  /* 位置と働く人を、道に合わせて決める。つまる道と最後の区間は前、その手前と登りと速い時は中、ほかは後ろで脚をためる。登りは3人・ほかは2人で守る */
+  const seat = r => step(r, r.i === last(r) || jams(sec(r)) ? 2 : r.i === last(r) - 1 || sec(r).ab === 'climb' || Object.values(r.plan).includes('pull') ? 1 : 0);
+  const team = (r, o) => o.duo === 'bait' ? [] : helpers(r, o.who).filter(k => k !== o.mate && r.men[k].legs > 22 && r.slot[k] !== 'lead').sort((x, y) => r.A(y, sec(r).ab, 'pull') + r.men[y].legs * .5 - r.A(x, sec(r).ab, 'pull') - r.men[x].legs * .5).slice(0, TUG.includes(o.k) || sec(r).ab !== 'climb' ? 2 : 3);
+  /* 流れが変わる瞬間のおすすめ。飛び出し・遅れは、序盤は動かず、終盤は動く */
+  const tipTurn = (r, l) => { const t = r.turn, f = (...k) => l.findIndex(x => k.includes(x.k)), i = ['go', 'drop'].includes(t.kind) && t.i < 4 ? l.length - 1 : f('push', 'cover', 'lift', 'front', 'block'); return i >= 0 ? i : Math.max(0, f(r.men[t.star].legs > 65 ? 'go' : 'chase')); };
+  /* 最後の3回のおすすめ。相手の手が分かれば勝つ手、しない手が分かれば負けない手、分からなければ、いつもの手に勝つ手。hot=手が分かっている */
+  function tipLast(r, l) { const g = r.step > 1 && r.duel?.[0] && sign(r), beat = k => Object.keys(BEAT).find(x => BEAT[x] === k), k = g && (g.wont ? BEAT[g.wont] : beat(g.will || g.top)), b = l.findIndex(o => o.k === 'bolt'); return { i: Math.max(0, b >= 0 ? b : k ? l.findIndex(o => o.k === k) : 0), hot: b >= 0 || !!g?.will }; }
+  /* 送り出しの3人と順番。場所ごとに要る力と残りの脚が、いちばん合う並び */
+  function bestTrain(r, c) {
+    const l = pals(r, c.who), P = PART[r.end]; let top = c.train, max = 0; for (const a of l) for (const b of l) for (const d of l) if (a !== b && b !== d && a !== d) { const v = [a, b, d].reduce((x, k, i) => x + r.men[k].legs * clamp(.85 + (r.A(k, P[i], 'pull') - 52) * .035, .2, 1.8) * (r.slot[k] === 'lead' && i > 1 ? 1.6 : 1), 0); if (v > max) { max = v; top = [a, b, d]; } } return top;
+  }
+  /* 札に書く3つ：n だれが何をする g 良いこと b 代わりに減るもの。q は働く人まで決めた指示。数字は toll() と同じ */
+  function deal(r, q) {
+    const c = k => r.call(k), e = star(r), M = ahead(r), F = front(r), w = q.who && c(q.who), m = q.mate && c(q.mate), n = Math.round(toll(r, q)), T = [q.who, ...(q.crew || [])].slice(0, LINE), all = T.map(k => k && c(k)).join('と'), few = T.length > 2 ? T.length + '人' : all, cut = (x, n, z = '') => x + 'の脚が、約' + n + z + '減る', climb = sec(r).ab === 'climb', L = q.k === 'send' && link(r), f = q.duo ? suit(r, q.duo) : null; let o;
+    if (q.k === 'wait') o = !e ? { n: q.n, g: '脚を残す', b: '前との差は、縮まらない' } : { n: M.length ? '集団で待って、' + c(M[0]) + 'を助ける' : c(e) + (climb ? 'を守って登る' : 'を休ませる'), g: n > 0 ? c(e) + 'の脚の減りが、約' + n + 'ですむ' : n ? c(e) + 'の脚が、約' + -n + '戻る' : c(e) + 'の脚は、減らない', b: r.i > last(r) - 2 && !placed(r) ? '前に出ないと、最後は後ろから始まる' : F.length && !M.length ? '前の' + F[0] + 'は、逃げつづける' : '相手も、休める' };
+    else if (q.fan) o = { n: '横風で、斜めの列を組む', g: '決まれば、風に弱い学校が切れる', b: '失敗で、うちの1人が切れる（' + q.t.split('。')[0] + '）' };
+    else if (q.k === 'pull') { const x = keen(r).find(n => r.sch[n].x === 0 && r.sch[n].men === 1); o = { n: all + (T.length > 1 ? 'で、速く引く' : 'が、速く引く'), g: x ? x + 'を守る人が、いなくなる' : climb ? '登れない学校が、遅れる' : '相手の脚が、減る', b: cut(few, n, T.length > 1 ? 'ずつ' : '') }; }
+    else if (q.k === 'chase') o = { n: all + (T.length > 1 ? 'で' : 'が') + '、前を追う', g: F.join('と') + 'との差が、縮まる', b: cut(few, n, T.length > 1 ? 'ずつ' : '') };
+    else if (q.k === 'ally') o = q.at ? { n: w + 'が、' + q.with + 'と組む', g: '交代で引いて、つかまりにくい', b: cut(w, n) } : { n: w + 'が、' + q.with + 'と組んで追う', g: '1人で追うより、脚が減らない', b: cut(w, n) + '。' + q.with + 'も楽' };
+    else if (q.k === 'home') o = { n: w + 'を、集団に戻す', g: w + 'が休める', b: '前へ出た差が、なくなる' };
+    else if (q.k === 'fetch') o = { n: w + 'が下がって、' + c(q.to) + 'を助ける', g: r.hap?.k === 'water' ? c(q.to) + 'に、水が届く' : c(q.to) + 'が、集団に戻れる', b: cut(w, n) };
+    else { const p = m && Math.round(toll(r, q, q.mate)); o = !q.duo ? { n: w + 'を、前へ出す', g: q.sly ? 'にらみ合いで、だれも追えない' : M.length ? '前が2人になり、逃げやすい' : 'ほかの学校が、追って疲れる', b: cut(w, n) } : { pair: { n: w + 'と' + m + 'で、逃げる', g: '交代で引いて、つかまりにくい', b: cut(w + 'と' + m, n, 'ずつ') }, launch: { n: m + 'が引いて、' + w + 'を放つ', g: '一気に、差がつく', b: cut(w, n) + '。' + m + 'は約' + p }, bait: { n: m + 'をおとりに、' + w + 'が出る', g: '追わせたすきに、前へ出られる', b: cut(w, n) + '。' + m + 'は約' + p }, wave: { n: w + 'が、' + m + 'と入れ替わる', g: '追う学校は、休めない', b: cut(w, n) } }[q.duo]; if (f && f.old) o.b = 'もう見せた手で、見破られやすい'; else if (f?.v < 0) o.b = f.n + 'に、見破られやすい'; else if (f?.v > 0) o.g = f.n + 'に、よく効く'; if (L) o.g = L.l.length > 2 ? 'ばらばらの相手は、追えない' : L.l.join('と') + 'は、追ってこられない'; }
+    if (r.C?.house) for (const k in o) o[k] = o[k].replace(/ほかの学校|追う学校/g, 'ほかの3人').replace(/学校/g, '人'); return o;
+  }
+  /* 区間の結果。was=走る前の snap()。v 1 うまくいった・0 変わらない・-1 失敗。why は、起きた事の文からいちばん効いたものを選ぶ */
+  const snap = r => ({ men: Object.fromEntries(men(r).map(k => [k, { ...r.men[k] }])), sch: Object.fromEntries(rivals(r).map(n => [n, { x: r.sch[n].x, legs: r.sch[n].legs }])), e: men(r).find(k => r.men[k].ace && r.men[k].legs > 0 && !r.men[k].done) || star(r) || best(men(r), k => r.men[k].legs), n: keen(r).find(n => r.sch[n].x > -12) || rivals(r)[0] });
+  function judge(r, o, ev, was) {
+    const M = r.men, W = was.men, is = (...t) => ev.find(e => t.includes(e.t)), of = (t, f) => ev.find(e => e.t === t && f(e)), e = was.e, deaf = is('deaf'), down = W[e].x === 0 && M[e].x < 0, who = o.who, shed = is('shed', 'bare', 'thin'), gone = rivals(r).some(n => r.sch[n].x > 0 && was.sch[n].x === 0), k = o.spell ? '' : o.k; let v = 0, t = '';
+    if (deaf) [v, t] = [-1, '指示が、届かなかった']; else if (down) [v, t] = [-1, r.call(e) + 'が、遅れた…']; else if (!k) [v, t] = [1, '必殺を使った！']; else if (is('fan')) [v, t] = is('fan').ok ? [1, '列が、決まった！'] : [-1, '列が、くずれた…'];
+    else if (k === 'send') [v, t] = M[who].x > 0 ? [1, '前へ出た！'] : [-1, 'つかまった…']; else if (k === 'pull') [v, t] = shed ? [1, '相手が、くずれた！'] : [0, '相手は、まだ平気だ']; else if (k === 'chase' || (k === 'ally' && !o.at)) [v, t] = !front(r).length ? [1, 'つかまえた！'] : [0, 'まだ、追いつかない'];
+    else if (k === 'ally') [v, t] = M[who].x > W[who].x ? [1, '差が、開いた！'] : M[who].x > 0 ? [0, 'まだ、前にいる'] : [-1, 'つかまった…']; else if (k === 'fetch') [v, t] = r.hap?.k === 'water' || M[o.to]?.x === 0 ? [1, '助けられた！'] : [-1, '間に合わなかった…']; else if (k === 'home') t = '集団に戻った';
+    else [v, t] = gone ? [0, '相手が、前へ出た'] : M[e].legs > W[e].legs ? [1, '脚をためられた！'] : [1, 'ついていけた！'];
+    const hit = deaf || is('fan') || (down && ev.find(x => x.who === e && ['fell', 'jam', 'spent'].includes(x.t))) || (v > 0 && is('link')) || of('duo', x => x.v) || (k === 'pull' && shed) || is('got') || is('caught') || (k === 'fetch' && is('fetch')) || is('attack') || is('shed') || is('jam', 'dry');
+    return { v, t, e, n: was.n, why: hit ? hit.text : k === 'wait' ? r.call(e) + 'は、集団の中で風をよけていた' : k === 'pull' ? '相手の守りが、まだ残っている' : '' };
+  }
   /* 大会の前に決める作戦 r.scheme。毎区間の、はじめの選び方（指示・位置・働く人）だけを決める。力は足さない。変えたい時は押せばいい */
   const PLAN = { climb: { n: '登りで決める', t: '登りで引いて、相手の守りをはがす。登りの強いコース向き' }, away: { n: '逃げ切る', t: '途中で1人を前へ出して、ほかの学校に追わせる' }, sprint: { n: '最後の直線で勝つ', t: 'エースを3人で守って、脚をためる。飛び出した学校だけを追う' } };
   function lead(r, l = options(r)) {
@@ -271,5 +313,5 @@
   }
   /* 順位は、5人のうちいちばん先に着いた人。order=着いた順の学校 */
   function finish(r) { const l = [...rivals(r).map(n => [n, r.sch[n].v]), ...r.rest.map(x => [x.n, x.v])], up = l.filter(x => x[1] >= r.v); return r.out = { rank: up.length + 1, order: [...l, [r.us, r.v]].sort((a, b) => b[1] - a[1] || (a[0] === r.us) - (b[0] === r.us)) }; }
-  return { PLAN, lead, DUO, suit, link, duoText, LINE, PART, SPOT, TUG, star, helpers, shade, gang, turns, act, train, pals, COST, MAX, men, live, inn, ahead, late, front, packed, rivals, sec, enter, hap, reader, report, options, toll, POS, step, fanOdds, jams, spells, cast, run, cards, sign, BEAT, HAND, final, mine, placed };
+  return { PLAN, lead, tip, tipTurn, tipLast, bestTrain, seat, team, deal, snap, judge, DUO, suit, link, duoText, LINE, PART, SPOT, TUG, star, helpers, shade, gang, turns, act, train, pals, COST, MAX, men, live, inn, ahead, late, front, packed, rivals, sec, enter, hap, reader, report, options, toll, POS, step, fanOdds, jams, spells, cast, run, cards, sign, BEAT, HAND, final, mine, placed };
 });
