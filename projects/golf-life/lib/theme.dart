@@ -1,9 +1,10 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/life.dart';
 import 'text.dart';
+import 'wrap.dart';
 
 const paper = Color(0xfffaf6ea), card = Color(0xfffffdf7), ink = Color(0xff24352b), sub = Color(0xff667163), line = Color(0xffe2dac3);
 const turf = Color(0xff3b7545), leaf = Color(0xffe6f0d3), gold = Color(0xff96680f), clay = Color(0xffb3402c), navy = Color(0xff2c4566);

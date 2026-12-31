@@ -1,11 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'flair.dart';
 import 'game/life.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 大会のあとの「伸びた能力」。多く伸びたものを3つ、試合で何が変わったかと一緒に。
 class GrewPanel extends StatelessWidget {

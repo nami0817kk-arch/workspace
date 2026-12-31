@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
@@ -10,6 +10,7 @@ import 'save.dart';
 import 'sound.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 立体の試合（assets/golf/index.html）を映し、ホールごとの打数を受け取る。
 ///

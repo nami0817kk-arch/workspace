@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart' hide Step;
+import 'package:flutter/material.dart' hide Step, Text;
 
 import 'ability.dart';
 import 'book.dart';
@@ -22,6 +22,7 @@ import 'spend.dart';
 import 'text.dart';
 import 'theme.dart';
 import 'waza.dart';
+import 'wrap.dart';
 
 /// 人生の画面。ホーム（大会までの月）→ 大会の月 → 最後の3ホール → 大会のあと → ホーム。下の5つの札は、試合の外ならいつでも開ける。
 class LifeScreen extends StatefulWidget {
@@ -330,6 +331,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final ahead = life.tour ? life.ahead : life.leg, c = life.tour ? life.cupAt(ahead) : null, foe = c?.foe ?? life.foe;
     final (won, lost) = life.duel(foe);
     final tiny = MediaQuery.sizeOf(context).height < 600;
+    final slim = _short && (life.talks.isNotEmpty || life.guide != null); // 案内があるあいだは札を1行にして、次の大会を隠さない
     return _page('home', height: _short ? .2 : .26, over: GestureDetector(onTap: () => setState(() => _tab = 1), child: Hexagon(life, size: _short ? 118 : 148)), [
       Panel(
         onTap: () => setState(() => _tab = 3),
@@ -380,7 +382,7 @@ class _LifeScreenState extends State<LifeScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(a == Act.meet ? actMeet(life) : actTexts[a.index].$1, style: bold(17, navy)),
-                  Text(a == Act.meet ? actMeetNote : actTexts[a.index].$2, style: small),
+                  if (!slim) Text(a == Act.meet ? actMeetNote : actTexts[a.index].$2, style: small),
                 ]),
               ),
               Text(a == Act.train && life.tired >= Life.tiredMax ? pushHurts : actCosts[a.index], style: bold(13, a == Act.train ? clay : turf)),

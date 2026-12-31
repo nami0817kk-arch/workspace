@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'flair.dart';
 import 'game/gear.dart';
@@ -7,6 +7,7 @@ import 'save.dart';
 import 'shop.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 技の1行。名前と、[level]（1 覚えた・2 極めた）のときの効き目。
 class WazaLine extends StatelessWidget {
