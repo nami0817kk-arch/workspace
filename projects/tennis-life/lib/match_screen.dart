@@ -562,6 +562,19 @@ class _Bench extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
             _head(first ? _teller() : tr('見えたこと', 'What you see')),
             for (final (i, l) in (first ? _heard() : _seen()).indexed) _dot(l, strong: i == 0),
+            _head(tr('組み立て', 'Game plan')),
+            for (final s in m.open) _scheme(s),
+            if (Scheme.values.where((s) => !m.open.contains(s)).toList() case final shut when shut.isNotEmpty) _locked(shut),
+            _head(tr('ねらう所', 'Aim')),
+            _row([for (final t in Target.values) _cell('${t.label}', draft.aim == t, t, () => onPick(draft.copy(aim: t)))]),
+            // 最初の試合では、サーブとリターンは先生に任せる
+            if (!m.novice) ...[
+              _head(tr('自分のサーブ', 'Your serve')),
+              _row([for (final (i, n) in serveNames.indexed) _cell('$n', draft.serve == i, ('serve', i), () => onPick(draft.copy(serve: i)))]),
+              _head(tr('リターン', 'Your return')),
+              _row([for (final (i, n) in returnNames.indexed) _cell('$n', draft.ret == i, ('ret', i), () => onPick(draft.copy(ret: i)))]),
+            ],
+            // 選ぶものが先。数字はその下
             if (!m.tally.empty) ...[
               _head(tr('ここまでの数字', 'Numbers so far')),
               InkWell(
@@ -575,18 +588,6 @@ class _Bench extends StatelessWidget {
                   Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('押すと、全部の数字', 'Tap for all the numbers'), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: _softColor))),
                 ]),
               ),
-            ],
-            _head(tr('組み立て', 'Game plan')),
-            for (final s in m.open) _scheme(s),
-            if (Scheme.values.where((s) => !m.open.contains(s)).toList() case final shut when shut.isNotEmpty) _locked(shut),
-            _head(tr('ねらう所', 'Aim')),
-            _row([for (final t in Target.values) _cell('${t.label}', draft.aim == t, t, () => onPick(draft.copy(aim: t)))]),
-            // 最初の試合では、サーブとリターンは先生に任せる
-            if (!m.novice) ...[
-              _head(tr('自分のサーブ', 'Your serve')),
-              _row([for (final (i, n) in serveNames.indexed) _cell('$n', draft.serve == i, ('serve', i), () => onPick(draft.copy(serve: i)))]),
-              _head(tr('リターン', 'Your return')),
-              _row([for (final (i, n) in returnNames.indexed) _cell('$n', draft.ret == i, ('ret', i), () => onPick(draft.copy(ret: i)))]),
             ],
           ]),
         ),
@@ -738,10 +739,13 @@ class _Bench extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: bold(14, _softColor).copyWith(height: 1.3),
               ),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(tr('練習：${Practice.teaching(s).label}', '${Practice.teaching(s).label}'), style: const TextStyle(fontSize: 12, height: 1.3, color: _softColor))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(tr('練習：${Practice.teaching(s).aim}', 'Train ${Practice.teaching(s).aim}'), style: const TextStyle(fontSize: 12, height: 1.3, color: _softColor))),
             ]),
           ),
       ]);
+
+  /// 相手の手。始めはうわさ、ベンチでは見えたもの。分からなければ null。
+  Scheme? get _facing => m.count.isEmpty ? m.tip : m.read;
 
   Widget _scheme(Scheme s) {
     final fit = m.fitOf(s), mark = m.polished.contains(s) || fit > .012 ? tr('得意', 'Strong') : fit < -.012 ? tr('苦手', 'Weak') : null;
@@ -758,7 +762,15 @@ class _Bench extends StatelessWidget {
                 TextSpan(text: '${s.label}', style: bold(17, Colors.white).copyWith(height: 1.3)),
                 if (mark != null) TextSpan(text: '  $mark', style: bold(13, mark == tr('得意', 'Strong') ? _winColor : _loseColor)),
               ])),
-              Text(tr('${s.beats.map((b) => '「${b.label}」').join()}に強い', 'Beats ${s.beats.map((b) => '${b.label}').join(' and ')}'), style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor)),
+              Text.rich(TextSpan(style: const TextStyle(fontSize: 14, height: 1.35, color: _softColor), children: [
+                TextSpan(text: tr('', 'Beats ')),
+                // いま分かっている相手の手に勝てるなら、その名前を光らせる
+                for (final (i, b) in s.beats.indexed) ...[
+                  if (i > 0) TextSpan(text: tr('', ' and ')),
+                  TextSpan(text: tr('「${b.label}」', '${b.label}'), style: b == _facing ? bold(14, _winColor).copyWith(height: 1.35) : null),
+                ],
+                TextSpan(text: tr('に強い', '')),
+              ])),
             ]),
           ),
           _tally(s),
@@ -871,7 +883,7 @@ Widget _summary(BuildContext context, TennisMatch m) {
         if (m.opponent.id == Roster.rivalId)
           if (m.main case final s?) tr('ノアは、あなたの「${s.label}」を覚えた。次は備えてくる', 'Noa has learned your ${s.label} and will be ready for it next time'),
         if (m.missing case (final foe, final mine))
-          tr('「${foe.label}」に勝てる手が無かった。「${mine.label}」は、練習「${Practice.teaching(mine).label}」で覚えられる', 'You had no answer to ${foe.label}. Learn ${mine.label} by practicing ${Practice.teaching(mine).label}'),
+          tr('「${foe.label}」に勝てる手が無かった。「${mine.label}」は、練習「${Practice.teaching(mine).aim}」で覚えられる', 'You had no answer to ${foe.label}. Learn ${mine.label} by practicing ${Practice.teaching(mine).label}'),
         tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),
       ])
         Item(t),

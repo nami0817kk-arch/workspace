@@ -517,14 +517,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
             bottom: [NextButton(tr('コーチを選ぶ', 'Choose your coach'), () => setState(() => _step = 1))],
             children: [
               Text(
-                  tr('町のコートで、毎日打ってきた。\n\n同い年のノアとは、ジュニアの大会で${s.lifeRival.$1 + s.lifeRival.$2}回当たって、勝ったのは${s.lifeRival.$1}回だけ。そのノアも、この冬プロになる。\n\n次に打つ相手は、名前も知らない大人たちだ。',
+                  tr('町のコートで、毎日打ってきた。\n\n同い年のノアとは、ジュニアの大会で${s.lifeRival.$1 + s.lifeRival.$2}回当たって、勝ったのは${s.lifeRival.$1}回だけ。そのノアも、プロになる。\n\n次に打つ相手は、名前も知らない大人たちだ。',
                       'Day after day, you hit on the town court.\n\nYou met Noa, who is your age, ${s.lifeRival.$1 + s.lifeRival.$2} times as juniors and won only ${s.lifeRival.$1}. Noa is turning pro this winter too.\n\nThe next people you play will be grown-ups you have never met.'),
                   style: const TextStyle(fontSize: 15, height: 1.8)),
               const SizedBox(height: 14),
               Pair(tr('背', 'Height'), '${s.me.tall}cm'),
               Pair(tr('いまの型', 'Your style'), '${s.style.label}'),
               Pair(tr('決め技', 'Signature shot'), [for (final x in s.signatures) '${x.label}'].join(_dot)),
-              Pair(tr('使える組み立て', 'Game plans'), [for (final x in Scheme.values) if (s.knows(x)) '${x.label}'].join(_dot)),
+              Pair(tr('組み立て', 'Game plans'), [for (final x in Scheme.values) if (s.knows(x)) '${x.label}'].join(_dot)),
             ],
           ),
         1 => page(
@@ -552,7 +552,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ],
             children: [
               Text(tr('誰に体を見てもらうか', 'Who will look after your body?'), style: bold(28)),
-              Text(tr('1年契約。コーチの給料と合わせて、1回 ${_usd(_coach.salary + _trainer.salary)}。残高 ${_usd(s.debutMoney)}', 'One-year deal. With your coach that is ${_usd(_coach.salary + _trainer.salary)} per stop. You have ${_usd(s.debutMoney)}.'), style: _note),
+              Text(tr('1年契約。コーチと合わせて1回 ${_usd(_coach.salary + _trainer.salary)}。残高 ${_usd(s.debutMoney)}', 'One-year deal. With your coach that is ${_usd(_coach.salary + _trainer.salary)} per stop. You have ${_usd(s.debutMoney)}.'), style: _note),
               const SizedBox(height: 14),
               for (final t in Trainer.values) _trainerTile(t),
             ],
@@ -832,7 +832,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       children: [
         ..._news(s),
         Text('${t.text}', style: const TextStyle(fontSize: 17, height: 1.75)),
-        if (t == Story.wall && s.stuck != null) Text(tr('噛み合わなかった練習：${s.stuck!.label}', 'The practice: ${s.stuck!.label}'), style: bold(16, blueColor)),
+        if (t == Story.wall && s.stuck != null) Text(tr('噛み合わなかった練習：${s.stuck!.aim}', 'The practice: ${s.stuck!.aim}'), style: bold(16, blueColor)),
         if (t.cost > 0) ...[
           const SizedBox(height: 14),
           _line(tr('かかるお金', 'Cost'), _usd(t.cost)),
