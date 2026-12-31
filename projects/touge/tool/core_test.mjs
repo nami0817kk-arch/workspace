@@ -1,35 +1,28 @@
-// node --test tool/core_test.mjs　　BAL=1 で、遊び方ごとの成績が出る
+// node --test tool/core_test.mjs　　BAL=1 で、遊び方ごとの成績が出る（HOW=smart,climb,tip　OFF=crew　N=100 で、1つずつ）
 import { test } from 'node:test'; import assert from 'node:assert'; import { createRequire } from 'node:module';
 const req = createRequire(import.meta.url), C = req('../assets/game/core.js'), T = req('../assets/game/folk.js'), R = req('../assets/game/races.js');
 const gen = n => { let x = n * 7919 + 1; for (let i = 0; i < 9; i++) x = x * 16807 % 2147483647; return () => ((x = x * 16807 % 2147483647) - 1) / 2147483646; };
-/* 指示の選び方。wise=考える人：追ってくれる学校がいれば待つ、いなければ組む。平地は休み、力が足りる時だけ、登りは引き、中盤からは逃がす。必殺も使う。ほかは、必殺は同じに使って、いつも同じ指示か、でたらめ */
+/* 指示の出し方。wise=考える人（守る人を付け、横風は3人で引き、にらみ合いで放し、終わりの登りで引いてからエースを放つ） tip=ぜんぶ森下にまかせる wait・pull=ずっと休む・ずっと引く send=1人ずつ、いつも飛び出させる rough=でたらめ */
 const Q = C.Q, any = (a, g) => a[Math.floor(g() * a.length)];
-/* 考える人：勝負する人（いちばん先に着きそうな人）は休ませ、登りはほかの人に引かせて相手の脚を減らす。最後の区間までだれも動いていなければ、1度は前に出す */
-function think(r, l) {
-  const by = k => l.find(o => o.k === k), a = Q.sec(r).ab, star = Q.live(r).sort((x, y) => Q.mine(r, y) - Q.mine(r, x))[0], need = r.i > 4 && !Object.values(r.work).some(w => w.acts.some(p => p.i > 3));
-  const job = (k, min) => { const o = by(k), who = o?.men.filter(x => x !== star).sort((x, y) => r.A(y, a, k) - r.A(x, a, k))[0]; return who && r.A(who, a, k) > min && { ...o, who }; };
-  const d = off !== 'renkei' && l.find(o => o.duo && r.men[o.who].legs > 45 && (Q.suit(r, o.duo).v > 0 || (Q.link(r) && Q.suit(r, o.duo).v === 0))); if (d) return d; // 連携：効く相手か、前の区間とつながる時
-  return (a === 'climb' && job('pull', 48)) || (need && (job('ally', 0) || job('send', 0) || job('pull', 0))) || l.find(o => o.fan && Q.fanOdds(r, o.who) >= 4) || by('wait') || l[0]; // 斜めの列は、見込みが高い時だけ
-}
-/* 集団の中の位置：足止めのある道と最後の区間は前、その手前と、速い時と、登りは中、ほかは後ろで脚をためる */
-const spot = r => { const n = r.beats.length - 1; return r.i === n || Q.jams(Q.sec(r)) ? 2 : r.i === n - 1 || Q.sec(r).ab === 'climb' || Object.values(r.plan).includes('pull') ? 1 : 0; };
-/* 最後の読み合い：手が分かればそれに勝つ手、しない手が分かれば残り2つに負けない手、分からなければ、いつもの手に勝つ手 */
-const beat = k => Object.keys(Q.BEAT).find(x => Q.BEAT[x] === k), reply = (r, l) => { const g = Q.sign(r), k = g.wont ? Q.BEAT[g.wont] : beat(g.will || g.top); return l.find(c => c.k === k) || l[0]; };
-/* 守る人：力と残りの脚で2人、登りは3人。最後の列車に要る発射台は残す */
-const hands = (r, o) => { const a = Q.sec(r).ab; return Q.helpers(r, o.who).filter(k => r.men[k].legs > 22 && r.slot[k] !== 'lead').sort((x, y) => r.A(y, a, 'pull') + r.men[y].legs * .5 - r.A(x, a, 'pull') - r.men[x].legs * .5).slice(0, a === 'climb' ? 3 : 2); };
-/* 送り出しの順番：場所ごとの力がいちばん合う並び */
-const row = (r, c) => { const l = Q.pals(r, c.who), P = Q.PART[r.end]; let top = c.train, max = 0; for (const a of l) for (const b of l) for (const d of l) if (a !== b && b !== d && a !== d) { const v = [a, b, d].reduce((x, k, i) => x + r.men[k].legs * Math.min(1.8, Math.max(.2, .85 + (r.A(k, P[i], 'pull') - 52) * .035)) * (r.slot[k] === 'lead' && i > 1 ? 1.6 : 1), 0); if (v > max) { max = v; top = [a, b, d]; } } return top; };
-const CMD = ['summit', 'gale', 'line', 'chase', 'engine', 'cruise', 'late', 'calm'];
 /* 必殺を使うところ。考える人は、効く場面まで待つ */
-const good = (r, x) => ({ summit: r.i > 3 && r.end === 'climb', gale: r.i > 3, line: r.i > 1, chase: Q.front(r).length > 1, engine: Q.sec(r).ab === 'climb', cruise: r.i > 2, late: r.i > 4, calm: Object.values(r.plan).filter(p => p !== 'sit').length > 2, shield: Q.late(r).some(k => r.men[k].ace), wall: Q.sec(r).ab === 'climb', cry: true, phoenix: true, sight: true, baton: true, mirage: true })[x.id];
+const good = (r, x) => ({ summit: r.i > 3, gale: r.i > 3, line: r.i > 1, chase: Q.left(r) < 14, engine: Q.zone(r).ab === 'climb', cruise: r.i > 2, late: r.i > 4, calm: Q.rivals(r).filter(n => r.sch[n].act !== 'sit').length > 2, shield: Q.late(r).includes(r.ace), wall: Q.zone(r).ab === 'climb', cry: Q.late(r).length > 1, phoenix: true, sight: true, baton: true, mirage: true })[x.id];
+function wise(s, r) {
+  const M = r.men, z = Q.zone(r), l = Q.left(r), a = M[r.ace], t = r.km * 4, free = Q.inn(r).filter(k => k !== r.ace && M[k].legs > 15), top = (ab, n, l = free) => [...l].sort((x, y) => r.A(y, ab, 'pull') + M[y].legs * .4 - r.A(x, ab, 'pull') - M[x].legs * .4).slice(0, n), all = Object.keys(M);
+  if (r.fin || t % 2) return; 
+  if (off === 'renkei') return; if (z.wind && !r.plays.fan) { C.order(s, r, top('flat', 4), 'pull'); return; }
+  if (z.stare && !r.plays.sly) { C.order(s, r, top('flat', 1), 'go'); return; }
+  if (z.ab === 'climb' && l < 13 && !r.plays.launch && a.x === 0 && a.legs > 30 && off !== 'renkei') { if (r.hot > 2) C.order(s, r, [r.ace], 'go'); else C.order(s, r, top('climb', 3), 'pull'); return; }
+  if (l < 17 && l > 13 && !r.plays.bait && !all.some(k => M[k].x > 0)) { C.order(s, r, top('flat', 1, free.filter(k => r.slot[k] !== 'lead')), 'go'); return; }
+  if (off === 'crew') C.order(s, r, all, 'rest'); else C.order(s, r, all.filter(k => M[k].mine && M[k].x <= 0), 'auto');
+}
+const HOW = { wise, tip() {}, wait(s, r) { C.order(s, r, Object.keys(r.men), 'rest'); }, pull(s, r) { C.order(s, r, Object.keys(r.men).filter(k => k !== r.ace), 'pull'); }, send(s, r) { if (!Object.values(r.men).some(m => m.x > 0)) C.order(s, r, Q.inn(r).filter(k => k !== r.ace).slice(0, 1), 'go'); }, rough(s, r, g) { if (g() < .1) { const k = any(Object.keys(r.men), g), o = any(['pull', 'go', 'guard', 'rest', 'auto', 'ace'], g); o === 'ace' ? Q.setAce(r, k) : C.order(s, r, [k], o); } } };
 function ride(s, r, how, g, see = () => {}) {
-  const log = []; while (!r.step) {
-    see(s, r); C.stir(s, r, g); const S = off === 'own' ? [] : Q.spells(r); for (const x of S.filter(x => !CMD.includes(x.id))) if ((how === 'rough' ? g() < .3 : how !== 'rough' && good(r, x)) && Q.spells(r).some(y => y.who === x.who)) log.push(Q.cast(r, x.who));
-    const l = Q.options(r); assert(l.length && l.length < 4); for (const x of l) assert(Array.isArray(x.crew) && x.n && x.t && !/undefined/.test(x.n + x.t)); const big = Q.spells(r).find(x => S.length && CMD.includes(x.id) && (how === 'rough' ? g() < .3 : how !== 'rough' && good(r, x)));
-    const o = big ? { spell: big.id, who: big.who } : { ...(how === 'wise' ? think(r, l) : how === 'tip' ? l[Q.tip(r, l).i] : how === 'rough' ? any(l, g) : l.find(x => x.k === how) || l[0]) }; if (off !== 'pos') o.pos = how === 'tip' ? Q.seat(r) : how === 'wise' ? spot(r) : how === 'rough' ? any([0, 1, 2], g) : 1; if (how === 'rough' && o.men?.length && !r.lock) o.who = any(o.men, g); o.crew = off === 'crew' ? [] : how === 'wise' ? hands(r, o) : how === 'tip' ? Q.team(r, o) : how === 'rough' ? Q.helpers(r, o.who).filter(() => g() < .3) : o.crew ?? Q.helpers(r, o.who).slice(0, 2); if (Q.PLAN[how] && !big) { r.scheme = how; const v = Q.lead(r, l); Object.assign(o, l[v.i], { pos: v.pos, crew: v.crew }); } log.push(...C.order(s, r, o, g).ev); if (r.turn) { const l = Q.turns(r); log.push(Q.act(r, (how === 'rough' ? any(l, g) : how === 'tip' ? l[Q.tipTurn(r, l)] : how === 'wise' && off !== 'turn' ? (r.turn.i < 4 && ['go', 'drop'].includes(r.turn.kind) ? l[l.length - 1] : l.find(x => ['push', 'cover', 'lift', 'front', 'block'].includes(x.k)) || l.find(x => x.k === (r.men[r.turn.star].legs > 65 ? 'go' : 'chase')) || l[0]) : l[l.length - 1]).k)); }
+  while (!r.over) {
+    see(s, r); HOW[how](s, r, g); if (off !== 'own' && how !== 'tip') for (const x of Q.spells(r)) if (how === 'rough' ? g() < .02 : good(r, x)) { Q.cast(r, x.who); break; }
+    if (r.i === r.beats.length && !r.fin) { const b = off !== 'own' && Q.bolts(r)[0]; Q.decide(r, how === 'rough' ? { who: any(Object.keys(r.men).filter(k => !r.men[k].out), g) || r.ace, kick: any(['far', 'mid', 'near'], g) } : how !== 'tip' && b ? { who: b, kick: 'bolt' } : undefined); }
+    if (off === 'train' && Q.left(r) < 1) for (const k in r.men) if (r.men[k].order === 'pull') C.order(s, r, [k], 'rest'); C.tick(s, r);
   }
-  while (r.step < 4) { const l = Q.cards(r), h = r.hero && r.men[r.hero]; C.last(s, r, !l.length ? null : how === 'rough' ? any(l, g) : how === 'tip' ? { ...(r.step === 1 || Q.tipLast(r, l).hot ? l[Q.tipLast(r, l).i] : any(l, g)), ...(r.step === 1 ? { train: Q.bestTrain(r, l[0]) } : {}) } : r.step === 1 ? { ...l[0], train: off === 'train' ? l[0].train.slice().reverse() : how === 'wise' ? row(r, l[0]) : l[0].train } : how === 'wise' && off !== 'read' && Q.sign(r) && !(off !== 'own' && l[0].k === 'bolt') ? reply(r, l) : r.step === 2 ? l.find(c => c.k === (h.legs > 70 && r.A(r.hero, r.end) > 65 ? 'go' : 'tail')) || l[0] : l.find(c => c.k === (off !== 'own' && r.out === undefined && l[0].k === 'bolt' ? 'bolt' : r.tail ? 'jump' : h.legs > r.sch[r.duel[0]]?.legs ? 'side' : 'kick')) || l[0]); }
-  return log;
+  return r.feed;
 }
 /* 1年を通す。smart=考える人（おまかせ＋札に応える＋見込みの高い指示＋信頼の届く返事） lazy=軽い練習だけ rough=全部でたらめ */
 const ASKS = []; // 起きた話ごとに、選ばせたか
@@ -52,7 +45,7 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
     if (!id) { const e = C.eventOf(s, g); if (e) { const w = o => o.hard ? (C.sure(s, e, o) ? 9 : -9) : 0, l = C.choices(s, e); ASKS.push(C.asks(e)); C.settle(s, e, !C.asks(e) ? C.flow(s, e, g) : how === 'smart' ? l.reduce((a, o) => w(o) > w(a) ? o : a) : any(l)); } }
     else {
       const ids = C.riders(s, id).map(m => m.id).sort(() => g() - .5), line = how === 'rough' ? Object.fromEntries(Object.keys(C.SLOT).map((k, i) => [k, ids[i] || null])) : C.lineup(s, id), pre = C.survey(s, id, g), seen = pre.beats.filter((b, i) => pre.known[i]), hit = k => seen.filter(b => C.GEAR[k].ab.includes(b.ab)).length + (C.GEAR[k].ab.includes(C.course(s, id).end) ? 2.1 : 0), G = Object.keys(C.GEAR), r = C.start(s, id, line, g, pre, how === 'rough' || off === 'gear' ? any(G) : G.reduce((a, k) => hit(k) > hit(a) ? k : a));
-      if (r.C.led) ride(s, r, race, g, see); C.finish(s, r, g);
+      ride(s, r, race, g, see); C.finish(s, r, g);
     }
     see(s); if (s.t === 9) { C.retire(s); }
     C.next(s);
@@ -72,7 +65,7 @@ test('選ばせるのは特別な出来事だけ：ほかは監督がした事�
   for (const e of l) { for (const o of e.opts) assert(/^「[^」]*」$/.test(o.t) || o.t.endsWith('。'), o.t); for (let i = 0; i < 9; i++) assert(C.sure(s, e, C.flow(s, e, g)), e.id); }
   const n = ASKS.length; for (let i = 1; i < 41; i++) year(i, 'smart'); const x = ASKS.slice(n), c = x.filter(Boolean).length / 40; assert(c > 4 && c < 14 && c < x.length / 80, c + ' / ' + x.length / 40);
 });
-const N = 400, run = (how, spec, race) => Array.from({ length: N }, (_, i) => year(i + 1, how, spec, undefined, race)), rate = (l, f) => l.filter(f).length / l.length;
+const N = +process.env.N || 400, run = (how, spec, race) => Array.from({ length: N }, (_, i) => year(i + 1, how, spec, undefined, race)), rate = (l, f) => l.filter(f).length / l.length;
 const best = (s, id) => s.results.find(r => r.id === id)?.rank;
 test('卒業生・合宿・分かれ道・記録板', () => {
   const g = gen(3), s = C.newGame('x', 'climb'), T2 = globalThis.T || T;
@@ -88,12 +81,13 @@ test('卒業生・合宿・分かれ道・記録板', () => {
   assert(new Set(C.holders(h).map(x => x.id)).size === 5 && sum(C.hillPlan(s, h)) >= sum(s.team.slice(0, 5).map(m => m.id)));
 });
 
-if (process.env.BAL) for (off of (process.env.OFF ?? ',card,power,duo,gear,own,tool,pos,read,crew,train,turn').split(',')) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
-if (process.env.BAL && !process.env.OFF) for (const [how, spec, race] of [...Object.keys(C.SPEC).map(k => ['smart', k]), ...['wait', 'pull', 'send', 'rough'].map(x => ['smart', 'climb', x]), ['lazy', 'climb'], ['rough', 'climb']]) {
+if (process.env.BAL && !process.env.HOW) for (off of (process.env.OFF ?? ',card,power,duo,gear,own,tool,crew,train,renkei').split(',')) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
+if (process.env.BAL && process.env.OFF === undefined) for (const [how, spec, race] of [...Object.keys(C.SPEC).map(k => ['smart', k]), ...['tip', 'wait', 'pull', 'send', 'rough'].map(x => ['smart', 'climb', x]), ['lazy', 'climb'], ['rough', 'climb']].filter(x => !process.env.HOW || process.env.HOW === x.join())) {
   const l = run(how, spec, race), mean = f => (l.reduce((a, s) => a + f(s), 0) / N).toFixed(1), team = f => mean(s => s.team.reduce((a, m) => a + f(m), 0) / s.team.length);
   console.log(how, spec, race || '', '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), ['pref', 'rookie', 'spring', 'nat', 'last', 'rec', 'winter'].map(id => { const x = l.filter(s => best(s, id)); return id + ' ' + (x.reduce((a, s) => a + best(s, id), 0) / (x.length || 1)).toFixed(1); }).join(' '), '春優勝', rate(l, s => best(s, 'spring') === 1).toFixed(2),
     '総合', team(C.overall), '信頼', team(m => m.trust), '気持ち', team(m => m.mood), '人数', mean(s => s.team.length));
 }
+if (process.env.BAL) process.exit();
 test('考えて導けば部は残り、でたらめだと残りにくい', () => {
   const a = rate(run('smart'), s => s.f.keep), b = rate(run('rough'), s => s.f.keep); assert(a > .75 && a < .97, '考える ' + a); assert(b < .3, 'でたらめ ' + b);
 });
@@ -366,6 +360,7 @@ test('送り出し：3人まで順に引き、合う所を引くほどエース�
 test('6校の狙いは、どれか1つだけが強すぎたり、いつも後ろだったりしない', () => {
   const o = {}, fin = C.finish; C.finish = (s, r, g) => { const x = fin(s, r, g); if (s.y > 1 && r.id !== 'nat') x.order.forEach((n, i) => { if (R.SCHOOL[n]) (o[R.SCHOOL[n]] ??= []).push(i + 1); }); return x; };
   try { for (let i = 1; i <= 25; i++) years(i, 'smart', 3); } finally { C.finish = fin; }
+  if (process.env.SEE) console.log(Object.keys(o).map(k => k + ' ' + (o[k].reduce((x, y) => x + y, 0) / o[k].length).toFixed(1)).join(' '));
   for (const k in R.STYLE) { const a = o[k].reduce((x, y) => x + y, 0) / o[k].length; assert(a > 2.8 && a < 6, k + ' ' + a); }
 });
 test('パンクと水切れは本当に起きる。1人下げると助けられ、放っておくと遅れるか脚が減る', () => {
