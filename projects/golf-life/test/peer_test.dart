@@ -129,6 +129,15 @@ void main() {
       await tap(tester, find.text(guideTexts[0].$1));
       expect(find.text(lessonTitle), findsOneWidget);
       expect(l.guided, {Guide.points});
+      // 案内を押さずに「練習する」を開いた人にも、済みになる。まだ開いていない持ち味は、済みにしない
+      l.guided.clear();
+      await tester.pumpWidget(MaterialApp(home: LifeScreen(l, key: UniqueKey())));
+      await tester.pump(const Duration(seconds: 1));
+      await tap(tester, find.text(tabTexts[1]));
+      expect(l.guided, isEmpty);
+      await tap(tester, find.text(tabTexts[0]));
+      await tap(tester, find.text(actTexts[0].$1));
+      expect(l.guided, {Guide.points});
       final p = pro(named(4), 26, 2)..book.addAll({9: [1, 4], 10: [2, 0], 11: [3, 5]});
       await tester.pumpWidget(MaterialApp(home: Scaffold(body: CareerView(p))));
       expect(find.byType(Standing), findsOneWidget);
