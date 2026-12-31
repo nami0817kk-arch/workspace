@@ -229,7 +229,7 @@ class TennisMatch {
   /// この大会へ向けて伸ばしてきた能力。相手の弱い所に通るなら、点が取りやすい。
   final Ability? focus;
   bool get hitsSoft => opponent.softTo(focus);
-  static const focusGain = .07;
+  static const focusGain = .09;
 
   final (Scheme, int)? prep;
   double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .11 : .065;
