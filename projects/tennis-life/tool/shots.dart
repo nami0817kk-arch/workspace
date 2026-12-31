@@ -110,9 +110,7 @@ void main() {
       final first = Legend.of(old, after: After.coach, shot: heirlooms(old).first, kin: Kin.child);
       hall = [first];
       await shot('L7_start', null);
-      await press(find.byType(NextButton));
-      await snap('L8_child');
-      final heir = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('湊', 'Minato'), likes: Surface.clay, spurt: 13), Rolled.draw(Random(2)), elder: first, random: Random(4));
+      final heir = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('湊', 'Minato'), likes: Surface.clay, spurt: 13), Rolled.draw(Random(2)).player, elder: first, random: Random(4));
       await shot('L9_heir', heir, height: 874);
       await shot('Lb_cover', heir, cover: true, width: 320, height: 568);
       hall = [first, Legend.of(Season.child(heir.me, heir.hero, elder: first, random: Random(1)), after: After.away, shot: first.shot)];
@@ -147,16 +145,9 @@ void main() {
       await shot('0_cover', null, cover: true);
       await shot('0b_cover', Season(heroes.first), cover: true);
       await shot('1_start', null);
-      await press(find.byType(NextButton));
-      await snap('1b_child');
-      await press(find.text('${Spark.racket.label}'));
-      await press(find.text('${Hand.right.label}'));
-      await snap('1c_child');
+      await press(find.byKey(const ValueKey('reroll')));
+      await snap('1b_reroll');
       await shot('1d_small', null, width: 320, height: 568);
-      await press(find.byType(NextButton));
-      await press(find.text('${Spark.racket.label}'));
-      await press(find.text('${Hand.right.label}'));
-      await snap('1e_small');
 
       // プロになる直前
       const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), likes: Surface.clay, spurt: 13);
@@ -166,8 +157,6 @@ void main() {
       final grown = kid();
       grown.cards.clear();
       await shot('k7_pro', grown);
-      await press(find.byType(NextButton));
-      await snap('k8_coach');
       await press(find.byType(NextButton));
       await snap('k8b_ritual');
       grown.turnPro(Coach.mira, Goal.title);
