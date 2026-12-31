@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/gear.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/hissatsu_view.dart';
@@ -270,12 +271,26 @@ void main() {
       expect(find.text(tr('あと3回のうちに20位', 'No. 20 within 3 stops')), findsOneWidget);
       expect(find.text(tr('目標', 'Goal')), findsOneWidget);
       Finder key(String k) => find.byKey(ValueKey(k));
-      // その他・記録・くわしい説明も崩れない
-      await press(key('tab_other'));
+      // 装備・記録・くわしい説明も崩れない
+      await press(key('tab_gear'));
+      for (final g in Gear.values) {
+        await press(key('gear_${g.name}'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tapAt(const Offset(160, 5));
+        await tester.pumpAndSettle();
+      }
+      final before = s.money, cost = s.gearCost(Gear.hardShoes)!;
+      await press(key('gear_hardShoes'));
       await tester.pumpAndSettle();
-      expect(key('other_house'), findsOneWidget);
-      await tester.tapAt(const Offset(160, 5));
+      await press(key('gear_buy'));
       await tester.pumpAndSettle();
+      expect((s.money, s.gear[Gear.hardShoes]), (before - cost, 1));
+      s.money = before;
+      await press(find.byType(NextButton));
+      await press(key('tab_log'));
+      expect(key('log_house'), findsOneWidget);
+      await press(find.byType(NextButton));
       for (final name in [tr('調子', 'Form'), tr('お金', 'Money')]) {
         await press(find.text(name).first);
         await tester.pumpAndSettle();

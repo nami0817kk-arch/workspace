@@ -12,6 +12,7 @@ import 'game/data.dart';
 import 'game/draw.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
+import 'gear_view.dart';
 import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
@@ -46,7 +47,7 @@ Widget _ribbon(String text, {double size = 17, int back = 0x330c1012}) => Contai
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, raise, practice, events, log, world, house, calendar, town }
+enum _Place { home, raise, practice, events, log, world, house, calendar, town, gear }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -250,7 +251,21 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s,
           picks: _picks(s),
           onPick: (p) => setState(() => _custom = p),
-          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s, onBack: () => _go(_Place.home), onAbility: _goRaise), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
+          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s,
+          onBack: () => _go(_Place.home),
+          onAbility: _goRaise,
+          onWorld: () => _go(_Place.world),
+          onHouse: s.junior
+              ? null
+              : () => _do(() {
+                    s.comeHome();
+                    _place = _Place.house;
+                  }),
+          onTown: () => _do(() {
+                s.townSeen = townOf(s).mark;
+                _place = _Place.town;
+              })),
+      _Place.gear => GearView(s, onBack: () => _go(_Place.home), change: _do, usd: _usd), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -900,29 +915,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
       });
 
   /// 寄り道。行かなくても先へ進める。
-  void _others(Season s) {
-    final life = !s.junior && s.lifeAt != s.now, town = s.townSeen != townOf(s).mark;
-    String fresh(bool on) => on ? tr('新しいことがある', 'Something new') : '';
-    sheet(context, tr('その他', 'More'), (context) {
-      Item row(String key, String title, String note, bool on, VoidCallback go) => Item(title, key: ValueKey(key), strong: true, note: note, tail: [Text(fresh(on), style: thick(12, blueColor)), const Icon(Icons.chevron_right, size: 18, color: subColor)], onTap: () {
-            Navigator.pop(context);
-            go();
-          });
-      return [
-        row('other_world', tr('世界の選手', 'World players'), tr('順位・戦い方・弱い所・対戦成績', 'Ranking, game plans, weak spots, head-to-head'), false, () => _go(_Place.world)),
-        if (!s.junior)
-          row('other_house', tr('家へ', 'Go home'), tr('家具・車・思い出の棚・服とラケット', 'Furniture, cars, keepsakes, clothes and racket'), life, () => _do(() {
-                s.comeHome();
-                _place = _Place.house;
-              })),
-        row('other_town', tr('町', 'Town'), tr('育った町を歩く', 'Walk around your home town'), town, () => _do(() {
-              s.townSeen = townOf(s).mark;
-              _place = _Place.town;
-            })),
-      ];
-    });
-  }
-
   Widget _homeView(Season s) {
     final wall = s.wall, picks = _picks(s), main = picks.lastOrNull;
     final work = _workFor(s, main?.event), tips = s.tips;
@@ -985,7 +977,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           Expanded(child: Flat(tr('育てる', 'Grow'), _goRaise, key: const ValueKey('tab_raise'))),
           Expanded(child: Flat(tr('予定', 'Plan'), () => _openPlan(_Place.home), key: const ValueKey('tab_plan'))),
           Expanded(child: Flat(tr('記録', 'Records'), () => _go(_Place.log), key: const ValueKey('tab_log'))),
-          Expanded(child: Flat(tr('その他', 'More'), () => _others(s), key: const ValueKey('tab_other'))),
+          Expanded(child: Flat(tr('装備', 'Gear'), () => _go(_Place.gear), key: const ValueKey('tab_gear'))),
         ]),
       ],
       children: [
