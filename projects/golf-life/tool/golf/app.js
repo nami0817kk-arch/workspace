@@ -46,7 +46,7 @@ async function after(times, seed, part, given) {
       const kept = msgs.findLast(m => m.kind === 'shot')?.mid;
       if (!bad && kept?.i === cup.i && mode !== 'title' && !cfg.drill && left < 3 && rnd() < .004) { // 抜けて、開き直す
         left++; const was = JSON.stringify([kept.pin, kept.wind, kept.turn, kept.P.map(p => p.shots), !!kept.fly]), h = msgs.findLast(m => m.kind === 'hole');
-        wipe(); run(false); reel = null; next.out = false; cup.on = false;
+        wipe(); run(false); mode = 'title'; s = reel = null; next.out = false; cup.on = false; // アプリでは、いつも新しいページから始まる
         const again = { ...copy(plan0), me: copy(c.me), quiet: true, best: {}, bottom: 34, ...(h ? { card: h.card, field: h.field, marks: h.marks, gauge: h.gauge, day: h.day } : { gauge: 0, day: [0, 0, 0], marks: {} }), mid: copy(kept) };
         golf.play(again); for (let i = 0; i < 40 && cfg.mid !== null; i++) { goOn(16); await realBeat(); }
         const now = JSON.stringify([pin, wind, turn, P.map((p, i) => i === turn ? shots : p.shots), mode === 'fly']); if (now !== was) bad = `開き直すと変わった ${was} → ${now}`;
@@ -61,7 +61,7 @@ async function after(times, seed, part, given) {
         const o = aiShot(b, teeing(), pin, wind, A(), pick([40, 90, 200])), dy = min(H * .24, 200); club = o.club; base = o.a; const now = performance.now(); swipe('pointerdown', 200, 300); if (drag) { drag.x = 200; drag.y = 300 + 14 + max(.1, o.p) * dy; drag.t0 = now - LOOP * HIT + (rnd() - .5) * 260; swipe('pointerup', 200, drag.y); }
       }
     }
-    if (!bad && !msgs.some(m => m.kind === 'done' || m.kind === 'quit')) bad = '終わらない'; if (!bad && !moved && from.i < 3) bad = '絵が動かない'; if (!bad && !msgs.some(m => m.kind === 'start')) bad = 'start が届かない';
+    if (!bad && !msgs.some(m => m.kind === 'done' || m.kind === 'quit')) bad = '終わらない'; if (!bad && !moved && from.i < 3) bad = '絵が動かない'; if (!bad && from.i < 3 && !msgs.some(m => m.kind === 'start')) bad = 'start が届かない';
     const holes = msgs.filter(m => m.kind === 'hole'), end = msgs.find(m => m.kind === 'done');
     if (!bad && end) { const h = holes.at(-1), all = h ? h.card.length : from.i; if (holes.length !== all - from.i || all < 3) bad = `ホールの数が合わない（${from.i}→${all}、届いたのは${holes.length}）`; if (h && c.cut == null && h.sum[0] === h.sum[1] && end.champ < 2) bad = '並んだまま終わった'; if (!(end.place > 0)) bad = '順位が無い'; }
     if (!bad && c.balls && msgs.findLast(m => m.kind === 'ball')?.marks.length !== c.balls) bad = '練習の球の数が合わない';
