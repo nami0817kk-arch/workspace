@@ -2,11 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/pupil.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
 import 'l10n.dart';
+import 'tally_view.dart';
 import 'ui.dart';
 
 /// 成長ポイントの、ため方と使い道。
@@ -284,6 +286,7 @@ class _RaiseViewState extends State<RaiseView> {
               _up(f, 'facet_'),
             ]),
           ),
+      if (on && Kind.of(a).isNotEmpty) ...ballRows(Arm(s.hero, tall: s.me.tall), only: Kind.of(a)),
     ];
   }
 

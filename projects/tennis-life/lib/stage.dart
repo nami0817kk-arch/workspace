@@ -28,6 +28,12 @@ class Stage {
   final cut = ValueNotifier(false);
   final sound = ValueNotifier(true);
 
+  /// 球が落ちて、どちらの点か決まった瞬間。
+  VoidCallback? onCall;
+
+  /// 必殺技を打つ瞬間。名前の絵を見せ終えたら、球が飛ぶ。true は自分の技。
+  Future<void> Function(bool mine)? onArt;
+
   /// いま映している場面と、それを頼んだ画面。読み終えるのが遅れたとき・読み直したときに、映し直す。
   String? _showing;
 
@@ -76,6 +82,11 @@ class Stage {
       case 'failed':
         debugPrint('試合の3Dを読めない');
         if (!_loaded.isCompleted) _loaded.complete();
+      case 'call':
+        onCall?.call();
+      case 'artMe' || 'artFoe':
+        final show = onArt;
+        show == null ? _send('go()') : unawaited(show(message == 'artMe').then((_) => _send('go()')));
       case 'cut1' || 'cut0':
         cut.value = message == 'cut1';
       case _ when message == _until:
@@ -140,12 +151,17 @@ class Stage {
   void stop(Object owner) {
     if (_owner != owner) return;
     _owner = _showing = null;
+    onCall = null;
+    onArt = null;
     _drop();
     _send('stop()');
   }
 
   /// ふつうの1点を、サーブから決着まで見せる。
   Future<void> point(Map<String, Object> p) => _play('point(${jsonEncode(p)})', 'done');
+
+  /// 決めた1球だけを手早く見せる。
+  Future<void> brief(Map<String, Object> p) => _play('brief(${jsonEncode(p)})', 'done');
 
   /// 勝負どころを、選ぶ直前まで見せる。
   Future<void> moment(Map<String, Object> m) => _play('moment(${jsonEncode(m)})', 'ask');

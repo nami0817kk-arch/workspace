@@ -13,7 +13,7 @@ import 'ui.dart';
 
 /// 必殺技の大きな絵。斜めの帯に人、うしろに技ごとの力、前に名前。2秒弱で終わり、押すと飛ばせる。
 class Hissatsu extends StatefulWidget {
-  const Hissatsu(this.shot, this.stage, {super.key, this.foe, this.spark = false, required this.done});
+  const Hissatsu(this.shot, this.stage, {super.key, this.foe, this.spark = false, this.brief = false, required this.done});
   final Shot shot;
 
   /// 0〜2。上がるほど、力の数と光が増える。
@@ -25,6 +25,9 @@ class Hissatsu extends StatefulWidget {
 
   /// 特訓を終えて、[stage] の技を覚えたか、前の段から進化したところか。
   final bool spark;
+
+  /// 試合の中では、名前だけを素早く見せて、すぐ球へ戻る。
+  final bool brief;
 
   @override
   State<Hissatsu> createState() => _HissatsuState();
@@ -58,7 +61,7 @@ List<(int, int)> _beat(Shot s) => switch (s) {
 (Color, Color) artColors(Shot s) => (_lookOf(s).$1, _lookOf(s).$2);
 
 class _HissatsuState extends State<Hissatsu> with SingleTickerProviderStateMixin {
-  late final _time = AnimationController(vsync: this, duration: Duration(milliseconds: 1700 + widget.stage * 250 + (widget.spark ? 700 : 0)))
+  late final _time = AnimationController(vsync: this, duration: Duration(milliseconds: widget.brief ? 1050 + widget.stage * 120 : 1700 + widget.stage * 250 + (widget.spark ? 700 : 0)))
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) widget.done();
     })

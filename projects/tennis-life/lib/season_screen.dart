@@ -7,6 +7,7 @@ import 'after_view.dart';
 import 'calendar_view.dart';
 import 'cast.dart';
 import 'book_view.dart';
+import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/draw.dart';
 import 'game/season.dart';
@@ -432,6 +433,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
         for (final e in s.skills.entries) Item('${e.key.label}', strong: true, note: '${e.key.ability.label}$_dot${e.key.cue}', tail: [Text(starsOf(e.value), style: thick(13, blueColor))]),
         Head(tr('必殺技', 'Special'), tr('1試合に1回', 'Once a match')),
         for (final x in s.signatures) Item('${x.arts.first}', strong: true, note: '${x.label}'),
+        Head(tr('球の速さと回転', 'Ball speed and spin'), tr('いつもの1球', 'your usual ball')),
+        ...ballRows(Arm(s.hero, tall: s.me.tall)),
         Head(tr('体と型', 'Body and style')),
         Pair(tr('型', 'Style'), '${s.style.label}'),
         Pair(tr('利き手・背', 'Hand and height'), '${s.me.lefty ? tr('左', 'Left') : tr('右', 'Right')}$_dot${s.me.tall}cm'),

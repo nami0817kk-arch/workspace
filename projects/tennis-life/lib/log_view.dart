@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
@@ -33,6 +34,8 @@ class LogView extends StatelessWidget {
             _Bar(from: s.yearFrom[a.index], now: s.abilities[a.index]),
             Cell('${s.yearFrom[a.index]} → ${s.abilities[a.index]}', 72, strong: true),
           ]),
+        Head(tr('球の速さと回転', 'Ball speed and spin'), tr('いつもの1球', 'your usual ball')),
+        ...ballRows(Arm(s.hero, tall: s.me.tall)),
         Head(tr('今年の大会', 'Events this year'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}')),
         if (log.isEmpty) Item(tr('まだ出ていない', 'None yet')),
         for (final l in log)

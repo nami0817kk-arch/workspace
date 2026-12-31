@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/draw.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
 import 'l10n.dart';
+import 'tally_view.dart';
 import 'ui.dart';
 
 String get _dot => tr('・', ' · ');
@@ -118,6 +120,8 @@ Future<void> openPro(BuildContext context, Season s, Pro p, {List<Widget> more =
                 Cell('$mine', 34, strong: mine >= theirs, color: mine > theirs ? blueColor : null),
                 Cell('$theirs', 34, strong: theirs > mine, color: theirs > mine ? redColor : null),
               ]),
+          Head(tr('球の速さと回転', 'Ball speed and spin'), tr('あなた／相手', 'you / them')),
+          ...ballRows(Arm(s.hero, tall: s.me.tall), foe: Arm.of(o)),
         ],
       ];
     });

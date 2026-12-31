@@ -2338,6 +2338,7 @@ class Season {
       tiring: r?.trainer ?? false ? .5 : 1,
       known: known,
       signatures: signatures,
+      tall: me.tall,
       skills: skills,
       coach: junior ? null : coach,
       open: _open,

@@ -55,6 +55,8 @@ export function art(shot, level = 0) {
     if (shot !== 'deepBreath' && shot !== 'fingertip') { tone(t + .42 + level * .05, .5, .8, 120, 38); noise(t + .42 + level * .05, .3, .3, 'lowpass', 2400, 200); }
   } catch { /* 音が出せない環境 */ }
 }
+// 必殺技の球が出る・落ちる音
+export function boom() { if (mute) return; try { wake(); const t = ac.currentTime; tone(t, .55, .9, 130, 34); noise(t, .45, .5, 'lowpass', 2600, 140); } catch { /* 音が出せない環境 */ } }
 export function ambience(on) {
   crowd = on; if (bed) { try { bed.stop(); } catch { /* 済み */ } bed = null; }
   if (!on || mute || !BUF.murmur) return; bed = ac.createBufferSource(); const g = ac.createGain(); g.gain.value = .16; bed.buffer = BUF.murmur; bed.loop = true; bed.loopStart = .3; bed.loopEnd = 6.6; bed.connect(g).connect(out); bed.start();

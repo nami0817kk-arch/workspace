@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'game/ball.dart';
 import 'game/match.dart';
 import 'game/tally.dart';
 import 'l10n.dart';
@@ -51,6 +52,12 @@ class TallyTable extends StatelessWidget {
       ],
       count(tr('自分から決めた点', 'Winners'), Stat.winners),
       count(tr('自分のミス', 'Errors'), Stat.errors, less: true),
+      if (t.at(Side.me, Stat.topServe) > 0) row(tr('いちばん速いサーブ', 'Fastest serve'), (s) => '${t.at(s, Stat.topServe)} km/h', (s) => t.at(s, Stat.topServe).toDouble()),
+      if (!short && t.at(Side.me, Stat.topServe) > 0) ...[
+        row(tr('1本目の平均', 'Average first serve'), (s) => '${t.mean(s, Stat.firstKmh, Stat.firsts)} km/h', (s) => t.mean(s, Stat.firstKmh, Stat.firsts).toDouble()),
+        for (final (name, kmh, rpm, n) in [(tr('フォアの平均', 'Average forehand'), Stat.foreKmh, Stat.foreRpm, Stat.fores), (tr('バックの平均', 'Average backhand'), Stat.backKmh, Stat.backRpm, Stat.backs)])
+          row(name, (s) => tr('${t.mean(s, kmh, n)} km/h・${t.mean(s, rpm, n)}回転', '${t.mean(s, kmh, n)} km/h, ${t.mean(s, rpm, n)} rpm'), (s) => t.mean(s, kmh, n).toDouble()),
+      ],
       if (!short) ...[
         row(tr('ブレーク／機会', 'Breaks / chances'), (s) => '${t.at(s, Stat.breaks)}/${t.at(s, Stat.chances)}', (s) => t.at(s, Stat.breaks).toDouble()),
         count(tr('長い打ち合いで取った', 'Long rallies won'), Stat.long),
@@ -58,6 +65,17 @@ class TallyTable extends StatelessWidget {
     ]);
   }
 }
+
+/// 球質。いつもの速さと回転を、球の種類ごとに並べる。[foe] を渡すと、相手とくらべる。
+List<Widget> ballRows(Arm me, {Arm? foe, List<Kind> only = const [Kind.first, Kind.second, Kind.fore, Kind.back, Kind.slice, Kind.volley]}) => [
+      for (final k in only)
+        if ((me.usual(k), foe?.usual(k)) case (final a, final b))
+          Item('${k.label}', note: b == null ? '${a.spin} ${a.turns}${tr('回転/分', ' rpm')}' : tr('回転 ${a.turns}／${b.turns}', 'Spin ${a.turns} / ${b.turns}'), tail: [
+            Cell('${a.kmh}', 38, strong: b == null || a.kmh >= b.kmh, color: b != null && a.kmh > b.kmh ? blueColor : null),
+            if (b != null) Cell('${b.kmh}', 38, strong: b.kmh > a.kmh, color: b.kmh > a.kmh ? redColor : null),
+            const Cell('km/h', 36),
+          ]),
+    ];
 
 /// 数字から分かる弱い所と、効く練習。
 List<Widget> tallyHints(MatchStats t, [int matches = 1]) => [

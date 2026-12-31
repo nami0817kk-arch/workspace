@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../l10n.dart';
+import 'ball.dart';
 import 'data.dart';
 import 'people.dart';
 import 'rally.dart';
@@ -98,6 +99,7 @@ class TennisMatch {
     this.foeStage = 0,
     this.foeRead = false,
     this.readShot,
+    this.tall = 183,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -117,6 +119,9 @@ class TennisMatch {
   }
 
   final Trait? trait;
+
+  /// 主人公の背。サーブの速さに出る。
+  final int tall;
 
   /// 調子。-2〜2。
   final double form;
@@ -558,8 +563,9 @@ class TennisMatch {
     final ace = won == serving && r < (serving ? const [.03, .1, .2][my.serve] : const [.04, .09, .18][opponent.pace]);
     final fault = won != serving && r < (serving ? const [.02, .06, .12][my.serve] : const [.05, .06, .1][opponent.pace]);
     final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : _cause(won);
-    return Point(server, advantage, won, cause.$1, _textOf(cause, won),
-        pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving)),
+    final text = _textOf(cause, won);
+    return Point(server, advantage, won, cause.$1, text,
+        _dress(pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving), winner: endingOf(text, won)), lob: text.ja.contains(RegExp('頭の上')), short: text.ja.contains(RegExp('短く|前に落とし|ゆるく落とし|軽く落とされ'))),
         habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
   }
 
@@ -574,8 +580,37 @@ class TennisMatch {
     final won = _rng.nextDouble() < _chance(go: go, special: special), serving = server == Side.me;
     final cause = go ? (Why.go, 0.0, null) : _cause(won);
     return Point(server, advantage, won, cause.$1, _textOf(cause, won),
-        rallyOf(go ? m.shot! : plainShot, won, _rng, turn: serving ? Turn.serving : Turn.receiving),
+        _dress(special || m.foe
+            ? artRally(go ? m.shot! : plainShot, won, _rng, serving: serving, mine: special ? stageOf(m.shot!) : null, foe: m.foe ? (foeArt!, foeStage) : null)
+            : rallyOf(go ? m.shot! : plainShot, won, _rng, turn: serving ? Turn.serving : Turn.receiving), key: go ? m.shot! : plainShot),
         habit: cause.$1 == Why.habit ? cause.$3! as Habit : null, key: true, went: go, special: special);
+  }
+
+  /// 自分と相手の球質。
+  late final arm = Arm(hero, tall: tall), foeArm = Arm.of(opponent);
+
+  /// 1打ずつに、速さと回転を持たせる。[key] は選んだ打ち方、[lob]・[short] は最後の1球が高い球・短い球か。
+  /// 試合の計算とは別の乱数なので、勝ち負けには触らない。
+  List<Stroke> _dress(List<Stroke> list, {Shot? key, bool lob = false, bool short = false}) {
+    final rng = Random(_points * 7919 + opponent.id * 31 + 5), chosen = key == null ? -1 : list.indexWhere((s) => s.mine && !(s.serve && !serveShots.contains(key)));
+    Stroke one(int i, Stroke s) {
+      final by = s.mine ? arm : foeArm, plan = s.mine ? my.scheme : foePlan, picked = i == chosen, last = i == list.length - 1;
+      var push = switch (plan) { Scheme.attack => .7, Scheme.grind => -.6, _ => 0.0 } + (last && s.end == End.into ? .8 : 0);
+      if (s.serve) push = ((s.mine ? my.serve : opponent.pace) - 1) * 1.0;
+      final kind = s.serve
+          ? i > 0 && list[i - 1].serve ? Kind.second : Kind.first
+          : picked
+              ? switch (key!) { Shot.drop || Shot.fingertip => Kind.drop, Shot.lob => Kind.lob, Shot.backLine || Shot.backFlash => Kind.back, _ => key.mine == Ability.backhand ? Kind.back : Kind.fore }
+              : last && lob ? Kind.lob
+              : last && short ? Kind.drop
+              : plan == Scheme.net && i >= 3 ? Kind.volley
+              : rng.nextDouble() < (s.mine ? .55 : switch (my.aim) { Target.fore => .85, Target.back => .15, _ => .5 }) ? Kind.fore
+              : plan == Scheme.mix && rng.nextBool() ? Kind.slice : Kind.back;
+      final b = by.hit(kind, rng, push: push);
+      return s.as(ball: s.art == null ? b : b.charged(s.art!, s.stage), name: s.art != null ? s.art!.arts[s.stage] : picked && !s.serve ? key!.label : null);
+    }
+
+    return [for (final (i, s) in list.indexed) one(i, s)];
   }
 
   /// 勝負をかけない1点で見せる打ち方。

@@ -168,28 +168,28 @@ export class Ball {
     this.rg.setAttribute('position', new THREE.BufferAttribute(this.rp, 3)); this.rg.setAttribute('u', new THREE.BufferAttribute(u, 1)); this.rg.setIndex(idx);
     this.ribbon = new THREE.Mesh(this.rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, vertexShader: 'attribute float u; varying float k; void main() { k = u; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying float k; uniform vec3 a, b; void main() { gl_FragColor = vec4(mix(b, a, k), k * k * .85);
       #include <colorspace_fragment>
-    }` })); this.ribbon.frustumCulled = false; scene.add(this.ribbon);
+    }` })); this.ribbon.frustumCulled = false; this.ribbon.renderOrder = 60; scene.add(this.ribbon);
     this.shade = new THREE.Mesh(new THREE.CircleGeometry(.075, 18), new THREE.MeshBasicMaterial({ color: 0x0b1838, transparent: true, opacity: .45, depthWrite: false })); this.shade.rotation.x = -Math.PI / 2; scene.add(this.shade);
     this.ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; scene.add(this.ring); this.rk = 1;
     this.hot = 0; this.path = null; this.eye = V(0, 4, -20); this.onBounce = null; this.hide();
   }
   // a から b で弾み（h は途中の一番高い所の上乗せ）、c へ。air なら b で弾ませない
-  fly(t0, a, b, t1, c, t2, h1, h2 = .55, air = false) { this.path = { t0, a, b, t1, c, t2, h1, h2, air }; this.bounced = false; this.m.visible = this.shade.visible = true; }
+  fly(t0, a, b, t1, c, t2, h1, h2 = .55, air = false) { this.path = { t0, a, b, t1, c, t2, h1, h2, air, bend: this.cue?.bend ?? 0 }; this.art = this.cue; this.cue = null; this.bounced = false; this.m.visible = this.shade.visible = true; }
   at(t) {
     const p = this.path, arc = (a, b, u, h) => a.clone().lerp(b, u).setY(a.y + (b.y - a.y) * u + 4 * h * u * (1 - u));
-    if (t < p.t1) return arc(p.a, p.b, Math.max(0, (t - p.t0) / (p.t1 - p.t0)), p.h1);
+    if (t < p.t1) { const u = Math.max(0, (t - p.t0) / (p.t1 - p.t0)), q = arc(p.a, p.b, u, p.h1); q.x += p.bend * 4 * u * (1 - u); return q; }
     return arc(p.b, p.c, Math.min(1.6, (t - p.t1) / (p.t2 - p.t1)), p.h2);
   }
   hold(v) { this.path = null; this.m.visible = this.shade.visible = true; this.m.position.copy(v); }
   hide() { this.path = null; this.m.visible = this.shade.visible = this.ribbon.visible = false; }
   update(t, dt) {
     if (this.path) {
-      const p = this.at(t); p.y = Math.max(.058, p.y); this.m.position.copy(p); this.b.rotation.x += dt * 26; this.b.rotation.z += dt * 7;
+      const p = this.at(t); p.y = Math.max(.058, p.y); this.m.position.copy(p); this.b.rotation.x += dt * (this.rpm ?? 2600) / 100; this.b.rotation.z += dt * 7;
       if (!this.bounced && t >= this.path.t1) { this.bounced = true; if (!this.path.air) { const q = this.path.b; this.fx.puff(q, 9, .13, this.path.c.clone().sub(q).setY(0).normalize().multiplyScalar(1.4)); this.fx.mark(q, this.path.c.clone().sub(q), 1.7); this.ring.position.set(q.x, .014, q.z); this.ring.visible = true; this.rk = 0; this.onBounce?.(); } }
       // 帯を目の向きに対して横へ広げる
-      const span = this.hot ? .30 : .20, w0 = this.hot ? .085 : .05; let prev = null;
+      const span = this.art ? .42 : this.hot ? .30 : .20, w0 = this.art ? .08 + this.art.level * .02 : this.hot ? .085 : .05; let prev = null;
       for (let i = 0; i < SEG; i++) { const q = this.at(Math.max(this.path.t0, t - span * i / (SEG - 1))); q.y = Math.max(.058, q.y); const d = prev ? prev.clone().sub(q) : p.clone().sub(this.at(Math.max(this.path.t0, t - .01))); prev = q; const s = d.cross(this.eye.clone().sub(q)).normalize().multiplyScalar(w0 * (1 - i / SEG)); this.rp.set([q.x + s.x, q.y + s.y, q.z + s.z, q.x - s.x, q.y - s.y, q.z - s.z], i * 6); }
-      this.rg.attributes.position.needsUpdate = true; this.ribbon.visible = t > this.path.t0 + .01; const u = this.ribbon.material.uniforms; u.a.value.set(this.hot ? 0xfff2b0 : 0xf8ffb0); u.b.value.set(this.hot ? 0xff7a1a : 0xe8f04a);
+      this.rg.attributes.position.needsUpdate = true; this.ribbon.visible = t > this.path.t0 + (this.art ? .06 : .01); const u = this.ribbon.material.uniforms; u.a.value.set(this.art?.a ?? (this.hot ? 0xfff2b0 : 0xf8ffb0)); u.b.value.set(this.art?.b ?? (this.hot ? 0xff7a1a : 0xe8f04a));
     } else this.ribbon.visible = false;
     this.shade.position.set(this.m.position.x, .012, this.m.position.z); this.shade.scale.setScalar(1 + this.m.position.y * .25);
     if (this.ring.visible) { this.rk += dt * 3; if (this.rk >= 1) this.ring.visible = false; else { this.ring.scale.setScalar(.1 + this.rk * .42); this.ring.material.opacity = .8 * (1 - this.rk); } }
