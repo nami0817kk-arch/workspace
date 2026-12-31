@@ -529,8 +529,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
               Pair(tr('組み立て', 'Game plans'), [for (final x in Scheme.values) if (s.knows(x)) '${x.label}'].join(_dot)),
             ],
           ),
-        1 => page(
+        1 => board(
             key: const ValueKey('coach'),
+            head: _yearHead(tr('誰と戦うか', 'Who\'s in your corner?'), tr('1年契約。給料は大会のたびにかかる。残高 ${_usd(s.debutMoney)}', 'A one-year deal, paid at every stop. You have ${_usd(s.debutMoney)}.')),
             bottom: [
               NextButton(
                   _coach == Coach.alone
@@ -540,22 +541,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
               _back(0),
             ],
             children: [
-              Text(tr('誰と戦うか', 'Who\'s in your corner?'), style: bold(28)),
-              Text(tr('1年契約。給料は大会のたびにかかる。残高 ${_usd(s.debutMoney)}', 'A one-year deal, paid at every stop. You have ${_usd(s.debutMoney)}.'), style: _note),
-              const SizedBox(height: 14),
               for (final c in s.partners) _coachTile(c),
             ],
           ),
-        2 => page(
+        2 => board(
             key: const ValueKey('trainer'),
+            head: _yearHead(tr('誰に体を見てもらうか', 'Who will look after your body?'), tr('1年契約。コーチと合わせて1回 ${_usd(_coach.salary + _trainer.salary)}。残高 ${_usd(s.debutMoney)}', 'One-year deal. With your coach that is ${_usd(_coach.salary + _trainer.salary)} per stop. You have ${_usd(s.debutMoney)}.')),
             bottom: [
               NextButton(_trainer == Trainer.none ? tr('雇わずに始める', 'Start without one') : tr('${_trainer.label.ja.split('・').first}と契約する', 'Sign ${_trainer.label.en.split(' ').first}'), () => setState(() => _step = 3)),
               _back(1),
             ],
             children: [
-              Text(tr('誰に体を見てもらうか', 'Who will look after your body?'), style: bold(28)),
-              Text(tr('1年契約。コーチと合わせて1回 ${_usd(_coach.salary + _trainer.salary)}。残高 ${_usd(s.debutMoney)}', 'One-year deal. With your coach that is ${_usd(_coach.salary + _trainer.salary)} per stop. You have ${_usd(s.debutMoney)}.'), style: _note),
-              const SizedBox(height: 14),
               for (final t in Trainer.values) _trainerTile(t),
             ],
           ),
@@ -623,8 +619,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
       _coach = s.coach;
       _trainer = s.trainer;
     }
-    return page(
+    return board(
       key: const ValueKey('aim'),
+      head: _yearHead(tr('来年のこと', 'Next year'), tr('${s.age + 1}歳。世界${_rank(s.rank)}から始まる。残高 ${_usd(s.money)}', 'Age ${s.age + 1}, starting at ${_rank(s.rank)}. You have ${_usd(s.money)}.')),
       bottom: [
         NextButton(tr('これで来年へ', 'Set for next year'), () => _do(() {
               s.settle(_aim!, _coach, _trainer);
@@ -632,23 +629,24 @@ class _SeasonScreenState extends State<SeasonScreen> {
             })),
       ],
       children: [
-        Text(tr('来年のこと', 'Next year'), style: bold(28)),
-        Text(tr('${s.age + 1}歳。世界${_rank(s.rank)}から始まる。残高 ${_usd(s.money)}', 'Age ${s.age + 1}, starting at ${_rank(s.rank)}. You have ${_usd(s.money)}.'), style: _note),
-        const SizedBox(height: 14),
-        Text(tr('何を目指すか', 'What are you aiming for?'), style: bold(18)),
-        const SizedBox(height: 8),
-        for (final a in Aim.values) Tile(title: '${a.label}', note: a == Aim.wall ? '${Season.wallLabel(s.nextWall)}' : '${a.note}', selected: a == _aim, onTap: () => setState(() => _aim = a)),
-        const SizedBox(height: 14),
-        Text(tr('誰と組むか', 'Who will be your coach?'), style: bold(18)),
-        const SizedBox(height: 8),
+        Head(tr('何を目指すか', 'What are you aiming for?')),
+        for (final a in Aim.values) Item('${a.label}', strong: true, now: a == _aim, note: a == Aim.wall ? '${Season.wallLabel(s.nextWall)}' : '${a.note}', onTap: () => setState(() => _aim = a)),
+        Head(tr('誰と組むか', 'Who will be your coach?'), tr('給料は大会のたび', 'paid at every stop')),
         for (final c in next) _coachTile(c),
-        const SizedBox(height: 14),
-        Text(tr('誰に体を見てもらうか', 'Who will look after your body?'), style: bold(18)),
-        const SizedBox(height: 8),
+        Head(tr('誰に体を見てもらうか', 'Who will look after your body?')),
         for (final t in Trainer.values) _trainerTile(t),
       ],
     );
   }
+
+  /// 年の区切りに決める画面の、黒い帯の見出し。
+  Widget _yearHead(String title, String note) => Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: thick(21)),
+          Text(note, style: const TextStyle(fontSize: 12.5)),
+        ]),
+      );
 
   /// 本拠地で読めること。起きたこと → 期限のあること → 季節 → 目標の順。
   List<(String?, String)> _says(Season s) {
@@ -664,52 +662,30 @@ class _SeasonScreenState extends State<SeasonScreen> {
     ];
   }
 
-  Widget _coachTile(Coach c) => _hireTile(
-      c.label,
-      c.note,
-      c.salary,
-      switch (c) {
-        Coach.mira => const Color(0xff3c7a54),
-        Coach.dante => const Color(0xffb45a20),
-        Coach.yuna => const Color(0xff2f6390),
-        Coach.elder => const Color(0xff4d3f73),
-        Coach.alone => const Color(0xff4a4038),
-      },
-      c == Coach.alone || c == Coach.elder ? art(stageArt, alignment: const Alignment(0, .55)) : art(c.name, alignment: Alignment.topCenter),
-      c == _coach,
-      () => _coach = c);
+  Widget _coachTile(Coach c) => _hire(c.label, c.note, c.salary, c == Coach.alone ? null : art(c == Coach.elder ? stageArt : c.name, alignment: c == Coach.elder ? const Alignment(0, .55) : Alignment.topCenter), c == _coach,
+      now: _s!.coachYears > 0 && c == _s!.coach, () => _coach = c);
 
-  Widget _trainerTile(Trainer t) => _hireTile(
-      t.label,
-      t.note,
-      t.salary,
-      switch (t) { Trainer.none => const Color(0xff4a4038), Trainer.otto => const Color(0xff3f6b74), Trainer.halvard => const Color(0xff6b5a3c) },
-      art(switch (t) { Trainer.none => 'line', Trainer.otto => 'p_trainer', Trainer.halvard => 'p_trainer2' }, alignment: Alignment.topCenter),
-      t == _trainer,
-      () => _trainer = t);
+  Widget _trainerTile(Trainer t) => _hire(t.label, t.note, t.salary, t == Trainer.none ? null : art(t == Trainer.otto ? 'p_trainer' : 'p_trainer2', alignment: Alignment.topCenter), t == _trainer, () => _trainer = t);
 
-  /// 雇う人の札。
-  Widget _hireTile(Say label, Say note, int salary, Color color, Widget picture, bool selected, VoidCallback pick) => Pressable(
-        color: color,
-        selected: selected,
+  /// 雇う人の1行。小さな顔・効き目・給料。
+  Widget _hire(Say label, Say note, int salary, Widget? face, bool on, VoidCallback pick, {bool now = false}) => InkWell(
         onTap: () => setState(pick),
-        child: Stack(children: [
-          Positioned(top: 0, bottom: 0, right: 0, width: 150, child: fadeLeft(picture)),
-          Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 134),
-            padding: const EdgeInsets.fromLTRB(16, 14, 138, 14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$label', style: bold(20, Colors.white)),
-              const SizedBox(height: 4),
-              Text('$note', style: const TextStyle(fontSize: 14, color: Colors.white, height: 1.4)),
-              const SizedBox(height: 8),
-              salary == 0
-                  ? Text(tr('給料なし', 'No salary'), style: bold(16, Colors.white))
-                  : Text(tr('1回 ${_usd(salary)}', '${_usd(salary)} per stop'), style: digits(22, Colors.white)),
-            ]),
-          ),
-        ]),
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: Row(children: [
+            SizedBox(width: 48, height: 58, child: face),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Item('$label', now: on, strong: true, note: '$note', tail: [
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(salary == 0 ? tr('給料なし', 'No salary') : tr('1回 ${_usd(salary)}', '${_usd(salary)} / stop'), style: thick(12.5)),
+                  if (now) Text(tr('今年の人', 'This year'), style: thick(12, blueColor)),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
       );
 
   Widget _back(int step) => SideButton(tr('戻る', 'Back'), () => setState(() => _step = step));
@@ -851,12 +827,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
+  /// ひざに布を巻く絵は、足を痛めたときだけ。ほかは治療室。
+  static String _painArt(Season s) => s.pain!.weakened.contains(Ability.footwork) ? 'trainer' : 'b_clinic';
+
   /// 体を見てくれる人。12〜14歳は、クラブのグスト。
   static String _healer(Season s) => s.trainer == Trainer.none ? tr('大会の医師', 'The tournament doctor') : '${s.trainerName}';
 
   Widget _outView(Season s) => page(
         key: ValueKey('out${s.slot}${s.out}'),
-        banner: Scenery('trainer',
+        banner: Scenery(_painArt(s),
             title: s.out > 1 || s.comingBack ? tr('長い離脱', 'A long time out') : tr('けがで離脱', 'Out injured'),
             sub: tr('あと${s.out}回休む', '${s.out} more ${s.out == 1 ? 'stop' : 'stops'} to miss'),
             status: _status(s),
@@ -880,7 +859,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   Widget _careView(Season s) => page(
         key: ValueKey('care${s.slot}'),
-        banner: Scenery('trainer', title: tr('${s.pain!.label}に違和感', 'A twinge in your ${s.pain!.label}'), status: _status(s), tall: true),
+        banner: Scenery(_painArt(s), title: tr('${s.pain!.label}に違和感', 'A twinge in your ${s.pain!.label}'), status: _status(s), tall: true),
         children: [
           ..._news(s),
           Text(
