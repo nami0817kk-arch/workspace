@@ -1,0 +1,179 @@
+# 取材メモ（2026年12月6日）鈴木唯人と町田浩樹の日本人対決は1対1の引き分け。59分、こぼれ球から町田の股を抜いた鈴木のシュートはわずかに外れた（ニュースのショート。見せ方 X＝本人の言葉は見つからなかった）
+# 取材: 2026-12-06。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS の見出しだけ）。
+# 題材の元: サッカーキング 2235105（全文）「鈴木唯人と町田浩樹がマッチアップ！　フライブルクとホッフェンハイムの日本人対決は痛み分け」。
+#   ・鈴木・町田とも先発。後藤啓介・山本理仁はベンチから。26分グリフォ（イリエの折り返し）、37分ダギム（アスラニのクロス）。
+#   ・59分: マタノヴィッチのシュートを町田が腕をたたんだ状態でブロック → こぼれ球が鈴木へ → 寄せた町田の股下を通す一撃は、わずかに枠の外。
+#   ・72分に山本が5試合ぶりの出場、83分に後藤がマタノヴィッチと交代。鈴木・町田はフル出場。
+#   ・次: 10日にフライブルクはカンファレンスリーグでパナシナイコス（ホーム）、ホッフェンハイムはELでアンデルレヒト（アウェイ）。
+# 一次・元の発言:
+#   ・ESPN の試合データ（site.api.espn.com ger.1 summary event=401884715、2026-12-05 14:30 UTC）: Freiburg 1-1 Hoffenheim。
+#     26分 グリフォ（アシスト イリエ）／37分 ダギム（アシスト アスラニ）。鈴木・町田とも先発で交代の記録なし（フル出場。終了は 90+7分）。
+#     31分「鈴木のけがで試合が止まる」（32分に再開）。54分 グリフォのシュート（バウマンが止めた）は鈴木のアシスト（パス）。
+#     59分「鈴木の右足のシュート、ペナルティエリア中央から、わずかに左へ外れる」。23分 町田のヘディング（CK から）はわずかに右へ外れる。88分 鈴木オフサイド。
+#     72分 山本 IN（エンゲルハルトと交代）・73分 山本に警告。83分 後藤 IN（マタノヴィッチと交代）。
+#   ・SWR（sportschau.de）試合記事: 「勝てばバイエルン（26）と勝ち点で並ぶところだった」。59分: マタノヴィッチのシュートが町田に当たり、フライブルク側はPKを求めた。
+#     抗議が続くなか鈴木がボールを拾い、右足でわずかに左ポストの外。判定（PKなし）は確かめられ、そのまま。ボールは町田の胸に当たってから、広げた腕に軽く触れた。
+#   ・SC フライブルク公式の試合記事「Punkteteilung mit Hoffenheim」（全文）: シュスター監督
+#     „Wir haben gut ins Spiel gefunden und ich war froh, dass wir in Führung gegangen sind. Es ärgert mich etwas, dass wir die Führung schnell wieder aus der Hand gegeben haben"
+#     → 「いい入りができて、先制できたのはうれしかった。」「すぐにリードを手放したことには、少し腹が立つ。」
+#     „Aber unterm Strich ist es für mich auch ein gerechtes Unentschieden" → 「でも結局のところ、妥当な引き分けだと思う。」
+#   ・SWR（sportschau.de）「Ilzer: Auf keinen Fall einen Millimeter nachlassen」: イルツァー監督
+#     „Es war ein leistungsgerechtes Unentschieden, wo jedes Team seine starken Phasen hatte" → 「内容に見合った引き分けだった。どちらにも、いい時間帯があった。」
+#     „Aber wir dürfen auf keinen Fall einen Millimeter nachlassen." → 「でも、1ミリも緩めてはいけない。」直前の 0-4（アウクスブルク戦）から「はっきり良くなった」とも。次のリーグ戦は 13日にホームでバイエルン。
+# 気をつけた食い違い:
+#   ・鈴木のシュートの分: ESPN・SWR・サッカーキングは59分、クラブ公式は「60分」。→ ESPN の 59分。
+#   ・59分のブロック: サッカーキングは「腕をたたんだ状態でのブロック」、SWR は「胸に当たってから、広げた腕に軽く触れた」。→ 台本は「町田が体で止める」「ハンドを訴えたがPKなし」までにし、腕の形は言わない。
+#   ・31分の中断: ABEMA TIMES の見出しは「肘打ち」。ESPN は「鈴木のけがで中断」だけ。→ 流れの点検で「抜いても変わらない」と出たので台本から外した（肘打ちも言わない）。
+#   ・サッカーキングの「現在は今3度目の連敗中」は意味が取れないので使わない。ホッフェンハイムの直前の試合は SWR の「0-4 アウクスブルク戦」だけ言う。
+#   ・「股下を通す」はサッカーキングの記述（ESPN・SWR には無い）。
+# 前の回との重なり: 20261203_suzuki_yuito_freiburg_solo（ドイツ杯の先制点・約50m・3日前の1対1・今季6点目）。→ 今回はその話も言い回しも使わない。初出は 日本人対決・59分の場面・両監督の言葉・次の日程。
+# 本人の言葉: 鈴木・町田とも見つからなかった（サッカーキング・SWR 2本・クラブ公式の試合記事・Google ニュースで「鈴木唯人」「町田浩樹」の直近2日を当たった。クラブ公式の談話の頁は動画で、話しているのはシュスター監督・グリフォ・マタノヴィッチ・ギンター・エンゲルハルト）→ X。
+# 反応: 0件（作らない）。
+# 写真（_pool.png と横切りを目で見た。代理店の写真は使っていない）:
+#   01＝ゲキサカの写真ニュース（11月の日本代表の練習の鈴木唯人、表記 ©Koki NAGAHAMA/GEKISAKA＝ゲキサカの撮影。12/3 の回の置き場にもある1枚）。
+#   02＝SCフライブルク公式「Die Stimmen zum Hoffenheim-Spiel」の主写真（この試合。背番号14 YUITO の鈴木とグリフォ。縦は鈴木に寄せて手で切った）。
+#   03＝SCフライブルク公式「Personalengpass in der Defensive」（ホッフェンハイムの守備の紹介）の主写真（背番号28 MACHIDA、後ろ姿。別の試合の場面で、審判が赤いカードを出している。59分の場面の行には使わない）。
+#   04＝SCフライブルク公式の試合前の記事の主写真（シュスター監督）。05＝Commons「Koki Machida USG 2024.jpg」（CC BY-SA 4.0 / Sidney.Cortez、町田浩樹本人と明記。2024年のサンジロワーズ時代）。
+#   06＝ゲキサカの写真ニュース（11月の日本代表のブラジル戦、背番号16＝町田浩樹。同じ写真ニュースの先発一覧「DF16 町田浩樹」で確かめた。表記 ©Koki NAGAHAMA/GEKISAKA）。
+#   使わなかった: サッカーキングの主写真（Getty）、SWR の主写真2枚（撮影者の表記が読めず通信社の可能性）、フライブルク公式の試合記事の主写真（グリフォのシュートで、日本人が写っていない）。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [鈴木唯人, 町田浩樹, フライブルク, ホッフェンハイム, シュスター監督, イルツァー監督, マタノヴィッチ, グリフォ, 後藤啓介, 山本理仁]
+
+short_style: X
+short_hook_word: 町田の股を抜いた一撃
+short_photos:
+  - assets/images/20261206_suzuki_yuito_machida_derby/01_v.jpg
+  - assets/images/20261206_suzuki_yuito_machida_derby/02_v.jpg
+  - assets/images/20261206_suzuki_yuito_machida_derby/06_v.jpg
+  - assets/images/20261206_suzuki_yuito_machida_derby/05_v.jpg
+  - assets/images/20261206_suzuki_yuito_machida_derby/03_v.jpg
+  - assets/images/20261206_suzuki_yuito_machida_derby/04_v.jpg
+short_question: 鈴木唯人と町田浩樹、この日本人対決はどちらに軍配を上げますか。
+short_telops: []
+
+theme:
+  id: suzuki_yuito_machida_derby
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: 鈴木唯人と町田浩樹の日本人対決は1対1。59分、町田の股を抜いたシュートは
+  hook: ""
+  question: 鈴木唯人と町田浩樹の日本人対決は、どんな試合になったのか
+  takeaway: 2人とも最後までプレーし、1対1の引き分け。59分、町田が体で止めたこぼれ球を鈴木が町田の股の下を通して打ったが、わずかに外れた。両監督とも「妥当な引き分け」
+
+thumbnail:
+  layout: face
+  line1: 鈴木唯人vs町田浩樹
+  line2: 59分、股を抜いた一撃は
+  tags: [鈴木唯人, 町田浩樹]
+  photo: assets/images/20261206_suzuki_yuito_machida_derby/01_w.jpg
+  short_photo: assets/images/20261206_suzuki_yuito_machida_derby/01_v.jpg
+
+answer: 59分、こぼれ球を拾った鈴木が町田の股の下を通して打ったが、左のポストのわずかに外。試合は1対1
+watch: ホッフェンハイムは13日にホームでバイエルン戦。フライブルクは10日にカンファレンスリーグ
+
+sections:
+  - id: what
+    main: true
+    heading: 鈴木唯人と町田浩樹の日本人対決は、どんな試合になったのか
+    tier: 報道
+    telop: 鈴木唯人と町田浩樹、日本人対決は1対1
+    say:
+      - text: フライブルクの鈴木唯人と、ホッフェンハイムの町田浩樹が対決。
+        short_only: true
+      - text: 1対1の引き分け。フライブルクのシュスター監督です。
+        emph: true
+        image: assets/images/20261206_suzuki_yuito_machida_derby/04_w.jpg
+        card: {type: table, title: フライブルク 1-1 ホッフェンハイム, columns: [分, できごと], rows: [[26分, グリフォの得点でフライブルクが先制], [37分, ダギムの得点でホッフェンハイムが同点], [59分, 鈴木のシュートはわずかに外れる]], highlight_row: 2}
+      - voice: シュスター監督
+        text: いい入りができて、先制できたのはうれしかった。
+        card: none
+      - voice: シュスター監督
+        text: すぐにリードを手放したことには、少し腹が立つ。
+        cont: true
+      - text: 試合を振り返ると、山場は同点で迎えた59分です。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/02_w.jpg
+      - text: フライブルクのマタノヴィッチのシュートを、町田が体で止めます。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/06_w.jpg
+      - text: フライブルクはハンドを訴えますが、プレーは続きます。
+      - text: そのこぼれ球を拾ったのが、鈴木です。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/02_w.jpg
+      - text: 寄せてきた町田の股の下を通して、右足でシュート。
+        emph: true
+        image: assets/images/20261206_suzuki_yuito_machida_derby/01_w.jpg
+      - text: ボールは、左のポストのわずかに外へ。ハンドの訴えも、PKにはなりませんでした。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/02_w.jpg
+      - text: 2人ともフル出場し、日本人対決の決着はつきませんでした。
+      - text: 59分の一撃が入っていれば、試合はどうなっていたのか。
+        short_only: true
+    official: false
+    quotes_from: [SCフライブルク公式]
+    sources:
+      - https://www.soccer-king.jp/news/world/ger/20261206/2235105.html
+      - https://www.sportschau.de/regional/swr/swr-hoffenheim-punktet-beim-top-team-aus-freiburg-100.html
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/news/2026/27/die-stimmen-zum-hoffenheim-spiel/
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/spielberichte/2026/27-1/punkteteilung-mit-hoffenheim/
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884715
+  - id: game
+    heading: 鈴木唯人と町田浩樹は、ほかにどんな場面があったのか
+    tier: 報道
+    telop: 町田は23分にヘディング、鈴木は54分に好機を演出
+    say:
+      - text: 町田は23分、コーナーキックからヘディング。わずかに右へ外れました。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/05_w.jpg
+      - text: 54分には、鈴木のパスからグリフォがシュート。これはキーパーに止められました。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/02_w.jpg
+      - text: フライブルクは、山本理仁が72分から、後藤啓介が83分から出場。この試合には日本人が4人出ました。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884715
+      - https://www.soccer-king.jp/news/world/ger/20261206/2235105.html
+  - id: view
+    viewpoint: true
+    heading: この引き分けは、2つのクラブにとって何だったのか
+    tier: 報道
+    telop: 勝てばバイエルンと並んでいたフライブルク
+    say:
+      - text: 見立てです。鈴木のフライブルクは、勝てば首位のバイエルンと勝ち点で並ぶところでした。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/02_w.jpg
+      - text: それでもシュスター監督は、試合のあとにこう振り返りました。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/04_w.jpg
+      - voice: シュスター監督
+        text: 結局のところ、妥当な引き分けだと思う。
+      - text: 一方のホッフェンハイムは、前の試合でアウクスブルクに0対4で敗れていました。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/03_w.jpg
+      - text: ホッフェンハイムのイルツァー監督の見方も、同じでした。
+      - voice: イルツァー監督
+        text: 内容に見合った引き分けだった。
+      - voice: イルツァー監督
+        text: どちらにも、いい時間帯があった。
+        cont: true
+      - voice: イルツァー監督
+        text: でも、1ミリも緩めてはいけない。
+        emph: true
+    official: false
+    quotes_from: [SWR, SCフライブルク公式]
+    sources:
+      - https://www.soccer-king.jp/news/world/ger/20261206/2235105.html
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/spielberichte/2026/27-1/punkteteilung-mit-hoffenheim/
+      - https://www.sportschau.de/regional/swr/swr-hoffenheim-punktet-beim-top-team-aus-freiburg-100.html
+      - https://www.sportschau.de/regional/swr/swr-hoffenheim-coach-ilzer-auf-keinen-fall-einen-millimeter-nachlassen-100.html
+  - id: next
+    heading: 鈴木唯人と町田浩樹の次の試合は
+    tier: 報道
+    telop: 10日はそれぞれヨーロッパの大会へ
+    say:
+      - text: 10日には、どちらもヨーロッパの大会があります。
+      - text: 鈴木のフライブルクは、カンファレンスリーグでパナシナイコスとホームで対戦。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/02_w.jpg
+      - text: 町田のホッフェンハイムは、ヨーロッパリーグでアンデルレヒトとアウェイで戦います。
+        image: assets/images/20261206_suzuki_yuito_machida_derby/06_w.jpg
+      - text: ホッフェンハイムは、13日のリーグ戦でホームにバイエルンを迎えます。
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/ger/20261206/2235105.html
+      - https://www.sportschau.de/regional/swr/swr-hoffenheim-punktet-beim-top-team-aus-freiburg-100.html
+      - https://www.sportschau.de/regional/swr/swr-hoffenheim-coach-ilzer-auf-keinen-fall-einen-millimeter-nachlassen-100.html

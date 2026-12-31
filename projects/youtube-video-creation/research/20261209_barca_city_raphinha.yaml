@@ -1,0 +1,126 @@
+# 取材メモ（2026年12月9日）チャンピオンズリーグ リーグフェーズ第6節、バルセロナ 2-1 マンチェスター・シティ。78分にラフィーニャが決勝点、73分のハーランドの同点弾から5分後（ニュースのショート。見せ方 X。試合後の監督・選手の言葉は見つからず）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（uefa.champions event=401915285、12/8 20:00 UTC、スポティファイ・カンプ・ノウ）: バルセロナ 2-1 マンチェスター・シティ。
+#       34分 フェルミン・ロペス（頭、ゴールエリア右から）／73分 ハーランド（頭、ゴール至近から、セットプレーの流れ）／78分 ラフィーニャ（左足、エリア中央からゴール左下。ダニ・オルモのスルーパス）。
+#       先発: バルセロナにロドリ（中盤）。シュート 16本対8本、支配率 57.5% 対 42.5%。
+#   ・MARCA のマッチリポート「Raphinha es un 'enfermo' del gol」（全文）: 「Lleva 26 goles en 20 partidos」「ante el City marcó su tanto 101 como azulgrana」。
+#       ラミン・ヤマルとペドリが欠場。フェルミンの得点は、ゴードンのクロスをドンナルンマが弱くはじいたところ。
+#       同点は「un centro de Semenyo que dio en Koundé y descolocó a Joan García, que no llegó a evitar el cabezazo de Haaland」（きっかけはフェルミンの悪いパス）。
+#       「Rodri … también tuvo cerca marcar un tanto a su exequipo」。追加時間にフサノフがポスト。
+#   ・FCバルセロナ公式「FC Barcelona 2-1 Manchester City: Table-toppers」: ラフィーニャは主将。今季のチャンピオンズリーグ5点目。
+#       同点は「Haaland capitalised on a deflected cross by substitute Semenyo」。この日の試合を終えた時点でリーグフェーズの首位（翌日の試合が残る）。
+#   ・マンチェスター・シティ公式（2026-08-18）「Rodri leaves Manchester City to join Barcelona」→ 古巣戦。
+# 本人・監督の言葉: 試合後の言葉は見つからなかった（FCバルセロナ公式・MARCA・Mundo Deportivo・ニュース検索の見出しを当たった。前日会見の言葉はあるが、題の出来事より前の発言は置かない決まりなので使わない）→ X。
+# 気をつけた食い違い:
+#   ・題材の一覧の「ハーランドはGKジョアン・ガルシアのミスから得点」: MARCA は「セメニョのクロスがクンデに当たって軌道が変わり、ジョアン・ガルシアは届かなかった」、クラブ公式は「当たって変わったクロス」。GKのミスとは言わない。
+#   ・ラフィーニャの数字: 26点・20試合・101点目は MARCA、チャンピオンズリーグ5点目はクラブ公式。12/6 の回（ガビ、セルタ戦）で「100点」を言っているので、この回は「101点目」と今季の数字だけ言う。
+#   ・首位は「この日の試合を終えた時点」。翌日の試合で変わりうるので、言い切らない。
+#   ・12/7 の回（マンC の判断書）と重ねないため、処分の話は入れない。
+# 写真（目で見た）: 02＝ラフィーニャ、主将マークで笑う（Diario de Sevilla の主写真、撮影 Alejandro García | Efe）／03＝フェルミンの得点を喜ぶラフィーニャたち（Mundo Deportivo の主写真、表記なし）／
+#   05＝跳び上がって喜ぶラフィーニャ（FCバルセロナ公式のマッチリポートの主写真。顔が検出されず縦は中央で切った＝05_v.check）／06＝拳を握って喜ぶラフィーニャ（Crónica Global の主写真、EFE。顔が検出されず縦は中央で切った＝06_v.check、横は元の16:9をそのまま使う）。
+#   外した: 01＝シティの選手（別人）とバルサのエンブレムを重ねた加工画像（OkDiario）、04＝フェルミンの写真の下に広告の帯（MARCA）。Getty・AFP・ロイター・AP・PA の表記は残した写真のページに無い（EFE は使える側、12/7 の回と同じ扱い）。
+#   02 は元の写真で頭の上が切れていて、ショートの下見で「頭が上端で切れる」になったので、本文では使わない（取り込みは残した）。
+#   12/6 のガビの回の写真とは重ねていない（すべてこの試合の写真）。
+# 反応: 0件（作らない）。
+slot: laliga
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [ラフィーニャ, バルセロナ, マンチェスター・シティ, ハーランド, ロドリ, フェルミン・ロペス, ダニ・オルモ]
+
+short_style: X
+short_hook_word: バルサ101点目
+short_photos:
+  - assets/images/20261209_barca_city_raphinha/06_v.jpg
+  - assets/images/20261209_barca_city_raphinha/05_v.jpg
+  - assets/images/20261209_barca_city_raphinha/03_v.jpg
+short_question: ラフィーニャは、今季いくつまでゴールを伸ばすと思いますか。
+short_telops: []
+
+theme:
+  id: barca_city_raphinha
+  league: spain
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: ラフィーニャ、マンチェスター・シティとの大一番で主将が見せたもの
+  hook: ""
+  question: ラフィーニャは、マンチェスター・シティ戦でどんな1点を決めたのか
+  takeaway: ハーランドに追いつかれてから5分で、主将のラフィーニャが勝ち越し。ヤマルとペドリを欠いたバルサは、シュート16本対8本でシティを上回り、この日を終えてリーグフェーズの首位に立った
+
+thumbnail:
+  layout: face
+  line1: ラフィーニャ
+  line2: 同点から5分後の一撃
+  tags: [ラフィーニャ, バルセロナ]
+  photo: assets/images/20261209_barca_city_raphinha/06.jpg
+  short_photo: assets/images/20261209_barca_city_raphinha/06_v.jpg
+
+answer: ハーランドの同点弾から5分後の78分、オルモのスルーパスから左足でゴールの左隅へ。バルサでの101点目
+watch: リーグフェーズは残り2試合
+
+sections:
+  - id: what
+    main: true
+    heading: ラフィーニャは、マンチェスター・シティ戦でどんな1点を決めたのか
+    tier: 確定
+    telop: 78分、ラフィーニャの勝ち越し点
+    say:
+      - text: チャンピオンズリーグで、バルサがマンチェスター・シティに2対1で勝ちました。
+      - text: 決勝点は、主将のラフィーニャでした。
+        image: assets/images/20261209_barca_city_raphinha/06.jpg
+      - text: 先に決めたのはバルサ。34分、フェルミン・ロペスが頭で押し込みます。
+        image: assets/images/20261209_barca_city_raphinha/03_w.jpg
+      - text: しかし73分、シティの途中出場のセメニョがクロス。
+      - text: ボールがバルサのクンデに当たって、向きが変わります。
+      - text: ゴールキーパーのジョアン・ガルシアは届かず、ハーランドが頭で同点。
+      - text: その5分後の78分。ダニ・オルモのスルーパスに、ラフィーニャが抜け出します。
+        emph: true
+        image: assets/images/20261209_barca_city_raphinha/05.jpg
+      - text: 左足で、ゴールの左隅へ。勝ち越しの1点です。
+      - text: シティのシュートは追加時間にポストに当たり、バルサが逃げ切りました。
+        image: assets/images/20261209_barca_city_raphinha/06.jpg
+    official: true
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915285
+      - https://www.marca.com/futbol/champions-league/cronica/2026/12/08/raphinha-enfermo-gol.html
+      - https://www.fcbarcelona.com/en/football/first-team/news/4620669/fc-barcelona-2-1-manchester-city-table-toppers
+  - id: numbers
+    heading: ラフィーニャの今季は、どんな数字になっているのか
+    tier: 報道
+    telop: 今季20試合で26点、バルサで101点目
+    say:
+      - text: ラフィーニャはこれで、今季20試合で26点。
+        card: {type: stats, title: ラフィーニャ 今季の数字, items: [["26", 点, 20試合で], ["5", 点, チャンピオンズリーグ], ["101", 点目, バルサで通算]], focus: 2}
+      - text: チャンピオンズリーグでは今季5点目、バルサでの通算は101点目です。
+        image: assets/images/20261209_barca_city_raphinha/03_w.jpg
+    official: false
+    sources:
+      - https://www.marca.com/futbol/champions-league/cronica/2026/12/08/raphinha-enfermo-gol.html
+      - https://www.fcbarcelona.com/en/football/first-team/news/4620669/fc-barcelona-2-1-manchester-city-table-toppers
+      - https://www.mancity.com/news/mens/rodri-leaves-manchester-city-to-join-barcelona-63922660
+      - https://www.mundodeportivo.com/futbol/fc-barcelona/20261208/1004260736/capitan-raphinha-sale-rescate-barca-gol.html
+      - https://cronicaglobal.elespanol.com/culemania/primer-equipo/20261208/raphinha-territorio-haaland-sentenciar-barca-manchester-city-apellidos/1003742818765_0.html
+      - https://okdiario.com/deportes/raphinha-tumba-haaland-barcelona-ya-toca-top-8-21361858
+      - https://www.diariodesevilla.es/deportes/raphinha-corona-gran-noche-barca-city-2-1_0_2008690004.html
+  - id: view
+    viewpoint: true
+    heading: シティに勝ったバルサは、チャンピオンズリーグでどこにいるのか
+    tier: 確定
+    telop: シュート16本対8本。この日を終えて首位
+    say:
+      - text: 見立てです。シュートはバルサの16本に対し、シティは8本。
+        card: {type: table, title: バルサ対シティ 試合の数字, columns: [項目, バルサ, シティ], rows: [[シュート, "16本", "8本"], [ボール保持, "57.5%", "42.5%"], [得点, "2", "1"]], highlight_row: 0}
+      - text: ボール保持率も、57.5%と上回りました。
+        card: {type: table, title: バルサ対シティ 試合の数字, columns: [項目, バルサ, シティ], rows: [[シュート, "16本", "8本"], [ボール保持, "57.5%", "42.5%"], [得点, "2", "1"]], highlight_row: 1}
+      - text: この試合、バルサはラミン・ヤマルとペドリを欠いていました。
+        card: none
+        image: assets/images/20261209_barca_city_raphinha/03_w.jpg
+      - text: 中盤には、この夏シティから移ってきたロドリ。古巣との試合に先発しています。
+      - text: その中で、主将ラフィーニャの1点が勝ち点3をもたらしました。
+      - text: バルサはこの日の試合を終えた時点で、リーグフェーズの首位に立っています。
+      - text: 36チームが同じ順位表で争う今の方式で、残りは2試合です。
+    official: true
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915285
+      - https://www.fcbarcelona.com/en/football/first-team/news/4620669/fc-barcelona-2-1-manchester-city-table-toppers

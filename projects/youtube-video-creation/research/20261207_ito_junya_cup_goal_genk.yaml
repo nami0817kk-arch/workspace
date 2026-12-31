@@ -1,0 +1,149 @@
+# 取材メモ（2026年12月7日）伊東純也がベルギーカップ（クロッキーカップ）のラウンド16でゴール。ゲンクは原口元気のいる2部首位ベールスホットに 4-0、14分間で4点を取って8強へ（ニュースのショート。見せ方 X。伊東本人の言葉は無し）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは各サイトの一覧とニュース検索の RSS 見出しだけ）。
+# 【ESPN について】ESPN の試合データにベルギーカップは無い（リーグ一覧にあるのは bel.1 と昇降格プレーオフだけ。12/5・12/6 の全大会の scoreboard にもこの試合は出ない）。
+#   → スコア・得点者は、クラブ公式（krcgenk.be）と、ベルギーの試合記録2つ（Sporza・Voetbalkrant）で確かめた。
+# 当たった出どころ:
+#   ・KRC ゲンク公式「KRC Genk vlot naar de kwartfinales」（12/5、全文）: 12/5 20:45 ベールスホット 0-4 KRC ゲンク（オリンピック・スタジアム＝キール）。
+#       最初の10分はゲンク、そのあとベールスホット。15分ごろヴラがGKレイセンと1対1→足で止める。数分後に原口がネットを揺らしたが、味方のその前のオフサイドで取り消し。
+#       30分ごろドゥロシンミが先制（ヘイネンのお膳立て）。「わずか2分後」ドゥロシンミが倒されてPK、自分で決めて 0-2。
+#       「Op een hoekschop van Ito tastte doelman Popp mis, waardoor Kongolo de 0-3 eenvoudig in een leeg doel kon binnenwerken.」（伊東のCKをGKポープが触れず、コンゴロが無人のゴールへ）
+#       「Tahirovic zag zijn afstandsschot op de kruising uiteenspatten, maar Ito trof wel nog raak. Zo stond het na 45 minuten plots 0-4.」
+#       後半、残り15分ごろ伊東に決定機があったがポープが止めた。ゲンクのサポーターは650人。
+#       シモンズ監督「Je weet op voorhand dat dit een moeilijke avond zou kunnen worden, maar we hebben de wedstrijd vanaf het eerste fluitsignaal gecontroleerd en de focus behouden. … Mijn spelers hebben de wedstrijd vroegtijdig in een beslissende plooi gelegd. Toch heb ik hen tijdens de rust gewezen op het belang van de clean sheet.」「Vrijdag gaan we opnieuw vol voor de drie punten tegen OH Leuven.」
+#   ・KRC ゲンク公式「Loting Croky Cup」（12/6）: 準々決勝はアウェーでシャルルロワと。2027年2月2・3・4日のどれか（時刻は12/11に発表）。勝てば準決勝はズルテ・ワレヘム対ユニオンの勝者。
+#   ・Sporza の試合記録と記事（全文）: Beerschot 0-4 KRC Genk。「Genk heeft genoeg aan 14 dolle minuten」（14分間で4点）。ベールスホットは前のラウンドでアンデルレヒトを破り、今季14試合で13勝、2部（チャレンジャー・プロリーグ）首位。8月末以来の負け。
+#       「De pijlsnelle Ito vertrok in de rug van de Beerschot-defensie en werkte fijntjes af voor de vierde Genkse goal.」原口のゴールは「voorafgaand buitenspel」で取り消し（0対0のとき）。
+#   ・Voetbalkrant の試合記録と記事: 30分 ドゥロシンミ／33分 ドゥロシンミ（PK）／40分 コンゴロ／44分 伊東。会場 Olympisch Stadion (Kiel)。ベールスホットは試合前まで12連勝、2位に勝ち点10差。
+#   ・サッカーキング 2235219（入口、全文）: 伊東はフル出場、横山歩夢は後半から。ベールスホットは GK ポープ・ウィリアムと原口がフル出場。ヘイマンスの浮き球のパスを受け、右足アウトサイドで流し込んだ。今季公式戦15試合 3ゴール7アシスト。
+#   ・日刊スポーツ（12/6、全文）: 3-0 の前半44分に追加点。左後方からのパスをエリア内で受け、右足アウトサイドで、飛び出してきたGKを抜いた。今季公式戦3点目。フル出場。
+#   ・Sporza（12/6、シモンズ監督とGKレイセン）:「0-4 bij de rust, dan heb je een prima job gedaan want het is hier niet zo makkelijk」「Tobe heeft ons daar in de wedstrijd moeten houden.」（＝台本の「彼がチームを試合に残してくれました」）。ヴラとの1対1をレイセンが止めたのは 0対0 のとき。
+# 本人の言葉: 伊東の言葉は見つからず（サッカーキング・日刊スポーツ・スポニチの見出し・Qoly・Sporza・Voetbalkrant・ゲンク公式を当たった。公式が載せたのはシモンズ監督とヘイマンスだけ。HBVL・Nieuwsblad は 403）。→ X。
+#   台本のシモンズ監督の言葉は、オランダ語を私が日本語にしたもの（語順はなぞらず、意味は変えていない）。
+# 気をつけた食い違い:
+#   ・伊東の得点の分: Voetbalkrant の記録・Sporza の本文・日刊スポーツは「44分」、Sporza の得点欄は「45分」、ゲンク公式は「45分で0-4」。→ 台本は「前半の終わり」と言い、分は言わない。
+#     ほかの3点も 30/31分・33/34分・40/41分と記録で1分ずれる → 分は言わず「30分すぎ」「14分間で4点」（Sporza の言い方。どちらの記録でも最初から最後まで14分）。
+#   ・原口のゴール取り消し: サッカーキングは「後半には原口がゴールネットを揺らす場面もあったが、オフサイド」、ゲンク公式・Sporza・Voetbalkrant はどれも「前半、0対0のとき」。→ ベルギーの3つ（クラブ公式を含む）を採り、「先制の前」と言う。
+#   ・大会の回: サッカーキング「ラウンド16」、日刊スポーツ「2回戦」、ベルギー各社「1/8 finales」。→「ベスト8に進んだ」と言う。
+#   ・ベールスホットの連勝: Voetbalkrant「12連勝」、Sporza「14試合で13勝」、ゲンク公式「10連勝以上」。→ 数は言わず「2部の首位」。
+#   ・伊東の位置（ウィングから2シャドーへ）は Qoly だけの記述で、先発表では確かめていない → 言わない。
+# 自分で数えたもの: シモンズ監督の就任後は3試合（11/21 ラ・ルヴィエール 3-0＝伊東2アシスト、11/29 シント＝トロイデン 3-3＝伊東2アシスト、12/5 ベールスホット 4-0＝伊東1ゴール）で、伊東は1ゴール4アシスト（Qoly の「新体制での3試合で1ゴール4アシスト」と一致）。
+#   今季の公式戦は 3ゴール7アシスト＝10（サッカーキング）。うち5つがこの3試合。
+# 前の本との重なり: 11/22 ito_genk_assists（就任初戦の2アシストと監督の「誇らしい」）・11/30 taniguchi_ito_stvv_genk（2分で2アシスト）。→ 今回の初出はカップ戦のゴールと14分間の4点。前の2試合は見立ての数字で触れるだけ。
+# 【言わないこと】得点の分／連勝の数／伊東の新しい位置／サポーターの応援ボイコット（Qoly だけ）。
+# 写真（目で見た。どれも KRC ゲンク公式サイトの写真で、代理店の表記・透かしは無い）:
+#   09＝この試合。両手を広げて喜ぶドゥロシンミ（公式の試合記事のギャラリー。顔の検出が取れず手で切った）。
+#   10＝この試合のあと、両手を合わせて拍手するGKレイセン（公式の試合記事のギャラリー）。
+#   03（試合後の選手たち）・04（11/21 の伊東の後ろ姿）は取り込んだが、元が 945x630 と小さく、縦に切ると3倍に伸びるので台本では使っていない。
+#   06＝この試合。背番号10・背中に ITO の字が読める伊東の後ろ姿と、手を合わせる味方（公式の試合記事のギャラリー）。
+#   07＝11/21 ラ・ルヴィエール戦。得点のあと味方2人と抱き合う金髪の伊東（顔が見えるのはこの1枚。公式の記事のギャラリー。伊東＝金髪の背番号10 は 06 の背中の名前で確かめた）。
+#   元の大きさ: 06・09・10・08 は縦長（960x1200／800x1200）で、縦の画面で1.6倍。07 は横長 1200x800 で、縦に切ると2.4倍に伸びる（公式サイトにこれより大きい版は無い）。
+#   08＝シモンズ監督が拍手する姿（11/21 の公式の記事のギャラリー。顔の検出が取れず手で切った）。
+#   外したもの: Voetbalkrant の主写真（ドゥロシンミの後ろ姿、記事に © Photonews）、Sporza の主写真（PhotoNews、顔なし）、ゲンク公式 6518 の主写真（シント＝トロイデンの選手）、
+#     サッカーキング・Qoly（Getty）、日刊スポーツ（幅500pxで小さい）、ゲンク公式の選手紹介の写真（420x650 で小さい）。
+#   voetbalprimeur.be の記事に、この試合で手を挙げる伊東の顔がはっきり写った写真（1200x800）があるが、右下に PHOTO NEWS（写真代理店）の透かしが焼き込まれているので使っていない。
+#   **この試合の伊東の顔がはっきり写った、代理店でない写真は見つからなかった**（正面の顔は 07 の1枚、それも 11/21 の試合）。台本で「この試合の写真」とは言わない。
+# 画面: 行の image: は _w。ショートは隣の NN_w_v.jpg（＝NN_v.jpg の写し。縦に切った版）に差し替わる。これが無いと横長の真ん中を3.5倍に伸ばして敷き、顔が切れた（preview4 で確かめた）。
+#   得点の表は入れていない（縦の画面では表が写真の顔にかかるため。draft の「表を出していません」のヒントは承知のうえ）。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [伊東純也, ゲンク, 原口元気, ベールスホット, シモンズ監督, ドゥロシンミ]
+
+short_style: X
+short_hook_word: 14分で4得点
+short_photos:
+  - assets/images/20261207_ito_junya_cup_goal_genk/07_v.jpg
+  - assets/images/20261207_ito_junya_cup_goal_genk/06_v.jpg
+short_question: 伊東純也は、今季あと何点決めると思いますか。
+short_telops: []
+
+theme:
+  id: ito_junya_cup_goal_genk
+  league: japan
+  league_name: ベルギーカップ
+  prefix: ""
+  title: 伊東純也がカップ戦でゴール。原口元気のいる2部首位に、14分で何が起きたのか
+  hook: ""
+  question: 原口元気のいる2部首位を相手に、伊東純也のゲンクは何をしたのか
+  takeaway: ゲンクは14分間で4点。3点目は伊東のコーナーキックから、4点目は伊東。シモンズ監督になってからの3試合で伊東は1ゴール4アシスト、今季の10のうち半分がこの3試合
+
+thumbnail:
+  layout: face
+  line1: 伊東純也 カップ戦でゴール
+  line2: 14分で4得点
+  tags: [伊東純也, ゲンク]
+  photo: assets/images/20261207_ito_junya_cup_goal_genk/07_w.jpg
+  short_photo: assets/images/20261207_ito_junya_cup_goal_genk/07_v.jpg
+
+answer: 30分すぎからの14分間で4点。3点目は伊東のコーナーキックから、4点目は伊東が裏へ抜けて決めた
+watch: 準々決勝は2027年2月の初め、アウェーのシャルルロワ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 原口元気のいる2部首位を相手に、伊東純也のゲンクは何をしたのか
+    tier: 報道
+    telop: ベールスホット 0-4 ゲンク。伊東純也が4点目
+    say:
+      - text: ゲンクの伊東純也が、ベルギーのカップ戦でゴールを決めました。
+      - text: 相手は、原口元気のいる2部首位のベールスホット。
+      - voice: シモンズ監督
+        text: 難しい夜になりうると、分かっていました。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/08_w.jpg
+      - text: ベールスホットは前のラウンドで、1部のアンデルレヒトを倒しています。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/06_w.jpg
+      - text: この日も序盤に原口がネットを揺らしますが、味方のオフサイドで取り消し。
+      - text: ここからゲンクが、わずか14分で4点を取ります。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/07_w.jpg
+        emph: true
+      - text: 30分すぎ、ドゥロシンミが先制。直後にPKも決めて2点差に。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/09_w.jpg
+      - text: 3点目は伊東のコーナーキックから。こぼれ球を味方が押し込みます。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/06_w.jpg
+      - text: 前半の終わりには伊東が裏へ抜け出し、右足の外側で流し込んで4点目。
+        emph: true
+      - text: 試合はそのまま4対0の勝ち。ゲンクがベスト8に進みました。
+      - voice: シモンズ監督
+        text: 選手たちが、早いうちに試合を決めてくれました。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/08_w.jpg
+    official: true
+    sources:
+      - https://www.krcgenk.be/nl/nieuws/6524/krc-genk-vlot-naar-de-kwartfinales
+      - https://sporza.be/nl/matches/voetbal/croky-cup/2026-2027/achtste-finale/01/beerschot-krc-genk-halfweg-stond-de-0-4-al-op-het-bord-genk-heeft-genoeg-aan-14-dolle-minuten-om-beerschot-van-nieuw-bekersprookje-te-houden~1792355229045/
+      - https://www.voetbalkrant.com/belgie/beker-van-belgie/2026-2027/kalender/1-8-finales/beerschot/krc-genk/racing-genk-is-na-een-helft-al-klaar-met-beerschot-en-stoot-door-naar-kwartfinale-van-de-beker
+      - https://www.soccer-king.jp/news/world/world_other/20261206/2235219.html
+      - https://www.nikkansports.com/soccer/world/news/202612060000357.html
+  - id: why
+    heading: 伊東純也のゲンクは、0対0の時間をどうしのいだのか
+    tier: 報道
+    telop: シモンズ監督「彼がチームを試合に残してくれた」
+    say:
+      - text: 伊東のゲンクは先制の前、決定的なピンチをゴールキーパーが足で止めていました。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/10_w.jpg
+      - voice: シモンズ監督
+        text: あの場面は、彼がチームを試合に残してくれました。
+      - voice: シモンズ監督
+        text: ハーフタイムには、無失点で終える大切さを伝えました。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/08_w.jpg
+    official: false
+    sources:
+      - https://sporza.be/nl/2026/12/05/timmy-simons-ziet-zijn-racing-genk-groeien-maar-dankt-ook-doelman-leysen-voor-bekerzege-het-kon-evengoed-in-ons-nadeel-vallen~1796509508895/
+      - https://www.krcgenk.be/nl/nieuws/6524/krc-genk-vlot-naar-de-kwartfinales
+  - id: view
+    viewpoint: true
+    heading: シモンズ監督になってから、伊東純也の数字はどう変わったのか
+    tier: 報道
+    telop: 就任後の3試合で、伊東は1ゴール4アシスト
+    say:
+      - text: 見立てです。シモンズ監督になってからの伊東は、3試合で1ゴール4アシスト。
+        image: assets/images/20261207_ito_junya_cup_goal_genk/07_w.jpg
+      - text: 今季は公式戦15試合で3ゴール7アシスト。その半分が、この3試合です。
+      - text: 準々決勝は来年2月の初め。伊東のゲンクは、アウェーでシャルルロワと戦います。
+    official: false
+    sources:
+      - https://www.krcgenk.be/nl/nieuws/6525/loting-croky-cup
+      - https://www.krcgenk.be/nl/nieuws/6518/reacties-na-gelijkspel-in-vurige-limburgse-derby
+      - https://www.krcgenk.be/nl/nieuws/6512/reacties-na-klinkende-overwinning-tegen-la-louviere
+      - https://www.soccer-king.jp/news/world/world_other/20261206/2235219.html

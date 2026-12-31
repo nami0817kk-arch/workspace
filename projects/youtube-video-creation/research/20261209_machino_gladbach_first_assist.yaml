@@ -1,0 +1,146 @@
+# 取材メモ（2026年12月9日）町野修斗が今季初アシスト。宇野禅斗はペナルティエリアの中のタックルで決定機を止めた。ボルシアMGはレヴァークーゼンに1対3。監督は同点PKの前に「シュウトは明らかに倒された」（ニュースのショート。見せ方 X。町野・宇野本人の言葉は取れていない）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（summary event=401884716、2026-12-05 14:30 UTC、BayArena）: レヴァークーゼン 3-1 ボルシアMG。
+#       4分 モヒヤ（至近距離から右足。Assisted by Shuto Machino）／56分 シック途中出場／80分 シック PK（左足）1-1／80分 町野→クラインディーンスト／
+#       89分 シック（頭。アシスト ホフマン）2-1／90+6分 シック PK 3-1。シュート 27本（枠内10）対 11本（枠内5）、支配率 71.5% 対 28.5%。
+#       宇野は先発（CM-R）。板倉はベンチ入りして出場なし。67分の解説文は「テラのシュートが上」だけで、宇野のタックルは解説文に無い（68分にマザの負傷で中断）。
+#   ・フットボールゾーン 689142: 町野が粘りのボールキープから今季初アシスト。ボックス内でパスを受け、DFを弾き飛ばしてキープ、GKをかわしたタッチが結果的にラストパス、17歳のモヒヤが右足で。
+#       今季は町野・板倉・宇野・橋岡の日本人4選手が所属、開幕から1勝。グラードバッハ・ライブの採点3（「運も味方しつつ、粘り強さを見せてアシスト」）。
+#   ・フットボールゾーン 689177（入口の記事）: 同じ場面。SNSのコメントを記事が引いている（投稿そのものは確かめていないので使わない）。
+#   ・フットボールゾーン 689195: 後半22分、左から侵入されて中央でフリーのマザへ。ワントラップからシュート体勢の決定機を、宇野が左足を伸ばして先にボールに触れて打たせなかった。
+#   ・GladbachLIVE「Die Noten der Fohlen gegen Leverkusen」: 宇野「Beste Szene: sein Tackling gegen Maza im eigenen Strafraum. Note: 4」。
+#       町野「Bereitete mit etwas Glück, aber auch Durchsetzungsvermögen dann das Führungstor von Mohya vor. Sehr auffällig in der Anfangsphase, weil extrem fleißig. Vor Castrops Handspiel von Badé zu Fall gebracht …」Note 3。
+#   ・GladbachLIVE「Blessin poltert nach 1:3-Pleite」（12/5 19:48）: リーグ戦5試合勝ちなし・最下位。カストロップのハンドの前に、町野が中盤でバデに倒されていたが、主審シュティーラーとVARはPKを取り消さなかった。
+#       ブレッシン監督「Ich muss mir jetzt Luft verschaffen, weil es in mir einfach brodelt. War Bayer Leverkusen besser? Ja. … Aber meine Mannschaft hat wirklich alles reingehauen. Und dann kommt so eine Aktion, bei der Shuto klar gefoult wird. Da braucht mir niemand etwas zu erzählen. Er spielt den Fuß.」
+#   ・GladbachLIVE「Blessin nimmt sich Reservisten vor」（12/6）: 「Als die letzten 20 Minuten begonnen haben, haben wir langsam gedacht: ‚Hier können wir was holen …'」「Solange wir konzentriert sind und die Energie haben, machen wir es hervorragend」
+#   ・ESPN 順位表（12/9 取得）: ボルシアMG 12試合1勝 勝ち点5で18チームの18位。16位シャルケ・17位ウニオンが勝ち点7。フランクフルトは勝ち点19で7位。
+#   ・ESPN の日程: 次は 12/12 17:30 UTC、ホーム（BORUSSIA-PARK）でフランクフルト戦。
+# 本人の言葉: なし（町野・宇野ともに、日本語・ドイツ語の記事とニュース検索の見出しに試合後の言葉は無い）。X。監督の言葉はドイツ語を私が日本語にしたもの。
+# 12/7〜12/9 の新しい事実: 冬の補強の報道（バイエルンの伊藤洋輝が候補、板倉に2部の関心）は「報道・噂」の段階で、題（町野の初アシスト）に答えないので入れない。
+# 気をつけた点:
+#   ・試合日は現地12月5日（記事の日付は12/6）。分は ESPN を正とした（FZ の「後半22分」＝67分、ESPN の解説文には宇野の場面が無いので「67分ごろ」と言わず「後半22分」も使わず「後半、」で言う）。
+#   ・町野の交代: ESPN 80分、GladbachLIVE は「bis 81.」→ 台本では分を言わない。
+#   ・「最下位」とは言わない（18チームの18位、勝ち点5）。
+#   ・同点のPKはカストロップのハンド。倒されたのは町野（バデ）。審判への批判は監督の言葉として引くだけで、こちらの判定の評価はしない。
+#   ・11/28（ブレーメン戦3-3）・12/2（ドイツ杯敗退）の回とは別の試合。ブレーメン戦は「前の試合でも終盤に勝ち点を落とした」の事実だけ。
+# 写真（目で見た。代理店の表記は無い。GladbachLIVE は元の大きさ（横2400）で取り直した）: 01＝GladbachLIVE の主写真（この試合で主審と話すブレッシン監督。IMAGO/Sven Simon）、
+#   02＝GladbachLIVE（この試合のブレッシン監督と交代を待つ選手。IMAGO/Team 2）、04＝GladbachLIVE 採点記事（この試合の背番号10。使っていない）、
+#   06＝GladbachLIVE（この試合で先制点を喜ぶモヒヤ。IMAGO/DeFodi）、07＝sportschau（この試合で喜ぶシック。IMAGO/HMB-Media）。
+#   machino/01_v＝Commons（CC BY-SA 4.0 Matthias Süßen、2024年のキールの昇格の祝い。前のクラブの写真。原寸3840から町野の周りを縦に切った。ショートだけ）、
+#   uno/01_v＝日刊スポーツ（清水時代。ショートだけ）。本編は町野・宇野の行も、この試合の写真（06・02）にした（古い写真は本編で1.6倍を超えて伸びるため）。町野・宇野のこの試合の写真は、取れた記事の主写真に無かった
+#   （FZ はアフロ/ロイター、RP は AFP なので外した）。外した: 03（02 と同じ写真）、05（absolutfussball の別の試合のモヒヤ）。
+#   11/28・12/2 の回で使った写真は使っていない。
+# 反応: 0件（記事が引くSNSのコメントは、元の投稿を確かめていないので使わない。作らない）。
+slot: japanese
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [町野修斗, 宇野禅斗, ボルシアMG, レヴァークーゼン, ブレッシン監督, モヒヤ, シック, マザ, フランクフルト]
+
+short_style: X
+short_hook_word: 開始4分で初アシスト
+short_photos:
+  - assets/images/20261209_machino_gladbach_first_assist/machino/01_v.jpg
+  - assets/images/20261209_machino_gladbach_first_assist/uno/01_v.jpg
+  - assets/images/20261209_machino_gladbach_first_assist/06_v.jpg
+  - assets/images/20261209_machino_gladbach_first_assist/07_v.jpg
+  - assets/images/20261209_machino_gladbach_first_assist/01_v.jpg
+short_question: 町野修斗と宇野禅斗は、次のフランクフルト戦でボルシアMGを2勝目に導けると思いますか。
+short_telops: []
+
+theme:
+  id: machino_gladbach_first_assist
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: 町野修斗が今季初アシスト。ボルシアMGの監督が「シュウトは倒された」と訴えた場面
+  hook: ""
+  question: 町野修斗の初アシストで先制したボルシアMGは、どこで試合を手放したのか
+  takeaway: 町野の初アシストと宇野のタックルで、ボルシアMGは80分までリードしていた。シュートは11本対27本。同点のPKの前に町野が倒された場面を監督は訴えたが、判定は変わらず、2試合続けて終盤に勝ち点を落とした。次はホームのフランクフルト戦
+
+thumbnail:
+  layout: face
+  line1: 町野修斗 今季初アシスト
+  line2: 監督「シュウトは倒された」
+  tags: [町野修斗, 宇野禅斗, ボルシアMG]
+  photo: assets/images/20261209_machino_gladbach_first_assist/01_w.jpg
+  short_photo: assets/images/20261209_machino_gladbach_first_assist/machino/01_v.jpg
+
+answer: 80分、町野が倒された直後の流れでハンドのPKを取られて追いつかれ、終盤にさらに2点を失った
+watch: 12月12日、ホームでフランクフルト戦
+
+sections:
+  - id: what
+    main: true
+    heading: 町野修斗の初アシストで先制したボルシアMGの監督は、何を訴えたのか
+    tier: 報道
+    telop: 町野修斗、今季初アシスト。監督「シュウトは明らかに倒された」
+    say:
+      - text: 町野修斗の初アシストで先制も、レヴァークーゼンに逆転負け。監督はこう話しました。
+        image: assets/images/20261209_machino_gladbach_first_assist/01_w.jpg
+      - voice: ブレッシン監督
+        text: レヴァークーゼンのほうが良かったか。そうです。
+      - voice: ブレッシン監督
+        text: でも、うちの選手たちは本当に全部を出し切った。
+        image: assets/images/20261209_machino_gladbach_first_assist/02_w.jpg
+        cont: true
+      - voice: ブレッシン監督
+        text: そこで、シュウトが明らかに倒される場面があった。
+        emph: true
+      - voice: ブレッシン監督
+        text: 相手は足に行っています。
+        image: assets/images/20261209_machino_gladbach_first_assist/01_w.jpg
+        cont: true
+      - text: 80分、町野が中盤で倒された直後の流れでハンドのPK。シックに決められ同点です。
+        image: assets/images/20261209_machino_gladbach_first_assist/06_w.jpg
+        card: {type: timeline, title: レヴァークーゼン 3-1 ボルシアMG, rows: [[4分, モヒヤが先制（町野のアシスト）], [80分, シックがPKで同点], [89分, シックが頭で逆転], [90+6分, シックがPKで3点目]], highlight_row: 1}
+      - text: 途中出場のシックは、89分に頭で逆転。最後はPKでもう1点を決め、1人で3点です。
+        card: none
+        image: assets/images/20261209_machino_gladbach_first_assist/07_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884716
+      - https://www.gladbachlive.de/news/gladbach-pleite-gegen-leverkusen-fohlen-kritisieren-schiedsrichter-1433364
+      - https://www.gladbachlive.de/news/borussia-moenchengladbach-die-noten-der-fohlen-gegen-leverkusen-1433273
+    quotes_from: [GladbachLIVE]
+  - id: lead
+    heading: 町野と宇野は、80分までのリードをどう作ったのか
+    tier: 報道
+    telop: 開始4分、町野が粘って今季初アシスト。後半は宇野がエリアの中で決定機を止めた
+    say:
+      - text: 先制は開始4分。ペナルティエリアの中で、町野がパスを受けます。
+        image: assets/images/20261209_machino_gladbach_first_assist/06_w.jpg
+      - text: 相手を体ではね返して、ボールを守りました。
+      - text: キーパーをかわしたタッチが、17歳のモヒヤへのパスに。町野の今季初アシストです。
+        emph: true
+      - text: 押し込まれた後半には、宇野禅斗が自陣のペナルティエリアの中で左足を伸ばします。
+        image: assets/images/20261209_machino_gladbach_first_assist/02_w.jpg
+      - text: フリーでシュートを打とうとした相手のマザより先にボールに触れ、決定機を止めました。
+        emph: true
+      - text: シュートは11本対27本。それでも80分まで、1点のリードを守りました。
+      - text: 監督も、残り20分に入ったときは「ここで何か取れる」と感じていたと話しています。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884716
+      - https://www.football-zone.net/archives/689142
+      - https://www.football-zone.net/archives/689177
+      - https://www.football-zone.net/archives/689195
+      - https://www.gladbachlive.de/news/borussia-moenchengladbach-die-noten-der-fohlen-gegen-leverkusen-1433273
+  - id: view
+    viewpoint: true
+    heading: 町野と宇野のボルシアMGは、この負けで何位にいるのか
+    tier: 報道
+    telop: ボルシアMGはリーグ戦5試合勝ちなし。勝ち点5、16位まで2
+    say:
+      - text: 見立てです。前のブレーメン戦も、3対1から終盤に追いつかれ3対3の引き分け。
+      - text: これでリーグ戦5試合勝ちなし。18チームの18位で、12試合で勝ち点5です。
+      - text: ただ、16位のシャルケと17位のウニオンは勝ち点7。差は2です。
+      - text: ブンデスリーガは17位と18位が2部へ降格。16位は入れ替え戦に回ります。
+      - text: 町野と宇野のボルシアMGは、12月12日、ホームで7位のフランクフルトと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings
+      - https://www.gladbachlive.de/news/gladbach-trainer-blessin-kritisiert-reservisten-nach-niederlage-1433775
+      - https://www.espn.com/soccer/match/_/gameId/401884716

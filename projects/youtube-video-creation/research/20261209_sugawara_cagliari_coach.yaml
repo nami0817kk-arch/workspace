@@ -1,0 +1,136 @@
+# 取材メモ（2026年12月9日）菅原由勢を起用しない理由を、カリアリのピサカーネ監督が試合後に説明「サッカーでは物事がすぐに変わりうる」（ニュースのショート。見せ方 X。菅原本人の言葉は無し）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しと各サイトの一覧だけ）。
+# 題材の元: Football Tribe Japan（12/9、全文）「菅原由勢を干すワケ…カリアリ監督説明「すぐ変わる」」。現地『フィオレンティーナニュース』の引用として、監督の言葉を日本語で載せている。
+#   → 題の「干す」は使わない（選手を小さく見せる言い方）。監督の言葉は、イタリア語の原文で引き直した。
+# 監督の言葉の原文（3つ。言い回しが少しずつ違うので、クラブ公式を正にした）:
+#   ・カリアリ公式「SALA STAMPA | Mister Pisacane dopo il match」（12/7、全文）の「IDRISSI E SUGAWARA」:
+#       「Per quanto riguarda Sugawara, so cosa può darmi, ma per ora sto facendo scelte diverse. Nel calcio le cose possono cambiare in fretta: deve aspettare il suo momento e sfruttare l'occasione quando arriverà.」
+#       ＝「菅原については、彼が何をもたらしてくれるかは分かっている。ただ、いまは違う選択をしている。サッカーでは、物事はすぐに変わりうる。自分の時を待って、その時が来たら機会を生かしてほしい」
+#   ・Cagliari News 24（12/7 23:54、会見の書き起こし、全文）: 「È stata una scelta tecnica, io ho 26 giocatori e faccio le mie scelte. Deve continuare ad allenarsi come sta facendo, anche se adesso preferisco caratteristiche diverse. Nel calcio, però, si cambia, quindi bisogna che aspetti il suo momento e che lo sfrutti nel migliore dei modi」
+#   ・TuttoCagliari（12/7、会見、全文）: 「Scelta tecnica. Alleno 26 giocatori e devo fare delle scelte. Preferisco caratteristiche diverse. Nel calcio si cambia e lo si fa spesso. Ha la mia considerazione. Deve aspettare il suo momento, arriverà」
+#   → 台本の言葉は、クラブ公式の文面を訳したもの（語順はなぞらず、意味は変えていない）。「技術的な選択」「26人」は会見の書き起こし2つが一致するので、地の文で使う。
+#     Football Tribe の「すぐに変わる」はクラブ公式の「cambiare in fretta」と合う。題材の前提は崩れていない。
+# 監督名: ファビオ・ピサカーネ（カリアリ公式の記事に「Fabio Pisacane」「mister Pisacane」）。
+# 試合: ESPN（ita.1 summary event=401875107、2026-12-07）フィオレンティーナ 3-1 カリアリ（第14節）。菅原はベンチで出番なし。
+#   クラブ公式の監督の言葉「Per la terza volta, dopo essere passati in vantaggio …」＝先制してから追いつかれ、逆転されたのは3度目。
+# ESPN（ita.1 の各試合の summary の rosters、12/9 取得）＝菅原の今季のセリエA:
+#   9/12 アタランタ戦 途中出場（デビュー）／9/19 ウディネーゼ戦 途中／10/11 ユヴェントス戦 途中／10/19 モンツァ戦 途中／10/24 ボローニャ戦 途中／10/27 ローマ戦 先発。
+#   11/1 ラツィオ戦・11/7 フロジノーネ戦・11/21 コモ戦・11/30 ミラン戦・12/7 フィオレンティーナ戦はベンチ入りして出番なし。
+#   → 出場6試合（先発1）。ローマ戦のあと、5試合つづけて出番なし。自分で数えた。
+#   ※ Football Tribe は「3試合連続で出場機会がなかった」と書くが、ESPN では5試合。→ ESPN に合わせ「5試合」。11/25 の回（出番なし3試合の時点）とも続きが合う。
+# ESPN 順位表（ita.1、12/9）: カリアリ 14試合 勝ち点16 で12位。直近はコモ 0-2・ミラン 0-1・フィオレンティーナ 1-3 の3連敗（ESPN の日程の結果）。
+# ESPN 日程: 次は 2026-12-12 14:00 UTC（日本時間 12日 23時）ホームのヴェネツィア戦。
+# 所属: サウサンプトン（イングランド2部）から期限付きでカリアリへ（9月。ゲキサカ 9/2・Football Tribe。11/25 の取材メモで確かめた）。
+# 前の本との重なり: 20261125_sugawara_southampton_exit（サウサンプトン退団の英報道・出番3試合なし）・20261114_sugawara_brazil_zero_to_90・20261028_sugawara_cagliari_roma。直近3日に菅原の回は無い。
+#   → 今回の初出は監督の説明（クラブ公式の言葉）と、出番なしが5試合になったこと。サウサンプトンの去就の報道（Yardbarker）は 11/25 と同じ話なので入れない。
+# 【言わないこと】「干す」「構想外」／サウサンプトンの去就・買い取りオプション（前の回と同じ話・題に答えない）／出場分数の合計。
+# 写真（目で見た。どれもカリアリ公式サイトの写真で、代理店の表記・透かしは無い）:
+#   01＝10/27 ローマ戦の試合記事の主写真。白いアウェーのユニフォームで走る菅原（この季の唯一の先発の試合）。
+#   02＝12/7 フィオレンティーナ戦のあとの記事（SALA STAMPA）の主写真。ピサカーネ監督の横顔。
+#   03＝選手紹介のページ。拳を握って笑う菅原（加入のころ、スタジアムで。私服）。
+#   04＝選手紹介のページ。背番号28のホームのユニフォームで拳を握る菅原（切り抜きの宣材写真、黒地）。
+#   05＝カリアリ公式の記事一覧にある会見の写真。ピサカーネ監督（会見台）。
+#   外したもの: Football Tribe の主写真（アフロ）、Cagliari News 24・TuttoCagliari の主写真（監督の会見。顔が小さい）、カリアリ公式の 10/24・12/7 の別の写真（アドポ）。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [菅原由勢, カリアリ, ピサカーネ監督]
+
+short_style: X
+short_hook_word: 監督の答え
+short_photos:
+  - assets/images/20261209_sugawara_cagliari_coach/01_v.jpg
+  - assets/images/20261209_sugawara_cagliari_coach/02_v.jpg
+  - assets/images/20261209_sugawara_cagliari_coach/03_v.jpg
+  - assets/images/20261209_sugawara_cagliari_coach/04_v.jpg
+short_question: 菅原由勢は、次のヴェネツィア戦で出番があると思いますか。
+short_telops: []
+
+theme:
+  id: sugawara_cagliari_coach
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  title: 菅原由勢を起用しない理由。カリアリのピサカーネ監督が明かした答え
+  hook: ""
+  question: 菅原由勢を起用しない理由を、カリアリのピサカーネ監督はどう説明したのか
+  takeaway: 菅原は今季リーグ戦6試合に出たが、10月のローマ戦で先発したあと5試合つづけて出番がない。監督は「何ができるかは分かっている。サッカーはすぐに変わりうる」と話した。カリアリは3連敗中で、次は12日のヴェネツィア戦
+
+thumbnail:
+  layout: face
+  line1: 菅原由勢 5試合出番なし
+  line2: 監督の答え
+  tags: [菅原由勢, カリアリ]
+  photo: assets/images/20261209_sugawara_cagliari_coach/01_w.jpg
+  short_photo: assets/images/20261209_sugawara_cagliari_coach/01_v.jpg
+
+answer: 「何をもたらしてくれるかは分かっている。いまは違う選択をしている。サッカーでは物事がすぐに変わりうる」
+watch: 12月12日 カリアリ対ヴェネツィア
+
+sections:
+  - id: what
+    main: true
+    heading: 菅原由勢を起用しない理由を、ピサカーネ監督はどう説明したのか
+    tier: 報道
+    telop: ピサカーネ監督「サッカーでは、物事はすぐに変わりうる」
+    say:
+      - text: イタリア1部、カリアリの菅原由勢は、5試合つづけて出番がありません。
+        image: assets/images/20261209_sugawara_cagliari_coach/01_w.jpg
+      - text: ピサカーネ監督が、その理由を話しました。
+        image: assets/images/20261209_sugawara_cagliari_coach/02_w.jpg
+      - voice: ピサカーネ監督
+        text: 菅原が何をもたらしてくれるかは、分かっています。
+      - voice: ピサカーネ監督
+        text: ただ、いまは違う選択をしています。
+        cont: true
+      - voice: ピサカーネ監督
+        text: サッカーでは、物事はすぐに変わることがあります。
+        emph: true
+        image: assets/images/20261209_sugawara_cagliari_coach/03_w.jpg
+      - voice: ピサカーネ監督
+        text: 自分の時を待って、その機会が来たときに生かしてほしい。
+        cont: true
+      - text: 会見では、いまは違う特徴の選手を選んでいる、とも話しています。
+        image: assets/images/20261209_sugawara_cagliari_coach/02_w.jpg
+    official: true
+    sources:
+      - https://cagliaricalcio.com/news/sala-stampa-mister-pisacane-dopo-il-match-2/
+      - https://www.cagliarinews24.com/conferenza-stampa-pisacane-post-fiorentina-cagliari-14a/
+      - https://www.tuttocagliari.net/news/sala-stampa-pisacane-la-fidarsi-me-so-poter-trovare-soluzione-190453
+      - https://football-tribe.com/japan/2026/12/09/362416/
+      - https://cagliaricalcio.com/giocatore/yukinari-sugawara/
+      - https://cagliaricalcio.com/news/match-report-fiorentina-cagliari-3-1/
+  - id: numbers
+    heading: 菅原由勢の出番は、いつから止まっているのか
+    tier: 報道
+    telop: ローマ戦で先発したあと、5試合つづけて出番なし
+    say:
+      - text: 菅原は9月に、サウサンプトンから期限付きでカリアリに加わりました。
+        image: assets/images/20261209_sugawara_cagliari_coach/01_w.jpg
+      - text: 今季はリーグ戦6試合に出場し、そのうち先発は1試合です。
+      - text: 最後に出たのは、10月27日のローマ戦での先発です。
+        image: assets/images/20261209_sugawara_cagliari_coach/04_w.jpg
+    official: false
+    sources:
+      - https://cagliaricalcio.com/news/match-report-roma-cagliari-4-2/
+      - https://football-tribe.com/japan/2026/12/09/362416/
+  - id: view
+    viewpoint: true
+    heading: カリアリの3連敗は、菅原由勢の出番を変えるのか
+    tier: 報道
+    telop: カリアリは3連敗。次は12日のヴェネツィア戦
+    say:
+      - text: 見立てです。カリアリはリーグ戦3連敗中。14試合で勝ち点16の12位です。
+        image: assets/images/20261209_sugawara_cagliari_coach/05_w.jpg
+      - text: 7日のフィオレンティーナ戦も、先に点を取りながら1対3で敗れました。
+      - text: 監督は、先制してから逆転されたのは、これで3度目だと話しました。
+      - text: そして、責任は自分にあると認めています。
+      - text: 監督の言う変化は、菅原由勢に来るのか。
+      - text: 次は12日、ホームのヴェネツィア戦です。
+        image: assets/images/20261209_sugawara_cagliari_coach/01_w.jpg
+    official: false
+    sources:
+      - https://cagliaricalcio.com/news/sala-stampa-mister-pisacane-dopo-il-match-2/
+      - https://cagliaricalcio.com/news/match-report-fiorentina-cagliari-3-1/
