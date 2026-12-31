@@ -68,6 +68,13 @@ jobs:
       - name: パットの読みが終わるか
         run: node tool/golf/solids.js && node tool/golf/putts.js && node tool/golf/ob.js && node tool/golf/tv.js
 
+      # 裏で用意した試合が動き出さず、固まったことがある。アプリと同じ順で、試合を最後まで回す(Chrome。並べて3つ)
+      - name: 試合が最後まで進むか
+        run: |
+          for k in 0 1 2; do node tool/golf/app.js 2 $((k + 1)) $k/3 & pids="$pids $!"; done
+          for p in $pids; do wait "$p" || bad=1; done
+          exit "${bad:-0}"
+
       - name: Run tests
         env:
           # 入力を run の中へ直接展開しない(スクリプト注入を避ける)。

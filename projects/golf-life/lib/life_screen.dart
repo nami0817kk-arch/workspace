@@ -634,10 +634,10 @@ class _LifeScreenState extends State<LifeScreen> {
           if (!life.isStory) Expanded(child: OutlinedButton(onPressed: () => _do(life.skip), child: _way(passLabel, passNote))),
           Expanded(
             child: OutlinedButton(
-              onPressed: () {
-                _do(life.auto);
+              onPressed: () => _do(() {
+                life.auto();
                 Save.keep(() => Save.records.cup(life, null));
-              },
+              }),
               child: _way(autoLabel, autoNote),
             ),
           ),
