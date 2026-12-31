@@ -2689,8 +2689,7 @@ CI の Web 版で画面を見る仕組み。
 - 付かない特性（`Trait.fits`）と食い違う特性（`kTraitClash` の8組）は、画面で押せず、エンジン（`choosableTraits`）でも弾く。籤の生まれには食い違いの決まりを掛けない。
 - **十五の元服まで必ず育つ**: `Game.die` が `Life.chosen && isChild` なら命を取らず、体を削って「命拾い」の一文を結果に添える。子どもの場面に `die()` を足しても自動で守られる。籤の人生の乱数の回数は変えていない。
 - テストは `test/tickets_test.dart`（偽のストアは結果があとから届き、購入処理は本物を通す）。画面は `tool/screenshots/capture_test.dart` の「生まれ選びの札」。
-- **公開ページ（`legal/`・`site/`）はまだ直していない**（このブランチへ push すると自動で公開され、公開中の 1.3.0 と食い違うため）。直しは `release/1.4.0-pages.patch` に用意した。
-  公開してよくなったら、リポジトリの根で `git apply --directory=projects/ranse projects/ranse/release/1.4.0-pages.patch` を当てて push し、パッチは消す。
+- **公開ページ（`legal/`・`site/`）にも札の説明を載せた**（2026-12-31、1.4.0 の公開後にユーザーの OK を取って公開）。このブランチへ push すると自動で公開される。
 
 ### 札の部品を写す（ほかのアプリへ）
 
