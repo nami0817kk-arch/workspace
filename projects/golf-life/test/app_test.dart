@@ -119,7 +119,9 @@ void main() {
     Save.update(life..leaveTale());
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
-    expect(find.textContaining(skyLabel('rain')), findsOneWidget);
+    for (final t in skyLabel('rain').split('　')) {
+      expect(find.textContaining(t), findsOneWidget);
+    }
     await go(tester);
     expect(find.text(placeLabel(4)), findsWidgets); // 見出しと、最終の順位表
     expect(find.text(championLabel(rivalsOf(6)[1])), findsOneWidget);
