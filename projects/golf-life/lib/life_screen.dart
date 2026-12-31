@@ -423,7 +423,7 @@ class _LifeScreenState extends State<LifeScreen> {
   List<Widget> _did() => [
         if (life.did == null) Text(newsOf(life), style: small.copyWith(color: ink)) else ...[
           Text(didText(life), style: bold(14, gold)),
-          if (partsGrew(life) case final t when t.isNotEmpty) Text(t, style: bold(13, turf)),
+          if (partsGrew(life) case final t when t.isNotEmpty) Items(t, bold(13, turf)),
           if (life.topUp case final p?) Text(effectGrew(life, p), style: small),
           for (final a in Area.values) if (RankUp.of(life, a)) RankUp(life, a),
           for (final (p, c) in life.reached) Learned(p, c),
@@ -498,7 +498,7 @@ class _LifeScreenState extends State<LifeScreen> {
       ...head,
       Text(say(c.after, life)),
       const SizedBox(height: 14),
-      Text(partsGrew(life), style: bold(16, gold)),
+      Items(partsGrew(life), bold(16, gold)),
       if (life.topUp case final p?) Text(effectGrew(life, p), style: small),
     ], [
       FilledButton(onPressed: () => _do(life.leaveDaily), child: const Text(continueLabel)),

@@ -27,6 +27,16 @@ class Text extends StatelessWidget {
       );
 }
 
+/// 短い言葉の並び。1つの言葉の途中では、行を変えない。
+class Items extends StatelessWidget {
+  const Items(this.items, this.style, {super.key});
+  final List<String> items;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: style.fontSize!, children: [for (final t in items) Text(t, style: style)]);
+}
+
 final _kana = RegExp(r'[\u3041-\u3093]'), _kata = RegExp(r'[\u30a1-\u30f6\u30fc]'), _kanji = RegExp(r'[\u4e00-\u9fa0\u3005]'), _word = RegExp('[0-9A-Za-z.%＋+−-]');
 
 /// [t] の [i] 文字目の前で行を変える悪さ。0 は句読点や空白のあと、1 はかなのあとに漢字などが来る所。

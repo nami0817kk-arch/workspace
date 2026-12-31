@@ -356,6 +356,7 @@ function preview() {
 }
 
 /* ---------- カメラ ---------- */
+const FOOT = .95, footUp = a => clamp(height(b.x - cos(a) * FOOT, b.f + sin(a) * FOOT) - b.y, -.2, 1.4); // 打つ人の足もとが、球よりどれだけ高いか（埋まらないように持ち上げる）
 function camera(dt) {
   let p, l, q = 6; const a = drag ? aimA() : sw && mode === 'swing' ? sw.a : base, B = (d, up, side = 0, o = b) => V(o.x - sin(a) * d + cos(a) * side, o.y + up, o.f - cos(a) * d - sin(a) * side);
   if (mode === 'title') { const t = performance.now() / 9000; p = V(GREEN.x + sin(t) * 46, 19, GREEN.f - 12 - cos(t) * 46); l = V(GREEN.x, 3, GREEN.f); q = 1.5; if (!cup.on) { p = V(5, height(0, 0) + 5.4, -13); l = V(-22, -2, 170); } }
@@ -379,11 +380,17 @@ function camera(dt) {
     }
   }
   if (mode !== 'fly') camera.h = undefined; if (snap) { snap = false; dt = 9; }
-  const m = max(SEA, height(p.x, -p.z)) + .8; if (p.y < m) p.y = m;
-  if (/aim|swing/.test(mode) && club !== PUTT) { // 砂つぼのふちや土手が、球と人をかくさない高さまで上がる
-    const y = b.y + .1, was = p.y; for (let i = 1; i < 21; i++) { const t = i / 21; p.y = max(p.y, min(b.y + 9, (height(lerp(p.x, b.x, t), lerp(-p.z, b.f, t)) + .2 - y * t) / (1 - t))); }
-    if (p.y > was) l.lerp(V(b.x, b.y, b.f), min(.9, (p.y - was) * .3));
+  const hitting = /aim|swing/.test(mode) && club !== PUTT; clearing.value.set(b?.x ?? 0, -(b?.f ?? 0), +hitting);
+  if (hitting) { // 砂つぼのふちや土手が球と人をかくすときは、まず近づき、それでもだめなら上がる
+    const full = p.clone(), foot = b.y + footUp(a); let best = null;
+    for (const k of [1, .84, .7, .6]) {
+      const z = full.clone().lerp(V(b.x, b.y + 1.1, b.f), 1 - k), was = z.y; z.y = max(z.y, max(SEA, height(z.x, -z.z)) + .8);
+      for (const [c, y] of [[0, b.y + .1], [-FOOT, foot + .1]]) for (let i = 1; i < 21; i++) { const t = i / 21, x = lerp(z.x, b.x + cos(a) * c, t), f = lerp(-z.z, b.f - sin(a) * c, t); z.y = max(z.y, min(b.y + 6, (height(x, f) + .2 - y * t) / (1 - t))); }
+      const up = z.y - was; if (!best || up < best[1] - .4) best = [z, up]; if (up < .5) break;
+    }
+    p = best[0]; const far = hypot(l.x - p.x, l.z - p.z), down = max(atan2(p.y - l.y, far), atan2(p.y - b.y, hypot(b.x - p.x, b.f + p.z)) - .38); l.y = p.y - Math.tan(down) * far; // 球が画面の下へ切れない角度まで、下を向く
   }
+  const m = max(SEA, height(p.x, -p.z)) + .8; if (p.y < m) p.y = m;
   cp.lerp(p, 1 - Math.exp(-q * dt)); cl.lerp(l, 1 - Math.exp(-q * 1.3 * dt)); cam.position.copy(cp); cam.lookAt(cl);
   if (jolt > .01) { const j = jolt * .07; cam.position.x += sin(clock * 91) * j; cam.position.y += sin(clock * 117) * j; cam.rotation.z += sin(clock * 83) * j * .12; jolt *= .004 ** min(.05, dt); }
   spinKick *= .02 ** dt; const fov = (W < H ? 58 : 46) - spinKick * 5 - (camera.t = lerp(camera.t ?? 0, +!!tense, min(1, dt))) * 5; if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
@@ -417,7 +424,7 @@ function tick(now) {
     if (mode === 'fly') { const u = trailWet.at(-1); if (hypot(u.x - s.x, u.f - s.f) > 2.5) trailWet.push({ x: s.x, f: s.f }); }
   }
   // 打つ人
-  const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(); man.position.set(b.x - sin(a) * .2, b.y, -b.f + cos(a) * .2); man.rotation.y = -a; } if (sw) sw.end = clock; }
+  const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(); man.position.set(b.x - sin(a) * .2, b.y + (surf(b.x, b.f) === 'green' ? 0 : footUp(a)), -b.f + cos(a) * .2); man.rotation.y = -a; } if (sw) sw.end = clock; }
   man.visible = golfer || !!show; hold(sw && mode !== 'aim' ? sw.club : club); const putting = (sw && mode !== 'aim' ? sw.club : club) === PUTT;
   if (mode === 'aim' && lift) windUp(dt);
   if (mode === 'aim') pose(lift?.t > 0 ? lift.top * smooth(0, backT(), lift.t) : drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3 * big()) * min(1, strength() * 8) : waggle(), putting, clock, drag || lift?.t > 0 ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)), habit());
