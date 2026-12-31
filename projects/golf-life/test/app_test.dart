@@ -411,6 +411,9 @@ void main() {
     final l = cup(Life(family: 'a', given: 'b', female: false), [[3, 3], [6, 4], [4, 4]], 2, more: {'water': 1, 'putt': 6, 'miss': .4});
     expect((l.turning, l.task, l.met, l.miss), ((1, 2), 'water', null, .4));
     expect(slipText(l.slips), contains('池'));
+    expect(slipText([1, 0, 0, 0, 2]), 'OBが2回、池に1回。1回ごとに、1打足された');
+    // OB の無かったころの保存も、読める
+    expect(Life.fromJson({...l.toJson(), 'slips': [1, 2, 0, 1]}).slips, [1, 2, 0, 1, 0]);
     toNext(l);
     expect(l.match()['task'], taskTexts['water']);
     cup(l, [[4, 4], [5, 4], [4, 4]], 2);

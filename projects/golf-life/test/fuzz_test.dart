@@ -86,7 +86,7 @@ void main() {
                 expect(jsonEncode(l.match()), isNot(contains('NaN')), reason: at);
                 final won = r.nextInt(3) == 0;
                 l
-                  ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': r.nextInt(5), 'water': r.nextInt(2), 'sand': r.nextInt(2), 'putt': r.nextInt(4), 'save': r.nextInt(2), 'used': [2, 1, 3, 2, 4], 'gauge': r.nextInt(4), 'day': [r.nextInt(3), r.nextInt(3), 0], 'field': [for (var i = 0; i < l.pack.length; i++) [0]]})
+                  ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': r.nextInt(5), 'water': r.nextInt(2), 'sand': r.nextInt(2), 'putt': r.nextInt(4), 'save': r.nextInt(2), 'ob': r.nextInt(2), 'used': [2, 1, 3, 2, 4], 'gauge': r.nextInt(4), 'day': [r.nextInt(3), r.nextInt(3), 0], 'field': [for (var i = 0; i < l.pack.length; i++) [0]]})
                   ..finish(won ? 1 : 2 + r.nextInt(20), won ? 0 : 2);
               case Step.result: l.leaveResult();
               case Step.end:

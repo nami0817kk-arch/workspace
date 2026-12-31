@@ -23,7 +23,7 @@ const fallMat = new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, un
 
 /* ---------- 置く ---------- */
 function sign(text, sub) { const [c, g] = paper(256, 160); g.fillStyle = '#23523a'; g.fillRect(0, 0, 256, 160); g.strokeStyle = '#e9dfc4'; g.lineWidth = 6; g.strokeRect(9, 9, 238, 142); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '800 62px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText(text, 128, 78); g.font = g.font.replace('62', '22'); g.fillText(sub, 128, 126); return tex(c); }
-let cliff = null; // 滝か氷の壁
+let obEdge = [], cliff = null; // OB の線と、 滝か氷の壁
 function setProps(i) {
   cliff = null;
   const q = rngOf(31 + i), add = (g, geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; }, put = (g, x, f, y = height(x, f)) => { g.position.set(x, y, -f); hole.add(g); return g; }, wood = lam('#8a6a48'), white = lam('#f5f2ea');
@@ -32,6 +32,9 @@ function setProps(i) {
   for (const [x, f, n] of [[2.6, 10, 5], [-4.6, 9, 7], [5.2, 16, 7], [-7.5, 19, 7]]) for (let k = 0; k < n; k++) { const X = x + (k / (n - 1) - .5) * n * .32, F = f + (q() - .5) * .5; plant1(['bloom', 'bloom1', 'bloom2', 'bloom3'][floor(q() * 4)], X, height(X, F), F, .42 + q() * .22); }
   { const p = [], posts = []; for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const a = [s * (s > 0 ? 4.6 : 5.6) + s * k * .62, 17 + k * 4.2], y = height(...a); posts.push([a[0], y, a[1]]); if (k) { const o = posts.at(-2); for (let u = 0; u < 6; u++) for (const v of [u / 6, (u + 1) / 6]) p.push(lerp(o[0], a[0], v), lerp(o[1], y, v) + .8 - sin(v * PI) * .16, -lerp(o[2], a[1], v)); } }
     hole.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)), new T.LineBasicMaterial({ color: '#f7f3e6' }))); const m = new T.InstancedMesh(new T.CylinderGeometry(.03, .04, .95, 6).translate(0, .4, 0), white, posts.length), o = new T.Matrix4(); posts.forEach(([x, y, f], k) => m.setMatrixAt(k, o.makeTranslation(x, y, -f))); m.computeBoundingSphere(); hole.add(m); }
+  // OB の白い杭
+  { obEdge = obLine(); const at = []; for (const [x, f] of obEdge) if (at.every(p => hypot(p[0] - x, p[1] - f) > 13)) at.push([x, f]);
+    if (at.length) { const m = new T.InstancedMesh(new T.BoxGeometry(.3, 2, .3).translate(0, .8, 0), lam('#ffffff', { emissive: '#8a8a84' }), at.length), o = new T.Matrix4(); at.forEach(([x, f], k) => m.setMatrixAt(k, o.makeTranslation(x, height(x, f), -f))); m.computeBoundingSphere(); hole.add(m); } }
   // 見物の人：ティーの左右のロープの外と、グリーンの奥
   { const at = [], who = [], stand = (x, f, s = 1) => { const y = height(x, f); if (y < SEA + .6 || surf(x, f) === 'sand') return; at.push(x, y, -f, s * (.96 + q() * .1)); who.push(((who.at(-1) ?? 0) + 1 + floor(q() * 3)) % FANS); };
     for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const f = 21 + k * 2.6 + q() * 1.6; stand(s * ((s > 0 ? 5.6 : 6.9) + (f - 17) * .148 + q() * 1.5), f); }

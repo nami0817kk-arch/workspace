@@ -12,14 +12,15 @@ HOLES.forEach((h, i) => { setHole(i); const bad = PINS.filter(p => surf(...p) !=
   for (let i = 0; i < PUTT; i++) { const n = carry(i, 0, 0, [0, 0]); ok(abs(n.f / CLUBS[i].d - 1) < .02, CLUBS[i].name + ' ' + n.f); ok(carry(i, 1, 0, [0, 0]).x > 1, '右へ曲がる'); ok(carry(i, 0, 0, [0, -5]).f < n.f - 1 && carry(i, 0, 0, [0, 5]).f > n.f + 1, '風'); ok(carry(i, 0, 1, [0, 0]).top > n.top && carry(i, 0, -1, [0, 0]).top < n.top, '打つ所'); }
   for (let i = 0; i < PUTT; i++) { const s = launch({ x: 0, y: 0, f: 0 }, 0, i, 1, 1, 0, 1.5, [0, 0], 'fair', 0, 0, 3); ok(s.w / s.v0 <= CLUBS[i].S * 1.61, '回転が増えすぎる'); } // 0.33 では、力と打つ所が掛け算で増え、50ヤード戻った
 }
+const obs = [0, 0]; // OB の数（自分・相手）
 // 沈みの散らばり。浮いた・半分・埋まった の回数
 const sinks = { rough: [0, 0, 0], sand: [0, 0, 0] }, tally = (g, k) => { if (sinks[g]) sinks[g][k < .34 ? 0 : k < .62 ? 1 : 2]++; };
 // me は、必殺技のたまり具合と、その日の良かったことを数える
 function hole(h, A, sd, me, last) { setHole(h); const pin = PINS[(Math.random() * 3) | 0], wind = newWind(A.wind); let b = { x: 0, f: 0, y: height(0, 0) }, n = 0;
   while (n < PAR + 5) {
-    if (!A.sdFoe && (A.flow ??= 0) < -1 && !me.calm) { me.calm = true; A.flow = 0; } const first = !n, u = A.ult, on = u && (A.sdFoe ? last && !me.used : me.gauge >= 3) && ripe(u.k, first, b, pin); let a = on ? { ...A, on: u } : A; const o = aiShot(b, first, pin, wind, a, sd);
+    if (!A.sdFoe && (A.flow ??= 0) < -1 && !me.calm) { me.calm = true; A.flow = 0; } const first = !n, tee = first || b.tee, u = A.ult, on = u && (A.sdFoe ? last && !me.used : me.gauge >= 3) && ripe(u.k, first, b, pin); let a = on ? { ...A, on: u } : A; const o = aiShot(b, tee, pin, wind, a, sd);
     if (on) { me.used = true; me.gauge = 0; me.ults++; if (A.sdFoe) o.q = min(o.q, 1); else if (o.q > 1) a = A; } else if (!o.q) me.gauge++; if (!o.q) me.day[1]++; if (!A.sdFoe) A.flow = flowOn(A.flow, o.q);
-    const s = fire(b, o, a, first ? 'tee' : surf(b.x, b.f), wind); n++; const e = settle(s, pin); if (e === 'cup') break; if (e === 'water') { n++; if (!A.sdFoe) A.flow = flowOn(A.flow, 3); continue; }
+    const s = fire(b, o, a, tee ? 'tee' : surf(b.x, b.f), wind); n++; const e = settle(s, pin); if (e === 'cup') break; if (e === 'ob') { b.tee = tee; obs[A.sdFoe ? 1 : 0]++; } if (e === 'water' || e === 'ob') { n++; if (!A.sdFoe) A.flow = flowOn(A.flow, 3); continue; }
     const g = surf(s.x, s.f), d = hypot(s.x - pin[0], s.f - pin[1]); if (first && PAR > 3 && (g === 'fair' || g === 'green') && hypot(s.x, s.f) > CLUBS[0].d * farK(A, 0, 'tee') * .85) me.day[0]++; if (o.club !== PUTT && g === 'green' && d < 4) me.day[2]++;
     b = { x: s.x, f: s.f, y: s.y, sink: sinkOf(s) }; tally(g, b.sink); }
   return n - PAR; }
@@ -34,4 +35,4 @@ for (const [key, all] of Object.entries(cups)) {
   const last = out.filter(o => !o.cut), cut = out.filter(o => o.cut), gaps = last.map(o => o.gap).sort((a, b) => a - b), q = k => gaps[floor(gaps.length * k)];
   console.log(age + '歳 ' + who + '\t優勝' + pct(out, o => o.champ === 0) + ' 相手が優勝' + pct(out, o => o.champ === 1) + ' 5位まで' + pct(out, o => o.place < 6) + ' 首位との差（前の3ホールまで）' + [q(.1), q(.5), q(.9)] + ' 予選の勝負' + pct(out, o => o.cut) + (cut.length ? '（通過' + pct(cut, o => o.pass) + '）' : '') + ' 3ホール 自分' + av(mine.map(total)) + ' 相手' + av(foes.map(total)) + ' 力' + av(all.map(c => total(c.pts) / 3 + 36)) + ' 良かったこと' + day.map(v => v.toFixed(1)) + ' 必殺技' + ults.toFixed(1) + (all[0].lately ? ' 賞金' + av(all.map(c => c.lately)) + '位 権利' + pct(all, c => c.seat) : ''));
 }
-console.log('球の沈み（浮いた・半分・埋まった）', JSON.stringify(sinks));`)(N, cups, ages, HANDS, keep);
+console.log('OB（自分・相手）', obs.join(' '), '球の沈み（浮いた・半分・埋まった）', JSON.stringify(sinks));`)(N, cups, ages, HANDS, keep);

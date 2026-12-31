@@ -432,6 +432,20 @@ const slope = (x, f) => [(height(x + .2, f) - height(x - .2, f)) / .4, (height(x
 const surf = (x, f) => height(x, f) < SEA ? 'water' : SANDS.some(s => rad(s, x, f) < 1) ? 'sand' : rad(GREEN, x, f) < 1 ? 'green'
   : roadD(x, f) < ROAD_W / 2 || rad(GREEN, x, f) < 1.22 || (abs(x) < 5 && abs(f) < 5) ? 'fair' : 'rough';
 
+// OB。フェアウェイ・ティーからの線・グリーン・近道のねらい所・砂のどれからも、25ヤードより外（最初の町と、海で囲まれたコースには無い）。止まった所で決まる
+const OB_FAR = 25, hasOB = () => obOn; let obOn = false;
+const obD = (x, f) => min(roadD(x, f) - ROAD_W / 2, nearTee(x, f) - 18, hypot(x - GREEN.x, f - GREEN.f) - max(GREEN.rx, GREEN.rf) - 7, hypot(x - HOLE.aim[0], f - HOLE.aim[1]) - 20, ...SANDS.map(s => hypot(x - s.x, f - s.f) - max(s.rx, s.rf) + 18)) - OB_FAR;
+const isOB = (x, f) => hasOB() && obD(x, f) > 0;
+// OB の境目の線。[x, f, x, f] の短い線の並び。水の上には引かない
+function obLine(step = 4) {
+  const out = []; if (!hasOB()) return out; const n = floor((LAND.x1 - LAND.x0) / step), m = floor((LAND.f1 - LAND.f0) / step), g = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => obD(LAND.x0 + i * step, LAND.f0 + j * step)));
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], p = []; for (let k = 0; k < 4; k++) { const [a, b] = c[k], [q, r] = c[(k + 1) % 4], u = g[a][b], v = g[q][r]; if (u > 0 !== v > 0) { const t = u / (u - v); p.push(LAND.x0 + lerp(a, q, t) * step, LAND.f0 + lerp(b, r, t) * step); } }
+    for (let k = 0; k + 3 < p.length; k += 4) if (height(p[k], p[k + 1]) > SEA + .3) out.push(p.slice(k, k + 4));
+  }
+  return out;
+}
+
 // 芝の深さ（0〜1）。短い芝から離れるほど深く、ところどころに濃い茂りがある。絵（nature.js の turf）も同じ式で伸ばす
 const DEEP = 16, shortBy = (x, f) => min(roadD(x, f) - ROAD_W / 2, (rad(GREEN, x, f) - 1.22) * min(GREEN.rx, GREEN.rf)), clump = (x, f) => .8 + .3 * sin(x * .42 + 2 * sin(f * .23)) * sin(f * .37 + x * .11);
 const deep = (x, f) => clamp((.3 + .7 * clamp(shortBy(x, f) / DEEP, 0, 1)) * clump(x, f), 0, 1);
@@ -449,7 +463,7 @@ const plant = () => {
 // ティーから道の始まりまでの線からの近さ。ここには木を植えない
 const nearTee = (x, f) => { const [a, b] = ROAD[0], t = clamp((x * a + f * b) / (a * a + b * b), 0, 1); return hypot(x - a * t, f - b * t); };
 function setHole(i) {
-  HOLE = HOLES[i]; WAVE = waveOf(i); const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
+  HOLE = HOLES[i]; obOn = i > 2 && HOLE.look.edge > 0; WAVE = waveOf(i); const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
   ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = [...HOLE.lakes, ...HOLE.coves ?? []]; // coves は海の入り江
   SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
   APRON = 2 + (HOLE.high ?? 0) * .17; if (LAKES.some(l => hypot(l.x - GREEN.x, l.f - GREEN.f) < max(l.rx, l.rf) + max(GREEN.rx, GREEN.rf) * APRON)) APRON = HOLE.apron ?? 2; // 高い所のグリーンは、坂を長くして崖にしない。池が近ければ、池を埋めないよう短いまま
@@ -541,8 +555,9 @@ function hitCliff(s) {
   const c = cliffAt(s.x, s.y, s.f); if (!c || c.gap > 0 || c.gap < -8) return; const { gap, n: [x, f] } = c, v = s.vx * x + s.vf * f; s.x -= gap * x; s.f -= gap * f; if (v < 0) { s.vx -= 1.3 * v * x; s.vf -= 1.3 * v * f; s.w *= .3; } return v < -3;
 }
 // 1こま進める。起きたことを返す（bounce・skip・water・tree・wall・pin・lip・cup・stop）
+const rest = s => isOB(s.x, s.f) ? 'ob' : 'stop', ENDS = ['stop', 'ob', 'water', 'cup'];
 function advance(s, dt, pin) {
-  s.t += dt;
+  s.t += dt; if (obOn && min(s.x - LAND.x0, LAND.x1 - s.x, s.f - LAND.f0, LAND.f1 - s.f) < 6) return 'ob'; // 土地のへりから先は、絵が無い
   const dPin = hypot(s.x - pin[0], s.f - pin[1]);
   if (s.air) {
     const { vx, vf, vy } = s; air(s, dt, s.y - height(s.x, s.f));
@@ -569,13 +584,13 @@ function advance(s, dt, pin) {
     if (!s.lip) { s.lip = true; const k = (s.x - pin[0]) * s.vf - (s.f - pin[1]) * s.vx > 0 ? .55 : -.55;[s.vx, s.vf] = [s.vx * .45 + k * s.vf, s.vf * .45 - k * s.vx]; return 'lip'; }
   }
   const fr = s.smooth && g === 'fair' ? lerp(FRICTION.fair, FRICTION.green, s.smooth) : FRICTION[g] * (g === 'rough' ? .6 + deep(s.x, s.f) * .9 : 1), hill = s.line ? 0 : HILL, pull = hypot(nx, nf) * hill;
-  if (v < .16 && pull < fr && !(s.w > 1)) return dPin < CUP + .07 ? 'cup' : 'stop'; // ふちに乗って止まったら、コロンと落ちる
+  if (v < .16 && pull < fr && !(s.w > 1)) return dPin < CUP + .07 ? 'cup' : rest(s); // ふちに乗って止まったら、コロンと落ちる
   s.vx -= nx * hill * dt; s.vf -= nf * hill * dt;
   if (s.w > .5) scrub(s, TURF[g]?.[2] * WET * G * dt || 0, 1.6);
   const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
   if (w > 0) { s.vx *= nw / w; s.vf *= nw / w; }
   s.x += s.vx * dt; s.f += s.vf * dt; hitCliff(s); s.y = height(s.x, s.f);
-  if (s.t > 30) return 'stop';
+  if (s.t > 30) return rest(s);
 }
 // 離した間合いのずれ（ミリ秒）から、当たりの良さ。tight は、芝や砂で狭くなる割合
 const judge = (ms, tight = 1) => { const e = abs(ms) / tight; return e < 42 ? 0 : e < 105 ? 1 : e < 200 ? 2 : 3; };
@@ -629,7 +644,7 @@ function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A
   const w = A.on?.k === 1 ? 0 : (A.wild ?? 0) * kin(A, 'wild', club) * (g.wild ?? 1) * TIDY[q] * (club >= WEDGE ? A.near ?? 1 : 1); // near は、寄せの細かさと年の功で、散らばらなくなる分
   return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) * (A.curve ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind);
 }
-const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
+const settle = (s, pin, dt = 1 / 60) => { let e; while (!ENDS.includes(e = advance(s, dt, pin))); return e; };
 // 難しいホールでは、水ぎわを狙わない。まわり8か所のうち、水の数
 const wetBy = (x, f, r) => { let n = 0; for (let k = 0; k < 8; k++) n += height(x + sin(k * PI / 4) * r, f + cos(k * PI / 4) * r) < SEA; return n; };
 // 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
@@ -638,7 +653,7 @@ function plan(b, tee, pin, wind, A) {
   if (lie === 'green') {
     const D = max(d * .35, d + climb(b, pin));
     const tryAt = (da, m) => {
-      const s = roll(b, dir + da, D * m); let e, near = 99; while (!['stop', 'water', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
+      const s = roll(b, dir + da, D * m); let e, near = 99; while (!ENDS.includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
       const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2 + (e === 'water' ? 90 : 0); if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: D * m, da, m };
     };
     for (let da = -.6; da <= .61; da += .05) for (const m of [1.08, 1.3]) tryAt(da, m);
@@ -652,8 +667,8 @@ function plan(b, tee, pin, wind, A) {
     const D = hypot(g[0] - b.x, g[1] - b.f), to = atan2(g[0] - b.x, g[1] - b.f); let a = to, dist = D;
     for (let i = 0; i < 4; i++) {
       let club = PUTT - 1; while (club > first && full(club) < dist) club--;
-      const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, gearOf(A, club).back ?? 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
-      const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: HOLE.name ? 230 : 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0) + (HOLE.name && g2 !== 'water' ? wetBy(s.x, s.f, g2 === 'green' ? 4 : max(5, D * .075)) * 9 : 0);
+      const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, gearOf(A, club).back ?? 0, wind), e = settle(s, pin), g2 = e === 'water' || e === 'ob' ? e : surf(s.x, s.f);
+      const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { ob: 230, water: HOLE.name ? 230 : 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0) + (HOLE.name && g2 !== 'water' ? wetBy(s.x, s.f, g2 === 'green' ? 4 : max(5, D * .075)) * 9 : 0);
       if (score < best.score) best = { score, club, a, dir: a, p };
       const x = s.x - b.x, f = s.f - b.f; dist = clamp(dist + (D - (x * sin(to) + f * cos(to))) * .8, 3, 400); a -= (x * cos(to) - f * sin(to)) / max(D, 5) * .8;
     }
@@ -688,7 +703,7 @@ function drillSpot(kind, i, pin, A) {
   const far = CLUBS[3].d * farK(A, 3, 'fair') * (.34 + .15 * i), sand = kind === 'out' && i % 2, sink = kind === 'near' ? 0 : [.45, .4, .75, .95, 1][i]; let best = null, gap = 1e9;
   for (let n = 0; n < 4000; n++) {
     const z = SANDS[n % SANDS.length], [u, w] = [Math.random(), Math.random()], [x, f] = sand ? [z.x + (u * 2 - 1) * z.rx, z.f + (w * 2 - 1) * z.rf] : [lerp(LAND.x0 + 16, LAND.x1 - 16, u), lerp(LAND.f0 + 16, LAND.f1 - 16, w)], g = surf(x, f), d = hypot(x - pin[0], f - pin[1]);
-    if (g !== (kind === 'near' ? 'fair' : sand ? 'sand' : 'rough')) continue;
+    if (g !== (kind === 'near' ? 'fair' : sand ? 'sand' : 'rough') || isOB(x, f)) continue;
     if (hypot(...slope(x, f)) > .3 || TREES.some(t => hypot(t.x - x, t.f - f) < 5)) continue;
     let e = kind === 'near' ? abs(d - far) : abs(d - 26) * .3 + (sand ? 0 : abs(deep(x, f) - sink) * 40); if (e >= gap) continue;
     for (let k = 1; k < 9; k++) { const u = k * 5 / max(40, d); if (inTree(lerp(x, pin[0], u), height(x, f) + k * 2.4, lerp(f, pin[1], u))) e += 60; } // 目の前が木なら避ける

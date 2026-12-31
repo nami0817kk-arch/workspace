@@ -1195,7 +1195,9 @@ List<String> playedHoles(Life l) => l.start.isEmpty ? const ['1番', '2番', '3�
 /// ふり返りの1行目。差がいちばん大きかったホール。
 String turnText(Life l) => switch (l.turning) { null => 'どのホールも、同じ打数だった', (final k, final n) => n > 0 ? '差がついたのは${playedHoles(l)[k]}。$n打の差' : 'ものにしたのは${playedHoles(l)[k]}。${-n}打の差' };
 /// 2行目。起きたことのうち、いちばん痛かったもの。池・砂・3回以上かかったパット。
-String slipText(List<int> slips) => slips[0] > 0
+String slipText(List<int> slips) => slips[4] > 0
+    ? 'OBが${slips[4]}回${slips[0] > 0 ? '、池に${slips[0]}回' : ''}。1回ごとに、1打足された'
+    : slips[0] > 0
     ? '池に${slips[0]}回。1回ごとに、1打足された'
     : slips[2] > 0
         ? '${slips[2]}つのホールで、パットに3回以上かかった'
