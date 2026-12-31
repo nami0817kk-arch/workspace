@@ -191,6 +191,8 @@ function strike() {
   if (!putt && L !== 'tee') { const k = b.sink ?? 0; burst(b.x, b.y, b.f, L === 'sand' ? '#f7e6b4' : '#5aa53f', round((L === 'sand' ? 26 : 12) + k * 34), 2.6 + k * 1.6, .05, 1 + k * .6); if (L === 'sand') burst(b.x, b.y, b.f, '#e2cb92', 30, 1.8, .035, 1.5); }
   if (on) say(who(on.name + '！'), '', 'ult'); else if (lost) say('不発', '輪を、大きく外した'); else if (!turn && (!putt || !q)) say(QUALITY[q].name, '', q ? '' : 'gold');
 }
+// 1打足す。上限（パー＋5）は越えない。表示の打数も、すぐに直す
+const penal = () => { mode = 'wait'; shots = min(shots + 1, PAR + 5); const t = $('dist').textContent; hud(); $('dist').textContent = t; };
 const who = t => turn ? cfg.foe.name + '　' + t : t, wait = (ms, f) => later(turn ? fast ? 250 : ms * .6 : ms, f);
 let tv = null; // 旗の側のカメラ（tvPlace）。on は、もう切り替えたか
 function tvSpot() { const o = from.club === PUTT || (turn && fast) ? null : tvPlace(s, from, pin); tv = o && { p: V(...o.at), t: o.t }; }
@@ -200,15 +202,16 @@ function event(e) {
   if (e === 'bounce') { snd('land', g); if (s.hops === 1 && g === 'green' && from.club !== PUTT && dPin(s) < 6) stir(.35); if (s.hops === 1 && g !== 'sand') { mark(dent, s.x, s.f); const k = g === 'green'; dent.scale.set(k ? .07 : .2, k ? .09 : .26, 1); dent.material.opacity = k ? .45 : .75; } if (s.hops < 3) burst(s.x, s.y, s.f, g === 'sand' ? '#f7e6b4' : '#bfe88a', g === 'sand' ? 26 : 7, 2, .05); if (s.hops === 1 && s.w > 9 && g === 'green') later(250, () => snd('spin')); }
   else if (e === 'skip') { snd('water'); burst(s.x, SEA, s.f, '#ffffff', 26, 4, .1, 1.8); say(who('水を切った！'), '', 'gold'); }
   else if (e === 'wall') { snd('land', 'sand'); say(who(HOLE.ice ? '氷に当たった' : '岩に当たった')); burst(s.x, s.y, s.f, HOLE.ice ? '#e8f6ff' : '#b9a894', 16, 3, .12, .4); }
+  else if (e === 'house') { snd('land', 'fair'); say(who('建物に当たった')); burst(s.x, s.y, s.f, '#d8cfc0', 12, 3, .1, .4); }
   else if (e === 'tree') { snd('tree'); say(who('木に当たった')); burst(s.x, s.y, s.f, '#4da545', 16, 3, .14, .4); }
   else if (e === 'pin') { snd('pin'); say(who('旗に当たった！'), '', 'gold'); }
   else if (e === 'lip') { snd('lip'); snd('aww'); say('ふちに、けられた'); }
   else if (e === 'water') {
-    mode = 'wait'; shots++; if (!turn) { stat.water++; if (!drill) setFlow(flowOn(cfg.me.flow ?? 0, 3)); } snd('water'); if (cup.field?.length) later(400, () => snd('aww')); burst(s.x, SEA, s.f, '#ffffff', 26, 4, .12, 1.8); say(who('池に入った'), '1打足して、手前から');
-    const d = [...trailWet].reverse().find(p => surf(p.x, p.f) !== 'water' && !isOB(p.x, p.f) && height(p.x, p.f) > .6 && !inTree(p.x, height(p.x, p.f) + 2, p.f)) ?? from;
+    penal(); if (!turn) { stat.water++; if (!drill) setFlow(flowOn(cfg.me.flow ?? 0, 3)); } snd('water'); if (cup.field?.length) later(400, () => snd('aww')); burst(s.x, SEA, s.f, '#ffffff', 26, 4, .12, 1.8); say(who('池に入った'), '1打足して、手前から');
+    const d = [...trailWet].reverse().find(p => surf(p.x, p.f) !== 'water' && !isOB(p.x, p.f) && height(p.x, p.f) > .6 && !inTree(p.x, height(p.x, p.f) + 2, p.f) && !inSolid(p.x, height(p.x, p.f), p.f, 2)) ?? from;
     wait(1700, () => { b = { x: d.x, f: d.f, y: height(d.x, d.f), sink: .15 }; next(shots >= PAR + 5); });
   } else if (e === 'ob') { // 1打足して、同じ所から
-    mode = 'wait'; shots++; if (!turn) { stat.ob++; if (!drill) setFlow(flowOn(cfg.me.flow ?? 0, 3)); } snd('aww'); say(who('OB'), '1打足して、同じ所から'); if (turn) later(1500, () => talk('oops', 'sad'));
+    penal(); if (!turn) { stat.ob++; if (!drill) setFlow(flowOn(cfg.me.flow ?? 0, 3)); } snd('aww'); say(who('OB'), '1打足して、同じ所から'); if (turn) later(1500, () => talk('oops', 'sad'));
     wait(1900, () => { b = { x: from.x, f: from.f, y: from.y, sink: from.sink, tee: from.lie === 'tee' }; snap = true; next(shots >= PAR + 5); });
   } else if (e === 'cup') {
     const top = height(...pin), lag = turn && fast ? 0 : 620; mode = 'wait'; b = { x: s.x, f: s.f, y: top }; drop = { t: 0, y: top, from: [s.x, s.f], to: [pin[0] + sin(sw.a + .9) * .1, pin[1] + cos(sw.a + .9) * .1] }; snd('cup'); $('dist').textContent = 'カップイン'; if (kitOf(from.club) > 1) feat(0, 0, 'green');
@@ -242,6 +245,7 @@ function nearest(d) {
 // 上がったか、旗から遠い人が次に打つ
 function next(done) {
   if (drill) return drillNext();
+  if (done && !drop && !next.out) { next.out = true; snd('aww'); say(who('ここまで'), `1ホールは、${shots}打まで`); return wait(1900, () => { next(true); next.out = false; }); } // 上限の打数。何も言わずに次のホールへ行かない
   P[turn].done = done; Object.assign(P[turn], { b, shots }); const o = P[1 - turn]; let t = turn;
   if (done && o.done) return holeEnd();
   if (done || (!o.done && (!o.shots || dPin(o.b) > dPin()))) t = 1 - turn;
@@ -429,6 +433,9 @@ function camera(dt) {
   const m = max(SEA, height(p.x, -p.z)) + .8; if (p.y < m) p.y = m;
   cp.lerp(p, 1 - Math.exp(-q * dt)); cl.lerp(l, 1 - Math.exp(-q * 1.3 * dt)); cam.position.copy(cp); cam.lookAt(cl);
   if (cliff) { const c = cliffAt(cp.x, cp.y, -cp.z); cliff.visible = !c || c.gap > (HOLE.fall ? 1.5 : 5); } // カメラが岩の裏へ回ったら、壁を描かない
+  for (const { o, of, at } of screens) { // 構えている球とのあいだや、カメラの所に来た建物は描かない
+    const n = hitting ? 16 : 0; let hide = false; for (let i = 0; i <= n && !hide; i++) { const t = n && i / n, x = lerp(cp.x, b.x, t), y = lerp(cp.y, b.y, t), f = lerp(-cp.z, b.f, t); hide = at ? n > 0 && hypot(x - at[0], f - at[1]) < 5.5 : inSolid(x, y, f, .8)?.of === of; } o.visible = !hide;
+  }
   if (jolt > .01) { const j = jolt * .07; cam.position.x += sin(clock * 91) * j; cam.position.y += sin(clock * 117) * j; cam.rotation.z += sin(clock * 83) * j * .12; jolt *= .004 ** min(.05, dt); }
   spinKick *= .02 ** dt; const fov = (W < H ? 58 : 46) + (tv?.on ? camera.w = lerp(camera.w ?? 0, tv.wide ?? 0, min(1, dt * 3)) : camera.w = 0) - spinKick * 5 - (camera.t = lerp(camera.t ?? 0, +!!tense, min(1, dt))) * 5; if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
   cam.updateMatrixWorld(); const at = hitting && at2(b.x, b.y, b.f), need = at ? clamp(at[1] + raise - (H - sill - 18), 0, H * .16) : 0; raise = lerp(raise, need, min(1, dt * 5)); if (raise > .3) cam.setViewOffset(W, H, 0, raise, W, H); else if (cam.view?.enabled) { raise = 0; cam.clearViewOffset(); }
@@ -463,7 +470,7 @@ function tick(now) {
     if (mode === 'fly') { const u = trailWet.at(-1); if (hypot(u.x - s.x, u.f - s.f) > 2.5) trailWet.push({ x: s.x, f: s.f }); }
   }
   // 打つ人
-  const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(); man.position.set(b.x - sin(a) * .2, b.y + (surf(b.x, b.f) === 'green' ? 0 : footUp(a)), -b.f + cos(a) * .2); man.rotation.y = -a; } if (sw) sw.end = clock; }
+  const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(), out = .1 * ball.dip; man.position.set(b.x - sin(a) * .2 - cos(a) * out, b.y + (surf(b.x, b.f) === 'green' ? 0 : footUp(a)), -b.f + cos(a) * .2 - sin(a) * out); man.rotation.y = -a; } if (sw) sw.end = clock; }
   man.visible = golfer || !!show; hold(sw && mode !== 'aim' ? sw.club : club); const putting = (sw && mode !== 'aim' ? sw.club : club) === PUTT;
   if (mode === 'aim' && lift) windUp(dt);
   if (mode === 'aim') pose(lift?.t > 0 ? lift.top * smooth(0, backT(), lift.t) : drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3 * big()) * min(1, strength() * 8) : waggle(), putting, clock, drag || lift?.t > 0 ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)), habit());

@@ -472,6 +472,36 @@ function setHole(i) {
   roadXs = Array.from({ length: LAND.f1 - LAND.f0 + 2 }, (_, k) => { let b = road[0]; for (const p of road) if (abs(p[1] - k - LAND.f0) < abs(b[1] - k - LAND.f0)) b = p; return b[0]; }); HILLS = hillOf(i);
   TREES = plant(); treeAt = new Map();
   for (const t of TREES) for (const c of new Set([-4.3, 0, 4.3].flatMap(dx => [-4.3, 0, 4.3].map(df => cell(t.x + dx, t.f + df))))) treeAt.set(c, [...treeAt.get(c) ?? [], t]);
+  HOMES = homesOf(); SOLIDS = solidsOf();
+}
+// 町や村の家 [x, f, 番号, 向き]。土地のへりに並ぶ
+let HOMES = [], SOLIDS = [];
+function homesOf() {
+  const n = HOLE.look.homes ?? 0, r = rngOf(21), homes = [];
+  for (let i = 0; i < 900 && homes.length < n; i++) {
+    const x = lerp(LAND.x0 + 9, LAND.x1 - 9, r()), f = lerp(5, LAND.f1 - 9, r()), e = min(x - LAND.x0, LAND.x1 - x, LAND.f1 - f);
+    if (e > 24 || TREES.some(t => hypot(t.x - x, t.f - f) < 6) || homes.some(h => hypot(h[0] - x, h[1] - f) < 15)) continue;
+    homes.push([x, f, i, atan2(roadX(f) - x, 60) * -.5]);
+  }
+  return homes;
+}
+// 球がはね返る建物。形と向きは props.js の納屋・塔・城と、world.js の家に合わせる（片方を直したら、もう片方も）。w・d は中心から壁まで、h は地面からの高さ、of はどの建物か
+function solidsOf() {
+  const out = [], put = (of, [x, f], turn, k, list) => { const c = cos(turn), s = sin(turn), y = height(x, f); for (const [X, Z, w, d, h] of list) out.push({ of, x: x + (X * c + Z * s) * k, f: f + (X * s - Z * c) * k, c, s, w: w * k, d: d * k, top: y + h * k }); };
+  if (HOLE.barn) put('barn', HOLE.barn, HOLE.barn[0] > 0 ? -.7 : .7, 1, [[0, 0, 4.6, 6.2, 6], [7.2, -2, 1.7, 1.7, 11]]);
+  if (HOLE.tower) put('tower', HOLE.tower, .3, 1.6, [[0, 0, 6, 6, 1], [0, 0, 4.4, 4.4, 21]]);
+  if (HOLE.castle) put('castle', HOLE.castle, castleTurn(HOLE.castle), 1.6, [[0, 0, 12.4, 8, 8], [-1, -2, 5.5, 4.5, 15], [-12, 7, 2.5, 2.5, 13], [12, 7, 2.5, 2.5, 13], [-12, -7, 2.5, 2.5, 15], [12, -7, 2.8, 2.8, 19]]);
+  for (const h of HOMES) put('home', h, h[3], 1, [[0, 0, 4.6, 3.8, 6]]);
+  return out;
+}
+const castleTurn = ([x]) => atan2(-x, 300) * .8;
+const inSolid = (x, y, f, gap = 0) => SOLIDS.find(o => { const dx = x - o.x, df = f - o.f; return y < o.top + gap && abs(dx * o.c + df * o.s) < o.w + gap && abs(dx * o.s - df * o.c) < o.d + gap; });
+// 建物に当たった球は、いちばん近い面からはね返る。屋根に落ちた球は、外へ転げ落ちる
+function hitSolid(s) {
+  const o = SOLIDS.length && inSolid(s.x, s.y, s.f); if (!o) return; const dx = s.x - o.x, df = s.f - o.f, X = dx * o.c + df * o.s, Z = dx * o.s - df * o.c, gx = o.w - abs(X), gz = o.d - abs(Z), side = gx < gz, k = Math.sign(side ? X : Z) || 1;
+  const n = side ? [o.c * k, o.s * k] : [o.s * k, -o.c * k], v = s.vx * n[0] + s.vf * n[1], up = o.top - s.y; s.w *= .3;
+  if (s.air && up < min(gx, gz)) { s.y = o.top; s.vy = abs(s.vy) * .35; const out = max(0, 7 - v); s.vx += n[0] * out; s.vf += n[1] * out; return s.vy > 1; }
+  const g = min(gx, gz); s.x += g * n[0]; s.f += g * n[1]; if (v < 0) { s.vx -= 1.35 * v * n[0]; s.vf -= 1.35 * v * n[1]; } return v < -3;
 }
 const cell = (x, f) => floor(x / 8) * 1000 + floor(f / 8);
 const inTree = (x, y, f) => treeAt.get(cell(x, f))?.find(t => {
@@ -555,7 +585,7 @@ function cliffAt(x, y, f) {
 function hitCliff(s) {
   const c = cliffAt(s.x, s.y, s.f); if (!c || c.gap > 0 || c.gap < -8) return; const { gap, n: [x, f] } = c, v = s.vx * x + s.vf * f; s.x -= gap * x; s.f -= gap * f; if (v < 0) { s.vx -= 1.3 * v * x; s.vf -= 1.3 * v * f; s.w *= .3; } return v < -3;
 }
-// 1こま進める。起きたことを返す（bounce・skip・water・tree・wall・pin・lip・cup・stop）
+// 1こま進める。起きたことを返す（bounce・skip・water・tree・wall・house・pin・lip・cup・stop）
 const rest = s => isOB(s.x, s.f) ? 'ob' : 'stop', ENDS = ['stop', 'ob', 'water', 'cup'];
 function advance(s, dt, pin) {
   s.t += dt; if (obOn && min(s.x - LAND.x0, LAND.x1 - s.x, s.f - LAND.f0, LAND.f1 - s.f) < 6) return 'ob'; // 土地のへりから先は、絵が無い
@@ -563,7 +593,7 @@ function advance(s, dt, pin) {
   if (s.air) {
     const { vx, vf, vy } = s; air(s, dt, s.y - height(s.x, s.f));
     s.x += (vx + s.vx) / 2 * dt; s.y += (vy + s.vy) / 2 * dt; s.f += (vf + s.vf) / 2 * dt;
-    if (hitCliff(s)) return 'wall';
+    if (hitCliff(s)) return 'wall'; if (hitSolid(s)) return 'house';
     if (!s.hitTree && !s.over && s.t > .25 && inTree(s.x, s.y, s.f)) { s.hitTree = true; s.vx *= -.12; s.vf *= -.12; s.vy = min(0, s.vy * .2); s.w = 0; return 'tree'; }
     if (dPin < .16 && s.y < height(s.x, s.f) + 2.6 && !s.hitPin) { s.hitPin = true; s.vx *= -.12; s.vf *= -.12; s.w = 0; return 'pin'; }
     const h = height(s.x, s.f);
@@ -590,7 +620,7 @@ function advance(s, dt, pin) {
   if (s.w > .5) scrub(s, TURF[g]?.[2] * WET * G * dt || 0, 1.6);
   const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
   if (w > 0) { s.vx *= nw / w; s.vf *= nw / w; }
-  s.x += s.vx * dt; s.f += s.vf * dt; hitCliff(s); s.y = height(s.x, s.f);
+  s.x += s.vx * dt; s.f += s.vf * dt; hitCliff(s); hitSolid(s); s.y = height(s.x, s.f);
   if (s.t > 30) return rest(s);
 }
 // 旗の近くへ落ちる球は、下り始めたら旗の側から見る。先に落ちる所まで計算して、木や坂に隠れない場所 at（x・y・f）と、切り替える時 t（球の時計）を返す。無ければ null で、球を追うまま
@@ -601,8 +631,8 @@ function tvPlace(s, from, pin) {
   const a = atan2(pin[0] - from.x, pin[1] - from.f), high = path.reduce((m, p) => p[1] > m[1] ? p : m), cut = max(high[3], t - 2.4), see = path.filter((p, i) => p[3] > cut && i % 30 === 0);
   for (const up of [2.6, 4.5, 7]) for (const [turn, far] of [[.2, 15], [-.2, 15], [.35, 14], [-.35, 14], [.25, 10], [-.25, 10], [.7, 13], [-.7, 13]]) {
     const X = pin[0] + sin(a + turn) * far, F = pin[1] + cos(a + turn) * far, Y = max(SEA, height(X, F)) + up;
-    const clear = ([x, y, f]) => { for (let i = 1; i < 16; i++) { const k = i / 16, px = lerp(X, x, k), py = lerp(Y, y, k), pf = lerp(F, f, k); if (py < height(px, pf) + .15 || inTree(px, py, pf)) return false; } return true; };
-    if (min(hypot(X - x, F - f), hypot(X - u.x, F - u.f)) > 7 && !inTree(X, Y, F) && clear([pin[0], top + .4, pin[1]]) && clear([x, max(SEA, height(x, f)) + .4, f]) && see.every(clear)) return { at: [X, Y, F], t: cut };
+    const clear = ([x, y, f]) => { for (let i = 1; i < 16; i++) { const k = i / 16, px = lerp(X, x, k), py = lerp(Y, y, k), pf = lerp(F, f, k); if (py < height(px, pf) + .15 || inTree(px, py, pf) || inSolid(px, py, pf)) return false; } return true; };
+    if (min(hypot(X - x, F - f), hypot(X - u.x, F - u.f)) > 7 && !inTree(X, Y, F) && !inSolid(X, Y, F, 1) && clear([pin[0], top + .4, pin[1]]) && clear([x, max(SEA, height(x, f)) + .4, f]) && see.every(clear)) return { at: [X, Y, F], t: cut };
   }
   return null;
 }

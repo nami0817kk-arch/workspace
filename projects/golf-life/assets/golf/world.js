@@ -72,13 +72,8 @@ function buildTrees() {
   for (const l of HOLE.lakes) for (let i = 0, n = l.run ? 420 : 46; i < n; i++) { const a = i / n * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (!inLand(x, f) || away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < (l.run ? .22 : .5)) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
   for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA || SANDS.some(b => rad(b, x, f) < 1.5)) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
   // 町のコースは、まわりに家が並ぶ
-  const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#b0563f', '#56789a', '#866c58', '#5c8272'], homes = [], snowy = L.roof;
-  for (let i = 0; i < 900 && homes.length < L.homes; i++) {
-    const x = lerp(LAND.x0 + 9, LAND.x1 - 9, r()), f = lerp(5, LAND.f1 - 9, r()), e = min(x - LAND.x0, LAND.x1 - x, LAND.f1 - f);
-    if (e > 24 || TREES.some(t => hypot(t.x - x, t.f - f) < 6) || homes.some(h => hypot(h[0] - x, h[1] - f) < 15)) continue;
-    homes.push([x, f, i]);
-  }
-  if (homes.length) setHomes(homes.map(([x, f, i]) => [x, f, snowy ? '#8a6748' : wall[i % 4], snowy ?? roof[(i >> 2) % 4], atan2(roadX(f) - x, 60) * -.5]), !!snowy);
+  const wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#b0563f', '#56789a', '#866c58', '#5c8272'], homes = HOMES, snowy = L.roof;
+  if (homes.length) setHomes(homes.map(([x, f, i, turn]) => [x, f, snowy ? '#8a6748' : wall[i % 4], snowy ?? roof[(i >> 2) % 4], turn]), !!snowy);
   // 土地のへりの林。見えるだけで、球の道からは遠い
   const canes = L.bamboo && [...TREES];
   if (!L.palm) for (let i = 0; i < 420; i++) { const s = q(), e = 3 + q() * 24, x = s < .25 ? LAND.x0 + e : s < .5 ? LAND.x1 - e : lerp(LAND.x0, LAND.x1, q()), f = s < .5 ? lerp(30, LAND.f1, q()) : LAND.f1 - e, y = height(x, f), pine = q() < L.pine, c = q(); if (y < SEA + 1.4 || away(x, f) < ROAD_W / 2 + 20 || rad(GREEN, x, f) < 2.6 || homes.some(h => hypot(h[0] - x, h[1] - f) < 9) || TREES.some(t => hypot(t.x - x, t.f - f) < 3)) continue; if (canes) { if (c < .5) canes.push({ x, y, f, s: .9 + q() * .5, a: q() * 6, c }); continue; } plant1((pine ? 'fir' : 'oak') + floor(c * 2.999), x, y, f, (.75 + q() * .5) * (pine ? 10.5 : 7.4), L.tint ? L.oak[floor(q() * 4)] : '#fff', (pine ? L.fir : L.tint) ?? 0); }
@@ -100,6 +95,7 @@ const homeParts = (() => {
   const [tc, tg] = paper(64, 128); tg.fillStyle = '#fff'; tg.fillRect(0, 0, 64, 128); for (let i = 0; i < 16; i++) { tg.fillStyle = `rgba(0,0,0,${i % 2 ? .05 : .14})`; tg.fillRect(i * 4, 0, 4, 128); tg.fillStyle = 'rgba(0,0,0,.3)'; tg.fillRect(i * 4, 0, 1, 128); } for (let y = 0; y < 128; y += 8) { tg.fillStyle = 'rgba(0,0,0,.1)'; tg.fillRect((y / 8 % 2) * 4, y, 64, 1); } const tile = new T.CanvasTexture(tc); tile.colorSpace = T.SRGBColorSpace; tile.anisotropy = 8;
   return [[join(wall), lam('#fff')], [join(roof), lam('#fff', { map: tile })], [join(trim), lam('#fff', { vertexColors: true })], [join(glass), lam('#5f8299', { emissive: '#1c2c38' })]];
 })(), lampGlass = lam('#ffd68a', { emissive: '#ffb957' });
+for (const m of [lampGlass, ...homeParts.map(p => p[1])]) m.onBeforeCompile = s => { s.uniforms.clearing = clearing; s.vertexShader = 'uniform vec3 clearing;\n' + parted(s.vertexShader, '4.5'); };
 function setHomes(list, lit) {
   const o = new T.Object3D(), c = new T.Color(); homeParts.forEach(([g, m], k) => { const h = new T.InstancedMesh(g, k === 3 && lit ? lampGlass : m, list.length); list.forEach(([x, f, w, r, a], i) => { o.position.set(x, height(x, f) - .2, -f); o.rotation.y = a; o.updateMatrix(); h.setMatrixAt(i, o.matrix); if (k < 2) h.setColorAt(i, c.set(k ? r : w)); }); h.computeBoundingSphere(); h.userData.shared = true; hole.add(h); });
 }
