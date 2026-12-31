@@ -1324,6 +1324,7 @@ class Life {
         'cut': cut,
         'caddie': trust == null ? null : {'name': caddieName(this), 'trust': min(1, trust! + .08 * min(3, bookAt(holes.first)))},
         'field': field,
+        'crowd': tour ? kind.hard.round() : 0,
         'talk': foe == 0 && mother ? motherTalk : isStory ? foeTalks[year]! : openTalks[foe],
         'memory': memoryOf(this),
         'task': taskTexts[task],

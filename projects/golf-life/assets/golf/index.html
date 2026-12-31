@@ -32,6 +32,8 @@ canvas{display:block}
 #say.big{font-size:38px}#say.big.on{animation-duration:2.4s}
 #say.low{top:63%}
 #say.slim{top:calc(var(--top) + 178px);left:94px;right:104px;padding:6px 3px;word-break:keep-all;text-wrap:balance;font-size:15px!important;letter-spacing:0;border-radius:14px;--band:linear-gradient(#0f2a1dc4,#0f2a1dc4)}#say.slim small{font-size:13px;margin-top:1px}#say.slim.on{animation-duration:2.6s}
+#live{position:absolute;top:calc(var(--top) + 178px);left:94px;right:104px;padding:6px 3px;border-radius:14px;background:#0f2a1dd9;color:#fff;font-size:15px;font-weight:800;line-height:1.25;text-align:center;word-break:keep-all;text-wrap:balance;pointer-events:none;opacity:0}#live small{display:block;font-size:13px;font-weight:600;color:#ffcf33}#live.side{left:10px;right:calc(50% + 10px)}#live.on{animation:live 4.5s both}
+@keyframes live{0%{opacity:0;transform:translateY(-8px)}6%,92%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes pop{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:scale(.97)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 38%,#0a1420c0);opacity:0;transition:opacity .9s}
 #app.tense::after{opacity:1}#app>:not(canvas){z-index:1}
@@ -80,6 +82,7 @@ button:focus-visible{outline:4px solid var(--sun)}
 <div class="p" id="wind"></div><table class="p" id="data" hidden></table><div class="p" id="sunk" hidden></div><button id="mute"></button>
 <canvas id="map" width="222" height="435" aria-hidden="true"></canvas>
 <div id="say" aria-live="polite"></div>
+<div id="live" aria-live="polite"></div>
 <div id="talk" aria-live="polite"></div>
 <div id="hint"></div><button id="calm" hidden><b>深呼吸</b><span>流れを戻す（1度だけ）</span></button>
 <div id="bar" hidden><button id="cad" hidden></button><button id="ult" hidden></button><button class="s" id="prev" aria-label="飛ぶクラブに替える">‹</button><div id="club"></div><button class="s" id="next" aria-label="短いクラブに替える">›</button><button id="spin" aria-label="球を打つ場所。下で逆回転、上で前へ転がる、左右で曲がる"><i></i></button></div>

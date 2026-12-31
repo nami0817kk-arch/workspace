@@ -278,6 +278,7 @@ void main() {
     expect(l.duel(rivalFoe), (1, 0));
     expect((Records()..past(l)).cups, {0: ['a b'], 2: ['a b']});
     expect(l.match()['talk'], foeTalks[6]);
+    expect(l.match()['crowd'], 0);
   });
 
   test('高校卒業で終わっていた人生は、プロへ続く', () {
