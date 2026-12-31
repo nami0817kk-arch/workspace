@@ -218,7 +218,7 @@ def _bunsetsu(piece: str) -> list[int]:
                 sizes[-1] += len(w.surface)
             else:
                 sizes.append(len(w.surface))
-            prev = pos
+            prev = "助詞" if w.surface == "まま" else pos     # 「まま」のあとの名詞はつながない
             prev_surface = w.surface
         if sum(sizes) == len(piece):
             return sizes
