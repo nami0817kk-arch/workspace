@@ -878,7 +878,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   Widget _careView(Season s) => page(
         key: ValueKey('care${s.slot}'),
-        banner: Scenery('trainer', title: tr('${s.pain!.label}に違和感', 'Something in your ${s.pain!.label}'), status: _status(s), tall: true),
+        banner: Scenery('trainer', title: tr('${s.pain!.label}に違和感', 'A twinge in your ${s.pain!.label}'), status: _status(s), tall: true),
         children: [
           ..._news(s),
           Text(
@@ -1058,9 +1058,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ? tr('今回は大会に出ない', 'No event this time')
                 : s.junior
                     ? tr('${s.stops.length}つから選ぶ：${[for (final e in s.stops) e.title].join('・')}', 'Pick one: ${[for (final e in s.stops) e.title].join(', ')}')
-                    : tr('${first.title}（${main!.at + 1}週目・${first.surface.label}）見込み ${_odds(s, first).$1}', '${first.title} (week ${main.at + 1}, ${first.surface.label}), outlook: ${_odds(s, first).$1}'),
+                    : tr('${first.title}（${main!.at + 1}週目・${first.surface.label}）${whole('見込み ${_odds(s, first).$1}')}', '${first.title} (week ${main.at + 1}, ${first.surface.label}), outlook: ${_odds(s, first).$1}'),
             events),
-        step(2, tr('能力アップ', 'Raise abilities'), up == 0 ? tr('いまのポイントで上げられるものは無い', 'Nothing to raise yet') : tr('$upか所上げられる・おすすめ ${[for (final f in tips) f.label].join('・')}', '$up ready, try ${[for (final f in tips) f.label].join(', ')}'), _goRaise),
+        step(2, tr('能力アップ', 'Raise abilities'), up == 0 ? tr('いまのポイントで上げられるものは無い', 'Nothing to raise yet') : tr('$upか所上げられる・おすすめ ${[for (final f in tips) whole('${f.label}')].join('・')}', '$up ready, try ${[for (final f in tips) f.label].join(', ')}'), _goRaise),
         Head(tr('能力', 'Abilities'), tr('今年の伸び', 'gain this year')),
         for (var i = 0; i < Ability.values.length; i += 2)
           Row(children: [

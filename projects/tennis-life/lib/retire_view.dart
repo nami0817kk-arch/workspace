@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'after_view.dart';
 import 'cast.dart';
+import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
 import 'ui.dart';
@@ -14,6 +15,8 @@ class DecideView extends StatelessWidget {
   const DecideView(this.season, {super.key, required this.onChoose});
   final Season season;
   final void Function(Road) onChoose;
+
+  String _fade(Ability a) => season.fadeOf(a, season.age + 1, season.tended).round().toString();
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +34,16 @@ class DecideView extends StatelessWidget {
                         ? tr('${s.trainerName}が、静かに言った。「もってあと1年だ。それ以上は、わたしが止める」。', '${s.trainerName} speaks quietly. "One more year at most. After that, I\'ll stop you myself."')
                         : tr('${s.trainerName}が、首を横に振った。「よくここまでもった。もう、休ませてやろう」。', '${s.trainerName} shakes their head. "It lasted longer than anyone could ask. Let it rest now."'),
             style: const TextStyle(fontSize: 17, height: 1.75)),
+        const SizedBox(height: 14),
+        Head(tr('今年のあなた', 'Your year')),
+        Numbers([
+          (tr('順位', 'Ranking'), tr('${s.rank}位', 'No. ${s.rank}'), null),
+          (tr('今年の最高', 'Best this year'), tr('${s.yearBest}位', 'No. ${s.yearBest}'), null),
+          (tr('勝敗', 'Record'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}'), null),
+          (tr('優勝', 'Titles'), '${s.titles - s.since[2]}', null),
+        ]),
+        Pair(tr('年が明けると落ちる力', 'What next year takes'),
+            tr('足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}', 'Legs −${_fade(Ability.footwork)}, serve and strokes −${_fade(Ability.serve)}')),
         const SizedBox(height: 14),
         for (final r in Road.values)
           if (r == Road.go ? s.canGoOn : r == Road.last ? s.canLast : true)
