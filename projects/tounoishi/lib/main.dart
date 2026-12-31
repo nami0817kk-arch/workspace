@@ -37,9 +37,9 @@ const storeKeys = ['heishi-2', 'heishi-rec', 'heishi-hard', 'heishi-blood', 'hei
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 縦でも横でも遊べる。戦の途中で下の棒（ホームへ戻る印）に触れないよう、隠しておく
+  // 横向きだけで遊ぶ。戦の途中で下の棒（ホームへ戻る印）に触れないよう、隠しておく
   await SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight, DeviceOrientation.portraitUp]);
+      [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   final prefs = await SharedPreferences.getInstance();
   final money = Monetization(prefs, ads: createAdService(), store: createPurchaseService());
