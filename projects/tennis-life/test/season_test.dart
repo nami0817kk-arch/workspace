@@ -12,48 +12,28 @@ import 'package:tennis_life/game/tactic.dart';
 import 'readers.dart';
 export 'readers.dart';
 
-/// 練習が null なら、コーチの組み方（[Season.coachMenu]）。
+/// 練習が null なら、コーチのすすめ（[Season.advice]）。
 typedef Plan = (Practice?, Event?, Effort) Function(Season);
 
-/// コーチの組み方で予定を決める。
-void coached(Season s, Event? e, [Effort f = Effort.normal]) {
+/// 狙いを1つ選んで、予定を決める。無ければコーチのすすめ。
+void aimed(Season s, Work? w, Event? e, [Effort f = Effort.normal]) {
   if (s.feat == null) s.aimFeat(s.noaRead ?? s.wishes.where(s.canFeat).firstOrNull);
-  final goal = s.junior || e == null ? null : s.fairOf(e), sides = goal == null ? <Fair>[] : s.draft(s.slot, main: e, effort: f).where((x) => x != goal).toList();
-  var menu = s.coachMenu(s.framesFor(e, [...sides, ?goal]));
-  if (clever) menu = matched(s, menu);
-  // 休み・特訓・噛み合う組には触らず、空いた枠だけ替える
-  for (var i = 0, left = goal == null ? 0 : studies; i < menu.length && left > 0; i++) {
-    final pair = i ~/ 2 * 2;
-    if (menu[i].chosen || menu[i].tire < 0 || pair + 1 < menu.length && Combo.of(menu[pair], menu[pair + 1]) != null || s.flaw != null && menu[i].trains(s.flaw!)) continue;
-    menu = [...menu]..[i] = Drill.study;
-    left--;
-  }
-  s.plan(Practice.forehand, e, sides: goal == null ? null : sides, menu: menu);
+  final goal = s.junior || e == null ? null : s.fairOf(e), sides = goal == null ? null : s.draft(s.slot, main: e, effort: f).where((x) => x != goal).toList();
+  s.plan(Practice.rest, e, sides: sides, work: w != null && s.canDo(w, e) ? w : s.advice(e).$1);
 }
 
-/// 次に決める組み方を、噛み合う組み合わせに直すか。[careful] が立てる。
+/// [p] を続ける人が、画面で選ぶ狙い。
+Work workOf(Season s, Practice p) => switch (p) {
+      Practice.rest => Work.rest,
+      Practice.prepare => Work.study,
+      Practice.flaw => Work.of(s.flaw!),
+      Practice.running => s.slot.isEven ? Work.footwork : Work.stamina,
+      Practice.sparring => Work.mental,
+      _ => Work.of(p.abilities.first),
+    };
+
+/// 大きな大会の前だけ、相手に備えるか。[careful] が立てる。
 bool clever = false;
-
-/// 毎回、対策練習に替える枠の数。
-int studies = 0;
-
-/// コーチの案を、疲れを増やさずに、噛み合う組み合わせへ差し替える。
-List<Drill> matched(Season s, List<Drill> menu) {
-  double worth(List<Drill> m) {
-    final got = s.forecast(m).$1;
-    return [for (final p in Pts.values) log(s.stock[p.index] + got[p.index] + 12)].reduce((a, b) => a + b);
-  }
-
-  final most = s.tireOf(menu) + 1;
-  for (var i = 0; i + 1 < menu.length; i += 2) {
-    if ({menu[i], menu[i + 1]}.any((d) => d == Drill.special || d.base == s.close?.$1) || s.flaw != null && (menu[i].trains(s.flaw!) || menu[i + 1].trains(s.flaw!))) continue;
-    for (final c in Combo.values) {
-      final next = [...menu]..setRange(i, i + 2, [c.first, c.then]);
-      if ((s.flaw == null || s.themeOf(next) == Practice.flaw || s.themeOf(menu) != Practice.flaw) && s.tireOf(next) <= most && !tooHard(next) && worth(next) > worth(menu)) menu = next;
-    }
-  }
-  return menu;
-}
 
 /// オフを過ごす。[want] があれば、札に出ている限りそれを選ぶ。
 void winter(Season s, int seed, [Off? want]) {
@@ -86,13 +66,9 @@ int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Car
       s.decideCare(care);
     } else {
       clever = false;
-      studies = 0;
       final (p, e, f) = plan(s);
-      if (p == null) {
-        coached(s, e, f);
-      } else {
-        s.plan(p == Practice.prepare && e == null ? Practice.running : p, e, effort: f);
-      }
+      final tip = s.advice(e).$1, prep = clever && e != null && e.tier.index >= Tier.t1000.index && tip.ability != null && s.flaw == null;
+      aimed(s, p != null ? workOf(s, p) : prep ? Work.study : null, e, f);
       s.autoSpend();
     }
     expect(s.money, greaterThanOrEqualTo(0));
@@ -114,11 +90,9 @@ Event? pickEvent(Season s) {
   return fit.firstOrNull;
 }
 
-/// 練習はコーチの案を、噛み合う組み合わせに直す。1年目は合間の大会を1つ多くして点をかせぐ。
+/// 練習はコーチのすすめで、大きな大会の前だけ相手に備える。1年目は合間の大会を1つ多くして点をかせぐ。
 (Practice?, Event?, Effort) careful(Season s) {
   clever = true;
-  // 育ちきるまでは、対策よりポイント
-  studies = s.year > 3 ? 2 : 0;
   return (null, pickEvent(s), paceOf(s));
 }
 

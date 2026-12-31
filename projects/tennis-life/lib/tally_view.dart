@@ -61,5 +61,5 @@ class TallyTable extends StatelessWidget {
 
 /// 数字から分かる弱い所と、効く練習。
 List<Widget> tallyHints(MatchStats t, [int matches = 1]) => [
-      for (final (what, drill) in t.hints(matches)) Item('$what', note: tr('効く練習：${drill.label}', 'Practice that helps: ${drill.label}')),
+      for (final (what, on) in t.hints(matches)) Item('$what', note: tr('効く練習：${on.label}', 'Practice that helps: ${on.label}')),
     ];

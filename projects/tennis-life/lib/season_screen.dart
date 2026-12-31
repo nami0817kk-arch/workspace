@@ -97,8 +97,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 試合の画面が前に出ている間は、後ろの3Dを渡しておく。
   bool _playing = false;
 
-  /// 自分で組んだ練習。null ならコーチの案。[_set] は、この回の組み方を決めたか。
-  List<Drill>? _menu;
+  /// 選んだ練習の狙い。null ならコーチのすすめ。[_set] は、この回の練習を決めたか。
+  Work? _work;
   bool _set = false;
 
   /// 能力アップで始めから開く能力。[_raising] は大会の結果からの続き、[_arts] はそこで必殺技を見ているか。
@@ -106,16 +106,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
   bool _raising = false, _arts = false;
 
   void _unplan() {
-    _menu = null;
+    _work = null;
     _set = false;
     _custom = null;
   }
 
-  /// 大会 [e] に向かうときの、練習の組み方と、コーチの案。
-  (List<Drill>, List<Drill>) _drills(Season s, Event? e, List<Fair> picks) {
-    final coach = s.coachMenu(s.framesFor(e, picks));
-    return (refit(s, _menu ?? coach, coach), coach);
-  }
+  /// 大会 [e] に向かうときの、練習の狙い。
+  Work _workFor(Season s, Event? e) => switch (_work) { final w? when s.canDo(w, e) => w, _ => s.advice(e).$1 };
 
   /// 自分で組み直した予定。null ならコーチの案。[_from] は、予定の画面から戻る所。
   List<Fair>? _custom;
@@ -951,7 +948,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   void _go(_Place p) => setState(() => _place = p);
   void _goRaise([Ability? a]) => setState(() {
-        _raise = a;
+        _raise = a ?? _s?.worked;
         _place = _Place.raise;
       });
 
@@ -981,10 +978,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   Widget _homeView(Season s) {
     final wall = s.wall, picks = _picks(s), main = picks.lastOrNull;
-    final menu = _drills(s, s.junior ? s.stops.first : main?.event, picks).$1, tips = s.tips;
+    final work = _workFor(s, main?.event), tips = s.tips;
     final up = Facet.values.where(s.canRaise).length, first = s.junior ? s.stops.first : main?.event;
     void events() => setState(() => _openEvents(s));
-    final top = {for (final d in menu) if (!d.chosen) '${d.label}'}.take(3).join(tr('・', ', '));
     Widget step(int i, String title, String note, VoidCallback go) {
       final now = i == (_set ? 1 : 0), done = i == 0 && _set;
       return Item(title, key: ValueKey('step$i'), strong: true, note: note, now: now, onTap: go, tail: [
@@ -1054,7 +1050,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           if (s.noaPlays && s.noaAround) (tr('ノア', 'Noa'), _rank(s.rivalRank), s.rivalRank < s.rank ? warnColor : null, () => _aboutNoa(s)),
         ]),
         Head(tr('今月やること', 'This month')),
-        step(0, tr('練習', 'Practice'), _set ? tr('決めた：$top ほか・${menu.length}枠', 'Set: $top and more, ${menu.length} sessions') : tr('案：$top ほか・${menu.length}枠', 'Plan: $top and more, ${menu.length} sessions'), () => _go(_Place.practice)),
+        step(0, tr('練習', 'Practice'), _set ? tr('決めた：${work.label}', 'Set: ${work.label}') : tr('すすめ：${work.label}', 'Suggested: ${work.label}'), () => _go(_Place.practice)),
         step(
             1,
             tr('大会', 'Event'),
@@ -1164,19 +1160,18 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   Widget _practiceView(Season s) {
     final picks = _picks(s), main = picks.lastOrNull?.event;
-    final (menu, coach) = _drills(s, s.junior ? s.stops.first : main, picks);
-    return MenuView(
+    final work = _workFor(s, main);
+    return WorkView(
       s,
-      menu: menu,
-      coach: coach,
-      weeks: s.weeksAt(s.slot, picks: s.junior ? null : picks),
+      work: work,
       picks: picks,
-      notes: _notes(s, s.themeOf(menu)),
-      onMenu: (m) => setState(() => _menu = m),
+      frames: s.framesFor(main, picks),
+      notes: _notes(s, s.themeFor(work)),
+      onWork: (w) => setState(() => _work = w),
       change: _do,
       onPlan: () => _openPlan(_Place.practice),
       onDone: () => setState(() {
-        _menu = menu;
+        _work = work;
         _set = true;
         _place = _Place.home;
       }),
@@ -1184,7 +1179,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
-  /// 組み方の中心 [p] で、近づくこと。
+  /// 練習 [p] で、近づくこと。
   List<(String, bool)> _notes(Season s, Practice p) => [
         if (p == Practice.flaw) (tr('課題「${flawOf(s.flaw!)}」に取り組む。残り${s.flawLeft}', 'Working on your flaw: ${flawOf(s.flaw!)}. ${s.flawLeft} to go'), true),
         if (p.abilities.where((a) => s.targetOf(a) != null).firstOrNull case final a?) (tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), true),
@@ -1254,8 +1249,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   ? null
                   : () => _do(() {
                         final sides = [if (e != null) for (final f in _picks(s, main: e)) if (f.event != e) f];
-                        final menu = _drills(s, e, e == null || s.junior ? const [] : [...sides, s.fairOf(e)]).$1;
-                        s.plan(s.themeOf(menu), e, menu: menu, sides: s.junior || e == null ? null : sides, withCoach: coach, withTrainer: trainer, mine: _mine);
+                        s.plan(Practice.rest, e, work: _workFor(s, e), sides: s.junior || e == null ? null : sides, withCoach: coach, withTrainer: trainer, mine: _mine);
                         _place = _Place.home;
                         _unplan();
                         _passing = e != null && !s.junior && !MediaQuery.disableAnimationsOf(context);
@@ -1396,7 +1390,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         });
     if (_raising && _arts) return ArtsView(s, change: _do, onBack: () => setState(() => _arts = false));
     if (_raising) {
-      return RaiseView(s, change: _do, onBack: () => setState(() => _raising = false), onArts: () => setState(() => _arts = true), done: next, onDone: leave);
+      return RaiseView(s, open: s.worked, change: _do, onBack: () => setState(() => _raising = false), onArts: () => setState(() => _arts = true), done: next, onDone: leave);
     }
     final wins = r.played.where((p) => p.won).length, sum = s.runPoints.reduce((a, b) => a + b);
     final cost = s.junior ? 0 : s.costOf(r.event, coach: r.coach, trainer: r.trainer), net = r.prize - cost;

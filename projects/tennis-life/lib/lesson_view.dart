@@ -81,7 +81,6 @@ class _LessonViewState extends State<LessonView> {
                 if (widget.gains.isNotEmpty)
                   Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xffb7cbc3))),
                 if (pointLine(l.points) case final t when t.isNotEmpty) Text(t, style: bold(18, const Color(0xffb7cbc3)).copyWith(height: 1.4)),
-                for (final c in l.combos.toSet()) Text(tr('噛み合った：${c.label}', 'It clicked together: ${c.label}'), style: bold(14, Colors.white).copyWith(height: 1.4)),
                 for (final t in l.learned)
                   Container(
                     margin: const EdgeInsets.only(top: 12),

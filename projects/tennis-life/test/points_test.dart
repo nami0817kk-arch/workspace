@@ -73,13 +73,9 @@ void main() {
     expect(Facet.values.every((f) => f.kinds.$1 != f.kinds.$2), isTrue);
   });
 
-  test('練習の枠：1週に2つで、組み合わせは増え、同じ練習の3回目から減る', () {
-    final (plain, none) = yieldOf([Drill.fastReturn, Drill.hill]);
-    final (more, found) = yieldOf([Drill.hill, Drill.fastReturn]);
-    expect([none, found], [isEmpty, [Combo.legsReturn]]);
-    expect(more[Pts.speed.index], closeTo(plain[Pts.speed.index] * Combo.rate, .001));
-    final (twice, _) = yieldOf(List.filled(2, Drill.target));
-    final (four, _) = yieldOf(List.filled(4, Drill.target));
+  test('練習の枠：1週に2つで、同じ練習の3回目から減る', () {
+    final twice = yieldOf(List.filled(2, Drill.target));
+    final four = yieldOf(List.filled(4, Drill.target));
     expect(four[Pts.touch.index], closeTo(twice[Pts.touch.index] * 1.5, .001));
     expect(tooHard([Drill.hill, Drill.long, Drill.weights]), isTrue);
     expect(tooHard([Drill.hill, Drill.long, Drill.stretch, Drill.weights]), isFalse);
@@ -87,35 +83,45 @@ void main() {
     final s = _new(), goal = s.fairOf(s.stops.first), frames = s.framesFor(s.stops.first, [goal]);
     expect(frames, 2 * (weeksIn[0] - goal.weeks));
     expect(() => s.plan(Practice.serve, s.stops.first, sides: [], menu: [Drill.hill]), throwsStateError);
-    s.plan(Practice.serve, s.stops.first, sides: [], menu: s.coachMenu(frames));
+    s.plan(Practice.serve, s.stops.first, sides: [], work: Work.serve);
+    expect((s.worked, _back(s).worked), (Ability.serve, Ability.serve));
     expect(s.lesson!.points.reduce((a, b) => a + b), greaterThan(0));
     expect(s.runPoints.reduce((a, b) => a + b) == 0, s.run!.played.isEmpty, reason: '試合をすれば、負けてもポイントが入る');
   });
 
-  test('コーチの組み方は枠を埋め、きつい練習を3つ続けず、重い体には休みを入れる', () {
+  test('狙った能力の練習が入り、使うポイントが多くたまる。きつい練習は3つ続けず、重い体には休みを入れる', () {
     for (var i = 0; i < 40; i++) {
       final s = _new(i)..fatigue = (i * 7 % 60).toDouble();
       s.stock = [for (var k = 0; k < 6; k++) i * (k + 3) % 40];
       if (i.isEven) s.flaw = Ability.values[i % 8];
-      final menu = s.coachMenu(8);
-      expect(menu.length, 8);
-      expect(tooHard(menu), isFalse);
-      if (i.isEven && s.fatigue < 30) expect(s.themeOf(menu), Practice.flaw);
-      if (s.fatigue > 45) expect(menu.where((d) => d.base == Practice.rest).length, greaterThan(1));
+      for (final a in Ability.values) {
+        final menu = s.menuFor(Work.of(a), 8);
+        expect(menu.length, 8);
+        expect(tooHard(menu), isFalse);
+        if (s.fatigue < 15) expect(menu.where((d) => d.trains(a)).length, greaterThanOrEqualTo(2), reason: '$a');
+        if (s.fatigue > 45) expect(menu.where((d) => d.base == Practice.rest).length, greaterThan(1));
+        expect(s.themeFor(Work.of(a)) == Practice.flaw, a == s.flaw);
+      }
+    }
+    // 真っさらなら、どの能力を選んでも、そこで一番使うポイントが、ほかを選んだときの平均より多い
+    final s = _new(), all = {for (final a in Ability.values) a: s.forecast(s.menuFor(Work.of(a), 8))};
+    for (final a in Ability.values) {
+      double use(List<double> got) => [for (final f in Facet.inside(a)) got[f.kinds.$1.index]].reduce((x, y) => x + y);
+      expect(use(all[a]!), greaterThan(all.values.map(use).reduce((x, y) => x + y) / 8 * 1.1), reason: '$a');
     }
   });
 
-  test('組み方は3つまで保存できる', () {
-    final s = _new();
-    for (var i = 0; i < 5; i++) {
-      s.keepBook(i, [Drill.values[i], Drill.off]);
-    }
-    s.keepBook(1, [Drill.film]);
-    expect(_back(s).books, [
-      [Drill.values[0], Drill.off],
-      [Drill.film],
-      [Drill.values[2], Drill.off],
-    ]);
+  test('休み・備え・特訓は、選べるときだけ選べる', () {
+    final s = _new(), e = s.stops.first;
+    expect([s.canDo(Work.study, null), s.canDo(Work.study, e), s.canDo(Work.special, e)], [false, true, false]);
+    expect(() => s.plan(Practice.rest, null, work: Work.study), throwsStateError);
+    expect(s.menuFor(Work.study, 8).where((d) => d == Drill.study).length, 2);
+    s.fatigue = 60;
+    expect(s.advice(e).$1, Work.rest);
+    s.fatigue = 0;
+    s.flaw = Ability.net;
+    expect(s.advice(e).$1, Work.net);
+    expect(s.menuFor(Work.rest, 6).every((d) => d.base == Practice.rest), isTrue);
   });
 
   test('必殺技は、条件の能力と特訓4枠で覚え、持っていけるのは3つまで', () {

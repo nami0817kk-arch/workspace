@@ -133,7 +133,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         // ポイントを振る
         await tap(key('tab_raise'));
         final f = Facet.values[(s.slot * 5) % 24];
-        await tap(key('ab_${f.of.name}'));
+        // 前の練習で狙った能力は、始めから開いている
+        if (key('facet_${f.name}').evaluate().isEmpty) await tap(key('ab_${f.of.name}'));
         await tap(key('facet_${f.name}'));
         await tap(key('auto'));
         expect(s.stock.reduce((a, b) => a + b), lessThan(400));
@@ -163,13 +164,9 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         }
         await tap(find.byType(NextButton));
         await tap(key('step0'));
-        await tap(key('own'));
-        if (key('frame1').evaluate().isNotEmpty) {
-          await tap(key('frame1'));
-          await tap(key('drill_${Drill.values[(s.slot * 4 + 1) % 18].name}'));
-          await tap(key('books'));
-          await tap(key('book0'));
-        }
+        final want = Work.values[(s.slot * 5 + 1) % 12];
+        await tap(key('work_${want.name}'));
+        if (want == Work.study) await tap(key('study_net'));
         await tap(find.byType(NextButton));
         await tap(find.byType(NextButton));
       }
@@ -181,7 +178,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
   expect((matches > 0, offs, passed > 1, arts > 0), (true, 1, true, true));
   expect(spent, greaterThan(2), reason: 'ポイントを振れた回');
-  expect(kept!.books, isNotEmpty);
+  expect(kept!.worked, isNotNull);
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
@@ -272,10 +269,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await press(key('step0'));
-      await press(key('own'));
-      await press(key('frame0'));
-      await tester.pumpAndSettle();
-      await press(key('drill_film'));
+      await press(key('work_mental'));
       await tester.pumpAndSettle();
       await press(find.byType(NextButton));
       await press(find.byType(NextButton));
