@@ -152,7 +152,8 @@ void main() {
         final events = avg((s, _) => s.events);
         checks.add(() {
           expect(won / (won + lost), inInclusiveRange(.45, .58), reason: '勝率5割前後');
-          expect(events, inInclusiveRange(16, 23));
+          // 合間の大会を1つ多く選ぶ遊び方なので、約20より多め
+          expect(events, inInclusiveRange(16, 24));
         });
         for (final h in Style.values) {
           final own = [for (final (s, _) in years) if (s.born == h) s.rank]..sort();
