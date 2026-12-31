@@ -707,9 +707,9 @@ void main() {
     }
 
     expect([next(1, 40).tiersOpen, next(1, 5).tiersOpen, next(2, 70).tiersOpen, next(2, 71).tiersOpen, next(0, 40, seat: false).tiersOpen], [[1], [1, 2], [1, 2], [1], [0]]);
-    expect(next(1, 40, wp: 270).tiersOpen, [1, 2]);
+    expect(next(1, 40, wp: 410).tiersOpen, [1, 2]);
     // 年が明けるときの、舞台と招待
-    for (final (wp, invite, called) in const [(0.0, 0, false), (400.0, 0, true), (0.0, 40, true)]) {
+    for (final (wp, invite, called) in const [(0.0, 0, false), (600.0, 0, true), (0.0, 40, true)]) {
       final l = at28()
         ..setTier(1)
         ..wp = wp

@@ -9,6 +9,7 @@ import 'package:golf_life/flair.dart';
 import 'package:golf_life/game/flair.dart';
 import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
+import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/text.dart';
@@ -112,6 +113,29 @@ void main() {
     expect(lessonTexts.keys.toSet(), lessons.toSet());
   });
 
+  test('プロの大会では、相手が優勝争いにいる。世界ツアーの成績が悪い年は、70位より下にもなる', () {
+    var near = 0, all = 0;
+    for (var n = 0; n < 200; n++) {
+      final l = Life(family: 'a', given: 'b', female: false, random: Random(n))
+        ..year = 12
+        ..old = 34
+        ..leg = 0
+        ..step = Step.home
+        ..go(Power.pow);
+      if (l.cut != null) continue;
+      all++;
+      if (l.start[1] - l.start.skip(2).reduce(min) < 2) near++;
+    }
+    expect(near / all, inInclusiveRange(.4, .8));
+    final w = pro(36)..tier = 2;
+    w.skills.fillRange(0, 36, 40);
+    w.fate = 1;
+    expect(w.money, greaterThan(w.seatLine));
+    w.skills.fillRange(0, 36, 55);
+    w.fate = -1;
+    expect(w.money, lessThan(w.seatLine));
+  });
+
   testWidgets('練習で打った球の出来が、振れる点に足される。2度は打てない', (tester) async {
     final web = FakeWeb([])..marks = [3, 1, 2];
     WebViewPlatform.instance = web;
@@ -165,11 +189,11 @@ void main() {
     l.equip('d4');
     play();
     expect((l.dealt, l.paid), (2, 70));
-    expect(l.cash, had + 70 + l.results.fold<int>(0, (a, r) => a + l.prizeOf(r)));
+    expect(l.cash, had + 70 + l.results.fold<int>(0, (a, r) => a + Life.netOf(l.prizeOf(r))));
     expect(again(l).toJson(), l.toJson());
     final cash = l.cash;
     play(); // もう果たしたので、2度は入らない
-    expect(l.cash, cash + l.prizeOf(l.results.last));
+    expect(l.cash, cash + Life.netOf(l.prizeOf(l.results.last)));
   });
 
   test('毎年の初めに、買えるか持っている物で、契約の話が来る。前の年の契約は残らない', () {

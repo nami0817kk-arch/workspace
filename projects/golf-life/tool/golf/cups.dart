@@ -23,8 +23,8 @@ void shop(Life l) {
 
 void main(List<String> args) {
   final lives = int.parse(args.first), rng = Random(7), out = <String, List<Object?>>{}, sums = <String, List<double>>{};
-  // 腕ごとの、優勝の割合の見込み。力の伸び・クラブ・相手の備えが、これで変わる
-  for (final (who, wins) in [('good', .4), ('usual', .2), ('new', .1)]) {
+  // 腕ごとの、優勝の割合と、優勝を逃したときに5位までに入る割合（measure.js で測った値）。力の伸び・クラブ・相手の備えが、これで変わる
+  for (final (who, wins, tops) in [('good', .5, .75), ('usual', .37, .65), ('new', .2, .5)]) {
     for (var n = 0; n < lives; n++) {
       final k = n % 3, l = Life(family: 'a', given: 'b', female: args.length > 2, trait: traits[n % traits.length], random: Random(n));
       if (args.length > 1) l.gen = int.parse(args[1]);
@@ -59,10 +59,10 @@ void main(List<String> args) {
             final key = l.isStory ? '$who ${l.year} ${l.age}' : '$who ${l.kind.name} ${l.age ~/ 10}0-${l.kind.name}';
             if ((out[key]?.length ?? 0) < 200) (out[key] ??= []).add({...l.match(), 'par': l.start.isEmpty ? null : l.start, 'pts': l.grown, 'areas': [for (final a in Area.values) l.areaOf(a)], 'seat': l.seat, 'lately': l.seasons.isEmpty ? null : l.seasons.last.rank});
             // 世界では、勝つ割合が落ちる
-            final won = rng.nextDouble() < wins * (l.tour && l.kind.hard > 1.5 ? .6 : 1);
+            final won = rng.nextDouble() < wins * (l.tour && l.kind.hard > 1.5 ? .7 : 1), place = won ? 1 : rng.nextDouble() < tops ? 2 + rng.nextInt(4) : 6 + rng.nextInt(20);
             l
               ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': 2, 'water': rng.nextInt(2), 'putt': 3, 'used': [2, turn.isEven ? 1 : 2, turn.isEven ? 3 : 2, 2, 4], 'gauge': 0, 'day': [for (var p = 0; p < 3; p++) p == k ? 3 : 1], 'field': const []})
-              ..finish(won ? 1 : 2 + rng.nextInt(20), won ? 0 : 2);
+              ..finish(place, won ? 0 : 2);
           case Step.result:
             l.leaveResult();
           case Step.draft:
@@ -73,7 +73,8 @@ void main(List<String> args) {
       }
       for (final from in const [20, 23, 28, 33, 39]) {
         // 年の割合（下部・国内・世界）、世界50位以内の年
-        final s = [for (final x in l.seasons) if (x.age >= from && x.age < const {20: 23, 23: 27, 28: 33, 33: 39, 39: 46}[from]!) x], add = sums['$who $from歳から 下部・国内・世界・50位以内（％） 賞金の順位・世界の順位'] ??= List.filled(6, 0);
+        final s = [for (final x in l.seasons) if (x.age >= from && x.age < const {20: 23, 23: 27, 28: 33, 33: 39, 39: 46}[from]!) x], add = sums['$who $from歳から 下部・国内・世界・50位以内（％） 賞金の順位・世界の順位・世界で70位より下（％）'] ??= List.filled(7, 0);
+        add[6] += 100 * s.where((x) => x.tier == 2 && x.rank > 70).length / s.length / lives;
         for (final (i, x) in [for (var t = 0; t < 3; t++) s.where((x) => x.tier == t).length, s.where((x) => x.world <= 50).length].indexed) {
           add[i] += 100 * x / s.length / lives;
         }
