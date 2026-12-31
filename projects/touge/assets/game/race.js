@@ -158,6 +158,8 @@
   }
   /* いま何番手か（学校の順） */
   const place = r => { const us = Math.max(-99, ...ids(r).filter(k => !r.men[k].out).map(k => r.men[k].x)); return 1 + [...rivals(r).map(n => r.sch[n].x), ...r.rest.map(o => o.x)].filter(x => x > us).length; };
+  /* ゴールでの秒の差。gap 競う相手（1位なら後ろ、ほかは前）・gapB 後ろ・lag 先頭 */
+  const gaps = r => { const o = r.out.order.map(x => x[1]), i = r.out.rank - 1, b = i + 1 < o.length ? o[i] - o[i + 1] : 0; return { gap: i ? o[i - 1] - o[i] : b, gapB: b, lag: o[0] - o[i] }; };
   function finish(r) {
     const f = r.fin, us = ids(r).filter(k => !r.men[k].out).map(k => [k, r.men[k].x]), them = [...rivals(r).map(n => [n, r.sch[n].x]), ...r.rest.map(o => [o.n, o.x])];
     if (f.kick === 'bolt' && ready(r, f.who)) { const u = us.find(x => x[0] === f.who), over = them.map(x => x[1]).filter(v => v > u[1]).sort((a, b) => a - b); if (over.length) r.men[f.who].x = u[1] = over[Math.min(1, over.length - 1)] + .1; cast(r, f.who); }
@@ -189,5 +191,5 @@
     return a.x < 0 ? '「' + c + 'さんが遅れています。' + (live(r).some(k => k !== r.ace && r.men[k].x <= 0 && r.men[k].x > a.x - 3) ? 'だれか『守る』で迎えに行けます」' : '近くに、助けられる人がいません」') : r.dry ? '「' + r.call(r.dry) + 'さんの水がありません。『守る』の人がいれば、届けられます」' : L?.n && L.x > l * 2 + 8 ? '「' + L.n + 'との差が開いています。このままだと、逃げ切られます」' : z.wind ? '「横風です。3人で引けば、集団を割れます」' : z.stare ? '「どこも、相手の顔を見ています。いまなら、飛び出しても追われません」' : jams(z) && r.jam ? '「道がつまりそうです。後ろで休んでいる人が、危ないです」' : z.ab === 'climb' ? '「登りです。何人かで引いてから放すと、大きく飛び出せます」' : weak ? '「' + weak + 'は、もう脚が残っていません」' : l > 30 ? '「まだ先は長いです。エースの脚を残しましょう」' : '「だれかを前に出すと、相手が追って疲れます」';
   }
   const PLAN = { climb: { n: '登りで決める', t: 'まかせた人たちが、終わりの登りで引く。登りの強いコース向き' }, away: { n: '逃げ切る', t: '終わりの近くで、まかせた人が1人、前へ出る' }, sprint: { n: '最後の直線で勝つ', t: 'エースを守って脚をため、最後の3kmだけ引く' } };
-  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, enter, place, order, setAce, step, cost, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint };
+  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, enter, place, gaps, order, setAce, step, cost, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint };
 });
