@@ -292,10 +292,11 @@ class PhotoView extends StatelessWidget {
     final p = photo, e = p.event == null ? null : _month.$2[p.event!];
     return {
       'kind': 'photo',
-      'snap': switch (p.kind) { Snap.debut || Snap.summer => 'win', Snap.cup || Snap.crew => 'champion', Snap.nation => 'tour', Snap.center => 'through', Snap.slamJr => 'slam', Snap.lastRival => 'meet', Snap.beyond => 'title', final k => k.name },
+      'snap': switch (p.kind) { Snap.debut => 'win', Snap.summer => herTour ? 'win' : 'champion', Snap.cup || Snap.crew => 'champion', Snap.nation => 'tour', Snap.center => 'through', Snap.slamJr => 'slam', Snap.lastRival => 'meet', Snap.beyond => 'title', final k => k.name },
       'surface': (e?.surface ?? Surface.hard).name,
       'venue': p.kind == Snap.sendoff ? sendoffVenue : e != null ? venueOf(e) : homeOf(switch (p.kind) { Snap.gift => 0, Snap.club => 1, Snap.own => 2, Snap.kids => 3, _ => p.base }, _month.$1),
       'who': ?p.who,
+      'slot': p.slot,
     };
   }
 

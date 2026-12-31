@@ -146,4 +146,25 @@ void main() {
       }
     }
   });
+
+  test('覚えたスキルは、試合の言葉に出る。磨くほど多く、うるさくはならない', () {
+    double heard(int step) {
+      var said = 0;
+      for (var s = 0; s < 60; s++) {
+        final m = TennisMatch(heroes.first, opponents.first, random: Random(s), skills: {if (step > 0) Skill.forehandBold: step});
+        while (m.winner == null) {
+          if (m.bench) m.sit(const Tactic());
+          final p = m.drawPoint() ?? m.drawKey(go: false);
+          if (p.text.ja.contains(Skill.forehandBold.label.ja)) said++;
+          m.settle(p);
+        }
+      }
+      return said / 60;
+    }
+
+    final (none, one, three) = (heard(0), heard(1), heard(3));
+    expect(none, 0);
+    expect(one, inInclusiveRange(1, 6));
+    expect(three, inInclusiveRange(one, 14));
+  });
 }

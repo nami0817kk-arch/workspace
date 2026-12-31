@@ -745,6 +745,12 @@ class _Bench extends StatelessWidget {
   /// 相手の手。始めはうわさ、ベンチでは見えたもの。分からなければ null。
   Scheme? get _facing => m.count.isEmpty ? m.tip : m.read;
 
+  /// その手で出る、覚えたスキル。
+  static const _skillOf = {
+    Scheme.attack: Skill.forehandBold, Scheme.counter: Skill.backhandBold, Scheme.mix: Skill.backhandClever, Scheme.net: Skill.netBold, Scheme.grind: Skill.staminaBold, //
+    ('serve', 2): Skill.serveBold, ('serve', 1): Skill.serveClever, ('ret', 2): Skill.returningBold, ('ret', 0): Skill.returningClever,
+  };
+
   Widget _scheme(Scheme s) {
     final fit = m.fitOf(s), mark = m.polished.contains(s) || fit > .012 ? tr('得意', 'Strong') : fit < -.012 ? tr('苦手', 'Weak') : null;
     return Padding(
@@ -769,6 +775,8 @@ class _Bench extends StatelessWidget {
                 ],
                 TextSpan(text: tr('に強い', '')),
               ])),
+              if (_skillOf[s] case final k? when m.skills.containsKey(k))
+                Text('${k.label} ${'★' * m.skills[k]!}', style: bold(13, _winColor).copyWith(height: 1.35)),
             ]),
           ),
           _tally(s),
@@ -790,6 +798,7 @@ class _Bench extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 34),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(name, textAlign: TextAlign.center, style: bold(15, Colors.white).copyWith(height: 1.3)),
+          if (_skillOf[key] case final k? when m.skills.containsKey(k)) Text(tr('スキル', 'Skill ') + '★' * m.skills[k]!, textAlign: TextAlign.center, style: bold(12, _winColor).copyWith(height: 1.3)),
           _tally(key, align: TextAlign.center),
         ]),
       ));
