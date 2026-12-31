@@ -207,6 +207,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           noa: l.practice == Practice.prepare && s.noaAround,
           gains: s.gains,
           valueOf: s.facet,
+          filled: s.filled,
           strip: !_passing,
           onDone: () => setState(() => s.lesson = null));
     }

@@ -350,7 +350,7 @@ void main() {
         final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.add(Skill.serveBold.label)
           ..raised = const [(Facet.servePace, 3), (Facet.servePlace, 0), (Facet.serveSecond, 1)];
         await tester.pumpWidget(MaterialApp(
-            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], valueOf: (_) => 64, onDone: () {})));
+            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
         await tester.pump();
         await tester.pump();
         expect(find.text(tr('練習を終える', 'Finish practice')), findsOneWidget);

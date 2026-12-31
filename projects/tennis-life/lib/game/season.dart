@@ -1764,6 +1764,8 @@ class Season {
 
   /// 能力 [f] を1つ上げるのに使う成長ポイント。
   int costToRaise(Facet f) => priceOf(facet(f), talents[f.of.index]);
+  /// 練習で、次の1つまで何％たまっているか。
+  int filled(Facet f) => (grain[f.index] * 100).floor().clamp(0, 99);
   bool capped(Facet f) => facet(f) >= 99;
 
   /// ほかの2つより伸びすぎている。先にそちらを上げる。
@@ -1825,7 +1827,7 @@ class Season {
   int stepOf(Skill k) => skills[k] ?? 0;
 
   /// [k] を覚える、または次の段へ磨くのに使う成長ポイント。
-  int skillCost(Skill k) => (const [60, 140, 260][min(2, stepOf(k))] * talents[k.ability.index].price * (1 - .1 * (hints[k] ?? 0))).round();
+  int skillCost(Skill k) => (const [40, 95, 175][min(2, stepOf(k))] * talents[k.ability.index].price * (1 - .1 * (hints[k] ?? 0))).round();
   bool canLearn(Skill k) => !junior && stepOf(k) < Skill.most && stock >= skillCost(k);
   void learn(Skill k) {
     if (!canLearn(k)) throw StateError('覚えられない: $k');
@@ -1943,7 +1945,7 @@ class Season {
   }
 
   /// 育つ速さの、いちばん大きな調整つまみ。
-  static const drillRate = 1.1, matchRate = .28, tireRate = .16;
+  static const drillRate = 1.45, matchRate = .18, tireRate = .16;
 
   double tireOf(List<Drill> menu) => menu.fold(0, (n, d) => n + d.tire * tireRate);
 

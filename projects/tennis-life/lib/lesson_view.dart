@@ -11,7 +11,7 @@ import 'ui.dart';
 
 /// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
 class LessonView extends StatefulWidget {
-  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, required this.valueOf, this.noa = false, this.strip = true, required this.onDone});
+  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, required this.valueOf, required this.filled, this.noa = false, this.strip = true, required this.onDone});
   final Lesson lesson;
   final Map<String, Object> venue;
   final String drill, art;
@@ -19,6 +19,9 @@ class LessonView extends StatefulWidget {
 
   /// 能力の、練習のあとの値。
   final int Function(Facet) valueOf;
+
+  /// 次の1つまで、何％たまったか。
+  final int Function(Facet) filled;
 
   /// ノアもコートにいる。
   final bool noa;
@@ -95,7 +98,7 @@ class _LessonViewState extends State<LessonView> {
                     builder: (_, v, _) => Row(children: [
                       Expanded(child: Text('${f.label}', style: bold(17, Colors.white).copyWith(height: 1.5))),
                       Text('${widget.valueOf(f) - up + v}', style: digits(24, Colors.white)),
-                      SizedBox(width: 48, child: Text(up == 0 ? tr('あと少し', 'close') : '+$v', textAlign: TextAlign.end, style: up == 0 ? const TextStyle(fontSize: 12, color: Color(0xffb7cbc3)) : digits(20, sunColor))),
+                      SizedBox(width: 72, child: Text(up == 0 ? tr('たまり${widget.filled(f)}%', '${widget.filled(f)}% filled') : '+$v', textAlign: TextAlign.end, style: up == 0 ? const TextStyle(fontSize: 12, color: Color(0xffb7cbc3)) : digits(20, sunColor))),
                     ]),
                   ),
                 for (final t in l.learned)

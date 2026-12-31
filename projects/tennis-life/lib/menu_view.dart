@@ -121,7 +121,15 @@ class WorkView extends StatelessWidget {
       title: tr('練習', 'Practice'),
       onBack: onBack,
       bottom: [
-        if (on != null) Numbers([for (final f in Facet.inside(on)) ('${f.label} ${s.facet(f)}', tr('+${(each / s.costToRaise(f)).toStringAsFixed(1)}前後', 'about +${(each / s.costToRaise(f)).toStringAsFixed(1)}'), null)]),
+        if (on != null)
+          Numbers([
+            for (final f in Facet.inside(on))
+              (
+                '${f.label} ${s.facet(f)}',
+                each / s.costToRaise(f) >= .95 ? tr('+${(each / s.costToRaise(f)).round()}前後', 'about +${(each / s.costToRaise(f)).round()}') : tr('+1の ${(each / s.costToRaise(f) * 100).round()}%', '${(each / s.costToRaise(f) * 100).round()}% of +1'),
+                each / s.costToRaise(f) >= .95 ? null : tr('${s.filled(f)}% たまっている', '${s.filled(f)}% filled'),
+              )
+          ]),
         Pair(tr('大会の前の体', 'Body before the event'), '${s.load.label} → ${after.label}', color: after.index >= Load.heavy.index ? redColor : null),
         NextButton(tr('「${work.label}」で行く', 'Confirm: ${work.label}'), onDone),
       ],
@@ -235,7 +243,7 @@ class _RaiseViewState extends State<RaiseView> {
               ),
               const SizedBox(width: 8),
               Text('${s.abilities[a.index]}', style: digits(20)),
-              SizedBox(width: 46, child: Text(s.talentKnown(a) && s.talents[a.index] != Talent.normal ? '${s.talents[a.index].label}' : '', textAlign: TextAlign.end, style: small)),
+              SizedBox(width: 60, child: Text(s.talentKnown(a) && s.talents[a.index] != Talent.normal ? '${s.talents[a.index].label}' : '', textAlign: TextAlign.end, style: small)),
               Icon(on ? Icons.remove : Icons.add, size: 18, color: subColor),
             ]),
           ),
@@ -281,7 +289,7 @@ class _RaiseViewState extends State<RaiseView> {
             note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}${_fade(Ability.serve) == '0.0' ? '' : '・サーブなど −${_fade(Ability.serve)}'}。1回で20%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}${_fade(Ability.serve) == '0.0' ? '' : ', serve and others −${_fade(Ability.serve)}'}. Each one eases it by 20%'),
             tail: [
               _act(
-                  s.tended == Season.tendMost ? tr('今年は十分', 'Done this year') : '${s.tendCost}',
+                  s.tended == Season.tendMost ? tr('今年は十分', 'Done this year') : tr('手入れ（${s.tendCost}）', 'Care (${s.tendCost})'),
                   s.canTend
                       ? () => widget.change(() {
                             s.tend();
@@ -294,7 +302,7 @@ class _RaiseViewState extends State<RaiseView> {
           Item(tr('若手に教える', 'Teach a youngster'),
               strong: true,
               note: s.pupil == 0 ? tr('年に1度。強さは変わらない', 'Once a year. It does not change your strength') : s.pupilAt == s.year ? '${lessonsGiven[min(s.pupil, lessonsGiven.length) - 1].$1}' : tr('教え子のトマ・${s.pupil}回教えた', 'Your student Toma, taught ${s.pupil} time(s)'),
-              tail: [_act(s.pupilAt == s.year ? tr('また来年', 'Next year') : '${Season.teachCost}', s.canTeach ? () => widget.change(s.teach) : null, 'teach')]),
+              tail: [_act(s.pupilAt == s.year ? tr('また来年', 'Next year') : tr('教える（${Season.teachCost}）', 'Teach (${Season.teachCost})'), s.canTeach ? () => widget.change(s.teach) : null, 'teach')]),
       ],
       Head(tr('すべての能力', 'All abilities'), tr('緑はいま上げられる', 'green: ready to raise')),
       for (final a in Ability.values) Builder(builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _ability(context, a))),
@@ -400,7 +408,10 @@ class _RaiseViewState extends State<RaiseView> {
           Stock(s),
           const SizedBox(height: 8),
           Row(spacing: 6, children: [
-            for (final (i, t) in [tr('能力値', 'Abilities'), tr('スキル', 'Skills'), tr('必殺技', 'Specials')].indexed) Expanded(child: Flat(t, () => setState(() => _tab = i), on: i == _tab, key: ValueKey('grow$i'))),
+            for (final (i, t) in [tr('能力値', 'Abilities'), tr('スキル', 'Skills'), tr('必殺技', 'Specials')].indexed) Expanded(child: Flat(t, () => setState(() {
+                  _tab = i;
+                  _done = null;
+                }), on: i == _tab, key: ValueKey('grow$i'))),
           ]),
         ]),
         bottom: [
