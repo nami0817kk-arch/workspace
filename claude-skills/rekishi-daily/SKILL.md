@@ -8,6 +8,19 @@ description: 歴史の地層（YouTube）の1日分（本編2本＋ショート1
 作業場所：worktree `C:\Users\なみ\dev\wt-chiso-1014\projects\rekishi-chiso`。CLI は
 `PYTHONPATH=. PYTHONIOENCODING=utf-8 PYTHONUTF8=1 python -m chiso.cli …`。
 
+## 0-1. いまの1本の作り方（2026-12-31。下と食い違うときはここと docs/story-main.md が正）
+
+1日2本・1本30分・ショートは本編1本に3本。台本は先に見せず、確認はサムネと完成した動画。置き場は `dev/output/rekishi-chiso/`（O）、画面の道具は `O/film-kit-next/`（FK）。すべて `PYTHONUTF8=1`。
+
+1. 調べ → 台本 → fact-check・quote-ok・terms・kana・reading-ok・approve → `film.py voice`
+2. 絵（Gemini は親だけが操作）→ `O/<回>/cells/` に切り分け → 担当に1枚ずつ見せて `O/<回>/img_out.yaml`（when・seen・season・feet・verdict）と `FK/<回>/hand.yaml`（草木・水・灯などの点）
+3. `FK/<回>/cuts.txt`（`行.字幕 絵 切り方`）と `cfg.py` → `python cutkit.py <回>` で film.yaml。**直すのは cuts.txt と cfg.py だけ**
+4. `python O/ep-utsuke/up.py <回>`（拡大。12枚ずつまとめて渡す。1枚ずつだと立ち上げの待ちで3倍かかる）→ `python re_copy.py <回>`
+5. `python O/kai.py <回> look` → `chiso.cli images` → `python O/kai.py <回> images` → `chiso.cli story-main <look>` の × を0に。**絵の季節と、語りの年月の食い違いはここで見つかる。拡大や書き出しの前にやる**
+6. `film.py spot <回>/film.yaml` → 図を見る → `python mkpts.py <回>` → `film.py check` の「直す」を0に（出来事は3分に1つ、冒頭1分は5秒ごとに替える）→ `film.py at` で静止画 → `film.py all`（約70分）→ `finish.py` → `sheets.py` で目視
+7. ショート：`O/<回>/shorts.py` → `python O/mkshort.py <回>`（**film.yaml を組み直したら打ち直す**。出来事と地図のカットは使えない）
+8. `python O/kai.py <回> desc` → サムネと動画を見せて OK → screen → upload
+
 ## 0. 1日分の中身（既定）
 
 | 枠 | 中身 |

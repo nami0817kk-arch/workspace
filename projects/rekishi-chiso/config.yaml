@@ -360,6 +360,24 @@ roles:
     tone_strength: 0.5
     max_intonation: 1.3
     max_speed: 1.0
+  半兵衛想像:              # 12-31。hanbei-if-story の想像の台詞（気持ちだけ）。同じ回の官兵衛想像（雀松朱司）と別の声
+    label: 竹中半兵衛（想像）
+    name: 麒ヶ島宗麟
+    style_id: 53
+    speed: 0.95
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.3
+    max_speed: 1.0
+  官兵衛想像:              # 12-31。hanbei-if-story の想像の台詞（気持ちだけ）。同じ回の半兵衛想像（麒ヶ島宗麟）と別の声
+    label: 黒田官兵衛（想像）
+    name: 雀松朱司
+    style_id: 52
+    speed: 0.95
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.3
+    max_speed: 1.0
   清正想像:                  # 10-17。第2幕。加藤清正は黒沢冴白。同じ幕の行長想像（離途）と重ならない
     label: 加藤清正（想像）
     name: 黒沢冴白

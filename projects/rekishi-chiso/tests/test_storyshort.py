@@ -75,6 +75,12 @@ def test_blocks_follow_clauses_and_keep_yellow():
     assert "".join(S.screen_plain(u.text) for b in long for u in b.units) == "勝家は城を出るようにお市に強くすすめましたがお市は断りました"
 
 
+def test_mama_stays_with_the_word_before_it():
+    pytest.importorskip("fugashi")
+    sizes = S.bunsetsu("立ったまま餅を食べる")
+    assert sizes[0] == len("立ったまま")
+
+
 def test_every_block_stays_inside_one_clause_and_wraps_at_bunsetsu_boundaries():
     doc = S.load(SCRIPT)
     allowed = []
@@ -254,6 +260,25 @@ def test_clashes_reports_overlapping_text(monkeypatch):
     assert {x.split("：", 1)[1] for x in r.clashes()} == {"字幕「1615年大坂の陣で長女の茶々は」 と 出典・ラベル"}   # この回に本当にある重なり
     r.text[-1] = S.block_layers(blocks[-1], r.font_of, S.ink(r.cta)[1] + 60)           # 札の上に字幕を置く
     assert any("締めの札 と 最後の字幕" in x for x in r.clashes())
+
+
+def test_top_strip_overlap_and_title_overflow_stop_the_build():
+    """12-31：「1600年　九月三日」が年表に重なり、題「殺しました、は、《うそ》」が右へ切れたまま書き出した。"""
+    font_of = S.make_font_of(_gothic())
+
+    def clash(now, labels, title):
+        ov = S.Overlay("B", {"tag": "札", "title": title}, font_of, labels)
+        lays = [(0.0, ov.now_layer(now), 0)], [ov.bar_layer(i) for i in range(len(labels))]
+        r = S.Renderer.__new__(S.Renderer)
+        r.overlay, r.now, r.bars, r.blocks, r.text, r.total, r.spans, r.label, r.cards = ov, *lays, [], [], 9.0, [], [Image.new("RGBA", (S.W, S.H))], []
+        r.header, r.cta = None, Image.new("RGBA", (S.W, S.H))
+        return r.clashes()
+
+    assert any("年表" in x for x in clash("1600年　九月十五日", ["九月三日", "九月十五日", "戦のあと"], "関ヶ原は、《息子の土地》"))
+    assert clash("1600年", ["三日", "十五日", "戦のあと"], "関ヶ原は、《息子の土地》") == []
+    assert any("はみ出す" in x for x in clash("1600年", ["三日"], "とても長い題がひとつながりで続いて、《うそ》"))
+    f = font_of(104)
+    assert S._title_rows("七日のうちに、《三人》", f) == ["七日のうちに、", "《三人》"]                 # 「、」を抜くと1行に見えた長さ
 
 
 def test_last_block_is_the_question_and_stays_long():

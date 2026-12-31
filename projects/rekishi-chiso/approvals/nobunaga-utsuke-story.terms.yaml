@@ -1,0 +1,204 @@
+# 主要語の読みの控え（python -m chiso.cli terms。12-07）。yomi は辞典で確かめた読みをカタカナで、src はその辞典の名前。
+# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。
+# 人名は、姓と名の間に「・」を入れる（アツミ・カクノジョウ）。「・」以外の所で切れて読まれると reading-ok が止まる（12-23）。
+信長:
+  yomi: ノブナガ
+  src: コトバンク「織田信長」 https://kotobank.jp/word/織田信長-17785
+毎日:
+  yomi: マイニチ
+  src: コトバンク「毎日」 https://kotobank.jp/word/毎日-633034
+信玄:
+  yomi: シンゲン
+  src: コトバンク「武田信玄」 https://kotobank.jp/word/武田信玄-18666
+甲斐:
+  yomi: カイ
+  src: コトバンク「甲斐」 https://kotobank.jp/word/甲斐-456608
+武田信玄:
+  yomi: タケダ・シンゲン
+  src: コトバンク「武田信玄」 https://kotobank.jp/word/武田信玄-18666
+尾張:
+  yomi: オワリ
+  src: コトバンク「尾張」 https://kotobank.jp/word/尾張-455620
+大うつけ:
+  yomi: オオ・ウツケ
+  src: コトバンク「空け」 「空け・虚け」うつけ＋「大」おお https://kotobank.jp/word/空け-440765
+若殿:
+  yomi: ワカトノ
+  src: コトバンク「若殿」 https://kotobank.jp/word/若殿-664621
+太田牛一:
+  yomi: オオタ・ギュウイチ
+  src: コトバンク「太田牛一」 https://kotobank.jp/word/太田牛一-39345
+牛一:
+  yomi: ギュウイチ
+  src: コトバンク「太田牛一」 https://kotobank.jp/word/太田牛一-39345
+自分:
+  yomi: ジブン
+  src: コトバンク「自分」 https://kotobank.jp/word/自分-523303
+理由:
+  yomi: リユウ
+  src: コトバンク「理由」 https://kotobank.jp/word/理由-149483
+行儀:
+  yomi: ギョウギ
+  src: コトバンク「行儀」 https://kotobank.jp/word/行儀-477954
+稽古:
+  yomi: ケイコ
+  src: コトバンク「稽古」 https://kotobank.jp/word/稽古-488385
+市川大介:
+  yomi: イチカワ・ダイスケ
+  src: 読みを書いた辞典は見つからず（要確認。音読みの だいすけ とした）
+鉄砲:
+  yomi: テッポウ
+  src: コトバンク「鉄砲」 https://kotobank.jp/word/鉄砲-176927
+橋本一巴:
+  yomi: ハシモト・イッパ
+  src: コトバンクに見出しなし。ウィキペディア「橋本 一巴(はしもと いっぱ)」https://ja.wikipedia.org/wiki/橋本一巴
+三間半:
+  yomi: サンゲンハン
+  src: コトバンク「間」 「間」けん。接尾語、撥音を受けるときは「げん」とも（精選版日本国語大辞典） https://kotobank.jp/word/間-60237
+織田信秀:
+  yomi: オダ・ノブヒデ
+  src: コトバンク「織田信秀」 https://kotobank.jp/word/織田信秀-40523
+葬儀:
+  yomi: ソウギ
+  src: コトバンク「葬儀」 https://kotobank.jp/word/葬儀-551989
+信勝:
+  yomi: ノブカツ
+  src: コトバンク「織田信勝」 https://kotobank.jp/word/織田信勝-1063455
+一人:
+  yomi: ヒトリ
+  src: コトバンク「一人」 https://kotobank.jp/word/一人-433437
+筑紫:
+  yomi: ツクシ
+  src: コトバンク「筑紫」 https://kotobank.jp/word/筑紫-99158
+名前:
+  yomi: ナマエ
+  src: コトバンク「名前」 https://kotobank.jp/word/名前-22836
+そもそも信長:
+  yomi: ソモソモ・ノブナガ
+  src: 「そもそも信長は」が一続きに拾われたもの。コトバンク デジタル大辞泉「織田信長」おだ‐のぶなが
+村岡幹生:
+  yomi: ムラオカ・ミキオ
+  src: CiNii Books 著者「村岡, 幹生 ムラオカ, ミキオ」https://ci.nii.ac.jp/author/DB00030257
+村岡:
+  yomi: ムラオカ
+  src: コトバンク「村岡」 https://kotobank.jp/word/村岡-140807
+決まり:
+  yomi: キマリ
+  src: UniDic（国立国語研究所の辞書。libs/yomi で引いた）「決まり」きまり
+藤原信長:
+  yomi: フジワラ・ノブナガ
+  src: コトバンク「藤原」 信長は「織田信長」のぶなが https://kotobank.jp/word/藤原-124582
+信秀:
+  yomi: ノブヒデ
+  src: コトバンク「織田信秀」 https://kotobank.jp/word/織田信秀-40523
+商人:
+  yomi: ショウニン
+  src: コトバンク「商人」 https://kotobank.jp/word/商人-79677
+守山:
+  yomi: モリヤマ
+  src: コトバンク「守山」 https://kotobank.jp/word/守山-646930
+手紙:
+  yomi: テガミ
+  src: コトバンク「手紙」 https://kotobank.jp/word/手紙-575196
+上総守:
+  yomi: カズサノカミ
+  src: コトバンク「守」 「守」こう／かみ（国司の長官）。上総は「上総国」かずさのくに https://kotobank.jp/word/守-76658
+平手政秀:
+  yomi: ヒラテ・マサヒデ
+  src: コトバンク「平手政秀」 https://kotobank.jp/word/平手政秀-121580
+那古野:
+  yomi: ナゴヤ
+  src: コトバンク「那古野城」 https://kotobank.jp/word/那古野城-180188
+平手:
+  yomi: ヒラテ
+  src: コトバンク「平手政秀」 https://kotobank.jp/word/平手政秀-121580
+美濃:
+  yomi: ミノ
+  src: コトバンク「美濃」 https://kotobank.jp/word/美濃-639342
+斎藤道三:
+  yomi: サイトウ・ドウサン
+  src: コトバンク「斎藤道三」 https://kotobank.jp/word/斎藤道三-68115
+家来:
+  yomi: ケライ
+  src: コトバンク「家来」 https://kotobank.jp/word/家来-60005
+織田家:
+  yomi: オダケ
+  src: コトバンク「織田氏」（おだうじ）＋「家」（け）
+織田:
+  yomi: オダ
+  src: コトバンク「織田」 https://kotobank.jp/word/織田-40484
+政秀寺:
+  yomi: セイシュウジ
+  src: コトバンクに見出しなし。ウィキペディア「政秀寺（せいしゅうじ）」https://ja.wikipedia.org/wiki/政秀寺
+名古屋:
+  yomi: ナゴヤ
+  src: コトバンク「名古屋」 https://kotobank.jp/word/名古屋-588562
+道三:
+  yomi: ドウサン
+  src: コトバンク「斎藤道三」 https://kotobank.jp/word/斎藤道三-68115
+富田:
+  yomi: トミダ
+  src: コトバンク「富田村」 「富田村 とみだむら 愛知県尾西市」日本歴史地名大系（正徳寺のあった富田） https://kotobank.jp/word/富田村-3022223
+三郎殿:
+  yomi: サブロウドノ
+  src: コトバンク「殿」 「殿」どの（人名に付く）。三郎＝さぶろう https://kotobank.jp/word/殿-427815
+清洲:
+  yomi: キヨス
+  src: コトバンク「清洲」 https://kotobank.jp/word/清洲-53385
+村木:
+  yomi: ムラキ
+  src: コトバンク「村木村」 知多郡東浦町 https://kotobank.jp/word/村木村-3061525
+安食村:
+  yomi: アジキムラ
+  src: コトバンク「安食荘」 尾張国。日本歴史地名大系の「安食村」も あじきむら https://kotobank.jp/word/安食荘-815028
+又左衛門:
+  yomi: マタザエモン
+  src: コトバンク「前田利家」 通称「又左衛門(またざえもん)」日本大百科全書 https://kotobank.jp/word/前田利家-16541
+鷹狩:
+  yomi: タカガリ
+  src: コトバンク「鷹狩」 https://kotobank.jp/word/鷹狩-92518
+池田勝三郎:
+  yomi: イケダ・ショウサブロウ
+  src: コトバンク「池田恒興」 「幼名勝三郎(しょうさぶろう)」日本大百科全書。ほかに かつさぶろう とする本もありうる（要確認） https://kotobank.jp/word/池田恒興-30291
+津島:
+  yomi: ツシマ
+  src: コトバンク「津島」 https://kotobank.jp/word/津島-99230
+天沢:
+  yomi: テンタク
+  src: 僧の名の読みを書いた辞典・論文は見つからず（要確認）。語としては コトバンク 精選版日本国語大辞典「天沢」てん‐たく https://kotobank.jp/word/天沢-2065775
+敦盛:
+  yomi: アツモリ
+  src: コトバンク「敦盛」 https://kotobank.jp/word/敦盛-425663
+江戸時代:
+  yomi: エドジダイ
+  src: コトバンク「江戸時代」 https://kotobank.jp/word/江戸時代-36918
+牛一自身:
+  yomi: ギュウイチジシン
+  src: コトバンク「太田牛一」 自身＝じしん https://kotobank.jp/word/太田牛一-39345
+桶狭間:
+  yomi: オケハザマ
+  src: コトバンク「桶狭間」 https://kotobank.jp/word/桶狭間-40140
+武田:
+  yomi: タケダ
+  src: コトバンク「武田信玄」 https://kotobank.jp/word/武田信玄-18666
+山科言継:
+  yomi: ヤマシナ・トキツグ
+  src: コトバンク「山科言継」 https://kotobank.jp/word/山科言継-21887
+言継:
+  yomi: トキツグ
+  src: コトバンク「山科言継」 https://kotobank.jp/word/山科言継-21887
+今川義元:
+  yomi: イマガワ・ヨシモト
+  src: コトバンク「今川義元」 https://kotobank.jp/word/今川義元-32217
+家臣:
+  yomi: カシン
+  src: コトバンク「家臣」 https://kotobank.jp/word/家臣-462459
+場面:
+  yomi: バメン
+  src: コトバンク「場面」 https://kotobank.jp/word/場面-604539
+近く:
+  yomi: チカク
+  src: コトバンク「近く」 https://kotobank.jp/word/近く-565255
+堀田道空:
+  yomi: ホッタ・ドウクウ
+  src: コトバンクに見出しなし。ウィキペディア「堀田 道空（ほった どうくう）」https://ja.wikipedia.org/wiki/堀田道空

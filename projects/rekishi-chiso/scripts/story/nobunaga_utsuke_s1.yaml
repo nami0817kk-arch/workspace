@@ -1,0 +1,94 @@
+# ショート 名馬が、途中で死んだ日（2026-12-31）。本編 scripts/nobunaga-utsuke-story.yaml の第八章（守山への三里）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第十章（信玄が感心したのは鷹狩のやり方）。
+title: 名馬が、途中で死んだ日
+yt_title: 織田信長が三里を駆けた日、家来の名馬が途中で死んだ　理由は毎日の稽古
+description: |-
+  弟が矢に当たって死んだ。知らせを聞いた織田信長は、清洲から守山まで、三里の道を一気に駆けました。あとを追った家来たちの馬は、途中で死ぬものまで出ました。
+
+  『信長公記』は、その理由を書いています。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、うつけと呼ばれた信長が毎日していたことを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#織田信長', '#武田信玄', '#戦国時代', '#信長公記', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga_utsuke
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_utsuke_story_s1
+header:
+  tag: 大うつけと呼ばれた、信長
+  title: 名馬が、《途中で死んだ》
+now:
+- {at: 名高い馬, text: 清洲から　守山へ, point: 0}
+- {at: ところが, text: 清洲から　守山へ, point: 1}
+- {at: 朝も夕も, text: ふだんの稽古, point: 2}
+timeline:
+- {label: "清洲"}
+- {label: "途中の道"}
+- {label: "ふだん"}
+shots:
+  C1: {kind: film, film: ep-utsuke, cut: 193, x: 0.2, text_y: 0.8}
+  C2: {kind: film, film: ep-utsuke, cut: 189, text_y: 0.8}
+  C3: {kind: film, film: ep-utsuke, cut: 190, text_y: 0.8}
+  C4: {kind: film, film: ep-utsuke, cut: 192, text_y: 0.8}
+  C5: {kind: film, film: ep-utsuke, cut: 194, x: 0.2, text_y: 0.8}
+  C6: {kind: film, film: ep-utsuke, cut: 195, x: 0.2, text_y: 0.8}
+  C7: {kind: film, film: ep-utsuke, cut: 49, text_y: 0.8}
+  C8: {kind: film, film: ep-utsuke, cut: 196, text_y: 0.8}
+  C9: {kind: film, film: ep-utsuke, cut: 36, text_y: 0.8}
+  C10: {kind: film, film: ep-utsuke, cut: 21, text_y: 0.8}
+  C11: {kind: film, film: ep-utsuke, cut: 2, text_y: 0.8}
+  C12: {kind: film, film: ep-utsuke, cut: 249, text_y: 0.8}
+  C13: {kind: film, film: ep-utsuke, cut: 270, text_y: 0.8}
+lines:
+  # fact: ntA-14
+- 語り: "織田信長を追いかけた、名高い馬が、《途中で死んだ》。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: ntA-14
+- 語り: "六月二十六日。信長の弟が、川の渡しで、矢に当たって死んだ。｜その知らせが、清洲に入る。"
+  shots: [C2, C3]
+  tone: しみじみ
+  pause: 0.12
+  # fact: ntA-14
+- 語り: "信長は、守山へ、三里を、一気に駆けた。およそ、十二キロだ。"
+  shot: C4
+  tone: 重い
+  pause: 0.12
+  # fact: ntA-14
+- 語り: "家来たちも、追う。ところが、馬が、もたない。｜息を切らし、死ぬ馬まで出た。どれも、良い馬だった。"
+  shots: [C5, C6]
+  tone: 重い
+  pause: 0.12
+  # fact: ntA-14
+- 語り: "なぜか。太田牛一は、理由を書いている。｜ほかの人の馬は、つないで飼うばかりで、めったに、《乗らなかった》。"
+  shots: [C7, C8]
+  tone: しみじみ
+  pause: 0.12
+  # fact: ntA-14, ntA-12
+- 語り: "信長は、朝も夕も、乗っていた。｜町で、《大うつけ》と呼ばれていた、あの信長がだ。"
+  shots: [C9, C10]
+  tone: 強調
+  pause: 0.12
+  # fact: ntA-01, ntA-06
+- 語り: "この信長の毎日を、旅の僧から聞いた、武田信玄は、｜伏し拝むようなしぐさをした。"
+  shots: [C11, C12]
+  tone: しみじみ
+  pause: 0.12
+- 語り: "信玄が感心したのは、馬ではない。では、何に、感心したのか。"
+  shot: C13
+  tone: 疑問
+  pause: 0.12
