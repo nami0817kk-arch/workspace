@@ -444,7 +444,7 @@ class TennisMatch {
   /// 次の1点の、理由ごとの足し引き。
   List<(Why, double, Object?)> _parts() {
     final serving = server == Side.me, s = my.scheme;
-    final on = [for (final k in skills.keys) if (cues(k)) k]..sort((a, b) => skills[b]! - skills[a]!);
+    final on = _cued;
     return [
       if (s.beats.contains(foePlan)) (Why.scheme, _gain, null) else if (foePlan.beats.contains(s)) (Why.scheme, -_gain, null),
       (Why.fit, fitOf(s), null),
@@ -600,12 +600,26 @@ class TennisMatch {
   Say _textOf((Why, double, Object?) c, bool won) {
     Say at(int turn) => reasonOf(c.$1, won,
         serving: server == Side.me, my: my, foe: foePlan, habit: c.$1 == Why.habit ? c.$3! as Habit : null, skill: c.$1 == Why.skill ? c.$3! as Skill : null, turn: turn);
-    final from = _rng.nextInt(12), all = [for (var i = 0; i < 4; i++) at(from + i)];
+    final from = _rng.nextInt(12);
+    // スキルは1点あたりの効き目が小さく、いちばんの理由になりにくい。取った点では、磨いた段に応じて言葉にする
+    final on = won && const {Why.none, Why.aim, Why.body, Why.fit, Why.legs, Why.focus}.contains(c.$1) ? _cued : const <Skill>[];
+    if (on.isNotEmpty && from < skills[on[from % on.length]]!) {
+      final said = skilled(on[from % on.length], from);
+      if (!_said.contains(said.ja)) return _say(said);
+    }
+    final all = [for (var i = 0; i < 4; i++) at(from + i)];
     final text = all.reduce((a, b) => _said.lastIndexOf(b.ja) < _said.lastIndexOf(a.ja) ? b : a);
+    return _say(text);
+  }
+
+  Say _say(Say text) {
     _said.add(text.ja);
     if (_said.length > 4) _said.removeAt(0);
     return text;
   }
+
+  /// いまの場面で出る、覚えたスキル。磨いた順。
+  List<Skill> get _cued => [for (final k in skills.keys) if (cues(k)) k]..sort((a, b) => skills[b]! - skills[a]!);
 
   /// 見せ終えた1点を得点に入れ、相手の動きの変化などを返す。
   List<Say> settle(Point p) {

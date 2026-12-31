@@ -119,6 +119,13 @@ extension Opening on Opponent {
   bool softTo(Ability? a) => opening.uses.contains(a);
 }
 
+/// 覚えたスキルで取った1点のひとこと。
+Say skilled(Skill k, int turn) => switch (turn % 3) {
+      0 => Say('練習した「${k.label.ja}」が決まった', 'Practice paid off: ${k.label.en}'),
+      1 => Say('「${k.label.ja}」。身についた形で取った', '${k.label.en}. Second nature by now'),
+      _ => Say('ここで「${k.label.ja}」が出た', 'And there it was: ${k.label.en}'),
+    };
+
 enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, focus, go, ace, fault, none }
 
 /// 1点を分けた理由を、ひとことで。[turn] で言い方が替わる。
@@ -149,16 +156,48 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
         Say('待っていた逆、$ja側ががら空き', 'They guarded the other side. The $en was open'),
         Say('逆を突いた。$ja側へ、動けなかった', 'Wrong-footed. They couldn\'t get back to the $en'),
       ]),
-    Why.habit => switch (habit!) {
-        Habit.slowForward => const Say('短い球へ、一歩目が遅れた', 'Late off the mark to a short ball'),
-        Habit.shallowBack => const Say('バックが、また浅くなった', 'The backhand landed short again'),
-        Habit.earlyNet => const Say('前に詰めすぎた裏が空いた', 'They crowded in and left space behind'),
-        Habit.softSecond => const Say('甘い二本目を、たたいた', 'You punished a soft second serve'),
-        Habit.leansEarly => const Say('先に動いた相手が、詰まった', 'They moved early and got jammed'),
-        Habit.impatient => const Say('長くなって、相手が焦れた', 'The rally ran long and they lost patience'),
-        Habit.standsBack => const Say('下がった相手の前に落とした', 'They stood too deep. You used the space'),
-        Habit.latePace => const Say('速い球に、振り遅れた', 'They were late on the pace'),
-      },
+    Why.habit => of(switch (habit!) {
+        Habit.slowForward => const [
+            Say('短い球へ、一歩目が遅れた', 'Late off the mark to a short ball'),
+            Say('前へ走らせると、面が下を向いた', 'Made to run in, they dumped it'),
+            Say('ネット際の球に、届かない', 'They couldn\'t reach the ball by the net'),
+          ],
+        Habit.shallowBack => const [
+            Say('バックが、また浅くなった', 'The backhand landed short again'),
+            Say('短くなったバックを、踏み込んで打った', 'You stepped in on the short backhand'),
+            Say('バックの球が、伸びてこない', 'No depth on that backhand'),
+          ],
+        Habit.earlyNet => const [
+            Say('前に詰めすぎた裏が空いた', 'They crowded in and left space behind'),
+            Say('出てくるのが早い。横を抜いた', 'In too soon. You passed them'),
+            Say('前に出た足もとへ沈めた', 'You dipped it at their feet'),
+          ],
+        Habit.softSecond => const [
+            Say('甘い二本目を、たたいた', 'You punished a soft second serve'),
+            Say('二本目が、打ちごろに弾んだ', 'The second serve sat up nicely'),
+            Say('二本目の前で、もう踏み込んでいた', 'You were already moving in on the second serve'),
+          ],
+        Habit.leansEarly => const [
+            Say('先に動いた相手が、詰まった', 'They moved early and got jammed'),
+            Say('逆へ動いた体に、球が食い込んだ', 'They leaned the wrong way and it ran into them'),
+            Say('読みすぎた相手の、正面を突いた', 'They guessed, and you went right at them'),
+          ],
+        Habit.impatient => const [
+            Say('長くなって、相手が焦れた', 'The rally ran long and they lost patience'),
+            Say('あと1球を、相手が待てなかった', 'They couldn\'t wait one more ball'),
+            Say('つなぐほど、相手の球が荒れる', 'The longer it goes, the wilder they get'),
+          ],
+        Habit.standsBack => const [
+            Say('下がった相手の前に落とした', 'They stood too deep. You used the space'),
+            Say('後ろに立つ相手に、前が広い', 'Standing that far back, they left the front open'),
+            Say('短い球に、走りだしが遠い', 'Too far to run for the short one'),
+          ],
+        Habit.latePace => const [
+            Say('速い球に、振り遅れた', 'They were late on the pace'),
+            Say('速さに、面が間に合わない', 'The racket didn\'t get there in time'),
+            Say('強く打つたび、返球が乱れる', 'Every hard ball shakes the reply'),
+          ],
+      }),
     Why.serve => switch ((won, my.serve)) {
         (true, 2) => const Say('前で待つ相手を、速いサーブで押した', 'They crept in, and the big serve rushed them'),
         (true, _) => const Say('下がった相手の前に、ゆるく落とした', 'They stood deep, and the slow serve died short'),
@@ -187,7 +226,7 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
     Why.fit => won
         ? Say('得意の「${my.scheme.label.ja}」で押し切った', '${my.scheme.label.en} is your game, and it showed')
         : Say('「${my.scheme.label.ja}」は、まだ苦手だ', '${my.scheme.label.en} is still a weakness'),
-    Why.skill => Say('練習した「${skill!.label.ja}」が決まった', 'Practice paid off: ${skill.label.en}'),
+    Why.skill => skilled(skill!, turn),
     Why.prep => of([
         Say('対策してきた。「${foe.label.ja}」の次の1球が見えていた', 'You prepared for this. You saw the next ball of their ${foe.label.en} coming'),
         const Say('練習で何度も見た形。体が先に動いた', 'You had seen this a hundred times in practice. Your body moved first'),
@@ -197,6 +236,9 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
         Say('伸ばしてきた力が、弱い所に刺さった', 'The work you put in found their weak spot'),
         Say('狙いどおり。相手のいちばん嫌な球になった', 'As planned: the ball they hate most'),
         Say('練習の狙いが、この相手に通っている', 'What you trained is getting through to them'),
+        Say('相手が、同じ所でまた崩れた', 'They cracked in the same place again'),
+        Say('弱い所へ、もう1球。返せない', 'One more into the weak spot. No answer'),
+        Say('練習どおりの1球で取った', 'Won it exactly the way you drilled it'),
       ]),
     Why.go => won ? const Say('勝負をかけた1本が決まった', 'You went for it, and it came off') : const Say('勝負をかけたが、取れなかった', 'You went for it, and it got away'),
     Why.ace => of(won

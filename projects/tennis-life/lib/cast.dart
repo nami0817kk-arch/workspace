@@ -145,12 +145,16 @@ Widget? pictureOf(Map<String, Object> scene) {
       // 何も起きなかった年は「始まり・朝・終わり」の3枚になる。同じ絵を並べない
       if (snap == 'morning' && !kidLook) return art('run', alignment: const Alignment(0, -.7));
       if (snap == 'last') return Stack(fit: StackFit.expand, children: [_place(_venueArt(venue!, scene['surface']), soft: true, eve: true), const Figure.hero('calm')]);
+      // 優勝の写真が、どれも同じ姿にならないように。叫ぶ絵は若い顔だけ
+      if (heroAge == 1 && (snap == 'slamWin' || snap == 'title' && (scene['slot'] as int).isOdd)) return art('fist', alignment: Alignment.topCenter);
       return with_(
           _venueArt(venue!, scene['surface']),
           switch (snap) {
+            // 1勝した日と、練習で越えた日。優勝杯は持たない
+            'win' || 'slamWin' || 'through' => const Figure.hero('good'),
             'rival' || 'meet' => const Figure('noa'),
             'bitter' => const Figure.hero('slump', mood: 'worry'),
-            'win' || 'title' || 'champion' || 'slamWin' || 'through' => const Figure.hero('cup', mood: 'joy'),
+            'title' || 'champion' => const Figure.hero('cup', mood: 'joy'),
             _ when by != null => Figure(by),
             _ => const Figure.hero('home', mood: 'warm'),
           });
