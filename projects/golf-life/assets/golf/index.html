@@ -30,6 +30,8 @@ canvas{display:block}
 #say.gold,#say.ult{color:transparent;background:linear-gradient(#fffbe0 18%,#ffd84a 52%,#f0a01c 82%),var(--band);-webkit-background-clip:text,padding-box;background-clip:text,padding-box}
 #say.ult{font-size:56px;background-image:linear-gradient(#fff1c9 15%,#ffa53a 50%,#f2571c 85%),linear-gradient(90deg,#3a100000,#3a1000d9 20%,#3a1000d9 80%,#3a100000)}
 #say.big{font-size:38px}#say.big.on{animation-duration:2.4s}
+#say.low{top:63%}
+#say.slim{top:calc(var(--top) + 178px);left:94px;right:104px;padding:6px 3px;word-break:keep-all;text-wrap:balance;font-size:15px!important;letter-spacing:0;border-radius:14px;--band:linear-gradient(#0f2a1dc4,#0f2a1dc4)}#say.slim small{font-size:13px;margin-top:1px}#say.slim.on{animation-duration:2.6s}
 @keyframes pop{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:scale(.97)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 38%,#0a1420c0);opacity:0;transition:opacity .9s}
 #app.tense::after{opacity:1}#app>:not(canvas){z-index:1}
