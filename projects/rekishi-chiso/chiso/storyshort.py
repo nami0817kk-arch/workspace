@@ -210,7 +210,7 @@ def _bunsetsu(piece: str) -> list[int]:
         for w in tg(piece):
             pos = w.feature.pos1
             dep = pos in ("助詞", "助動詞", "接尾辞", "補助記号") or (pos == "動詞" and w.feature.pos2 == "非自立可能") \
-                or (pos == "形容詞" and w.feature.pos2 == "非自立可能")
+                or (pos == "形容詞" and w.feature.pos2 == "非自立可能") or w.surface == "まま"   # 「立った／まま」と割らない
             joins_noun = pos in ("名詞", "代名詞", "接頭辞") and prev in ("名詞", "代名詞", "接頭辞")
             if prev_surface in ("年", "月", "日") and w.feature.pos2 != "数詞":
                 joins_noun = False                  # 「1583年4月／北ノ庄」のように年月日のあとで切る
@@ -1091,8 +1091,7 @@ TITLE_MAX_W = int(W * 0.80)                       # 上の字は画面の幅の8
 
 def _title_rows(title: str, font) -> list[str]:
     """題を1行で幅の8割に収まらなければ「、」の後ろで2行に（無ければ真ん中で）。《》は行をまたがない所で切る。"""
-    plain = screen_plain(title)
-    if font.getlength(plain) <= TITLE_MAX_W:
+    if _row_width(title, font) <= TITLE_MAX_W:
         return [title]
     i = title.find("、")
     if i < 0:                                        # 「、」が無ければ《 の前（題が《 で始まれば 》の後ろ）。印も無ければ真ん中
@@ -1101,7 +1100,7 @@ def _title_rows(title: str, font) -> list[str]:
 
 
 def _row_width(text: str, font) -> float:
-    return font.getlength(screen_plain(text))
+    return sum(font.getlength(ch) for ch in phrase_plain(text)[0])          # 「、」も描くので数える（12-31、抜いて測って「うそ」が右へ切れた）
 
 
 def _bar_strip(d, font_of, labels: list, active: int, x: float, y: float, size: int, max_w: float | None = None,
@@ -1238,6 +1237,7 @@ class Overlay:
             room = W - 30 - (getattr(self, "now_right", 500) + 64)
             tmp = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
             right = _bar_strip(ImageDraw.Draw(tmp, "RGBA"), self.font_of, years, active, 0, 100, 32, max_w=room, box=False)
+            self.bar_left = min(getattr(self, "bar_left", W), W - 30 - right)
             _bar_strip(d, self.font_of, years, active, W - 30 - right, 358, 32, max_w=room, box=False)
         elif self.style == "C":
             tmp = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
@@ -1550,6 +1550,11 @@ class Renderer:
     def clashes(self) -> list[str]:
         """字幕・締めの札が、ほかの字（カード・見出し・出典・「いま」の札・年表）と重なる所。build は1件でもあれば書き出さない。"""
         out = []
+        ov = self.overlay
+        if ov.style == "B":                                  # 上の帯どうし（1行に「いま」と年表・2行までの題）
+            if self.bars and self.now and ov.now_right - 22 > ov.bar_left:          # 22＝札の右の余白
+                out.append("「いま」の札 と 年表（now の text か timeline を短く）")
+            out += [f"見出し「{x}」が画面からはみ出す" for x in _title_rows(ov.header["title"], ov.font_of(104)) if _row_width(x, ov.font_of(104)) > W - 40]
 
         def look(what: str, box, t: float) -> None:
             k = max([i for i, sp in enumerate(self.spans) if sp.start <= t + 1e-9] or [0])

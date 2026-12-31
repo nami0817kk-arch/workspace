@@ -1,0 +1,694 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+NB_TAIMEN.jpg:
+  when: 1550年代の終わりの甲斐。信玄と天沢の対面
+  lines: 0,26,133,134,141,149
+  seen: 深緑の着物の武将が身を乗り出す、灰色の衣の僧が手を広げて話す、畳、障子、緑の庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a5eb333a0b0b51011b52580fac83936b744727ede12b4b483b06add17089628c
+NB_SHIN.jpg:
+  when: 1550年代の終わりの甲斐。武田信玄の顔
+  lines: 0,1,136,139,141,149
+  seen: がっしりした武将、口ひげとあごひげ、月代と髷、深緑の着物、暗い座敷、掛け軸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9885865e87cb7792cc7dfed65e6bb1343f3a84033a250cc529b4fa7d37dfde19
+NB_TEN.jpg:
+  when: 1550年代の終わりの甲斐。天沢の顔
+  lines: 1,5,26,27,134,137,141
+  seen: 剃った頭の50歳ほどの僧、日に焼けた顔、灰色の衣、板壁の家
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 590e7812f1f778ac30bd500344d51e3a4f3b1b8cede77edbff594b2f92807e8d
+NB_ICHIBA.jpg:
+  when: 1550年前後の尾張の市場。まとめでも使う
+  lines: 2,15,67,132,175
+  seen: 石を置いた板屋根の店、日よけの布、大根や葉物、焼き物のつぼ、布、麻の着物の町人、煙
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 00769c7d6c1f97b775debae2d67e5d382dc042dc47d7389989098b1fdfbc88b0
+NB_KAO.jpg:
+  when: 1549年の夏の町の信長。まとめでも使う
+  lines: 2,7,169
+  seen: 若い信長の正面の顔、茶筅の髪を赤い糸で巻く、浅葱色の着物の片袖を外す、赤い糸の刀の柄、市場の店、立てた札（字はぼけて読めない）
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: dec0fb146c95d900224a238f14a71274a43aaa5ed36ab635103b5fa0095d67e0
+NB_URI.jpg:
+  when: 1549年の夏の尾張の町。まとめでも使う
+  lines: 3,8,10,55,172
+  seen: 縁台に腰かけて黄緑の瓜にかぶりつく若い信長、肩の出た浅葱色の着物、朱色の柄と鞘、店のすだれ、台で食べる人たち、帯を締めた女の後ろ姿
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 353686983ecafcd2921315ab6d4b2305764efa8e69c39ba25c1b38471ff1dbfc
+NB_SHIN2.jpg:
+  when: 1550年代の終わりの甲斐。考える信玄
+  lines: 4,138,142,150,162
+  seen: 腕を組んで少し笑う武将、口ひげ、月代と髷、深緑の着物、暗い座敷と障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 42d2729580b6bb9dd6948f03dbb1382d892bd0a3f86064ff3a27c96e31812e16
+NB_UMA.jpg:
+  when: 1550年前後の夏の朝の川原。僧の話・まとめでも使う
+  lines: 5,25,26,151,170,181
+  seen: 馬で駆ける若い信長（片袖を外す、朱色の鞘、草鞋）、朝もやの川、青い草、砂利
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 7935cb341acf65f07dbc70e4cbab4bceeef8e7e7d75cc3d1cfcedc6888010557
+NB_KATA.jpg:
+  when: 1549年の夏の尾張の町。葬儀のあとの話でも使う
+  lines: 6,11,16,49,68
+  seen: 若い信長が仲間二人の肩に腕をかける後ろ姿、片肌、朱色の鞘、短い袴、市場の店、柳
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 46fa837efa4185860f35a9ac3c8c6dd461279c400ff9fd78d9990ccf18276697
+NB_GYUICHI.jpg:
+  when: 1610年ごろ。晩年の太田牛一が本を書く
+  lines: 6,13,15,38,127,153,155,158,159
+  seen: 白い髷と深いしわの老人、灰色の着物、筆、とじた本、行灯、低い机、畳、夜の障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1039a3c9386af3fa123e006622eb78bccf4873fbe59901f4a53200a558008677
+NB_KOSHI.jpg:
+  when: 1549年の夏、1552年の葬儀、1553年春。信長の腰まわり
+  lines: 9,33,90
+  seen: 朱色の鞘と赤い糸の柄、ひょうたん、革の袋、縄の束、浅葱色の着物と短い袴、両手
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 152ff2bfd422d610fc80f4e2c24059a2558106b75868619ec74f98a58c9b2a05
+NB_NAGAE.jpg:
+  when: 1550年ごろの尾張。まとめ以外に1553年の話でも使う
+  lines: 9,23,24,97,102
+  seen: とても長い朱色の槍を立てた足軽の列、笠と黒い胴の鎧、土の広場
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7f2b9d65cf31a9cc6e1cd08a2e2d3e6da5d9f1d394556f6b485353fe14cedfb5
+NB_MOCHI.jpg:
+  when: 1550年ごろの尾張の市場。まとめでも使う
+  lines: 10,12,15,28,173,174
+  seen: 道の真ん中で白い餅にかぶりつく若い信長、片肌、赤い糸の茶筅の髪、朱色の柄の刀、驚いて見る町人、店の日よけ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0fe46f7dd3ed8ff8aa2c897768639e433bcffbadd699dbf02ecbeacc5b707f85
+RE_HON.jpg:
+  when: 後の時代の本。言葉の説明、寺の歴史、甲陽軍鑑の話
+  lines: 14,47,77,78,154,160,162
+  seen: 老いた両手がめくるとじ本、戦の挿絵、細かい字（読めない）、行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+NB_KAO3.jpg:
+  when: 1550年前後と1553年の信長。夕方の縁側
+  lines: 14,33,68,80,95
+  seen: 若い信長が縁側に座る、赤い糸の茶筅の髪、浅葱色の着物（両袖とも通している）、茶色の袴、木の手すり、西日
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a98cb36a0a3677940ae8ddf7f7c2487b095e76229727dc611a509c7ddf3e4408
+RE_NIKKI.jpg:
+  when: 1610年ごろの牛一の本と、その写本の話
+  lines: 17,35,152,153,157
+  seen: 机に開いたとじ本、にじんだ墨の続け字、すずりと筆、文鎮
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bf4f1004fc8f42e6a3f1eca1854f178acffe4821444a8cf2ae4b5ce0358203e4
+NB_BABA.jpg:
+  when: 1550年前後の尾張の馬場、夜明け。まとめの章でも使う
+  lines: 18,28,106,173,182
+  seen: 朝もやの草地、柱につながれた茶色の馬、丸太の柵、薄明るい空、葉のある木
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6338472d3417f96f21f84cddd2db06c0bfdfd1434ef6efc335478564c83c9d4d
+NB_OYOGI.jpg:
+  when: 1550年ごろの夏の川。まとめでも使う
+  lines: 19,170
+  seen: 水面から肩を出す若い信長、赤い糸の髷、泳ぐ若者たち、緑の草の岸
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 1a2ff018930516331ae5934dc848b7e2b9b937d00db79268864241c28584ec67
+NB_YUMI.jpg:
+  when: 1550年ごろの尾張の夏。弓の稽古
+  lines: 20,27
+  seen: 大きな弓を引きしぼる若い信長（片肌、赤い糸の茶筅の髪、朱色の鞘）、丸い的が二つ、草の野、穂の出た草
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: a2ffdd98eca259b4f17effbcdb15115e46fc3a809795cb8976da408a7cc719d4
+NB_TEPPO.jpg:
+  when: 1550年ごろの尾張の夏。鉄砲の稽古。僧の話・まとめでも使う
+  lines: 20,21,113,114,135,170
+  seen: 火縄銃を構える若い信長（片袖を外す、赤い糸の茶筅の髪）、横に月代の師匠、青竹の的、緑の林、煙
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 770fd463a3619a18ec1d7bc84cea5ac207d6ae4ef335a193cc76c8b56b56075f
+NB_YARI.jpg:
+  when: 1550年ごろの尾張の夏の野。棒の打ち合い
+  lines: 20,22,24,102
+  seen: 長い竹の棒で打ち合う六人の男、手前に腕を組む信長の後ろ姿（片袖を外す、朱色の鞘）、青い草と林
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 76b0a3edc5b4a1ef18338f572c970b6b7cc2e962df3a0b037e6028445f180024
+NB_KAO2.jpg:
+  when: 1550〜1560年の信長。城の窓辺
+  lines: 25,122,151
+  seen: 若い信長の横顔、赤い糸の髷、片袖を外した浅葱色の着物、茶色の袴、朱色の柄、格子窓、刈ったあとのような野、遠い山
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9a07449674b66338264c9e4c95975be4572f3446a061cec99cb15ad61f6682ca
+NB_SOGI.jpg:
+  when: 1552年ごろ。万松寺での父の葬儀
+  lines: 29,30,46,47
+  seen: 広い本堂に並ぶ黒い衣の僧の後ろ姿、奥の祭壇とろうそく、香の煙、太い柱、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b9c41518417954fe1421a7e55c71bcf1367b0dfbaa79c5d97698fc8c28f31ade
+NB_KOURO.jpg:
+  when: 1552年ごろの父の葬儀。万松寺の祭壇の前
+  lines: 30,40
+  seen: 黒い香炉とひとすじの煙、床に散った茶色の粉、木の祭壇、燭台
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a23190715c9ae42ba2cc0f35c370df87523d8eca213eac46ac02dd8f83dc23e3
+RE_SHOMOTSU.jpg:
+  when: 現代。研究者の説、写本の話
+  lines: 31,41,46,82,152,158
+  seen: 積んだ古いとじ本、虫めがね、白い手袋、木の机、洋書の並ぶ本棚
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 02d779213c1ec847e12ad9ab0ff26fd893ae7e3e2693d07ea42d085d46995d5b
+NB_OTOUTO.jpg:
+  when: 1552年ごろの父の葬儀。弟の信勝
+  lines: 32,45
+  seen: 丸顔の若い武士、月代ときちんとした髷、灰色の肩衣と袴、脇差、後ろに黒い衣の僧と着物の女たち、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7755bebec8630af3c76e6920c5a97e6f08c4e35ae8a1e29b08e1ff84d02412e3
+NB_MAKKO.jpg:
+  when: 1552年ごろの父の葬儀。抹香を投げる信長
+  lines: 34,40,41,44
+  seen: 祭壇の仏像へ向かって粉を投げる信長の斜め後ろ姿、朱色の鞘、香炉の煙、ろうそく、座る僧二人と武士たち、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4215a2a9986da2d6d62be237263e78b7199a779a035cd48c6a0c2466a9caa722
+NB_SARU.jpg:
+  when: 1552年の春。葬儀の席を立つ信長
+  lines: 34,35,36,39
+  seen: 寺の戸口から出ていく信長の後ろ姿（片肌、短い袴、素足、朱色の鞘）、左右に座る武士六、七人、障子、うす紅の花の枝、瓦屋根
+  season: 春
+  feet: 素足か足袋
+  verdict: ok
+  sha256: dd5bc79d4e2772594a00ebaf9f5c05fca49d2fc626372a8bc5057712dd1993ab
+NB_TSUKUSHI.jpg:
+  when: 1552年ごろの父の葬儀。九州の旅の僧
+  lines: '37'
+  seen: 日に焼けた僧（短い髪、すり切れた黒い衣）、まわりに黒い衣の僧たち、明るい障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2e8d8879c6888660273538d7198892fd5ce89b21474150d39fc5419603953a1a
+NB_JUSHIN.jpg:
+  when: 1552年の春。父の葬儀に並んだ信勝と重臣
+  lines: 39,43,49
+  seen: 茶色の肩衣の若い武士、後ろに肩衣の年配の武士が四人、月代と髷、畳、障子、庭の枝
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: aa1c46a28b0bacbf9a2fa0db8109f0b88a89c17e4da8cb5183ee76f05395ff89
+NB_SUEMORI.jpg:
+  when: 1551〜1552年の春。父の城（末森）
+  lines: 42,43
+  seen: 丘の上の草屋根の櫓、木の柵、門、物見の台、土塁、満開の桜、田
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: eac632ff7a3a10f0feb1d085b446cfb56053ac76dba96e9be254de09d4127dfb
+RE_TE.jpg:
+  when: 後の時代の寺の記録（行48）と、1544年の旅の歌人の日記（行72）
+  lines: 48,72
+  seen: 筆を持つ手、白い巻紙、行灯、すずり、暗い部屋
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d1f1ff15fd62b4ded1e516758729c756a3a517325db6d1d6dcaf9f47cc78abbe
+NB_NAGOYA.jpg:
+  when: 1550年ごろの那古野の城。1554年の留守の城、まとめでも使う
+  lines: 50,57,65,67,111,178
+  seen: 土塁と空堀、木の柵、板屋根の館と門、物見の櫓、木の橋、もやのかかる田、朝日
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 93c63c4f49864f428ab1909879a67defd3357cc34286bb808207af088da6f05f
+NB_ATSUTA.jpg:
+  when: 1549年11月（冬）の熱田の門前。のちに鷹狩の帰りの神社の前（1550年代）
+  lines: 51,52,56,123
+  seen: 木の鳥居としめ縄、杉の森、葉の落ちた木、草ぶきの家、石灯籠、天びん棒の男、蓑の人、荷を積んだ馬、帯を結んだ女
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: eb1e98e5ea3c2e65f4bc18a57f9bfb812b13893d247b6c6457453a9fbf7c5d66
+NB_FUNE.jpg:
+  when: 1549年11月（冬）と1552年ごろの伊勢湾の港
+  lines: 52,58,65
+  seen: 木の荷舟、わらで包んだ荷と木箱、板の桟橋、頭に布の人、蓑の人、石積みの岸、葉の落ちた木、板と草の小屋
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 848704d468bd4fa2f079bee957af17a5b1a45a5ef63f3729d6ba18e09cef1446
+NB_FUDE.jpg:
+  when: 1549年11月（冬）の尾張。16歳の信長が文書を書く。20歳ごろの話・まとめでも使う
+  lines: 53,56,57,63,68,171
+  seen: 浅葱色の着物の若者（茶筅の髪、赤い糸）、筆と紙、すずり、朱色の鞘の刀、無地の黒い着物の年配の役人、板の間、閉まった障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 110583415d2e1b1d4009ff0d5e21119964d78bde962b61d51c481ea035042eb5
+RE_TEGAMI.jpg:
+  when: 1549〜1553年の文書と手紙
+  lines: 54,56,63,77,101
+  seen: 机に広げた巻紙の続け字（読めない）、行灯、すずりと筆、文鎮、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: eaf722fe132e762c86ff0082cb537c02fef8ae33c7145d3f40fd37b41531c794
+NB_KURA.jpg:
+  when: 1552年ごろ。熱田の商人の蔵
+  lines: 59,60
+  seen: 棚に布の包み、つぼ、木箱、壁に掛けた刀、帳面を開く商人、土の床に草履、格子の窓の光
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8e47f9e5955d530571b6ae8bc38e098760ed102575bb5242af97bc746e9aac47
+NB_NEGAI.jpg:
+  when: 1552年ごろと1550年代の正月。信長が願いや話を聞く座敷
+  lines: 61,64,116
+  seen: 手をついて頭を下げる着物の男が三人、あぐらの若い信長（片袖を外す、柄の袴、朱色の鞘）、書きつけ、障子、松の庭、掛け軸
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 7bc9cb175d18064464530335af980dd8c76aeae5a72996a738b3442dc01c62a1
+NB_TAKE.jpg:
+  when: 1550年ごろの冬から春。竹のお礼の手紙の話
+  lines: '62'
+  seen: 縄でしばった青竹の束（二十本ほど）、見下ろす若い信長（浅葱と白の着物、朱色の鞘、草履）、縁側の男二人、松、瓦屋根の館
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8e7150c1642b2d0accaf56664f8ac31f568d8ba89dc393958460940bb5cbad50
+RE_ROUKA.jpg:
+  when: 1553年の春。正徳寺で身支度をする場面
+  lines: 66,92
+  seen: 人のいない広い板の間、障子の日ざし、松の絵の金のふすま、奥に掛け軸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 96f5f25a3cc35752c41747d944bb79c76684ee9b700d6f5726bbe8d0f1a41307
+RE_SOU.jpg:
+  when: 1543年ごろの奈良。日記を書く僧
+  lines: '66'
+  seen: 黒い衣の僧の手と膝、白い紙の本、筆、すずり、油の灯、素足、板の床、夜
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5057bcb166aa4128c88b864dbb6b8ec3f929ab5baf5acce3aebc5109e73e707a
+NB_HIRATE.jpg:
+  when: 1544〜1553年の尾張。平手政秀の顔
+  lines: 69,70,73,83
+  seen: おだやかな顔の年配の武士、月代と髷、白髪まじりの短いひげ、茶色の肩衣、障子、庭と瓦の塀
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 41a11fa62039fb2276a6f8e83c595f740a2e885d8d566bf83fd66aa41edb8746
+RE_MICHI.jpg:
+  when: 1544年の冬。旅の歌人の道
+  lines: 70,115
+  seen: 松林の土の道、もや、遠い山、枯れたしだ
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 6d864719f1b0644d56c7611346a7beb29b1dc9ff592ac8fae9cf815feb7f28e9
+NB_TE.jpg:
+  when: 1544年の冬の那古野。平手が旅の歌人を迎える夜
+  lines: '71'
+  seen: 質素な着物の武士二人（月代と髷）、火鉢の炭火、紙の行灯、障子、畳
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 95d6aa2075a2f2a3ec6bfc52777e23929d75f6dab5f79bf4482b35f752487b48
+RE_UMA.jpg:
+  when: 1540年代。京や大坂へ使いに立つ平手
+  lines: '73'
+  seen: 笠の旅人が馬で駆ける後ろ姿、背中に四角い荷、松並木、夕焼け、草ぶきの家、土ぼこり
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7d9cd1922725403a1c7bc411c3d1a013fd519d0f14a6dd2a6c48d538968155da
+RE_GIFU.jpg:
+  when: 1540年代の終わりの秋の美濃。道三の娘との縁
+  lines: '74'
+  seen: 岩山の上の天守のある城、ふもとの草ぶきの村、川と小舟、夕焼け、紅葉まじりの山
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: b4c62f93ec25385616de316a202d1ee0d7cf2b2da222dfe1cf8e8eb4bbae9910
+NB_NOKOSU.jpg:
+  when: 1553年の閏正月（いまの2月から3月、冬の終わり）。平手が亡くなったあとの座敷
+  lines: 75,76,81
+  seen: 畳にたたんだ茶色の肩衣と開いた扇、障子の日ざし、葉の落ちた庭の木
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: d69871ee235635a01b8d57ddbdaf815ac7317d97c7a82b898b521fd564358504
+NB_UMAHOSHI.jpg:
+  when: 1553年ごろの正月（冬の終わり）。平手の長男の馬
+  lines: 79,80
+  seen: 黒い馬に手をのばす信長（浅葱と白の着物、朱色の鞘、草履）、頭を下げる若い武士、草ぶきの馬屋、葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 3b181c2280e221f84fb5c2d6f5c414cef8c1c8e1c6df75676774321afc448316
+NB_HITORI.jpg:
+  when: 1553年の閏正月ごろ（冬の終わり）の川原。平手を失った信長。まとめでも使う
+  lines: 83,85,176
+  seen: 浅葱色の着物の片肌を脱いだ若い武士の後ろ姿、赤い糸の髷、朱色の鞘、草履、丸石の川原、葉の落ちた木、枯れ草、夕暮れの空
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: f6b799b784e1cbac8ab84e649e1dd07dab0cb6a0d16f114fde2bd14b46ad3788
+NB_TERA.jpg:
+  when: 1553年の早い春。平手のための寺。天沢の寺の話でも使う
+  lines: 84,134
+  seen: 白木の新しい門、手を合わせる信長の後ろ姿（浅葱と白の着物、赤い糸の髷、朱色の鞘、草履）、本堂の瓦屋根、咲き始めの梅
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 36ba6b9c0d20de554b96cac6b527eb0a90fe0cd968d49014c3d2c89b0ef17495
+NB_IMATERA.jpg:
+  when: 現代の名古屋の夏。政秀寺、天沢の寺の話
+  lines: 84,154
+  seen: 瓦屋根の木の門、いちょうと竹、両側のビル、奥の高い建物、石畳
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 8d87b5d5e9f7d3b2475dc16547d00241121c7bd2b2955858ad6c79e4cb675b82
+NB_DOSAN.jpg:
+  when: 1553年春、1554年冬。斎藤道三の顔
+  lines: 85,86,87,112
+  seen: 剃った頭の60歳ほどの男、しわの深い顔、濃い紫の肩衣、茶色の着物、暗い板の間
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 35ab22d49fd398a6bb14e237b8050592ea1ab64604cf5b4441b9c6a41101d662
+NB_DOSAN2.jpg:
+  when: 1552〜1554年の美濃。山城の道三
+  lines: 88,99,101,112
+  seen: 剃った頭、紫の羽織、脇差、木の手すりの縁側、もやのかかる田の平野と川、緑の木
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 628654d67dd9abd71bb949f35fb97e387b76b45e50ed872ec427797f404c953f
+RE_RETSU.jpg:
+  when: 1553年の春。きちんとした身なりの者を並べる話
+  lines: '89'
+  seen: 肩衣と長い袴の武士の列の後ろ姿、白い足袋、松の絵の金のふすま、畳、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 70b5fbf299d7dc7b57cc9347a49e238609ff2aa62d0e0fd607033118c9d0925e
+NB_NOZOKU.jpg:
+  when: 1553年の春。町はずれの小屋からのぞく道三
+  lines: 89,91
+  seen: 剃った頭の老武将、紫がかった着物、板の壁のすきま、外の土の道と青い草
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 8bac11f09bc03a36548436b068c94540fdd7da2289baf0e2d5f8ec3b45e7a8d0
+NB_GYORETSU.jpg:
+  when: 1553年の春（4月）、尾張と美濃の境。正徳寺へ向かう行列
+  lines: 90,91,97
+  seen: 馬の信長（茶筅の髪、白い麻の着物の片袖を外す、虎や豹のような毛皮の短い袴）、朱色の長い槍を持つ足軽の列、草のしげる土の道
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: d383d04a72e9d849b87d61ad7e764bf2e14488c99e59582e421dc13c1fa8ccd6
+NB_SEISO.jpg:
+  when: 1553年の春。正徳寺での正装の信長
+  lines: 92,93,94,95,164
+  seen: きちんと折った髷、黒い肩衣、濃い紺の長い袴、白い足袋、短い刀、寺の縁側、若葉のかえでと庭
+  season: 春
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 70c59db2eba1791e431d8b371f46e4d19d28a36027b0db1310eba09921f75ced
+NB_TAIZA.jpg:
+  when: 1553年の春。正徳寺での対面と湯づけ
+  lines: '96'
+  seen: 剃った頭の老武将（紫の羽織）、正装の若い武将（黒い肩衣、紺の袴、折った髷）、椀と箸の膳が二つ、障子、畳、ふすま
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a4bae68db5e8c38ef436dbfa2d6929e6be032e9f7333824b1f8290560f2f99c0
+NB_MIOKURU.jpg:
+  when: 1553年の春（4月）。道三が信長の行列を見送る
+  lines: 97,98,99,100
+  seen: 馬の上の剃った頭の老武将（黒っぽい着物）、長い槍を持って去る足軽の列、田と土の道、もや、穂の出た草
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 29e6f50c0dd6b1f707bac25906b114888d3e2b94f3867b8d0495bee5b34f21e1
+RE_KAWA.jpg:
+  when: 1550年代の6月26日（夏）の守山の渡し。清洲の町の跡の話でも使う
+  lines: 103,104,177
+  seen: 川に囲まれた板の塀の城、米俵を積んだ舟、板の桟橋、草ぶきの小屋、緑の岸の草、曇り空
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 85c0d4289b03ee077741cfbd45e19d5164c82aa7b83d39938bed8002691a2dd1
+NB_KAKERU.jpg:
+  when: 1550年代の6月26日（夏）。守山へ駆ける信長
+  lines: 105,107
+  seen: 馬で駆ける若い武士（茶筅の髪、片肌、朱色の鞘）、土ぼこり、青い草、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 40588847b5952c3a9fffe09b7faf32e827a39e6fb70d7b7ac3226d236b40a913
+NB_TAORE.jpg:
+  when: 1550年代の6月26日（夏）。馬がもたない家来
+  lines: 105,106
+  seen: 道ばたに横たわる茶色の馬、首をなでる武士、青い草、土の道、奥に走り去る騎馬の後ろ姿
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 5c48a77318bf0ca55d3d5f7945d98c5546cf5cd426e246a42800a79433440b04
+NB_MURAKI.jpg:
+  when: 1554年の正月（冬）。村木の砦攻め
+  lines: 108,109
+  seen: 土の堀と土塁、はしごで登る笠の足軽、長い反った刃物、木の柵、煙、葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 098199c887c5e88a5108a3ffed18d391a07434ea8f1992244f262217d0833516
+NB_ARASHI.jpg:
+  when: 1554年の冬。知多半島へ向かう大風の海
+  lines: '108'
+  seen: 灰色の荒波、帆を下ろした木の舟が五そう、鎧と笠の兵、櫂、岩の岸、曇り空
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 63bd85acd1d6930c3fc5b5883ef12feb31f54614440e568fef6026402709d7e7
+NB_NAMIDA.jpg:
+  when: 1554年の冬。村木の砦のあとの本陣
+  lines: '110'
+  seen: ほおを涙が流れる若い信長、黒い鎧、赤い糸の茶筅の髪、陣幕、たき火、夕暮れの林
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: df1dcb459149df4f0eabfd0ed91aae30c5448de89b43412cfebc9506303ec3d0
+NB_YUMITEPPO.jpg:
+  when: 1550年代の冬の戦場。橋本一巴と弓の名人
+  lines: '113'
+  seen: 兜と鎧で弓を引く武士、笠で鉄砲を構える武士、鉄砲の煙、枯れたすすきの野
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 2f5ada70ce9716e5f4ab572e3dbffc6145fdd5b2e08afce2778f4095f5b52dfe
+NB_KUMU.jpg:
+  when: 1550年代の正月（いまの2月ごろ・冬）。安食村の池
+  lines: 115,117,118,120,121
+  seen: 薄い雪の堤、枯れ草、葉の落ちた木、桶で水をくむ大勢の百姓、泥の水
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 434d84c3e6f761fc29ac214fc61a0acdd84c1291028dde64b24439f57808ad2e
+NB_KUWAE.jpg:
+  when: 1550年代の正月（いまの2月ごろ・冬）。池に入る信長。まとめでも使う
+  lines: 119,120,121,180
+  seen: 胸まで水につかった若い信長、鞘に入った脇差を口にくわえる、赤い糸の茶筅の髪、白い麻の着物、雪の残る枯れ草の岸
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 48ef9c60310f6e073a1acc4f027da3488e303f0abebaa6461cf2c81dc32a1785
+RE_GEKO.jpg:
+  when: 1553年と1550年代、まとめ。家来たちの足もと
+  lines: 122,128,164
+  seen: 長い袴をすって歩く武士たちの腰から下、白い足袋、脇差、畳、障子の日ざし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d331a92a0a5c6bf72b12c078c6eeb5c5e3a3bc549a5738b886e1e7e628d62784
+NB_ONO.jpg:
+  when: 1550年代。裁きの場の焼けた斧
+  lines: 123,124,125,126
+  seen: 炭火の中の赤く焼けた斧の頭と木の柄、火の粉、石の囲い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0d991f2053b6223e7f7c9faebeb262743b4fe048bd113a85320e871f05d35cd6
+NB_ODORI.jpg:
+  when: 1550年代の7月（夏）。鬼や地蔵の姿の踊り
+  lines: 129,130,132
+  seen: 赤い鬼の面、わらの腰みの、地蔵のような剃った頭の人、かがり火、草ぶきの家、夕方の空、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 7577b72daa023074d12ab1c7a427b247671f41eb84da9b028284db25d897919f
+NB_MAI.jpg:
+  when: 1550年代、清洲の座敷。信長が一人で舞う。まとめでも使う
+  lines: 129,138,139,140,182
+  seen: 扇を開いて舞う若い信長、片肌、短い袴、素足、朱色の鞘、行灯とろうそく、障子、畳、夜の庭
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e64d03c835d1f4c7c5f9602ec4ac59aa29fcc68effdb37719162bb9d73556c6c
+NB_AOGU.jpg:
+  when: 1550年代の尾張（盆の踊りのお返しのころ・夏）。信長が村の年寄りをもてなす場面
+  lines: 130,131
+  seen: 浅葱色の着物の片袖を外した若い武士（茶筅の髪に赤い糸、朱色の鞘）、大きなうちわ、泣く白髪の老人、灰茶の着物の村の男女、草ぶきの家、縁側、奥に細い枝の木
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 91ef8f733c2b162747ac6fa888d47093644d71cdf57d381770da8b62fe85a78c
+RE_NOH.jpg:
+  when: 1550年代の冬の清洲。町人を呼んで舞わせる
+  lines: '138'
+  seen: 板の台で扇を持って舞う老人（金茶の着物、素足）、見て笑う武士たち、畳、雪の庭
+  season: 冬
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5d7c64c2903f23757607846f5f9c14ecf6247d25530d0df5518077f88fcaa35a
+NB_TAKA2.jpg:
+  when: 1550年代の秋の鷹狩。僧の話・まとめでも使う
+  lines: 142,145,147,171
+  seen: 左のこぶしの鷹を見る若い信長（片肌、浅葱色の着物、赤い糸の茶筅の髪、朱色の柄の刀）、すすきと秋の野
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: df6fb44109037524a2da4210f0e1c375274d303449ba669a32d486c29162ef43
+NB_KUWA.jpg:
+  when: 1550年代の秋の鷹狩。農民のふりをする係
+  lines: 143,146
+  seen: 菅笠の男、麻の着物、鍬、稲の切り株の田、紅葉まじりの林、飛ぶ鳥
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 9c0a93f43098a81774d1c19a1f9696fcb41cd8d8aa5a3d7aa5d3e2d40a78aafa
+NB_TAKAGARI.jpg:
+  when: 1550年代の秋の鷹狩。僧の話・まとめでも使う
+  lines: 143,144,145,156,157
+  seen: 馬を引く武士、馬の後ろに身をかがめる信長（浅葱色の着物、手に鷹、朱色の鞘）、すすきと枯れ草の野、水辺、飛ぶ水鳥
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 5278ca32334bffae2b3b2787f4fdaad2dc2ee4ea12d6410d56133acfdb7e6398
+NB_OKE.jpg:
+  when: 1560年5月（夏）。桶狭間へ向かう軍勢
+  lines: 148,159,168
+  seen: 笠と鎧の足軽の列、槍、ぬれた土の道、青い草の丘、低い雲ともや
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: fbddfd885ba2ebca05c685f3b4114ff690debcbf2d6c9be95163ea2fb667642d
+NB_SHONEN.jpg:
+  when: 1530年代の春の甲斐。少年のころの信玄
+  lines: 160,161
+  seen: 後ろで髪を結んだ少年、土のついた着物、茶色の馬、笑う武士が五人、板ぶきの家、芽ぶく前の木
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 8265ac324e463e3208068a8661b5efbb81ad385e7fe7230ce3fdeec0d5d69596
+RE_YOMU.jpg:
+  when: 江戸時代の終わりごろ。読み物に出てくる話
+  lines: '163'
+  seen: 月代と髷の武士が巻物を指でたどる、とじ本、行灯、本棚、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ac8b8ac6efa88d416c92c2aeeabcf2bc5d9c0ace27f670ab23f7dfc6fd99bc8d
+NB_KYO.jpg:
+  when: 1559年の早春。京に上った信長の一行
+  lines: 165,166
+  seen: 先頭に浅葱色の着物の信長（茶筅の髪）、黄・赤・青の無地の着物の供、石を置いた板屋根の低い町家、無地ののれん、芽ぶいた柳
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 49329344c08788f26bf28c268410136d2447a6a7ab82eadea5f3c1b10ca8987f
+RE_KUGE.jpg:
+  when: 1559年の京。日記を書く山科言継
+  lines: '165'
+  seen: 黒い烏帽子の老人の後ろ姿、紺の装束、筆と巻紙、障子、掛け軸、火の無い灯台
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 981cc5ba82c4cce8987fb52f946d69046febe2ecd5ed815abe07dddb05ec0ca9
+NB_ZEN.jpg:
+  when: 1544年の冬の夕食。まとめの章（1532年の平手のもてなし、清洲の魚の骨）でも使う
+  lines: 166,177
+  seen: 膳を置く両手、湯気の立つ汁の椀、焼き魚の皿、箸、向かいの客の手、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4e9653da7829689ce46de7c54f9c655a6c47a985236132afb32a0f9a434bb8ab
+RE_PORT.jpg:
+  when: のちの信長（宣教師の話）。本物の肖像画（長興寺の織田信長像）
+  lines: '167'
+  seen: 緑の肩衣と袴、白い小袖、月代と髷、細いひげ、扇、上と下に墨の字
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b3925f56d424f097c496ce6ca09d5b3a5977a74cf9757694df7039096cea58fd
+NB_JAIKE.jpg:
+  when: 現代の夏。名古屋市西区の蛇池
+  lines: 179,181
+  seen: 緑の木に囲まれた池、岸の草、住宅、電柱
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 295458495b53b74650831b2dc255667ab6830fcdf2193c739d948d0a197fdab5

@@ -1,0 +1,710 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+RE_SEKI.jpg:
+  when: 1600年9月15日（秋）。関ヶ原
+  lines: 0,201
+  seen: 旗と槍の大軍、白いすすき、霧の山、かがり火、灯ろう、陣小屋
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: a9108a8491c97d4a7d34922e47b39bdf37a29a8e81af0151e8a2464abbcbf201
+RE_SEKI2.jpg:
+  when: 1600年（秋）。関ヶ原
+  lines: 0,167,168
+  seen: 枯れ野とすすき、小さな軍勢、白い陣幕、色づいた山
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 878103eb11e52f292ec9b91d2c60bac1f9ea3fa00141b647dedd80649d2eec5f
+HB_SHIGE.jpg:
+  when: 1600年9月（秋）。竹中重門
+  lines: 1,135,149,157,169
+  seen: 月代と髷の若い武将、黒い鎧、朝の霧と木
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a72ae48441ee7597045ef4c6dea95abc8c7efb8c017225419da6fa1bc264f13e
+HB_SHOJU.jpg:
+  when: 1578年10月（秋）。十一歳の松寿丸
+  lines: 1,32,33,40
+  seen: 髪を後ろで結んだ子ども、浅黄色の着物に黒い袴、正座、畳、障子、外に黄色い葉
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 2219734b431f5c319c581123cf4561366a731a955333596c1ad6737c66ff5b94
+HB_OI.jpg:
+  when: 1600年9月（秋）。五十七歳の半兵衛（もしも）
+  lines: 2,159,161,163,177,190,194,199
+  seen: 白髪に黒い髷の細面の老武将、紺の着物に白い陣羽織、色づいた山
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 829cdd56ea932d04324c1025dc9d7a7c841fbd376ad017bf6584ac04707adfbd
+HB_KAO.jpg:
+  when: 1579年6月ほか（夏）。竹中半兵衛
+  lines: 3,4,11,29,34,58,87,106
+  seen: 月代と髷の細面の武将、紺の着物に白い陣羽織、紺と白の陣幕、青い木、右下に木の箱形の灯
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 3290826d9935d9179266f8ea4dd3afede7715c7e15151a88a59b0ebcbeb11caf
+HB_MUNE.jpg:
+  when: 1579年6月（夏）。主のいない部屋
+  lines: 3,11,13,43,55,77,113
+  seen: 板の間にたたんだ白い陣羽織と黒い軍配、障子、外に青い木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 4096db93a9ed17b059ddaed81adace9f2461639dc5d069a632d748d44dfca34d
+HB_KIN.jpg:
+  when: 1585年から1595年ごろの夏。天下人になった秀吉の広間
+  lines: 4,114,125,126,132,141,147,191
+  seen: 松を描いた金のふすま、広い畳の間、奥に赤い羽織の白髪の老人が一人、障子の外に緑
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: de539b18e276ff8ba3626d718aa1aeeb076b6d0831ac16ae5a5d355ac59777bf
+HB_MIKI2.jpg:
+  when: 1579年6月（夏）と1580年8月（夏の終わり）。播磨の三木城を囲む陣
+  lines: 5,6,59
+  seen: 丘の上の白壁の天守と塀、紺と白の陣幕、板ぶきの小屋、竹の柵、のぼり旗、煙、苗の植わった田、小さな川
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 1262f7798615930bebe6fef1db45a1918cef713a1499bc0b6e336d8bb98f4e95
+HB_NIWA.jpg:
+  when: 1600年9月（秋）。関ヶ原を見下ろす山（もしも）
+  lines: 5,6,161,164,166
+  seen: 白髪の髷に白い陣羽織の老武将の後ろ姿、霧の谷、色づいた木、すすき
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: a4ba1081fb02e5528d3442dd0e236a5cab29dbff08b524bf01a0ba22c18bc338
+HB_YAMAI.jpg:
+  when: 1579年6月（夏）。播磨の陣屋
+  lines: 7,8,10
+  seen: ふとんの上に起き上がる紺の着物の武将、脈をとる年配の医者、板の間、入り口に左右へしぼった布、外に紺と白の陣幕
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 8abbc13f00d4007a4f05e37c1b19e621b20aa9b9a9bfea50d30684a211907aa1
+HB_KAGO.jpg:
+  when: 1579年6月（夏）。播磨へ戻る街道
+  lines: 7,9,57,179,201
+  seen: 白い陣羽織の武将が馬に乗る後ろ姿、刀を差した供が三人、竹やぶ、青い草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: b58fa7a9c4fe49632abd20007944d1d040428244b5a3c6a538e0a80617871e49
+HB_KAO2.jpg:
+  when: 1579年6月（夏）の播磨の陣、1582年6月（夏）のもしも
+  lines: 8,27,57,93,112
+  seen: 月代と髷の35歳ほどの武将、紺の着物に白い陣羽織、机の絵図、幕、板戸を上げた窓と緑の木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: a096ff4c7dc25881894f04dd05b0bb67120b3491a83d575e0a2f496b7418f6e3
+RE_HON.jpg:
+  when: 江戸時代の本。机の上の景色で、場面の季節は無い（飾りのすすきは秋）
+  lines: 10,18,40,52,62,78,102,111,113,131
+  seen: 開いた和本と重ねた和本、行灯、筆、すずり、小さなつぼ、掛け軸、すすきの生け花
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 6a6ad6531370209d3b3195647574f82db7a7687b0242e10e7ac582fa8f584a71
+RE_SHOMOTSU.jpg:
+  when: 現代の書庫（九十年前の図録・百年前の学者の話）
+  lines: 11,12,27,28
+  seen: 重ねた和本と開いた和本、白い手袋、虫めがね、木の机、本棚
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 02d779213c1ec847e12ad9ab0ff26fd893ae7e3e2693d07ea42d085d46995d5b
+HB_NARABI.jpg:
+  when: 1577年の終わり（冬）と1580年1月（冬）のもしも。播磨の城の前
+  lines: 12,23,35,46
+  seen: 白い陣羽織の武将と黒い鎧の武将が並ぶ、雪の丘と天守、枯れ枝の雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 9aa5d3fe92ea6692b35d4fb5066411a14399dae22329946da674603929954e5c
+HB_HIDENAGEKI.jpg:
+  when: 1579年6月（夏）。播磨の陣の中
+  lines: 14,19,54,130
+  seen: 茶色の陣羽織と鎧の武将が床几に座り両手で顔をおおう。幕、折りたたみの腰かけ、立てかけた長い道具、かぶと
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 192da1492222f6d461db13b191bc3ca797c0e90d653f650fd9fd8129e7af21b8
+HB_MUSUKO7.jpg:
+  when: 1579年の夏。美濃の竹中の館
+  lines: 15,16,18,176
+  seen: 髪を後ろで結んだ紺の着物の子どもが縁側に座る後ろ姿、青いかえでと苔の庭
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 1ccaf28f54851acc0c4da6ae70204645f9fd9c090b3c02863fb3bdec761f0fc0
+RE_FUDE.jpg:
+  when: 1631年の重門の筆。行85は1582年の秀吉の手紙
+  lines: 15,178,193
+  seen: 筆を持つ年配の手、大きな和紙、行灯、すずり、右の端に墨のしみ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78c96366988d9c3dc598ef65feb2a3256762ff503995b7f807b9bab3e83814cc
+HB_BODAI.jpg:
+  when: 1579年と1582年の夏。美濃の竹中の山城とふもとの村
+  lines: 17,72,77,88,91,103,104,192
+  seen: 緑の山の上の櫓・柵・草ぶきの建物、ふもとの草ぶきの家、水の入った青い田
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 57fe7572ead03887145f8a04422e976769b1855510b7b100d639e5a2539207e0
+HB_KAO3.jpg:
+  when: 1579年から1582年の夏。半兵衛の横顔
+  lines: 20,44,45,65,69,81
+  seen: 月代と髷の武将の後ろ斜めの横顔、紺の着物に白っぽい陣羽織、縁側の手すり、朝もやの緑の山
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: eea15bbcd7a4f1aa8a49361578c5d24802677af388d5e5128675abd470f6261d
+HB_NOBU.jpg:
+  when: 1577年から1579年。織田信長
+  lines: 21,25,30,32,34,42
+  seen: 赤い羽織と月代の武将、短い刀、手前に茶色の着物の人の後ろ姿、障子、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 049d70cd5e756f0fbb02cf4aaef1d12469741643d268daa02585286cfdb534d7
+HB_NEGAI.jpg:
+  when: 1577年より前。信長に願う秀吉（行92は1582年のもしも）
+  lines: 22,28,71,92
+  seen: 茶色の肩衣の武士が両手をついて話す、手前に赤い羽織の主君の後ろ姿、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0c72d99702af3299b384517af164a34e2a7a70150bb30ec74fdc82ad92b4d8c5
+RE_GUNGI.jpg:
+  when: 1577年の播磨の陣と、1582年の備中のもしも
+  lines: 24,83
+  seen: 行灯を囲む髷の武士八人、刀、畳、障子（筆で描いた絵の調子）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3df2684080e7a40abb48188b8b1947b77b0ba0b18906415caaef0a227f5d87b0
+HB_HOUBI.jpg:
+  when: 1577年から1578年5月。信長の座敷
+  lines: 26,67
+  seen: 白木の台に銀色の薄い板の束が十ほど、両手をついて頭を下げる武士、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 33e9ab86990a4f4d1b2fd31d006b0d4b1ec6348382cb68b0cb91d0015d760b51
+RE_FUMI.jpg:
+  when: 1578年ごろ。座敷に届いた手紙
+  lines: 29,35
+  seen: 黒塗りの箱の中の折った手紙、畳、障子、左の奥に格子ごしの庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7133e2876c5c40730acd659823e5f72ada38296ad1b4eccce109805447a09676
+HB_ARIOKA.jpg:
+  when: 1578年10月（秋）。摂津の有岡城の門
+  lines: 31,48
+  seen: 瓦屋根の大きな城門、石垣と土塀、鎧の武士が一人で馬に乗り入っていく後ろ姿、落ち葉、葉の落ちた木、曇り空
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: a07e3be087af84d4f458f1571b480d62573a0662d5baae3605c247523fce890d
+HB_TOMERU.jpg:
+  when: 1578年（秋）。信長を止める半兵衛
+  lines: 36,37,44
+  seen: 紺の着物に白い陣羽織の武将が両手をついて訴える、行灯、ふすま、掛け軸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6022c27d45d073460016c7c835ba7f61f3d74bbe212cd8f40ea7262418beafb9
+HB_OKURI.jpg:
+  when: 1578年（秋）。美濃の竹中の城への山道
+  lines: '38'
+  seen: 白い陣羽織の武将、馬に乗った黄色い着物の子ども、荷を背負う供が二人、すすき、山の上の天守、夕焼け
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 6e494ecd956a7ccbbb2bfaf36bee0170ec4b209bcf6bedc7ce85f680aebb4163
+HB_KAKUSU2.jpg:
+  when: 1578〜1579年の美濃の岩手。かくまわれた11歳の子。1582年のもしもでも使う
+  lines: 38,39,42,91
+  seen: 後ろで髪を結んだ子、灰色の着物、低い机のとじ本、障子に映る槍と刀の武士の影が三つ、畳
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d4a752708241e6731a4a93f2662dd977f821cb30ed369bf7f63d2b50719c50d7
+HB_FUTARI.jpg:
+  when: 1600年9月15日（秋）。関ヶ原を見下ろす山
+  lines: 41,155,156,160
+  seen: 鎧と髷の武将二人の後ろ姿（一人はやせ、一人は大柄）、霧の野と山、穂の出た草
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: cf26c2471780d3897e92ea7a38a9a6995a1b1417995946e757316ce7111bdf4d
+HB_KANBE.jpg:
+  when: 1579年の官兵衛（もしもの再会）。行84は1582年の備中高松
+  lines: 47,49,84
+  seen: 乱れた髷とひげ、やつれた顔に涙、黒い着物、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9f61add81f221c7d6579ebf4560f46121cb3ea7372bfc3c1a8140a3305cb57f7
+HB_SAIKAI.jpg:
+  when: 1579年から1580年（もしも）。官兵衛と松寿丸
+  lines: 47,50,51
+  seen: ひげの伸びた黒い着物の武将が、髪を結んだ子どもの肩を両手でつかむ。畳、ふすま、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 27c25c99a958a9736387e4038cf6ffaa259522bc2e9d58fc62fdd4bc347d7a72
+HB_KOYA.jpg:
+  when: 年は決まらない（江戸時代の本の話）。高野山
+  lines: 52,53,56,136
+  seen: 霧の杉の森、苔の石段、古い山門
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d6c89d704810c23e04af0d9317ed49774b8648aea243423142e4e9b5f7fc9680
+RE_YOMU.jpg:
+  when: 江戸時代の学者。新井白石など
+  lines: 54,55,111,147
+  seen: 白髪まじりの髷の老人、茶色の着物に灰色の肩衣、手紙、行灯、障子、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ed28590cb3cbfc0019769aacad56f5255ff9910288099857d8c534a89494120e
+HB_TSUIHO.jpg:
+  when: 1580年8月（夏の終わり）。信長の城の座敷
+  lines: 59,66
+  seen: 灰色の着物の白髪の老人三人が頭を下げる後ろ姿、一段高い所に赤い羽織の主君、外に青い木
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5c81572e6650c55fc11fe0cee41a5dd597d0f05334a80ebc2d6c4b322be96dac
+HB_ANDO.jpg:
+  when: 1580年8月と1582年6月。美濃の武将・安藤守就
+  lines: 60,62,70,76
+  seen: 白髪まじりの髷と月代、白い口ひげとあごひげの老人。灰色の着物。板戸と柱、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fa972dbdc256645d5cbb8a892a58013893b62240b701e7903a01b4be664a232a
+HB_YUKU.jpg:
+  when: 1580年8月（いまの9月から10月、秋の初め）。追われた安藤守就の親子の道
+  lines: 61,62,70,78
+  seen: 笠と荷物と杖の武士二人の後ろ姿、刀、すすき、夕暮れの山道
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: f6dccd332b894798ad1ada6bd343cd0f331e3e314dc3ea9e8c74397a56063170
+HB_TENMON.jpg:
+  when: 1580年8月（夏の終わり）。琵琶湖のほとりの安土城
+  lines: 63,64,69
+  seen: 山の上の大きな天守と石垣、湖、朝もや、緑の木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: ee744c4ddf4d94f67c91e568321eef119ef10ca17e7fdabc8f7dc4b16eb9ff45
+HB_NIJO.jpg:
+  when: 1582年6月2日（夏）の朝。京の二条の御所
+  lines: 63,73,74
+  seen: 瓦屋根の大きな屋敷、塀のまわりの兵の列、立ちのぼる黒い煙、夜明けの空
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: d286c67885561933797cd1455fc3a17b1c3502f0df9040696b5ced7738e43fc4
+HB_KYUSAKU.jpg:
+  when: 1582年6月（夏）。美濃。半兵衛の弟・久作
+  lines: 67,68,75
+  seen: 髷と短いひげの武将、紺の鎧に黒いマントのような布、馬、草ぶきと瓦の家の村、霧の山
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 93201aced0a2c2b41b08234c573f647b4462360fff3980ea588382c230aa7b5c
+HB_HIKO.jpg:
+  when: 1582年6月2日（夏）。京の二条の御所
+  lines: '74'
+  seen: 黒い鎧と髷の若い武士、槍と刀、板の廊下、障子、煙、瓦屋根の庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 04a6ae900a8505205f51ec494570a913f19e616ec370a1e8f33130c8093f2cd4
+HB_IKKI.jpg:
+  when: 1582年6月（夏の初め）の美濃の一揆と、1587年4月（いまの5月、夏の初め）の九州の陣
+  lines: 75,89,94,125
+  seen: 鉢巻や胴の鎧の村の侍が田のあぜに数十人、槍と竹槍、水の張った田と苗
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 6d1a32bde65b1a6701184ec2ee298b9d60cf9eee345a446ae27d9a1ce64147c7
+HB_ITTETSU.jpg:
+  when: 1582年6月（夏）。美濃の稲葉一鉄
+  lines: 76,96
+  seen: 白髪の髷の大柄な老人、黒い羽織、机の上の巻いた書状、障子、掛け軸、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 42f81c2a505c817ef251930cfb4e58d59e5a7dc716e1c444a9aa5a8d02b3184b
+HB_JU.jpg:
+  when: 1582年6月（夏）。竹中の館の広間
+  lines: 79,80
+  seen: 紺の着物の男の子が一人で正座、広い畳の間、障子、床の間、左の奥の暗がりに鎧
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 473b874f85b99abac19e9486093214088be56ea7b41e3f1f1d99f2f088526896
+HB_MINO.jpg:
+  when: 1582年6月（夏）。美濃の平野
+  lines: 81,88,99,102,122
+  seen: 川、水の入った田、緑の山、小さな城が三つ、村
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: be644a582b6c432950959b64c5fbd8b938d273c70310d7f46afb6ba0745c937e
+HB_MIZUZEME.jpg:
+  when: 1582年6月（夏）。備中高松城の水攻め
+  lines: '82'
+  seen: 水に囲まれた天守の城、土の堤、手前の陣幕と天幕、槍、足軽二人、雨の雲
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 9a207362bed151e6c00167b580a9dae467f7501466d08647866eda4c9e553d92
+RE_SOUDAN.jpg:
+  when: 1582年6月（夏）。備中高松の陣
+  lines: '84'
+  seen: 行灯を囲んで顔を寄せる髷の武士五人、足袋、畳、ふすま
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1df19d7429f25302ee8ad329566dc3afecac20d574afd367daced74c25240757
+HB_KAESHI.jpg:
+  when: 1582年6月（夏）。備中から姫路への海沿いの道
+  lines: 85,86
+  seen: かぶとと鎧の武将が馬で先頭、足軽と騎馬、泥の道、荒れた海、青い草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: c3c616eab7efe576fa44233dd563e6755b5d857c95d5b51d65af93331b04d0b1
+HB_KITAGATA.jpg:
+  when: 1582年6月8日（夏）。美濃の北方の城
+  lines: 89,90
+  seen: 川の向こうの天守と塀、手前の木の柵、たいまつと槍の足軽たち、夜明け前の青い空
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 840ad2f01cf82fac35fb78aa4c68251a99b8d325b6ca7b0b5cd0ba05d2899810
+HB_HANASU.jpg:
+  when: 1582年6月（夏）。美濃の村の道（もしも）
+  lines: 93,95,98
+  seen: 紺の着物と袴に白い陣羽織の武将、刀を差した村の侍たち、長い槍、草ぶきの家、青い木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: f2d4233bcfb39a4978bde147de2b6b2970751f6fdaf5712fb89de0e92156d897
+HB_IRORI.jpg:
+  when: 1582年6月（夏）。美濃（もしも）
+  lines: 97,98
+  seen: いろりの火、つるした鉄びん、紺の着物の武将と、白いあごひげの老武将があぐらで向き合う。板の間、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 895fac5c9ae676275d7a75fb153fa31a6fede35d7d92e621fffbc8f89bbd604e
+RE_HIROMA.jpg:
+  when: 1580年代から江戸時代の初め。大名の広間
+  lines: 100,126,186
+  seen: 松を描いた金の壁、上段の間、ろうそくの燭台七本、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 66397ec74b67f960202776e6bac02d5483ab259e943324560b49c560adfa14d0
+HB_KATSUIE2.jpg:
+  when: 1582年6月末から7月（夏）。垂井の柴田勝家。1583年の話、まとめでも使う
+  lines: 101,104,105,106,180
+  seen: 馬を止めた年配の武将、濃い灰色のひげ、茶色の旅の羽織、刀、青葉の山道
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 93d7d4f94fc13a57eea1e8171bb92a6fd5eb525a83ee1329855120361853dcab
+RE_TARUI.jpg:
+  when: 美濃の垂井の土地の話（季節は語りに無い。絵は秋）
+  lines: 103,109
+  seen: 街道の家並み、実った黄色い稲、色づいた木、笠の旅人、霧の山（夏の行からは外した。土地の話の行だけで使う）
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 108674dfb25a84cf06148a858d8cd391f25193f138605fb661ed9724d11c69ce
+HB_KAKERU.jpg:
+  when: 1583年4月（いまの6月、夏）。大垣から賤ヶ岳へ向かう美濃の街道
+  lines: 107,108
+  seen: 鎧の騎馬の列、土ぼこり、枯れたすすき、葉の落ちた山、夕暮れ（枯れ草の色を緑に直した）
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 424232befb8a68c4bac024b903a63db8410799142432d7a039bbb836af1b6f7c
+HB_NIGIRI.jpg:
+  when: 1583年。美濃の街道の村の夜
+  lines: '110'
+  seen: 握り飯をならべた長い台、木の桶、長い腰かけ、たいまつ、村の男女
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 1c19d12dc194255b60dd0e264dc6d5d8afd87b2a0033adb5a7708e205f5101cc
+HB_TARUIYORU.jpg:
+  when: 1583年。美濃の街道の宿場の夜
+  lines: 110,114
+  seen: 草ぶきの家並み、かがり火の列、火の番の村人、木の桶
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9ba67e513d999dca0fd8de7e86b5e93e996a0a554f8749eda733b54638ab2b93
+HB_MITSUYASU.jpg:
+  when: 1570年ごろから1593年の話で季節は無い。早い春の甲斐の山と加藤光泰
+  lines: 115,118,119,123
+  seen: 白髪まじりの髷とひげの大柄な武将、深緑の羽織、短い刀、城の縁側の手すり、雪の残る山
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: fc0ffc12bc3f2548f46ec10bead177dd9f60b92d759ee2ae7829e38750d129d6
+HB_TASUKE.jpg:
+  when: 1571年ごろ。近江の横山城を守る戦。季節は語りに無い（絵は秋の初め）
+  lines: 116,117,121,151
+  seen: 座りこんで足を押さえる着物の武士、馬の上の武将、陣笠と鎧の足軽と槍、草の斜面
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 8eaf99e4d82320842480a7fa7194b5ccfbd819b0fca9ae1338c5d2059e14af0c
+RE_SAWA.jpg:
+  when: 1580年代から1595年。国を持つ大名の城下
+  lines: 119,124,194
+  seen: 山の上の城、湖、舟、城下町、田畑、雲間の光（筆で描いた絵の調子）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: af80afb21ea0f652052f9f0f96ffdfe16c3d7fff353393c214f63f1c79145c3e
+RE_OSAKA.jpg:
+  when: 1580年代のもしも。国持ちの大名の城。季節は語りに無い（絵は秋）
+  lines: '120'
+  seen: 黒い天守と石垣、広い土の庭、赤みのある若葉の枝、夕方の空
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: e3e20e01994d3b4a771fc7077b0f3c7b5737545df7eef0f07e14e263529243fe
+HB_TOSHI.jpg:
+  when: 1583年から1595年。生きていた半兵衛（もしも）
+  lines: 122,134,135,139,140,144
+  seen: 白髪のまじる月代と髷の細面の武将、紺の着物に灰色の肩衣ふうの羽織、屋敷の縁側
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ce2af8a42864c8a3a42b1244bd5594900a3c4d6b5b5d59a7707ff0af4a893e27
+RE_NAGAI.jpg:
+  when: 加藤光泰の道の話（季節は語りに無い。絵は秋）
+  lines: '123'
+  seen: 夕焼けの谷を行く騎馬の列、田、草ぶきの家、茶色の木、すすき、遠くの城（夏の行からは外した）
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 046556edd98bfc0bc7c2076f4ac7345ca7ca3d0f4a07fd830a630dd43c98843a
+HB_YUBE2.jpg:
+  when: 1595年（夏）の京の川原。まとめでも使う
+  lines: 124,143,144,194
+  seen: 夕暮れの草の川原と浅い流れ、低い板屋根の家が二軒と寺の屋根、杉の山、遠い山なみ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 31ac50ff3f03488a2b0010e533ac25f721b05dc6b20c8407d4a356cee7f6aa53
+HB_UMI.jpg:
+  when: 1592年から1593年（朝鮮への出兵）。行186は江戸時代の初めの長崎
+  lines: 127,139,142,186
+  seen: 海辺の白い天守、帆を巻いた和船、米俵と木箱を運ぶ人々
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 861ee7dc4f0151bfc9c66c8b8a1c52b0b3a9633f2b23dda37a73cb7827e433d1
+RE_ENZA.jpg:
+  when: 1586年5月（夏）と1593年8月（夏の終わり）。人のいない座敷
+  lines: 127,133
+  seen: 丸い敷物が六つ、まん中に小さな行灯、障子、外に緑の庭
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: f241741b23c69da1858f8edfc03c4e61e225971bbd33bd935042dbebaec97a30
+HB_YOWAKU.jpg:
+  when: 1570年代。秀吉の座敷
+  lines: 128,129,131,141,192
+  seen: 黒い着物の武将が一人で横を向いて正座、上座に茶色の陣羽織の秀吉、左右に家来、掛け軸、違い棚
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6ceb8a9af2ad57777f425b92effdfe4442fc2c864ad567e4c2832f73aa9aca6d
+RE_HEYA.jpg:
+  when: 1589年から1591年。城の座敷
+  lines: 133,136,137
+  seen: 金色のふすま、低い机と巻物、足の長い灯、外に夕空と城、生け花
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c25a194e12bc6abf43f787ad9a2e128a2cce46222d0370d30e5ceb8b077f224c
+HB_KARA.jpg:
+  when: 1591年と1595年ごろ。主のいない茶室
+  lines: 137,138,145,146
+  seen: 炉の上の鉄びんと湯気、畳に日の光、掛け軸、その前に掛けた花入れ、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 46219531cffcd57dc819c588b5a06f3d9f8874a46af3632aedfb410c841b2a3e
+RE_FUSHIMI.jpg:
+  when: 1598年8月（夏の終わり）。秀吉の伏見城
+  lines: '148'
+  seen: 黒い天守と石垣、城下の瓦屋根、川と荷を積んだ舟、柳、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 4a4f43269eacee323606e9de8a7bdc4f2624c5f79dacc713c2ec5df2472f105e
+RE_NANGU.jpg:
+  when: 1600年9月（秋）。関ヶ原のあたりの野
+  lines: 148,157,165,183
+  seen: 枯れた草とすすきの野、色づいた山、雲
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 354d961f1f8ac3cca89963ff766b10df3e60dc2a842fb6716490af4b1a433f4e
+HB_INUYAMA.jpg:
+  when: 1600年8月（夏の終わり）。木曽川のほとりの犬山城
+  lines: 150,152
+  seen: 川岸の岩の上の三層の小さな天守、木の柵、川、緑の山
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 078702865316b7a74d05cecc37dcee97b03dccd677a2bd349d0895fa3a6091dc
+HB_TEGAMI.jpg:
+  when: 1600年9月3日（秋）。重門と加藤貞泰
+  lines: 150,151,153
+  seen: 鎧の若い武将二人があぐらで長い手紙を見る。左に行灯、床の間にろうそく二本、掛け軸、畳
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f7706b06973e6b45dae25ba0f112e2424060a416f008de3ecee9489f497d77f7
+RE_IEY58.jpg:
+  when: 1600年9月3日（いまの10月9日、秋）。小田原の家康
+  lines: 153,154,169
+  seen: 白髪まじりの大柄な老人、茶色の着物、手紙、障子、外に明るい緑のかえでと川（旧暦の九月三日はいまの十月九日。かえではまだ緑の時期）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b4ba8fdbc00b37d4828962e12739803d0ba71e872e84d46dc7dbe0ebfeaec939
+HB_YUKINAGA2.jpg:
+  when: 1600年9月（秋）、関ヶ原のあとの山の村。小西行長が捕まる
+  lines: '158'
+  seen: 四十代ほどの武将（黒い髷、短いあごひげ、ぬれた黒い着物と袴、腰に刀の鞘）、村人が四人、蓑、雨、板ぶきの家、緑の木
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: af17eef3c976530329c1863554e6038ae2ab601768a3c30988a3cd957e12856f
+HB_MITSU.jpg:
+  when: 1600年。石田三成と老いた半兵衛（もしも）
+  lines: 160,162,163
+  seen: 月代と髷に黒い羽織の武将、白髪の髷に白い陣羽織の老武将、間に行灯、畳とふすま
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 84ecef72c53e70deb5fdddb703b3e66b6d06052964923f2159cf31db66eb451e
+RE_GUNZEI.jpg:
+  when: 1600年9月（秋）の関ヶ原。もしもの話
+  lines: '164'
+  seen: 枯れ野を進む槍と旗の長い軍勢、馬、赤い葉と葉の落ちた木、霧の山（6月の行からは外した。使うのは関ヶ原の話の行だけ）
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: e9baa5718425747f09eaa3034251d8524614bd4c433f06192ab0901475eee0f7
+HB_KAKU.jpg:
+  when: 1631年の江戸（行171だけ1609年）
+  lines: 170,171,173,174,175,181
+  seen: 白髪の髷の老人、灰色の着物、筆とすずりと白い紙、低い机、障子、緑の庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 589995ac21ef093661f34831d648061eb6c7aab1f027cb163522c6a5bb72effb
+HB_KYAKU.jpg:
+  when: 1609年の冬。重門の屋敷
+  lines: 171,172
+  seen: 羽織の武士と、頭を剃った黒い衣の若い学者が笑って話す。机に和本、障子、雪の庭
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 21588efbdea916789ed68facf54915d8d23ea5018ca41bbdcd039cdea9d4fd91
+HB_TOYO.jpg:
+  when: 1631年。重門が書いた豊鑑の書きかけ
+  lines: 173,174,176,178
+  seen: 糸でとじた白い表紙の本、白い紙、筆、すずり、行灯、低い机、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b4d00f179e95ba54cd454bdf8d122d09ffe8969c7c03f34fec78d4b0af618254
+HB_MON.jpg:
+  when: 江戸時代の初めから終わりの夏。重門が建てた屋敷の門
+  lines: 182,184,187,198
+  seen: 石垣と堀、白壁の二階建ての門、松、緑の山と朝もや
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 7089ab2ca04244136de01f11b9d15fa55c516b11c1b45e833236624f3da01efd
+RE_YAKATA.jpg:
+  when: 江戸時代の初めの夏。大名の屋敷と船着き場
+  lines: 184,185
+  seen: 塀と門の屋敷、鎧の番人、屋根のある川舟二そう、石の船着き場、川
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: b5d2a2f149554f52caa9b3983283544189346d1cdc91f99370c435c3ff93246c
+HB_FUSHIMI68.jpg:
+  when: 1868年（冬）。京都の南・鳥羽伏見の街道
+  lines: '188'
+  seen: 黒い洋式の軍服と帽子の兵、肩の銃、黒い羽織に袴と刀の武士、煙、枯れ木、枯れたすすき（羽織の白い丸は消した）
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: febd5e998126d708fab402566ee51e9d598df5a570d5e82ed1008b7aca708a05
+RE_TERU.jpg:
+  when: 江戸時代の初めの秋。黒田家に仕えた重門の子
+  lines: '189'
+  seen: 紺の着物の武士が正座、刀掛け、障子、掛け軸、すすきの生け花、左の端に白い筒形の灯
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: a7b074975ab41021b1d4255e55731dfbbce94e1aa4873ad756d705e6dc56d35c
+HB_IMA.jpg:
+  when: 現代の秋。関ヶ原の家康の陣の跡
+  lines: 195,200
+  seen: 四角く囲む草の土の壁、木が一本、黄色い稲、遠くに家と電柱と電線（現代なので可）
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: d8ddb9a3db534ca204e2770afd06d04d128555928a65fd06d8363c944ebc617f
+HB_DOI2.jpg:
+  when: 1841年（冬）。関ヶ原の家康の陣の跡を囲う
+  lines: 195,196
+  seen: 黒い羽織と袴に刀の武士が指図する、頭に布の農民が鍬で土を盛る、竹かごと天びん、菅笠の人、薄い雪の田、草ぶきの家、葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: d7fb41855d988698bc6230b9aec393e9e85baffbc41cb908851e5e06257a182f
+HB_IMAMON.jpg:
+  when: 現代の冬。竹中の屋敷跡の門
+  lines: '197'
+  seen: 石垣と水のある堀、白壁と瓦屋根の櫓門、松、葉の落ちかけた木、左の奥に現代のビル（現代なので可）
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: f45de9a0eacd8b48e906db1ce1a76ae5df5abb917a699eb656eadb16126dcc71
