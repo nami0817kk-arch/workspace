@@ -36,7 +36,7 @@ void main() {
       var won = 0, n = 0;
       for (final hero in heroes) {
         for (final foe in opponents) {
-          for (var i = 0; i < 120; i++) {
+          for (var i = 0; i < 480; i++) {
             final m = TennisMatch(hero, foe, random: Random(i), prep: prep(foe));
             auto ? m.playOut() : playBy(m, best);
             n++;
@@ -55,7 +55,7 @@ void main() {
       expect(two, greaterThan(one));
     }
     expect(rate((f) => (Scheme.values.firstWhere((s) => s != f.usual), 2), auto: true), rate((_) => null, auto: true));
-  });
+  }, timeout: const Timeout(Duration(minutes: 5)));
 
   test('伸ばした能力は、弱い所に通る相手にだけ、その大会の間効く', () {
     double rate(Ability? Function(Opponent) focus, {bool auto = false}) {

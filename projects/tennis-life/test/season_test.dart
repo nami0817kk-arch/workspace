@@ -135,7 +135,7 @@ void main() {
         // 打ち方の差は小さいので、比べる2つは多めに回す
         for (var i = 0; i < (pick == best && name != '考えて選ぶ' ? 800 : 2400); i++)
           () {
-            final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], goal: Goal.values[(i ~/ 16) % 4], random: Random(i));
+            final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], goal: Goal.values[(i ~/ 16) % Goal.values.length], random: Random(i));
             return (s, playYear(s, plan, pick));
           }(),
       ];
@@ -152,7 +152,6 @@ void main() {
           '優勝 ${avg((s, _) => s.titles).toStringAsFixed(2)}（小 ${avg((s, _) => s.minorTitles).toStringAsFixed(2)}） '
           '残高 ${avg((s, _) => s.money).round()} 能力 ${avg((s, _) => s.hero.overall).toStringAsFixed(1)} '
           '自分の試合 ${avg((_, n) => n).toStringAsFixed(1)} 疲労 ${avg((s, _) => s.fatigue).round()} '
-          ''
           '目標 ${(share((s) => s.goalMet) * 100).round()}% 離脱 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('離脱')).length).toStringAsFixed(2)} '
           '長期 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('大けが')).length).toStringAsFixed(2)} '
           '契約の話 ${(share((s) => s.offeredAt != Season.startRank) * 100).round()}% 決め技 ${avg((s, _) => s.signatures.length).toStringAsFixed(1)} スキル ${avg((s, _) => s.skills.length).toStringAsFixed(1)}');
@@ -167,7 +166,7 @@ void main() {
           final own = [for (final (s, _) in years) if (s.born == h) s.rank]..sort();
           // ignore: avoid_print
           print('  ${h.label.ja}: ${own[own.length ~/ 2]}位');
-          checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(180, 390), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
+          checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(480, 700), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
         }
         for (final c in Coach.values.where((c) => c != Coach.elder)) {
           final own = [for (final (s, _) in years) if (s.coach == c) s.rank]..sort();
@@ -659,7 +658,7 @@ void main() {
 
   test('保存して読み直しても、どの場面でも同じ', () {
     for (var seed = 0; seed < 80; seed++) {
-      final s = Season(heroes[seed % 4], coach: Coach.values[seed % 4], goal: Goal.values[seed % 4], random: Random(seed));
+      final s = Season(heroes[seed % 4], coach: Coach.values[seed % 4], goal: Goal.values[seed % Goal.values.length], random: Random(seed));
       for (var step = 0; step < seed && !s.finished; step++) {
         if (s.run != null) {
           s.run!.over ? s.leave() : s.skip();

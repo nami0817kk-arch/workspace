@@ -2476,7 +2476,7 @@ class Season {
     }
     if (!junior) fame.run(this, r);
     final done = switch (mission) {
-      null => goal == Goal.title && titles > 0 || goal == Goal.top300 && rank <= 500 || goal == Goal.slam && rank <= 260,
+      null => goal == Goal.title && titles > 0 || goal == Goal.top300 && rank <= 500 || goal == Goal.slam && rank <= 400,
       Aim.wall => rank <= aimRank,
       Aim.title => titles > since[2],
       Aim.healthy => false,

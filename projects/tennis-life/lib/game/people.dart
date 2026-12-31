@@ -47,10 +47,10 @@ enum Trainer {
 
 /// 年の始めに自分で決める目標。難しいほど強化費が多い。
 enum Goal {
-  /// 名前は保存に使うので、500位に替えても残す。
+  /// 名前は保存に使うので、中身を替えても残す。
   top300(Say('世界500位に入る', 'Break into the top 500'), 2500),
   title(Say('大会で優勝する', 'Win a title'), 4500),
-  slam(Say('4大大会の予選に出られる順位になる', 'Reach a grand slam qualifying ranking'), 7000);
+  slam(Say('世界400位に入る', 'Break into the top 400'), 7000);
 
   const Goal(this.label, this.reward);
   final Say label;
