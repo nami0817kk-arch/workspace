@@ -214,7 +214,7 @@
     if (last.length) return '「' + name(last.map(c => c.id)) + '、前からです。今月も見逃したら、もう…」';
     if (bad.length) return '「' + name(bad.map(c => c.id)) + (bad[0].type === 'hurt' ? 'の走り方が、変です。休ませませんか？」' : '、元気がないです。休むか、好きな練習を」');
     if (hot.length) return '「' + name(hot.map(m => m.id)) + '、このままだと、どこか痛めそうです」';
-    const ask = s.cards.filter(c => !C.answers(s, c, draft)); if (ask.length && places().length > 2) return '「' + ask.map(c => call(c.id) + 'さんは、' + about(c) + 'そうです').join('。') + '。押して、聞いてあげてください」';
+    const ask = s.cards.filter(c => !C.answers(s, c, draft)); if (ask.length && places().length > 2) return ask.length > 1 ? ask.map(c => call(c.id) + '：' + about(c)).join('\n') : '「' + call(ask[0].id) + 'さんは、' + about(ask[0]) + 'そうです。押して、聞いてあげてください」';
     if (nx && nx.n < 2) return power === 'low' ? '「今月は大会です。軽めなら、疲れを抜いて走れますね」' : '「今月は大会です。軽めにすると、疲れを抜いて走れます」';
     if (s.hw && !s.hw.done[0] && C.by(s, s.hw.id) && draft[s.hw.id] !== s.hw.ab) return '「宿題は、' + call(s.hw.id) + 'の「' + C.AB[s.hw.ab] + '」を ' + hwUp(s.hw) + ' にすることです。' + menuName(s.hw.ab) + 'は、どうですか？」';
     if (ask.length) return '「何か言いたそうな子がいます。押して、聞いてあげてください」';
