@@ -19,16 +19,6 @@
   const TEAM = [M('ace', 3, 'climb', 46, 60, [56, 49, 43, 54, 46, 48, 52]), M('iguchi', 3, 'flat', 40, 42, [43, 48, 38, 50, 43, 46, 44]), M('hayase', 2, 'sprint', 34, 58, [38, 48, 56, 40, 40, 40, 34]), M('togawa', 2, 'tech', 36, 50, [40, 40, 34, 38, 38, 54, 50]),
     M('kusunoki', 2, 'flat', 44, 56, [43, 51, 40, 50, 46, 36, 35]), M('asahina', 1, 'climb', 28, 54, [53, 40, 45, 44, 38, 40, 44]), M('kijima', 1, 'climb', 50, 64, [33, 29, 26, 38, 44, 24, 28]), M('ashida', 1, 'brk', 36, 62, [36, 46, 40, 42, 45, 38, 32])];
 
-  /* 就任の日の、部内の競走 */
-  const DAY1 = {
-    ask: ['「言葉より、走って見せてください。裏の峠まで。…ぼくら3人は、指示なしで行きます」', '早瀬と芦田が、もうヘルメットをかぶっている。'],
-    opts: [{ t: '「よし、走ろう。残りの5人に、指示を出す」', run: 1 }, { t: '「今日は、顔合わせだけにする」' }],
-    no: ['「…そうですか。じゃあ、練習で見せてもらいます」'],
-    pre: ['「こっちの5人は、監督の指示で走ります」', '「あの3人は、助け合いません。こっちは、だれかが前で引けば、ほかの人が休めます。…だれに行かせるか、お願いします」'],
-    win: [['asahina', ['@sad「…1人ずつなら、ぼくらのほうが速いのに」', '「5人だと、違うんですね。…少し、聞いてみたくなりました」']], ['ace', ['@smile「勝ちましたよ、監督。おれたち、あの3人に」']]],
-    lose: [['asahina', ['「でしょう。…でも」', '「思ったより、後ろが近かったです」']], ['ace', ['「{n}位です。…でも、さっき、何か見えた気がしました。次は、大会で」']]],
-  };
-
   /* ---------- 決まった時期の話 ---------- */
   const MAIN = [
     { id: 'why', t: 1, bg: 'school', who: 'asahina', need: 'asahina', lines: ['練習のあと、朝比奈が1人だけ残っていた。', '「監督。今日の練習、何のためにやったのか、説明してもらえますか」'], opts: [
@@ -370,5 +360,5 @@
       : o.id === 'pref' && n <= 3 ? ['県' + n + '位　夏の全国へ', o.ace] : x.first ? ['廃部を免れる　' + race + 'で' + n + '位', o.ace] : o.good ? [race + 'で' + n + '位　もう、まぐれではない', o.ace] : o.lack <= 15 ? ['あと' + o.lack + '秒　' + x.goal + '位に届かず', o.ace] : [n + '位　' + (x.grade(x.top) || '') + '年の' + who.call + 'が光る', x.top];
     return { id, h };
   }
-  return { news, HUM, STOPS, ECHO, RIDE, DAYS, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, DAY1, MAIN, SMALL, QUIT, RETIRE, LASTRUN, BENCH, END, LINES };
+  return { news, HUM, STOPS, ECHO, RIDE, DAYS, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, MAIN, SMALL, QUIT, RETIRE, LASTRUN, BENCH, END, LINES };
 });
