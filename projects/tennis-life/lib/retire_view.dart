@@ -42,8 +42,8 @@ class DecideView extends StatelessWidget {
           (tr('勝敗', 'Record'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}'), null),
           (tr('優勝', 'Titles'), '${s.titles - s.since[2]}', null),
         ]),
-        Pair(tr('年が明けると落ちる力', 'What next year takes'),
-            tr('足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}', 'Legs −${_fade(Ability.footwork)}, serve and strokes −${_fade(Ability.serve)}')),
+        Pair(tr('来年の衰え', 'Next year'),
+            tr('足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}', 'legs −${_fade(Ability.footwork)}, strokes −${_fade(Ability.serve)}')),
         const SizedBox(height: 14),
         for (final r in Road.values)
           if (r == Road.go ? s.canGoOn : r == Road.last ? s.canLast : true)
