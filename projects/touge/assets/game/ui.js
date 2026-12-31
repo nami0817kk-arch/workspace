@@ -608,7 +608,7 @@
     const sub = el('div', 'abs'); if (spell) { const D = K.SPELL[spell.id], b = button('', 'sp', () => send('s', one)); b.append(el('b', '', '必殺「' + D.n + '」'), el('small', '', '　' + D.t + '。ただし、' + D.w)); sub.append(b); } else if (one) for (const k in C.AB) { const e = el('span', k === z.ab ? 'hot' : '', { sprint: 'スプ', stam: 'スタ', rec: '回復', tech: 'テク' }[k] || C.AB[k]); e.append(letter(C.ab(C.by(s, one), k))); sub.append(e); } else sub.append(el('span', '', '同じ指示を、まとめて出す。数字は、1人ずつの脚の減り'));
     const four = el('div', 'four'), km = Math.min(5, Math.max(1, left())), u = Q.left(r) <= 5 ? 1 : unit(); for (const k in DO) {
       const who = k === 'guard' ? l.filter(x => x !== r.ace) : l, c = Math.round((who.length ? who : l).reduce((a, x) => a + Q.cost(r, x, k), 0) / (who.length || 1) / u * km), back = k === 'rest' && l.some(x => r.men[x].x > 0), b = button('', '', () => send('o', who, k)); b.disabled = stuck || !who.length; b.setAttribute('aria-pressed', l.every(x => r.men[x].order === k));
-      b.append(el('b', '', back ? '戻る' : k === 'go' && l.some(x => r.men[x].x > 0) ? '逃げる' : Q.ORDER[k]), el('small', '', back ? '集団を待つ' : DO[k]), el('u', c <= 0 ? 'up' : '', Math.round(km) + 'kmで ' + (c <= 0 ? '＋' : '－') + Math.abs(c))); four.append(b);
+      b.append(el('b', '', back ? '戻る' : k === 'go' && l.some(x => r.men[x].x > 0) ? '逃げる' : Q.ORDER[k]), el('small', '', back ? '集団を待つ' : DO[k]), el('u', c <= 0 ? 'up' : '', Math.round(km) + 'kmで ' + (c ? c < 0 ? '＋' : '－' : '±') + Math.abs(c))); four.append(b);
     }
     d.replaceChildren(i, sub, four, row3([['やめる', '', () => { run.sel = []; run.paused = false; run.kick(); draw(); }], ['おまかせ', '', () => send('o', l, 'auto')], ['エースにする', '', () => send('a', one), !one || one === r.ace]]));
   }
