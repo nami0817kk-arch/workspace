@@ -55,7 +55,7 @@ const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
     float ru = q.x * 15. + q.y * 8. + sin(q.y * .55 + q.x * .2) * 3.2 + sin(q.x * .8 - q.y * .3) * 1.4, rk = 1. - smoothstep(.5, 2.2, fwidth(ru)), sp = fract(sin(dot(floor(q * 90.), vec2(12.99, 78.23))) * 43758.5), near = 1. - smoothstep(.25, .9, fwidth(q.x) * 90. + fwidth(q.y) * 30.); // くま手の筋と、砂つぶ
     vec3 grit = vec3(1. + (fine.g - 1.) * .1 + (a.g - 1.) * .05 + (b.g - 1.) * .05) * (1. + rk * (.075 * sin(ru) + .035 * sin(ru * 2. + .6)) * (.7 + .3 * a.g)) * (1. + near * (sp - .5) * .2);
     diffuseColor.rgb *= mix(grassy, grit, sand);
-    float wet = smoothstep(-.3, -.04, vP.y + (a.g - 1.) * .1); diffuseColor.rgb = mix(vec3(.80, .64, .40) * grit * mix(.55, 1., smoothstep(-1.25, -.75, vP.y)), diffuseColor.rgb, wet);
+    float wet = max(vSoft, smoothstep(-.3, -.04, vP.y + (a.g - 1.) * .1)); diffuseColor.rgb = mix(vec3(.80, .64, .40) * grit * mix(.55, 1., smoothstep(-1.25, -.75, vP.y)), diffuseColor.rgb, wet);
     float steep = smoothstep(.55, 1.05, a.g * .4 + m.g * .6) * smoothstep(.76, .60, normalize(cross(dFdx(vP), dFdy(vP))).y); vec3 crag = mix(vec3(.30, .26, .21), vec3(.50, .45, .38), clamp(a.g * .5 + (sin(vP.y * 5. + (m.g - 1.) * 22. + (b.g - 1.) * 5.) * .5 + .5) * .5, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, crag * mix(.7, 1.1, b.g * .5), steep * (1. - sand) * (1. - vSoft) * (1. - snow * .78)); // 雪山の岩は、雪をかぶる
     float sh = shadeAt(vP);`)
     .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.), vec3(.36, .47, .60), sh * dim); outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(.4, .5, .1))) * vec3(1.42, 1.2, .8), sand * min(1., (1. - grade.b) * 1.7) * step(grade.b, grade.r * .9)); // 夕日の砂が、粘土の色にならないように

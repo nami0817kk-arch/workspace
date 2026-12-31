@@ -32,9 +32,10 @@ typedef Cup = ({int leg, Kind kind, int course, String sky, int foe, bool story}
 /// メジャーのある所（何番目か → 格）と、いつも同じコース。
 const _majors = {1: (Kind.flower, 14), 3: (Kind.rock, 18), 4: (Kind.hill, 4), 5: (Kind.wind, 5)};
 
-/// 難しい7コース（20〜26）は、世界ツアーと、その最終戦、国内と下部で1つずつ回ってくる。
 /// 回るコース。町（父と打つ短い3ホール）と、雪の2つは入れない。国内は、メジャーに呼ばれない年だけ、後ろの4つも使う。
-const _homeCourses = [1, 2, 23, 3, 20, 6, 7, 24, 9, 10, 21, 11, 25, 12, 13, 15, 22, 16, 26, 19, 14, 18, 4, 5], _worldCourses = [7, 23, 12, 20, 16, 24, 13, 21, 6, 25, 3, 22, 10, 26, 1];
+const _homeCourses = [1, 27, 2, 23, 30, 3, 34, 20, 6, 39, 32, 7, 28, 24, 9, 44, 36, 10, 29, 21, 45, 11, 41, 35, 25, 12, 46, 38, 13, 37, 22, 48, 15, 43, 40, 16, 33, 26, 19, 31, 42, 47, 14, 18, 4, 5], _worldCourses = [7, 23, 35, 32, 12, 46, 20, 28, 36, 16, 48, 24, 45, 41, 13, 39, 21, 29, 43, 6, 37, 25, 27, 47, 3, 40, 22, 30, 33, 10, 26, 44, 38, 1, 49, 34, 42, 31];
+/// 世界ツアーの最終戦が回る、いちばん難しいコース。
+const _lastCourses = [20, 21, 22, 23, 24, 25, 26, 47, 36, 49];
 const _skies = ['noon', 'dawn', 'wind', 'dusk', 'rain'];
 
 /// 海の向こうのライバル（[foeNames] の番号）。
@@ -59,9 +60,9 @@ extension Tour on Life {
     final kind = at?.$1 ?? (leg == legs - 1 ? const [Kind.lowEnd, Kind.homeEnd, Kind.worldEnd][tier] : leg == slots[11] && tier == 1 ? Kind.crown : const [Kind.low, Kind.home, Kind.world][tier]);
     var course = at?.$2 ?? 0;
     if (at == null && kind == Kind.worldEnd) {
-      course = 20 + age % 7;
+      course = _lastCourses[age % _lastCourses.length];
     } else if (at == null) {
-      final pool = tier == 2 ? _worldCourses : called ? _homeCourses.sublist(0, 20) : _homeCourses, from = age * 7 + gen * 5;
+      final pool = tier == 2 ? _worldCourses : called ? _homeCourses.sublist(0, 42) : _homeCourses, from = age * 11 + gen * 5;
       course = pool[(from + leg) % pool.length];
       // 物語の大会と同じ所は、1年に並べない
       if (storyLeg != null && course == courseOf(storyAt(age)!)) course = pool[(from + legs) % pool.length];
