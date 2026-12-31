@@ -96,7 +96,7 @@ void walk(Size size, bool female) {
         case Step.tale:
           final (head, _, text) = taleOf(at)!;
           expect(find.text(head), findsOneWidget);
-          expect(find.text(beatsOf(text).first.$2), findsOneWidget);
+          expect(find.text(beatsOf(text).first.$2.split('\n').first), findsOneWidget);
           tales++;
           await read(tester);
           await tap(tester, find.text(continueLabel));
