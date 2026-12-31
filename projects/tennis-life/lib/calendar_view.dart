@@ -489,7 +489,7 @@ class _CalendarViewState extends State<CalendarView> {
           Head(tr('この回の週', 'These weeks'), tr('押すと、ほかの大会も選べる', 'tap for more events')),
           _strip(weeks),
         ],
-        Head(tr('1年の予定', 'Your year'), tr('大会 ${count((w) => w.title != null && w.start)}・練習 ${count((w) => w.week == Week.train)}週・休み ${count((w) => w.week == Week.rest)}週', '${count((w) => w.title != null && w.start)} events, ${count((w) => w.week == Week.train)} wk training, ${count((w) => w.week == Week.rest)} wk rest')),
+        Head(tr('1年の予定', 'Your year'), tr('大会 ${count((w) => w.title != null && w.start)}・練習 ${count((w) => w.week == Week.train)}週・休み ${count((w) => w.week == Week.rest)}週', '${count((w) => w.title != null && w.start)} events, ${count((w) => w.week == Week.train)}w practice, ${count((w) => w.week == Week.rest)}w off')),
         const SizedBox(height: 4),
         _yearTable(weeks),
         const SizedBox(height: 6),

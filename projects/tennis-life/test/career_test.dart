@@ -250,6 +250,7 @@ void main() {
       s.settle(Aim.wall, s.coach);
       s.nextYear();
       expect(s.history.length, s.year);
+      expect(s.history.fold(0, (n, y) => n + y[4]), s.allTitles, reason: '年ごとの優勝を足すと、一生の優勝になる');
     }
     expect(s.age, lessThanOrEqualTo(31));
     expect(s.album.length, 3 * s.history.length + s.offs.length);

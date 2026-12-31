@@ -1018,6 +1018,9 @@ class Season {
 
   /// 年の始めの数。[勝ち, 負け, 優勝, 大会, 稼ぎ, 使い, 順位]。引くと今年のぶんになる。
   List<int> since = [0, 0, 0, 0, 0, 0, startRank];
+  /// 人に見せる優勝の数。勝敗と同じで、合間の大会も入れる（[titles] は自分で戦う大会だけ）。
+  int get allTitles => titles + minorTitles;
+  int get yearTitles => log.where((l) => l.year == year && l.won).length;
   List<int> get _sums => [wins, losses, titles, events, earned, spent, rank];
 
   /// 終わった年ごとの [年齢, 順位, 勝ち, 負け, 優勝, 稼ぎ]。
@@ -2934,7 +2937,7 @@ class Season {
 
   /// 年末。今年の3枚を選び、いちばん近い人と過ごす。
   void _endYear() {
-    if (!junior) history.add([age, rank, wins - since[0], losses - since[1], titles - since[2], earned - since[4]]);
+    if (!junior) history.add([age, rank, wins - since[0], losses - since[1], yearTitles, earned - since[4]]);
     if (!junior) fame.yearEnd(this);
     if (ending == null && farewell) {
       ending = End.last;

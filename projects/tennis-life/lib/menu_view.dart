@@ -10,7 +10,7 @@ import 'l10n.dart';
 import 'ui.dart';
 
 /// ポイントの並び（力8・技3）。0 は出さない。
-String pointLine(List<num> v) => [for (final p in Pts.values) if (v[p.index].round() case final n when n > 0) '${p.label}$n'].join(tr('・', ' · '));
+String pointLine(List<num> v) => [for (final p in Pts.values) if (v[p.index].round() case final n when n > 0) '${p.label}${tr('', ' ')}$n'].join(tr('・', ' · '));
 String costLine(Map<Pts, int> cost) => [for (final e in cost.entries) if (e.value > 0) '${e.key.label}${tr('', ' ')}${e.value}'].join(tr('・', ' · '));
 
 /// [p] がよく入る練習の、狙う能力。
@@ -200,7 +200,7 @@ class _RaiseViewState extends State<RaiseView> {
                 ? tr('上限', 'Max')
                 : s.lopsided(f)
                     ? tr('ほかを先に', 'Others first')
-                    : tr('+1  ${costLine(s.costToRaise(f))}', '+1 (${costLine(s.costToRaise(f))})'),
+                    : tr('+1  ${costLine(s.costToRaise(f))}', '+1\n${costLine(s.costToRaise(f))}'),
             s.canRaise(f) ? () => _raise(f) : null,
             key: ValueKey('$key${f.name}')),
       );
