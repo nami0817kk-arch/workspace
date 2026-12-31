@@ -431,7 +431,13 @@ function camera(dt) {
     p = best[0]; const far = hypot(l.x - p.x, l.z - p.z), down = max(atan2(p.y - l.y, far), atan2(p.y - b.y, hypot(b.x - p.x, b.f + p.z)) - .38); l.y = p.y - Math.tan(down) * far; // 球が画面の下へ切れない角度まで、下を向く
   }
   const m = max(SEA, height(p.x, -p.z)) + .8; if (p.y < m) p.y = m;
-  cp.lerp(p, 1 - Math.exp(-q * dt)); cl.lerp(l, 1 - Math.exp(-q * 1.3 * dt)); cam.position.copy(cp); cam.lookAt(cl);
+  cp.lerp(p, 1 - Math.exp(-q * dt)); cl.lerp(l, 1 - Math.exp(-q * 1.3 * dt));
+  if (mode === 'fly' && s) { // 高く上がる寄せでも、球を画面の外へ出さない（カメラの向きだけを足す）
+    const turnOf = (x, y, z) => [atan2(x - cp.x, z - cp.z), atan2(y - cp.y, hypot(x - cp.x, z - cp.z))], [ya, yp] = turnOf(cl.x, cl.y, cl.z), [ba, bp] = turnOf(s.x, s.y, -s.f), da = atan2(sin(ba - ya), cos(ba - ya)), wide = .19 / max(.2, cos(bp));
+    const a = abs(da) > wide ? ba - Math.sign(da) * wide : ya, e = abs(bp - yp) > .4 ? bp - Math.sign(bp - yp) * .4 : yp;
+    if (a !== ya || e !== yp) { const D = cl.distanceTo(cp), h = cos(e) * D; cl.set(cp.x + sin(a) * h, cp.y + sin(e) * D, cp.z + cos(a) * h); }
+  }
+  cam.position.copy(cp); cam.lookAt(cl);
   if (cliff) { const c = cliffAt(cp.x, cp.y, -cp.z); cliff.visible = !c || c.gap > (HOLE.fall ? 1.5 : 5); } // カメラが岩の裏へ回ったら、壁を描かない
   for (const { o, of, at } of screens) { // 構えている球とのあいだや、カメラの所に来た建物は描かない
     const n = hitting ? 16 : 0; let hide = false; for (let i = 0; i <= n && !hide; i++) { const t = n && i / n, x = lerp(cp.x, b.x, t), y = lerp(cp.y, b.y, t), f = lerp(-cp.z, b.f, t); hide = at ? n > 0 && hypot(x - at[0], f - at[1]) < 5.5 : inSolid(x, y, f, .8)?.of === of; } o.visible = !hide;
