@@ -346,6 +346,17 @@ void main() {
           ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.off ? 'rest_mother1:mother:false:-1' : k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
       }
       await show(rich()..slot = calendar.length);
+      // 特訓で覚えた時（0）と進化した時（1・2）
+      for (var stage = 0; stage < 3; stage++) {
+        final l = Lesson(Practice.serve, Ability.serve, Day.plain, wordOf(Coach.alone, Day.plain, Practice.serve, 0))..art = (Shot.untouchable, stage);
+        await tester.pumpWidget(MaterialApp(
+            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: const [], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(Hissatsu), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pump(const Duration(seconds: 4));
+      }
       for (final d in Day.values) {
         final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.add(Skill.serveBold.label)
           ..raised = const [(Facet.servePace, 3), (Facet.servePlace, 0), (Facet.serveSecond, 1)];

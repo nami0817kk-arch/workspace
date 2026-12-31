@@ -383,8 +383,10 @@ class _HouseViewState extends State<HouseView> {
         else if (s.library.contains(pick)) ...[
           const SizedBox(height: 6),
           NextButton(tr('こちらを先に読む', 'Read this one instead'), () => widget.change(() => s.study(pick))),
-        ] else
+        ] else ...[
+          Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(tr('練習中にひらめくとき、読んだスキルが先になる', 'When something clicks in practice, the skill you read about comes first'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Colors.white))),
           ..._buy(Season.bookCost, tr('本を買って読む', 'Buy the book and read it'), () => widget.change(() => s.study(pick))),
+        ],
       ],
       const SizedBox(height: 8),
       Tile(
