@@ -72,7 +72,7 @@ void main() {
   });
 
   test('必殺技は試合を少しだけ動かし、段階と相手の技の順に向きが合う', () {
-    const n = 4000;
+    const n = 10000;
     final plain = _rate(n, _new, special: false), first = _rate(n, _new), master = _rate(n, (i) => _new(i, landed: 12));
     final hit = _rate(n, (i) => _new(i, foeArt: Shot.backFlash)), braced = _rate(n, (i) => _new(i, foeArt: Shot.backFlash, foeRead: true));
     // ignore: avoid_print
