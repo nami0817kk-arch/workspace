@@ -17,7 +17,7 @@
   const SPAN = .5, BASE = 54, memo = (r, k, a, how) => { const m = (r.memo[k] ??= {})[a] ??= {}; return m[how] ??= { p: 62 + (r.A(k, a, how) - BASE) * SPAN, c: r.cost(k, a, how) }; }, force = (r, k, a, how) => memo(r, k, a, how).p, ease = (r, k, a, how) => memo(r, k, a, how).c; // memo=区間ごとに1度だけ計算する
   /* 必殺で続いている効き目。z=いつまでか（区間の番号） */
   const on = (r, id) => r.on[id] && r.i <= r.on[id].z ? r.on[id].who : '', A = (r, k, a, how) => force(r, k, a, how) + (on(r, 'cry') ? r.on.cry.n : 0) - (r.men[k].weak === r.i ? 9 : 0);
-  function enter(r) { Object.assign(r, { ids: Object.keys(r.men), six: Object.keys(r.sch), km: 0, i: 0, train: [], ace: r.line.ace || Object.keys(r.men)[0], pace: 0, hot: 0, feed: [], plays: {}, on: {}, memo: {}, dry: null, fin: null, dash: null, over: false, bare: 0, z0: -1 }); for (const k in r.men) Object.assign(r.men[k], { order: 'rest', mine: false }); for (const n in r.sch) Object.assign(r.sch[n], { act: 'sit', next: '', wait: 0, wear: 0 }); for (const o of r.rest) o.x = 0; }
+  function enter(r) { Object.assign(r, { ids: Object.keys(r.men), six: Object.keys(r.sch), km: 0, i: 0, train: [], ace: r.line.ace || Object.keys(r.men)[0], pace: 0, hot: 0, feed: [], plays: {}, on: {}, memo: {}, dry: null, fin: null, dash: null, told: null, over: false, bare: 0, z0: -1 }); for (const k in r.men) Object.assign(r.men[k], { order: 'rest', mine: false }); for (const n in r.sch) Object.assign(r.sch[n], { act: 'sit', next: '', wait: 0, wear: 0 }); for (const o of r.rest) o.x = 0; }
 
   /* ---------- 指示 ---------- */
   /* 変えるまで続く。auto=森下にまかせる。必殺で止まっている間は変えられない */
@@ -185,11 +185,25 @@
     say(r, 'spell', t, k, { id }); note(r, c + 'の「' + r.title(id) + '」' + (t ? '。' + t : ''));
   }
 
-  /* 何も起きていない時に、森下が言うこと。いまの様子で本当の事だけ */
+  /* 何も起きていない時に、森下が言うこと。いまの様子で本当の事だけを、急ぐ順に並べる */
+  function words(r) {
+    const M = r.men, a = M[r.ace], c = r.call(r.ace), L = front(r).find(e => e.n), z = zone(r), l = left(r), nx = r.beats[r.i + 1], on3 = inn(r).filter(k => k !== r.ace).sort((p, q) => M[q].legs - M[p].legs), weak = rivals(r).find(n => r.sch[n].x === 0 && r.sch[n].legs < 30), solo = ids(r).filter(k => !M[k].out && M[k].x > 0), q = L && r.sch[L.n].legs;
+    return [
+      a.x < 0 && [1, c + 'さんが遅れています。' + (live(r).some(k => k !== r.ace && M[k].x <= 0 && M[k].x > a.x - 3) ? 'だれか『守る』で迎えに行けます' : '近くに、助けられる人がいません')],
+      r.dry && [1, r.call(r.dry) + 'さんの水がありません。『守る』の人がいれば、届けられます'],
+      L && L.x > l * 2 + 8 && [1, L.n + 'との差が開いています。このままだと、逃げ切られます'],
+      z.wind && [0, '横風です。3人で引けば、集団を割れます'], z.stare && [0, 'どこも、相手の顔を見ています。いまなら、飛び出しても追われません'], jams(z) && r.jam && [0, '道がつまりそうです。後ろで休んでいる人が、危ないです'], z.ab === 'climb' && [0, '登りです。何人かで引いてから放すと、大きく飛び出せます'],
+      a.x === 0 && a.legs < 35 && l > 8 && [0, c + 'さんの脚が、少なくなっています。『守る』の人を増やせます'], weak && [0, weak + 'は、もう脚が残っていません'],
+      L && [0, '前の' + L.n + 'は、' + (q > 65 ? 'まだ余裕があります' : q > 42 ? '少し、きつそうです' : '苦しそうです。追えば、つかまります')],
+      solo.length === 1 && solo[0] !== r.ace && [0, r.call(solo[0]) + 'さんが、1人で前にいます。もう1人出すと、2人とも楽になります'],
+      nx && nx.ab !== z.ab && r.km > (r.i + .5) * (LEN - LAST) / r.beats.length && [0, 'この先は、' + { climb: '登りに', flat: '平地に', sprint: 'スプリントに', stam: '長い道に', rec: '回復力の', tech: 'テクニックの', read: '読みの' }[nx.ab] + '強い人の出番です'],
+      l > 30 && [0, 'まだ先は長いです。エースの脚を残しましょう'], l > 6 && [0, 'だれかを前に出すと、相手が追って疲れます'], on3.length > 2 && M[on3[0]].legs > 40 && [0, 'いちばん脚が残っているのは、' + r.call(on3[0]) + 'さんです'],
+    ].filter(Boolean);
+  }
+  /* 同じことは、1つの区間で1度だけ（急ぐことは4km ごと）。言うことが無ければ ''。前に言ったことより、まだ言っていないことを先に */
   function hint(r) {
-    const a = r.men[r.ace], c = r.call(r.ace), L = front(r)[0], z = zone(r), l = left(r), weak = rivals(r).find(n => r.sch[n].x === 0 && r.sch[n].legs < 30);
-    return a.x < 0 ? '「' + c + 'さんが遅れています。' + (live(r).some(k => k !== r.ace && r.men[k].x <= 0 && r.men[k].x > a.x - 3) ? 'だれか『守る』で迎えに行けます」' : '近くに、助けられる人がいません」') : r.dry ? '「' + r.call(r.dry) + 'さんの水がありません。『守る』の人がいれば、届けられます」' : L?.n && L.x > l * 2 + 8 ? '「' + L.n + 'との差が開いています。このままだと、逃げ切られます」' : z.wind ? '「横風です。3人で引けば、集団を割れます」' : z.stare ? '「どこも、相手の顔を見ています。いまなら、飛び出しても追われません」' : jams(z) && r.jam ? '「道がつまりそうです。後ろで休んでいる人が、危ないです」' : z.ab === 'climb' ? '「登りです。何人かで引いてから放すと、大きく飛び出せます」' : weak ? '「' + weak + 'は、もう脚が残っていません」' : l > 30 ? '「まだ先は長いです。エースの脚を残しましょう」' : '「だれかを前に出すと、相手が追って疲れます」';
+    const T = r.told ??= {}, l = words(r).filter(([now, t]) => !T[t] || (now ? r.km - T[t].km >= 4 : T[t].i !== r.i)), x = l.find(e => e[0]) || l.find(e => !T[e[1]]) || l[0]; if (!x) return ''; T[x[1]] = { i: r.i, km: r.km }; return '「' + x[1] + '」';
   }
   const PLAN = { climb: { n: '登りで決める', t: 'まかせた人たちが、終わりの登りで引く。登りの強いコース向き' }, away: { n: '逃げ切る', t: '終わりの近くで、まかせた人が1人、前へ出る' }, sprint: { n: '最後の直線で勝つ', t: 'エースを守って脚をため、最後の3kmだけ引く' } };
-  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, enter, place, gaps, order, setAce, step, cost, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint };
+  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, enter, place, gaps, order, setAce, step, cost, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint, words };
 });
