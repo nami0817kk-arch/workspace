@@ -301,7 +301,7 @@ const flairOn = '付けている', flairPut = '付ける', flairWant = 'めざ�
 const flairGot = '持ち味が身についた', flairMastered = '持ち味が極まった', flairSwap = '「自分」の札で、付け替えられる', flairTag = '持ち味';
 String flairName(String id, int lv) => '${flairTexts[id]!.$1}${lv > 1 ? '（極み）' : ''}';
 String flairPart(Life l, Flair f, Part p) => '${partTexts[p.index]} ${l.partScore(p)}${l.flairLack(f, p) > 0 ? '／${l.partScore(p) + l.flairLack(f, p)}' : ''}';
-String flairAim(Life l, Flair f) => 'めざす「${flairTexts[f.id]!.$1}」　${[for (final p in f.parts) if (l.flairLack(f, p) case final n when n > 0) '${partTexts[p.index]} あと$n'].join('・')}';
+List<String> flairAim(Life l, Flair f) => ['めざす「${flairTexts[f.id]!.$1}」', for (final p in f.parts) if (l.flairLack(f, p) case final n when n > 0) '${partTexts[p.index]} あと$n'];
 /// 名前と効き目。鍵は game/flair.dart の flairs。
 const flairTexts = {
   'far': ('ひと振りで先頭', 'ドライバーと長いクラブが、もっと飛ぶ'),

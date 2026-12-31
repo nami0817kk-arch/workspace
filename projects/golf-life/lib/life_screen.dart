@@ -531,7 +531,7 @@ class _LifeScreenState extends State<LifeScreen> {
             if (names.isNotEmpty)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(width: 52, child: Text(head, style: small)),
-                Expanded(child: Text(names.join(separator), style: bold(13))),
+                Expanded(child: Items(names, bold(13))),
               ]),
         ]),
       );
@@ -550,7 +550,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final (won, lost) = life.duel(foe);
     return _page(placeArts[life.course], height: _short ? .08 : .14, [
       Text(cupName(life), style: title(24)),
-      Text('${placeNames[life.course]}・${skyLabel(life.sky)}${life.year > 0 ? '　${cupLength(life.dayCount)}' : ''}', style: bold(13, turf)),
+      Items('${placeNames[life.course]}・${skyLabel(life.sky)}${life.year > 0 ? '　${cupLength(life.dayCount)}' : ''}'.split('　'), bold(13, turf)),
       Text(cupNote(life), style: bold(14)),
       if (!life.isStory) Text(cupStake(life), style: bold(13, gold)),
       const Rule(),
