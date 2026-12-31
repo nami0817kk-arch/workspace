@@ -20,7 +20,10 @@ class Text extends StatelessWidget {
   final TextScaler? textScaler;
 
   @override
-  Widget build(BuildContext context) => _Phrase(
+  Widget build(BuildContext context) => data != null && data!.contains('\n') && textAlign == null && maxLines == null
+      // 段落ごとに、行の変わる幅を選ぶ
+      ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [for (final t in data!.split('\n')) Text(t, style: style, textScaler: textScaler)])
+      : _Phrase(
         child: data != null
             ? m.Text(data!, style: style, textAlign: textAlign, maxLines: maxLines, overflow: overflow, textScaler: textScaler)
             : m.Text.rich(span!, style: style, textAlign: textAlign, maxLines: maxLines, overflow: overflow, textScaler: textScaler),
