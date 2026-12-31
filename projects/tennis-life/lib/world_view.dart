@@ -97,7 +97,7 @@ Future<void> openPro(BuildContext context, Season s, Pro p, {List<Widget> more =
         Pair(tr('弱い所', 'Weak spot'), tr('${o.soft.label}（「${on(o.soft).label}」が通る）', '${o.soft.label} (${on(o.soft).label} gets through)')),
         Pair(tr('強い所', 'Strong spot'), tr('${o.strong.label}（「${on(o.strong).label}」は通りにくい）', '${o.strong.label} (${on(o.strong).label} is harder)')),
         Pair(tr('弱い側', 'Weak side'), note != null || known.contains(Habit.shallowBack) ? '${o.weak.label}' : hidden),
-        if (!s.junior) Pair(tr('特性', 'Traits'), [for (final k in o.knacks) '${k.label}'].join(_dot)),
+        if (!s.junior) Pair(tr('得意・苦手な場面', 'Good and bad moments'), [for (final k in o.knacks) '${k.label}'].join(_dot)),
         for (final h in p.habits) Pair(tr('癖', 'Habit'), known.contains(h) ? '${h.label}' : hidden),
         if (known.isNotEmpty) for (final h in p.habits) if (known.contains(h)) Item('${cureOf(h)}'),
         if (!s.junior)

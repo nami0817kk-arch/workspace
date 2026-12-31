@@ -79,7 +79,7 @@ class _HouseViewState extends State<HouseView> {
         _look = _s.house;
         _car = _s.car ?? Car.small;
         _keep = _s.keeps.lastOrNull;
-        _book = _s.nextOf(_ability);
+        _book = null;
         _hall = _s.museum == null ? Museum.hut : Museum.museum;
       });
 
@@ -361,30 +361,30 @@ class _HouseViewState extends State<HouseView> {
   // ---- 本と特訓の旅 ----
 
   List<Widget> _learn() {
-    final s = _s, next = s.nextOf(_ability), pick = _book ?? next, shot = Shot.learnedBy(_ability);
+    final s = _s, open = [for (final k in Skill.of(_ability)) if (s.stepOf(k) == 0) k], pick = _book ?? open.firstOrNull, shot = Shot.learnedBy(_ability);
     return [
       _row([
         for (final a in Ability.values)
           _tab('${a.label}', a == _ability, () => setState(() {
                 _ability = a;
-                _book = s.nextOf(a);
+                _book = null;
               })),
       ]),
       const SizedBox(height: 10),
-      if (next == null)
-        _state(tr('この能力で覚えられる2つは、もう身についている。', 'You have already learned both skills for this ability.'))
+      if (pick == null)
+        _state(tr('この能力のスキルは、もう全部覚えている。', 'You already know every skill for this ability.'))
       else ...[
         _row([
-          for (final k in s.choicesOf(_ability))
-            _chip('${k.label}', k == next ? tr('次に覚える', 'Next to learn') : s.library.contains(k) || s.library.any((b) => b.ability == k.ability && b.step == k.step) ? tr('本を持っている', 'You own the book') : tr('本 ${widget.usd(Season.bookCost(k))}', 'Book ${widget.usd(Season.bookCost(k))}'), k == pick, () => setState(() => _book = k), width: 178),
+          for (final k in open)
+            _chip('${k.label}', s.reading.contains(k) ? tr('読んでいる', 'Reading') : s.library.contains(k) ? tr('本を持っている', 'You own the book') : tr('本 ${widget.usd(Season.bookCost)}', 'Book ${widget.usd(Season.bookCost)}'), k == pick, () => setState(() => _book = k), width: 178),
         ]),
-        if (pick == next)
-          _state(tr('練習を重ねると、これができるようになる', 'Keep practicing and you will learn this'))
-        else if (s.library.any((b) => b.ability == _ability && b.step == pick!.step)) ...[
+        if (s.reading.contains(pick))
+          _state(tr('「${_ability.label}」の練習で何かひらめくときは、これが先になる', 'Next time something clicks in ${_ability.label} practice, it will be this'))
+        else if (s.library.contains(pick)) ...[
           const SizedBox(height: 6),
-          NextButton(tr('こちらを先に覚える', 'Learn this one instead'), () => widget.change(() => s.study(pick!))),
+          NextButton(tr('こちらを先に読む', 'Read this one instead'), () => widget.change(() => s.study(pick))),
         ] else
-          ..._buy(Season.bookCost(pick!), tr('本を買って、こちらを覚える', 'Buy the book and learn this one'), () => widget.change(() => s.study(pick))),
+          ..._buy(Season.bookCost, tr('本を買って読む', 'Buy the book and read it'), () => widget.change(() => s.study(pick))),
       ],
       const SizedBox(height: 8),
       Tile(
@@ -392,10 +392,10 @@ class _HouseViewState extends State<HouseView> {
         note: s.signatures.contains(shot)
             ? tr('決め技「${shot.label}」は、もう身についている', 'You already have the signature shot: ${shot.label}')
             : s.taught.contains(shot)
-                ? tr('手ほどきは受けた。必殺技の画面で「${shot.arts.first}」の特訓を選べる', 'You had your lesson. Train ${shot.arts.first} from the Specials screen')
+                ? tr('手ほどきは受けた。練習で「${shot.arts.first}」の特訓を選べる', 'You had your lesson. Train ${shot.arts.first} in practice')
                 : s.questYear == s.year
                     ? tr('旅は年に1度まで。また来年', 'One trip a year. Next year, then')
-                    : tr('${masters[_ability]!.ja}に会うと、能力が足りなくても必殺技「${shot.arts.first}」の特訓を始められる', 'Meet ${masters[_ability]!.en} and you can train the special ${shot.arts.first} early'),
+                    : tr('${masters[_ability]!.ja}に会うと、もとのスキルが無くても必殺技「${shot.arts.first}」の特訓を始められる', 'Meet ${masters[_ability]!.en} and you can train the special ${shot.arts.first} early'),
         onTap: !s.canQuest(_ability) || s.money < Season.questCost
             ? null
             : () {
@@ -411,7 +411,7 @@ class _HouseViewState extends State<HouseView> {
     return [
       _note(tr('${masters[_ability]!.ja}のもとで、10日。', 'Ten days with ${masters[_ability]!.en}.')),
       const SizedBox(height: 8),
-      Text(tr('「形は見せた。あとは、おまえの体が覚えるまで打て」\n\n「能力」の必殺技の画面で、「$shot」の特訓を選べるようになった。', '"I have shown you the shape of it. Now hit until your body knows."\n\nYou can now train $shot from the Specials screen.'), style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
+      Text(tr('「形は見せた。あとは、おまえの体が覚えるまで打て」\n\n練習で、「$shot」の特訓を選べるようになった。', '"I have shown you the shape of it. Now hit until your body knows."\n\nYou can now train $shot in practice.'), style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
       const SizedBox(height: 14),
       NextButton(tr('家に帰る', 'Back home'), () => _to(_Mode.live)),
     ];

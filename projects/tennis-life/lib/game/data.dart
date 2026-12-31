@@ -79,7 +79,7 @@ enum Facet {
   static List<Facet> inside(Ability a) => values.sublist(a.index * 3, a.index * 3 + 3);
 }
 
-/// 特性。試合で起きたことで付き、その場面のときだけ効く。[good] が青い札、ほかは赤い札。**名前は保存に使うので変えない**
+/// 試合の場面の得意（[good]）と苦手。相手は得意も苦手も持ち、自分は得意だけを [Skill] として覚える。**名前は保存に使うので変えない**
 enum Knack {
   tiebreak(Say('タイブレークに強い', 'Tiebreak ace'), Say('タイブレークを3回続けて取った', 'Won three tiebreaks in a row'), true),
   comeback(Say('逆転に強い', 'Comeback kid'), Say('第1セットを落としてから3回勝った', 'Won three times after dropping the first set'), true),
@@ -97,18 +97,6 @@ enum Knack {
   const Knack(this.label, this.note, this.good);
   final Say label, note;
   final bool good;
-
-  /// もとになる続きぐあいの名前（`Season.streak`）。コートの特性は1つだけなので、3つまとめて。
-  List<String> get counts => switch (this) {
-        tiebreak => const ['tb'],
-        comeback => const ['back'],
-        clay || grass || hard => const ['clay', 'grass', 'hard'],
-        finals => const ['cup'],
-        fastStart || slowStart => const ['first'],
-        closer || fade => const ['decider'],
-        stageFright => const ['slam'],
-        tight => const ['lead'],
-      };
 
   /// 相手が持ちうるもの。良い4つと悪い4つ。
   static const forFoes = [tiebreak, slowStart, comeback, fade, closer, tight, fastStart, stageFright];
@@ -294,8 +282,21 @@ enum Shot {
       };
 
   /// 決めた回数から、必殺技の段階（0〜2）。
-  static const steps = [4, 12];
+  static const steps = [5, 15];
   static int stageAt(int landed) => landed >= steps[1] ? 2 : landed >= steps[0] ? 1 : 0;
+
+  /// もとになるスキル。3段まで磨くと、特訓を始められる。
+  Skill? get root => switch (this) {
+        untouchable => Skill.serveBold,
+        stepIn => Skill.returningBold,
+        backFlash => Skill.backhandClever,
+        impossibleGet => Skill.footworkBold,
+        runningWinner => Skill.forehandBold,
+        twentyBalls => Skill.staminaBold,
+        fingertip => Skill.netClever,
+        deepBreath => Skill.mentalClever,
+        _ => null,
+      };
 
   /// 決め技か。
   bool get signature => base == 14;
@@ -320,51 +321,47 @@ enum Shot {
 
 enum Turn { serving, receiving, any }
 
-/// 練習の節目で「できるようになる」打ち方。能力ごとに2段あり、どちらを覚えるかはコーチと才能で分かれる。
-/// [shot] を使う作戦（[Tactic.uses]）で出る。
+/// スキル。能力（[Ability] の並び）ごとに3つで、どれも3段まで磨ける。覚えたものは、[cue] の場面で全部効く（`TennisMatch.cues`）。
+/// 3つ目は [knack]（相手も持つ、試合の場面の得意）と同じもの。**名前は保存に使うので変えない**
 enum Skill {
-  serveBold(Say('二本目でも攻めるサーブ', 'Attack on the second serve'), Shot.bigServe, 1, bold: true),
-  serveClever(Say('逆へ打ち分けるサーブ', 'Serve to the open side'), Shot.bigServe, 1, bold: false),
-  serveBold2(Say('体ごとぶつけるサーブ', 'Serve into the body'), Shot.bigServe, 2, bold: true),
-  serveClever2(Say('トスで隠すサーブ', 'Same toss, big serve'), Shot.bigServe, 2, bold: false),
-  returningBold(Say('踏み込んで叩くリターン', 'Step in and hammer it'), Shot.attackReturn, 1, bold: true),
-  returningClever(Say('足もとへ沈める返球', 'Return at their feet'), Shot.blockReturn, 1, bold: false),
-  returningBold2(Say('速い球をそのまま打ち返す', 'Fire back at full pace'), Shot.attackReturn, 2, bold: true),
-  returningClever2(Say('コースを読んで待つ返球', 'Read the serve and wait'), Shot.blockReturn, 2, bold: false),
-  forehandBold(Say('走りながら打ち抜く', 'Rip it on the run'), Shot.line, 1, bold: true),
-  forehandClever(Say('空いた側へ流し込む', 'Guide it to the gap'), Shot.cross, 1, bold: false),
-  forehandBold2(Say('高い打点から叩き込む', 'Hammer it from up high'), Shot.cross, 2, bold: true),
-  forehandClever2(Say('ぎりぎりまで隠して打つ', 'Hide it, then go line'), Shot.line, 2, bold: false),
-  backhandBold(Say('両手で押し込むバック', 'Drive with both hands'), Shot.backLine, 1, bold: true),
-  backhandClever(Say('ためて逆をつく', 'Hold, then wrong-foot them'), Shot.backLine, 1, bold: false),
-  backhandBold2(Say('飛び上がって叩くバック', 'Leaping backhand'), Shot.backLine, 2, bold: true),
-  backhandClever2(Say('足もとに沈めるバック', 'Dip it at their feet'), Shot.backLine, 2, bold: false),
-  netBold(Say('打ってすぐ前へ詰める', 'Hit and charge'), Shot.approach, 1, bold: true),
-  netClever(Say('強打と見せて落とす', 'Fake big, drop short'), Shot.drop, 1, bold: false),
-  netBold2(Say('サーブの勢いで前を取る', 'Ride the serve forward'), Shot.serveVolley, 2, bold: true),
-  netClever2(Say('相手の足もとへ運ぶ', 'Approach at their feet'), Shot.approach, 2, bold: false),
-  footworkBold(Say('追いついて高く返す', 'Chase it down and loop'), Shot.lob, 1, bold: true),
-  footworkClever(Say('頭の上を抜く', 'Lift it over them'), Shot.lob, 1, bold: false),
-  footworkBold2(Say('滑り込んで拾う', 'Slide and dig it out'), Shot.lob, 2, bold: true),
-  footworkClever2(Say('下がりながら深く返す', 'Back up, send it deep'), Shot.lob, 2, bold: false),
-  staminaBold(Say('足を止めずに打ち続ける', 'Keep the legs moving'), Shot.rally, 1, bold: true),
-  staminaClever(Say('深く深くつなぐ', 'Deep, deep, deep'), Shot.rally, 1, bold: false),
-  staminaBold2(Say('テンポを上げて走らせる', 'Raise the tempo'), Shot.rally, 2, bold: true),
-  staminaClever2(Say('左右に散らして待つ', 'Spread it and wait'), Shot.rally, 2, bold: false),
-  mentalBold(Say('迷わず振り切るサーブ', 'Swing free on serve'), Shot.spinServe, 1, bold: true),
-  mentalClever(Say('間をとってから打つ', 'Take your time, then serve'), Shot.spinServe, 1, bold: false),
-  mentalBold2(Say('大事な点ほど大きく曲げる', 'Big spin on big points'), Shot.spinServe, 2, bold: true),
-  mentalClever2(Say('相手の待ちを外すサーブ', 'Serve off their rhythm'), Shot.spinServe, 2, bold: false);
+  serveBold(Ability.serve, Say('サーブで攻めるとき', 'When you go big on serve'), Say('二本目でも攻めるサーブ', 'Attack on the second serve')),
+  serveClever(Ability.serve, Say('ふつうのサーブのとき', 'On a normal serve'), Say('逆へ打ち分けるサーブ', 'Serve to the open side')),
+  tiebreak(Ability.serve, Say('タイブレークのとき', 'In a tiebreak'), null, Knack.tiebreak),
+  returningBold(Ability.returning, Say('前で打つリターンのとき', 'When you step in to return'), Say('踏み込んで叩くリターン', 'Step in and hammer it')),
+  returningClever(Ability.returning, Say('下がって返すとき', 'When you return from deep'), Say('足もとへ沈める返球', 'Return at their feet')),
+  fastStart(Ability.returning, Say('最初の3ゲーム', 'In the first three games'), null, Knack.fastStart),
+  forehandBold(Ability.forehand, Say('「攻め込む」で戦うとき', 'When you play Attack'), Say('走りながら打ち抜く', 'Rip it on the run')),
+  forehandClever(Ability.forehand, Say('相手の空いた側をねらうとき', 'When you aim at the open side'), Say('空いた側へ流し込む', 'Guide it to the gap')),
+  hard(Ability.forehand, Say('ハードコートの試合', 'On hard courts'), null, Knack.hard),
+  backhandBold(Ability.backhand, Say('「受けて返す」で戦うとき', 'When you play Counter'), Say('両手で押し込むバック', 'Drive with both hands')),
+  backhandClever(Ability.backhand, Say('「揺さぶる」で戦うとき', 'When you play Mix'), Say('ためて逆をつく', 'Hold, then wrong-foot them')),
+  closer(Ability.backhand, Say('最終セット', 'In a deciding set'), null, Knack.closer),
+  netBold(Ability.net, Say('「前に出る」で戦うとき', 'When you play Net'), Say('打ってすぐ前へ詰める', 'Hit and charge')),
+  netClever(Ability.net, Say('相手が下がって粘っているとき', 'When they sit back and chase'), Say('強打と見せて落とす', 'Fake big, drop short')),
+  grass(Ability.net, Say('芝のコートの試合', 'On grass'), null, Knack.grass),
+  footworkBold(Ability.footwork, Say('強打で攻められているとき', 'When they swing hard'), Say('追いついて高く返す', 'Chase it down and loop')),
+  footworkClever(Ability.footwork, Say('相手が前に出てくるとき', 'When they close in on the net'), Say('頭の上を抜く', 'Lift it over them')),
+  comeback(Ability.footwork, Say('セットを先に取られたあと', 'After losing the first set'), null, Knack.comeback),
+  staminaBold(Ability.stamina, Say('「粘る」で戦うとき', 'When you play Grind'), Say('足を止めずに打ち続ける', 'Keep the legs moving')),
+  staminaClever(Ability.stamina, Say('ゲームの数で負けているとき', 'When you are behind in games'), Say('深く深くつなぐ', 'Deep, deep, deep')),
+  clay(Ability.stamina, Say('土のコートの試合', 'On clay'), null, Knack.clay),
+  mentalBold(Ability.mental, Say('大事な1点が自分のサーブのとき', 'On your serve at a big point'), Say('迷わず振り切るサーブ', 'Swing free on serve')),
+  mentalClever(Ability.mental, Say('続けて点を落としたあと', 'After losing points in a row'), Say('間をとってから打つ', 'Take your time, then serve')),
+  finals(Ability.mental, Say('決勝', 'In a final'), null, Knack.finals);
 
-  const Skill(this.label, this.shot, this.step, {required this.bold});
-  final Say label;
-  final Shot shot;
-  final int step;
+  const Skill(this.ability, this.cue, this._label, [this.knack]);
+  final Ability ability;
+  final Say cue;
+  final Say? _label;
+  final Knack? knack;
+  Say get label => _label ?? knack!.label;
 
-  /// 体で押すほうか、相手の逆をつくほうか。
-  final bool bold;
+  static const most = 3;
+  static List<Skill> of(Ability a) => values.sublist(a.index * 3, a.index * 3 + 3);
 
-  Ability get ability => shot.mine;
+  /// 3段まで磨くと特訓できる必殺技。無ければ null。
+  Shot? get shot => Shot.values.where((s) => s.root == this).firstOrNull;
 
-  static Skill of(Ability a, int step, {required bool bold}) => values.firstWhere((s) => s.ability == a && s.step == step && s.bold == bold);
+  /// 図鑑の印。
+  String get mark => '${knack == null ? 'skill' : 'knack'}:$name';
 }

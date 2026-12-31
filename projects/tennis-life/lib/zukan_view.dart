@@ -6,7 +6,7 @@ import 'hissatsu_view.dart';
 import 'l10n.dart';
 import 'ui.dart';
 
-/// これまでの人生で出会った、必殺技・特性・異名。代が替わっても、人生をやり直しても残る。
+/// これまでの人生で出会った、必殺技・スキル・異名。代が替わっても、人生をやり直しても残る。
 class ZukanView extends StatelessWidget {
   const ZukanView(this.found, {super.key});
 
@@ -15,7 +15,10 @@ class ZukanView extends StatelessWidget {
 
   static final shots = [for (final s in Shot.values) if (s.signature) s];
   static final nicks = [for (final d in Deed.values) if (d.nick != null) d];
-  static final total = shots.length * 3 + Knack.values.length + nicks.length;
+  static final total = shots.length * 3 + Skill.values.length + nicks.length;
+
+  /// 前の版の、もう無い印は数えない。
+  static int countOf(Set<String> found) => found.length - [for (final k in Knack.values) if (!k.good && found.contains('knack:${k.name}')) k].length;
 
   Future<void> _show(BuildContext context, Shot s, int stage) => Navigator.push(
       context,
@@ -48,13 +51,13 @@ class ZukanView extends StatelessWidget {
   Widget build(BuildContext context) {
     bool art(Shot s, int i) => found.contains('art:${s.name}:$i');
     final arts = [for (final s in shots) for (var i = 0; i < 3; i++) if (art(s, i)) s].length;
-    final knacks = Knack.values.where((k) => found.contains('knack:${k.name}')).length;
+    final skills = Skill.values.where((k) => found.contains(k.mark)).length;
     final names = nicks.where((d) => found.contains('nick:${d.name}')).length;
     return page(
       key: const ValueKey('zukan'),
       bottom: [NextButton(tr('表紙へ戻る', 'Back to the cover'), () => Navigator.pop(context))],
       children: [
-        Row(children: [Expanded(child: Text(tr('図鑑', 'Collection'), style: bold(28))), Text('${arts + knacks + names} / $total', style: digits(28, blueColor))]),
+        Row(children: [Expanded(child: Text(tr('図鑑', 'Collection'), style: bold(28))), Text('${arts + skills + names} / $total', style: digits(28, blueColor))]),
         Text(tr('どの人生で見つけたものも、ここに残る。', 'Everything you find, in any life, stays here.'), style: const TextStyle(fontSize: 15, height: 1.45)),
         _head(tr('必殺技', 'Specials'), arts, shots.length * 3),
         for (final s in shots)
@@ -81,7 +84,7 @@ class ZukanView extends StatelessWidget {
                             if (art(s, i))
                               Icon(Icons.play_arrow, color: artColors(s).$1, semanticLabel: tr('見る', 'Watch'))
                             else
-                              Text(i == 0 ? tr('特訓で覚える', 'Learn it in training') : tr('仕込んで${Shot.steps[i - 1]}回決める', 'Prepare, land it ${Shot.steps[i - 1]}x'), style: const TextStyle(fontSize: 14, color: subColor)),
+                              Text(i == 0 ? tr('特訓で覚える', 'Learn it in training') : tr('${Shot.steps[i - 1]}回決めて特訓', 'Land it ${Shot.steps[i - 1]}x, then train'), style: const TextStyle(fontSize: 14, color: subColor)),
                           ]),
                         ),
                       ),
@@ -90,8 +93,8 @@ class ZukanView extends StatelessWidget {
                 ),
             ]),
           ),
-        _head(tr('特性', 'Traits'), knacks, Knack.values.length),
-        for (final k in Knack.values) _row(found.contains('knack:${k.name}'), '${k.label}', '${k.note}', k.good ? const Color(0xff3e6a80) : const Color(0xffa0583a)),
+        _head(tr('スキル', 'Skills'), skills, Skill.values.length),
+        for (final k in Skill.values) _row(found.contains(k.mark), '${k.label}', '${k.ability.label}${tr('・', ' · ')}${k.cue}', const Color(0xff3e6a80)),
         _head(tr('異名', 'Nicknames'), names, nicks.length),
         for (final d in nicks) _row(found.contains('nick:${d.name}'), d.nick!.ja.contains('{') ? tr('数字で呼ばれる人', 'Known by a Number') : '${d.nick}', tr(d.why!.ja.replaceAll('{n}', 'たくさん'), d.why!.en.replaceAll('{n}', 'many')), blueColor),
       ],

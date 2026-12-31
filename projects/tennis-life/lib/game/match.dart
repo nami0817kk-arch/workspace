@@ -6,7 +6,6 @@ import 'people.dart';
 import 'rally.dart';
 import 'tactic.dart';
 import 'tally.dart';
-import 'menu.dart';
 
 enum Side {
   me,
@@ -89,13 +88,10 @@ class TennisMatch {
     this.note,
     this.studied,
     this.novice = false,
-    this.knacks = const {},
     this.last = false,
     this.grand = false,
     this.traits = true,
     this.stages = const {},
-    this.ready = const {},
-    this.honed = const {},
     this.prep,
     this.focus,
     this.foeArt,
@@ -141,7 +137,9 @@ class TennisMatch {
   /// 見抜いた癖。
   final Set<Habit> known;
   final List<Shot> signatures;
-  final Set<Skill> skills;
+
+  /// 覚えたスキルの段（1〜3）。
+  final Map<Skill, int> skills;
 
   /// 試合の前に話をしてくれる人。子どもの頃は町や学校の先生で、null。
   final Coach? coach;
@@ -221,15 +219,11 @@ class TennisMatch {
   /// 自分で戦う、人生で最初の試合。先生が手をすすめ、決めることを減らす。
   final bool novice;
 
-  /// 自分の特性と、決勝か・大きな会場か。
-  final Set<Knack> knacks;
+  /// 決勝か・大きな会場か。
   final bool last, grand;
 
-  /// 決め技ごとの、必殺技の段。[ready] は、仕込んであって、次に決めれば進化する技。
+  /// 決め技ごとの、必殺技の段。
   final Map<Shot, int> stages;
-
-  /// 最後の段のあと、さらに磨いた数。
-  final Map<Shot, int> honed;
 
   /// 対策練習で備えた組み立てと、その枠の数。
   /// この大会へ向けて伸ばしてきた能力。相手の弱い所に通るなら、点が取りやすい。
@@ -239,11 +233,7 @@ class TennisMatch {
 
   final (Scheme, int)? prep;
   double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .11 : .065;
-  final Set<Shot> ready;
-  int stageOf(Shot s) => (stages[s] ?? 0) + (ready.contains(s) && landed.contains(s) ? 1 : 0);
-
-  /// 次に決めたら、その場で次の技にひらめくか。
-  bool sparks(Shot s) => ready.contains(s) && !landed.contains(s);
+  int stageOf(Shot s) => stages[s] ?? 0;
 
   /// 相手（ノア）に見切られている自分の技。
   final Shot? readShot;
@@ -265,34 +255,65 @@ class TennisMatch {
   /// 必殺技のあとの流れ。正なら自分に、負なら相手に、あと何点続くか。
   int surge = 0;
 
-  /// 特性が効く試合か。17歳までは効かない。
+  /// 相手の得意・苦手な場面が効く試合か。17歳までは効かない。
   final bool traits;
   Set<Knack> get foeKnacks => traits ? opponent.knacks : const {};
 
-  /// 特性が、いまの場面で効く分。
-  double _knack(Set<Knack> k, Side s) {
+  /// 得意・苦手な場面が、いま効く分。
+  double _knack(Knack x, Side s) {
     final mine = _setsOf(s), theirs = _setsOf(s.other), early = sets.isEmpty && myGames + foeGames < 3;
-    return k.fold(0.0, (v, x) => v + switch (x) {
-          Knack.tiebreak => tiebreak ? .015 : 0,
-          Knack.comeback => mine < theirs ? .006 : 0,
-          Knack.clay => surface == Surface.clay ? .002 : 0,
-          Knack.grass => surface == Surface.grass ? .002 : 0,
-          Knack.hard => surface == Surface.hard ? .002 : 0,
-          Knack.finals => last ? .004 : 0,
-          Knack.fastStart => early ? .01 : 0,
-          Knack.slowStart => early ? -.01 : 0,
-          Knack.closer => sets.length == 2 ? .006 : 0,
-          Knack.fade => sets.length == 2 ? -.006 : 0,
-          Knack.tight => mine > theirs ? -.006 : 0,
-          Knack.stageFright => grand ? -.004 : 0,
-        });
+    return switch (x) {
+      Knack.tiebreak => tiebreak ? .015 : 0,
+      Knack.comeback => mine < theirs ? .006 : 0,
+      Knack.clay => surface == Surface.clay ? .002 : 0,
+      Knack.grass => surface == Surface.grass ? .002 : 0,
+      Knack.hard => surface == Surface.hard ? .002 : 0,
+      Knack.finals => last ? .004 : 0,
+      Knack.fastStart => early ? .01 : 0,
+      Knack.slowStart => early ? -.01 : 0,
+      Knack.closer => sets.length == 2 ? .006 : 0,
+      Knack.fade => sets.length == 2 ? -.006 : 0,
+      Knack.tight => mine > theirs ? -.006 : 0,
+      Knack.stageFright => grand ? -.004 : 0,
+    };
   }
 
-  /// いまの場面で効いている特性（自分のものと、相手のもの）。
-  List<(Knack, bool)> get live => [
-        for (final x in knacks) if (_knack({x}, Side.me) != 0) (x, true),
-        for (final x in foeKnacks) if (_knack({x}, Side.foe) != 0) (x, false),
-      ];
+  /// 場面の得意（スキルの3つ目）が、段ごとに効く分。
+  late final _strong = [for (final e in skills.entries) if (e.key.knack case final x?) (x, const [0, .4, .7, 1][e.value])];
+  double get _scenes {
+    var v = 0.0;
+    for (final (x, by) in _strong) {
+      v += _knack(x, Side.me) * by;
+    }
+    return v;
+  }
+
+  /// [k] の打ち方が、いまの場面と作戦で出るか。
+  bool cues(Skill k) {
+    final serving = server == Side.me;
+    return switch (k) {
+      Skill.serveBold => serving && my.serve == 2,
+      Skill.serveClever => serving && my.serve == 1,
+      Skill.returningBold => !serving && my.ret == 2,
+      Skill.returningClever => !serving && my.ret == 0,
+      Skill.forehandBold => my.scheme == Scheme.attack,
+      Skill.forehandClever => cover != null && my.aim == cover!.other,
+      Skill.backhandBold => my.scheme == Scheme.counter,
+      Skill.backhandClever => my.scheme == Scheme.mix,
+      Skill.netBold => my.scheme == Scheme.net,
+      Skill.netClever => foePlan == Scheme.grind,
+      Skill.footworkBold => foePlan == Scheme.attack,
+      Skill.footworkClever => foePlan == Scheme.net,
+      Skill.staminaBold => my.scheme == Scheme.grind,
+      Skill.staminaClever => foeGames > myGames,
+      Skill.mentalBold => serving && moment != null,
+      Skill.mentalClever => _lostInRow >= 2,
+      _ => false,
+    };
+  }
+
+  /// 打ち方ごとの、その場面で取った点の数。試合のあとの「コツ」のもと。
+  final Map<Skill, int> tried = {};
 
   /// 前の1点で使った決め技。
   Shot? _spent;
@@ -423,7 +444,7 @@ class TennisMatch {
   /// 次の1点の、理由ごとの足し引き。
   List<(Why, double, Object?)> _parts() {
     final serving = server == Side.me, s = my.scheme;
-    final skill = skills.where((k) => my.uses(k.shot, serving: serving)).fold<Skill?>(null, (a, b) => a == null || b.step > a.step ? b : a);
+    final on = [for (final k in skills.keys) if (cues(k)) k]..sort((a, b) => skills[b]! - skills[a]!);
     return [
       if (s.beats.contains(foePlan)) (Why.scheme, _gain, null) else if (foePlan.beats.contains(s)) (Why.scheme, -_gain, null),
       (Why.fit, fitOf(s), null),
@@ -437,7 +458,7 @@ class TennisMatch {
       },
       for (final h in opponent.habits)
         if (my.hits(h, serving: serving)) (Why.habit, .025, h),
-      if (skill != null) (Why.skill, skill.step == 1 ? .012 : .02, skill),
+      if (on.isNotEmpty) (Why.skill, on.fold(0, (n, k) => n + skills[k]!) * skillRate, on.first),
       if (serving)
         (Why.serve, const [[.035, 0.0, -.04], [0.0, 0.0, 0.0], [-.04, 0.0, .035]][foeStand][my.serve], null)
       else
@@ -446,6 +467,9 @@ class TennisMatch {
   }
 
   static const _gain = .055;
+
+  /// スキル1段が、出る場面で効く分。[_skillPar] は、結果だけの試合で同じくらいになる分。
+  static const skillRate = .0025, _skillPar = .0003;
 
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分（狙いの練習 [focus] がたまたま当たる分は引いてある）。
   static const _weight = .52, _lift = -.0035;
@@ -478,7 +502,7 @@ class TennisMatch {
   /// 次の1点を取る割合。
   double _chance({bool go = false, bool special = false}) {
     final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
-    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 + (honed[moment!.shot] ?? 0) * .015 + _tuned(moment!.shot!) - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
+    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 + _tuned(moment!.shot!) - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
   }
 
   /// いまの組み立てから自然に出る決め技か。
@@ -492,8 +516,8 @@ class TennisMatch {
     return fresh.where(suits).firstOrNull ?? fresh.firstOrNull ?? fit.firstOrNull;
   }
 
-  /// 条件の能力（[SpecialNeeds.needs]）が高いほど、必殺技は決まりやすい。
-  double _tuned(Shot s) => s.needs.isEmpty ? 0 : (s.needs.fold<int>(0, (n, x) => n + hero.at(x.$1) - x.$2) / s.needs.length).clamp(-10, 20) * .002;
+  /// 中心の能力が高いほど、必殺技は決まりやすい。
+  double _tuned(Shot s) => (hero[s.mine] - 66).clamp(-10, 20) * .002;
 
   double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs] - foe.nerve).clamp(-20, 20) * .003;
 
@@ -509,8 +533,8 @@ class TennisMatch {
         (server == Side.me ? serveEdge : -serveEdge) +
         momentum * .03 +
         surge.sign * .07 +
-        _knack(knacks, Side.me) -
-        _knack(foeKnacks, Side.foe);
+        _scenes -
+        foeKnacks.fold(0.0, (v, k) => v + _knack(k, Side.foe));
   }
 
   /// 作戦を決めて、コートへ戻る。
@@ -587,6 +611,11 @@ class TennisMatch {
   List<Say> settle(Point p) {
     final news = <Say>[], s = my.scheme, by = p.won ? 1 : 0;
     void tick(Object key) => count[key] = ((count[key]?.$1 ?? 0) + 1, (count[key]?.$2 ?? 0) + by);
+    if (p.won) {
+      for (final k in Skill.values) {
+        if (cues(k)) tried[k] = (tried[k] ?? 0) + 1;
+      }
+    }
     if (p.why != Why.fault) {
       tick(s);
       tick(my.aim);
@@ -688,7 +717,7 @@ class TennisMatch {
         serve: top(const [Facet.serveSecond, Facet.servePlace, Facet.servePace]),
         ret: top(const [Facet.returnBlock, Facet.returnReact, Facet.returnAttack]));
     // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
-    final own = skills.fold(0, (a, k) => a + k.step) * .00005 +
+    final own = skills.entries.fold(0, (n, e) => n + (e.key.knack == null ? e.value : 0)) * _skillPar +
         switch (hero.style) { Style.power => .0005, Style.grinder => -.0115, Style.net => .009, Style.allRound => .011 };
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _detail() + (fitOf(my.scheme) + _prepped(opponent.usual) * .25 + (hitsSoft ? focusGain : 0)) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);

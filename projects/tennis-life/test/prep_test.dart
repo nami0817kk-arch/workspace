@@ -99,29 +99,22 @@ void main() {
     }
   });
 
-  test('体の手入れは衰えを軽くし、磨いた技と教え子は保存に残る', () {
+  test('体の手入れは衰えを軽くし、教え子は保存に残る', () {
     Season old() => _pro(3)
       ..year = 13
-      ..stock = List.filled(6, 2000)
-      ..signatures = [Shot.untouchable]
-      ..stages = {Shot.untouchable: 2};
+      ..stock = 2000;
     final s = old(), before = s.fadeOf(Ability.footwork, s.age + 1, 0);
     while (s.canTend) {
       s.tend();
     }
     expect(s.tended, Season.tendMost);
     expect(s.fadeOf(Ability.footwork, s.age + 1, s.tended), closeTo(before * .4, .001));
-    for (var i = 0; i < Season.honeMost; i++) {
-      s.hone(Shot.untouchable);
-    }
-    expect(s.canHone(Shot.untouchable), isFalse);
     s.teach();
     expect(s.canTeach, isFalse);
     expect(() => s.teach(), throwsStateError);
     expect(s.timeline.last.$2.ja, contains('トマ'));
     final back = Season.fromJson(s.toJson());
     expect((back.tended, back.pupil, back.pupilAt), (3, 1, s.year));
-    expect(back.honed, s.honed);
     expect(_pro(1).canTend, isFalse, reason: '若いうちは要らない');
   });
 }

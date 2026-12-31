@@ -4,18 +4,21 @@ import 'calendar_view.dart';
 import 'cast.dart';
 import 'game/data.dart';
 import 'game/season.dart';
+import 'hissatsu_view.dart';
 import 'l10n.dart';
-import 'menu_view.dart';
 import 'stage.dart';
 import 'ui.dart';
 
 /// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
 class LessonView extends StatefulWidget {
-  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, this.noa = false, this.strip = true, required this.onDone});
+  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, required this.valueOf, this.noa = false, this.strip = true, required this.onDone});
   final Lesson lesson;
   final Map<String, Object> venue;
   final String drill, art;
   final List<Gain> gains;
+
+  /// 能力の、練習のあとの値。
+  final int Function(Facet) valueOf;
 
   /// ノアもコートにいる。
   final bool noa;
@@ -30,7 +33,7 @@ class LessonView extends StatefulWidget {
 
 class _LessonViewState extends State<LessonView> {
   final _stage = Stage.instance;
-  bool _over = false;
+  bool _over = false, _shown = false;
 
   @override
   void initState() {
@@ -53,8 +56,13 @@ class _LessonViewState extends State<LessonView> {
   @override
   Widget build(BuildContext context) {
     final l = widget.lesson;
+    if (l.art case (final x, final stage)? when _over && !_shown) {
+      return Hissatsu(x, stage, spark: true, done: () {
+        if (mounted) setState(() => _shown = true);
+      });
+    }
     final head = switch (l.day) {
-      Day.grasp => tr('つかんだ！', 'It clicked!'),
+      Day.grasp => tr('大成功！', 'Great session!'),
       Day.through => tr('壁を越えた！', 'Breakthrough!'),
       Day.off => tr('噛み合わない日', 'Not your day'),
       Day.plain => '${l.label}',
@@ -80,16 +88,25 @@ class _LessonViewState extends State<LessonView> {
                 const SizedBox(height: 8),
                 if (widget.gains.isNotEmpty)
                   Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xffb7cbc3))),
-                if (pointLine(l.points) case final t when t.isNotEmpty) Text(t, style: bold(18, const Color(0xffb7cbc3)).copyWith(height: 1.4)),
+                for (final (i, (f, up)) in l.raised.indexed)
+                  TweenAnimationBuilder(
+                    tween: IntTween(begin: 0, end: up),
+                    duration: Duration(milliseconds: 350 + i * 250),
+                    builder: (_, v, _) => Row(children: [
+                      Expanded(child: Text('${f.label}', style: bold(17, Colors.white).copyWith(height: 1.5))),
+                      Text('${widget.valueOf(f) - up + v}', style: digits(24, Colors.white)),
+                      SizedBox(width: 48, child: Text(up == 0 ? tr('あと少し', 'close') : '+$v', textAlign: TextAlign.end, style: up == 0 ? const TextStyle(fontSize: 12, color: Color(0xffb7cbc3)) : digits(20, sunColor))),
+                    ]),
+                  ),
                 for (final t in l.learned)
                   Container(
                     margin: const EdgeInsets.only(top: 12),
                     padding: const EdgeInsets.fromLTRB(26, 10, 26, 12),
                     decoration: const BoxDecoration(color: sunColor),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('できるようになった', 'You can now do this'), style: bold(14)),
+                      Text(tr('ひらめいた！', 'Something clicked!'), style: bold(14)),
                       Text('$t', style: bold(23).copyWith(height: 1.3)),
-                      Text(tr('試合で、合う作戦のときに出る', 'Shows up when your tactics suit it'), style: const TextStyle(fontSize: 14, color: inkColor)),
+                      Text(tr('試合の、合う場面で効く。「育てる」で★3まで磨ける', 'Works in matches when the moment fits. Sharpen it to three stars under Grow'), style: const TextStyle(fontSize: 14, color: inkColor)),
                     ]),
                   ),
                 if (l.scheme case final s?)

@@ -94,14 +94,13 @@ void main() {
     s.drive(Car.small);
     expect((s.money, s.car), (8992000, Car.small));
 
-    // 本：コーチの教え方と逆のほうを覚える。覚える数は変わらない
-    final a = Ability.net, plain = s.nextOf(a)!, other = s.choicesOf(a).firstWhere((k) => k != plain), before = s.money;
-    s.study(other);
-    expect((s.nextOf(a), before - s.money), (other, 2500));
-    s.study(plain);
-    s.study(other);
-    expect((s.nextOf(a), before - s.money), (other, 2500));
-    expect(s.targetOf(a), other.label);
+    // 本：先にひらめきたいスキルを選ぶ。覚える数は変わらない
+    final a = Ability.net, before = s.money;
+    s.study(Skill.netBold);
+    s.study(Skill.grass);
+    expect([s.reading, before - s.money], [{Skill.grass}, 5000]);
+    s.study(Skill.netBold);
+    expect([s.reading, before - s.money, s.skills], [{Skill.netBold}, 5000, isEmpty]);
 
     // 旅：決め技が先になる。1年に1度
     s.journey(a);

@@ -45,7 +45,7 @@ Widget _ribbon(String text, {double size = 17, int back = 0x330c1012}) => Contai
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, raise, arts, practice, events, log, world, house, calendar, town }
+enum _Place { home, raise, practice, events, log, world, house, calendar, town }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -101,9 +101,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Work? _work;
   bool _set = false;
 
-  /// 能力アップで始めから開く能力。[_raising] は大会の結果からの続き、[_arts] はそこで必殺技を見ているか。
+  /// 能力アップで始めから開く能力。[_raising] は大会の結果からの続き。
   Ability? _raise;
-  bool _raising = false, _arts = false;
+  bool _raising = false;
 
   void _unplan() {
     _work = null;
@@ -206,6 +206,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           art: _practiceArt(l.practice, l.ability),
           noa: l.practice == Practice.prepare && s.noaAround,
           gains: s.gains,
+          valueOf: s.facet,
           strip: !_passing,
           onDone: () => setState(() => s.lesson = null));
     }
@@ -246,7 +247,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s,
           picks: _picks(s),
           onPick: (p) => setState(() => _custom = p),
-          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), onArts: () => _go(_Place.arts), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.arts => ArtsView(s, change: _do, onBack: () => _go(_Place.raise)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s, onBack: () => _go(_Place.home), onAbility: _goRaise), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
+          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s, onBack: () => _go(_Place.home), onAbility: _goRaise), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -290,7 +291,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   ] else
                     NextButton(tr('新しい人生を始める', 'Start a new life'), () => setState(() => _cover = false)),
                   if (_hall.isNotEmpty) SideButton(tr('殿堂', 'Hall of fame'), () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HallView(_hall))), color: Colors.white),
-                  if (_found.isNotEmpty) SideButton(tr('図鑑　${_found.length} / ${ZukanView.total}', 'Collection: ${_found.length} / ${ZukanView.total}'), () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ZukanView(_found))), color: Colors.white),
+                  if (_found.isNotEmpty) SideButton(tr('図鑑　${ZukanView.countOf(_found)} / ${ZukanView.total}', 'Collection: ${ZukanView.countOf(_found)} / ${ZukanView.total}'), () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ZukanView(_found))), color: Colors.white),
                 ]),
               )),
             ),
@@ -1035,7 +1036,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         _set ? NextButton(tr('大会を選ぶ', 'Choose an event'), events) : NextButton(tr('練習を決める', 'Set your practice'), () => _go(_Place.practice)),
         const SizedBox(height: 8),
         Row(spacing: 6, children: [
-          Expanded(child: Flat(tr('能力', 'Raise'), _goRaise, key: const ValueKey('tab_raise'))),
+          Expanded(child: Flat(tr('育てる', 'Grow'), _goRaise, key: const ValueKey('tab_raise'))),
           Expanded(child: Flat(tr('予定', 'Plan'), () => _openPlan(_Place.home), key: const ValueKey('tab_plan'))),
           Expanded(child: Flat(tr('記録', 'Records'), () => _go(_Place.log), key: const ValueKey('tab_log'))),
           Expanded(child: Flat(tr('その他', 'More'), () => _others(s), key: const ValueKey('tab_other'))),
@@ -1060,7 +1061,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     ? tr('${s.stops.length}つから選ぶ：${[for (final e in s.stops) e.title].join('・')}', 'Pick one: ${[for (final e in s.stops) e.title].join(', ')}')
                     : tr('${first.title}（${main!.at + 1}週目・${first.surface.label}）${whole('見込み ${_odds(s, first).$1}')}', '${first.title} (week ${main.at + 1}, ${first.surface.label}), outlook: ${_odds(s, first).$1}'),
             events),
-        step(2, tr('能力アップ', 'Raise abilities'), up == 0 ? tr('いまのポイントで上げられるものは無い', 'Nothing to raise yet') : tr('$upか所上げられる・おすすめ ${[for (final f in tips) whole('${f.label}')].join('・')}', '$up ready, try ${[for (final f in tips) f.label].join(', ')}'), _goRaise),
+        step(
+            2,
+            tr('育てる', 'Grow'),
+            up == 0 && s.skillTips.isEmpty
+                ? tr('成長ポイント ${s.stock}。いま使えるものは無い', '${s.stock} growth points. Nothing to spend on yet')
+                : tr('成長ポイント ${s.stock}・${[if (s.skillTips.firstOrNull case final k?) k.label, for (final f in tips) whole('${f.label}')].take(3).join('・')}', '${s.stock} growth points: ${[if (s.skillTips.firstOrNull case final k?) k.label, for (final f in tips) f.label].take(3).join(', ')}'),
+            _goRaise),
         Head(tr('能力', 'Abilities'), tr('今年の伸び', 'gain this year')),
         for (var i = 0; i < Ability.values.length; i += 2)
           Row(children: [
@@ -1069,8 +1076,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
               Expanded(child: _abilityCell(s, a)),
             ],
           ]),
-        Head(tr('ためたポイント', 'Your points')),
-        Stock(s),
         Head(tr('このあとの予定', 'Coming up')),
         if (s.junior && s.way == Way.academy) Pair(tr('いまのコート', 'Your court'), tr('第${s.court}コート', 'Court ${s.court}')),
         for (final f in picks)
@@ -1182,7 +1187,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 練習 [p] で、近づくこと。
   List<(String, bool)> _notes(Season s, Practice p) => [
         if (p == Practice.flaw) (tr('課題「${flawOf(s.flaw!)}」に取り組む。残り${s.flawLeft}', 'Working on your flaw: ${flawOf(s.flaw!)}. ${s.flawLeft} to go'), true),
-        if (p.abilities.where((a) => s.targetOf(a) != null).firstOrNull case final a?) (tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), true),
         if (s.schemeOf(p) case final c? when !s.polished(c))
           (
             s.knows(c)
@@ -1357,7 +1361,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             if (!s.junior) Cell(_usd(e.tier.prizes[min(i + 1, e.tier.prizes.length - 1)]), 72),
             Cell(word, 58, color: color, strong: true),
           ]),
-      Item(tr('練習のポイントは、1試合ごとに約$low〜$high。負けても入る', 'Each match also earns about $low to $high practice points, even if you lose')),
+      Item(tr('成長ポイントは、1試合ごとに約$low〜$high。負けても入る', 'Each match also earns about $low to $high growth points, even if you lose')),
       if (picks.isNotEmpty) ...[
         Head(tr('この大会までの予定', 'On the way there'), tr('合間の大会は、予定で変えられる', 'change extra events in Plan')),
         for (final f in picks) Item('${f.event.title}', strong: f == picks.last, tail: [Text('${dateOf(dayOf(startOf(s.slot) + f.at))}${tr('〜', '')}', style: const TextStyle(fontSize: 12, color: subColor))]),
@@ -1386,13 +1390,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final next = s.slot + 1 < s.months.length ? tr('次の月へ', 'Next month') : tr('1年の終わりへ', 'End of the year');
     void leave() => _do(() {
           s.leave();
-          _raising = _arts = false;
+          _raising = false;
         });
-    if (_raising && _arts) return ArtsView(s, change: _do, onBack: () => setState(() => _arts = false));
     if (_raising) {
-      return RaiseView(s, open: s.worked, change: _do, onBack: () => setState(() => _raising = false), onArts: () => setState(() => _arts = true), done: next, onDone: leave);
+      return RaiseView(s, open: s.worked, change: _do, onBack: () => setState(() => _raising = false), done: next, onDone: leave);
     }
-    final wins = r.played.where((p) => p.won).length, sum = s.runPoints.reduce((a, b) => a + b);
+    final wins = r.played.where((p) => p.won).length;
     final cost = s.junior ? 0 : s.costOf(r.event, coach: r.coach, trainer: r.trainer), net = r.prize - cost;
     return board(
       key: ValueKey('run${s.slot}${r.played.length}'),
@@ -1409,7 +1412,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ),
         ]),
       ),
-      bottom: [NextButton(tr('能力アップへ', 'Raise your abilities'), () => setState(() => _raising = true))],
+      bottom: [NextButton(tr('育てる', 'Grow'), () => setState(() => _raising = true))],
       children: [
         Chips([
           (tr('順位', 'Ranking'), '${s.rankBefore} → ${s.rank}', s.rank < s.rankBefore ? blueColor : s.rank > s.rankBefore ? redColor : null, () => _aboutRank(s)),
@@ -1419,13 +1422,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ]),
         if (Draw.of(s) != null) ...[const SizedBox(height: 8), Flat(tr('勝ち上がり表を見る', 'See the draw'), () => openDraw(context, s), key: const ValueKey('draw'))],
         for (final t in _aftermath(s)) Padding(padding: const EdgeInsets.only(top: 8), child: t),
-        Head(tr('もらったポイント', 'Points earned'), tr('合わせて $sum', '$sum in all')),
-        Numbers([for (final p in Pts.values) ('${p.label}', '+${s.runPoints[p.index]}', null)], onTap: () => openPoints(context, s)),
-        Head(tr('試合ごと', 'Match by match'), tr('点の取れた手／ポイント', 'best plan / points')),
+        Head(tr('育つもと', 'Growth')),
+        Pair(tr('もらった成長ポイント', 'Growth points earned'), '+${s.runPoints}', color: blueColor, onTap: () => openPoints(context, s)),
+        if (s.runHints.isNotEmpty) Item(tr('コツが入った：${[for (final k in s.runHints) k.label].join('・')}', 'Insight gained: ${[for (final k in s.runHints) k.label].join(', ')}'), color: blueColor),
+        Head(tr('試合ごと', 'Match by match'), tr('点の取れた手／成長ポイント', 'best plan / growth points')),
         for (final p in r.played)
-          Item('${p.won ? '○' : '●'} ${p.round}${tr('　', '  ')}${p.foe}', strong: true, note: [p.score, if (p.got.isNotEmpty && pointLine(p.got).isNotEmpty) pointLine(p.got), if (p.mates case final m?) _teamLine(p, m), if (p.tally != null) tr('押すと試合の数字', 'tap for match numbers')].join(_dot), onTap: p.tally == null ? null : () => sheet(context, '${p.round}$_dot${p.score}', (_) => [TallyTable(p.tally!, '${s.hero.name}', '${p.foe}'), ...tallyHints(p.tally!)]), tail: [
+          Item('${p.won ? '○' : '●'} ${p.round}${tr('　', '  ')}${p.foe}', strong: true, note: [p.score, if (p.mates case final m?) _teamLine(p, m), if (p.tally != null) tr('押すと試合の数字', 'tap for match numbers')].join(_dot), onTap: p.tally == null ? null : () => sheet(context, '${p.round}$_dot${p.score}', (_) => [TallyTable(p.tally!, '${s.hero.name}', '${p.foe}'), ...tallyHints(p.tally!)]), tail: [
             Cell(p.auto ? tr('結果だけ', 'result only') : '${s.notes[p.foeId]?.$1.label ?? ''}', 64),
-            if (p.got.isNotEmpty) Cell('+${p.got.reduce((a, b) => a + b)}', 28, color: blueColor, strong: true),
+            if (p.got > 0) Cell('+${p.got}', 28, color: blueColor, strong: true),
           ]),
         if (_gapText(s) case final t?) Item(t),
         if (_learned(s) case final all when all.isNotEmpty) ...[Head(tr('わかったこと', 'What you learned')), for (final t in all) Item(t)],
@@ -1654,21 +1658,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 18),
         ..._timeline(s),
         const SizedBox(height: 18),
-        Text(tr('特性', 'Traits'), style: bold(18)),
-        if (s.knacks.isEmpty) Text(tr('まだ無い。試合で起きたことで付く。', 'None yet. They come from what happens in matches.'), style: _note),
-        for (final k in s.knacks)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                color: k.good ? const Color(0xff3e6a80) : const Color(0xffa0583a),
-                child: Text('${k.label}', style: bold(13)),
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: Text('${k.note}', style: _note)),
-            ]),
-          ),
+        Text(tr('スキル', 'Skills'), style: bold(18)),
+        if (s.skills.isEmpty) Text(tr('まだ無い。練習でひらめくか、成長ポイントで覚える。', 'None yet. They click in practice, or you learn them with growth points.'), style: _note),
+        for (final k in s.skills.keys) _line('${k.label}$_dot${k.cue}', starsOf(s.stepOf(k))),
         const SizedBox(height: 18),
         Text(tr('能力（${s.style.label}）', 'Abilities (${s.style.label})'), style: bold(18)),
         for (final a in Ability.values)

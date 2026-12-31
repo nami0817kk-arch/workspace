@@ -17,7 +17,6 @@ typedef Plan = (Practice?, Event?, Effort) Function(Season);
 
 /// 狙いを1つ選んで、予定を決める。無ければコーチのすすめ。
 void aimed(Season s, Work? w, Event? e, [Effort f = Effort.normal]) {
-  if (s.feat == null) s.aimFeat(s.noaRead ?? s.wishes.where(s.canFeat).firstOrNull);
   final goal = s.junior || e == null ? null : s.fairOf(e), sides = goal == null ? null : s.draft(s.slot, main: e, effort: f).where((x) => x != goal).toList();
   s.plan(Practice.rest, e, sides: sides, work: w != null && s.canDo(w, e) ? w : s.advice(e).$1);
 }
@@ -103,8 +102,11 @@ Event? pickEvent(Season s) {
   return (null, pickEvent(s), paceOf(s));
 }
 
-/// 足りないポイントの練習だけを続ける。
-Practice growth(Season s) => const [Practice.serve, Practice.running, Practice.running, Practice.net, Practice.forehand, Practice.sparring][s.stock.indexOf(s.stock.reduce(min))];
+/// いちばん低い能力の練習だけを続ける。
+Practice growth(Season s) {
+  final low = Ability.values.reduce((a, b) => s.abilities[b.index] < s.abilities[a.index] ? b : a);
+  return Practice.values.firstWhere((p) => p.abilities.contains(low));
+}
 
 Effort paceOf(Season s) => s.junior
     ? s.fatigue > 30 ? Effort.light : Effort.normal
@@ -154,7 +156,7 @@ void main() {
           'ライバル ${avg((s, _) => s.rivalWins).toStringAsFixed(1)}-${avg((s, _) => s.rivalLosses).toStringAsFixed(1)} 順位 ${avg((s, _) => s.rivalRank).round()} '
           '目標 ${(share((s) => s.goalMet) * 100).round()}% 離脱 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('離脱')).length).toStringAsFixed(2)} '
           '長期 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('大けが')).length).toStringAsFixed(2)} '
-          '契約の話 ${(share((s) => s.offeredAt != Season.startRank) * 100).round()}% 決め技 ${avg((s, _) => s.signatures.length).toStringAsFixed(1)} できること ${avg((s, _) => s.skills.length).toStringAsFixed(1)}');
+          '契約の話 ${(share((s) => s.offeredAt != Season.startRank) * 100).round()}% 決め技 ${avg((s, _) => s.signatures.length).toStringAsFixed(1)} スキル ${avg((s, _) => s.skills.length).toStringAsFixed(1)}');
       if (name == '考えて選ぶ') {
         final events = avg((s, _) => s.events);
         checks.add(() {
@@ -212,7 +214,7 @@ void main() {
     year(Coach.dante);
     expect((s.coach, s.coachYears, s.staff), (Coach.dante, 0, Coach.dante.salary + Trainer.halvard.salary));
     expect(Season.fromJson(s.toJson()).trainer, Trainer.halvard);
-    s.runPoints[2] = 7;
+    s.runPoints = 7;
     expect(Season.fromJson(s.toJson()).runPoints, s.runPoints, reason: '結果の画面で閉じても、もらったポイントが残る');
     // 前の版では、トレーナーは初めからいた
     expect(Season.fromJson(s.toJson()..remove('trainer')).trainer, Trainer.otto);
@@ -289,20 +291,26 @@ void main() {
     expect(() => s.plan(Practice.flaw, null), throwsStateError);
   });
 
-  test('練習を重ねるとできることが増え、コーチで枝分かれする', () {
-    Set<Skill> learn(Coach c) {
-      final s = Season(heroes.first, coach: c, random: Random(1));
-      while (s.skills.length < 2) {
-        s.plan(Practice.forehand, null);
-        s.story = null;
-        s.slot = 0;
-        s.fatigue = 0;
+  test('練習でひらめくスキルは、その能力のもの。始めの向きはコーチで分かれ、本を読んだものが先になる', () {
+    Skill first(int seed, Coach c, [Skill? book]) {
+      final s = Season(heroes.first, coach: c, random: Random(seed));
+      if (book != null) s.study(book);
+      while (s.skills.isEmpty) {
+        s.plan(Practice.rest, null, work: Work.forehand);
+        s
+          ..story = null
+          ..slot = 0
+          ..fatigue = 0;
       }
-      return s.skills;
+      return s.skills.keys.single;
     }
 
-    expect(learn(Coach.dante), {Skill.forehandBold, Skill.forehandBold2});
-    expect(learn(Coach.mira), {Skill.forehandClever, Skill.forehandClever2});
+    int count(Coach c, Skill k) => [for (var i = 0; i < 60; i++) if (first(i, c) == k) i].length;
+    expect(count(Coach.dante, Skill.forehandBold), greaterThan(30));
+    expect(count(Coach.mira, Skill.forehandClever), greaterThan(30));
+    for (var i = 0; i < 10; i++) {
+      expect(first(i, Coach.dante, Skill.hard), Skill.hard);
+    }
   });
 
   test('組み立ては2つから始まり、練習で覚えて得意になる。覚えていない手は試合で使えない', () {

@@ -87,19 +87,6 @@ class Tactic {
 
   bool same(Tactic t) => scheme == t.scheme && aim == t.aim && serve == t.serve && ret == t.ret;
 
-  /// 練習で覚えた打ち方が、この作戦で出るか。
-  bool uses(Shot s, {required bool serving}) => switch (s) {
-        Shot.bigServe => serving && serve == 2,
-        Shot.spinServe => serving && serve == 0,
-        Shot.attackReturn => !serving && ret == 2,
-        Shot.blockReturn => !serving && ret == 0,
-        Shot.line || Shot.cross => scheme == Scheme.attack,
-        Shot.approach || Shot.serveVolley => scheme == Scheme.net,
-        Shot.rally => scheme == Scheme.grind,
-        Shot.backLine => scheme == Scheme.counter,
-        _ => scheme == Scheme.mix,
-      };
-
   /// 相手の癖を突いているか。
   bool hits(Habit h, {required bool serving}) => switch (h) {
         Habit.slowForward => scheme == Scheme.mix || scheme == Scheme.net,
