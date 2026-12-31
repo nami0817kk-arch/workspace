@@ -307,7 +307,7 @@ class Life {
   List<List<int>> played = [];
 
   /// この大会で起きたこと。池・砂・3回以上かかったパットのホール・深い芝や砂からの寄せ。
-  List<int> slips = [0, 0, 0, 0];
+  List<int> slips = [0, 0, 0, 0, 0];
 
   /// 入らなかった1打の、いちばん近い残り（ヤード）と、そのホール（0〜2。延長は3から）。
   double? miss;
@@ -946,7 +946,7 @@ class Life {
     }
     day = [0, 0, 0];
     gauge = min(3, (trait?.id != 'stage' ? 0 : awake ? 2 : 1) + _worn('gauge', 0).round());
-    slips = [0, 0, 0, 0];
+    slips = [0, 0, 0, 0, 0];
     flow = 0;
     breathed = false;
     rose = [];
@@ -1084,7 +1084,7 @@ class Life {
         Part.driver => 1.5 * day[0],
         Part.wood || Part.hybrid || Part.high => .5 * day[0],
         Part.iron || Part.short || Part.stop || Part.near => day[2] * 1.0,
-        Part.tee || Part.long => 2.0 * slips[0],
+        Part.tee || Part.long => 2.0 * (slips[0] + slips[4]),
         Part.pin || Part.wedge => day[2] * .8,
         Part.miss => 1.0 * slips[0] + .5 * slips[1],
         Part.chip || Part.rough || Part.lob => 1.5 * slips[3],
@@ -1436,7 +1436,7 @@ class Life {
     }
     if (of('water') > 0) ponds.update(at, (n) => n + of('water'), ifAbsent: () => of('water'));
     if (deal?.goal == 'perf') _count(of('perf'));
-    for (final (i, n) in [of('water'), of('sand'), of('putt') > 2 ? 1 : 0, of('save')].indexed) {
+    for (final (i, n) in [of('water'), of('sand'), of('putt') > 2 ? 1 : 0, of('save'), of('ob')].indexed) {
       slips[i] += n;
     }
     if (m['miss'] case final num d when d < (miss ?? 99)) {
@@ -1710,7 +1710,7 @@ class Life {
       ..task = j['task'] as String?
       ..met = j['met'] as String?
       ..played = [for (final c in j['played'] as List? ?? const []) List<int>.from(c as List)]
-      ..slips = List<int>.from(j['slips'] as List? ?? const [0, 0, 0, 0])
+      ..slips = [...?(j['slips'] as List?)?.cast<int>(), 0].take(5).toList() // 0.57 までは、OB が無い
       ..miss = (j['miss'] as num?)?.toDouble()
       ..missAt = j['missAt'] as int? ?? 0
       ..kept.addAll({for (final MapEntry(:key, :value) in (j['kept'] as Map? ?? const {}).entries) int.parse(key as String): value as int});
@@ -1836,7 +1836,7 @@ class Life {
     l
       .._calm()
       ..ult ??= Power.values.where(l.knows).firstOrNull
-      ..slips = l.slips.length < 4 ? [0, 0, 0, 0] : l.slips;
+      ..slips = l.slips.length < 5 ? [0, 0, 0, 0, 0] : l.slips;
     if (j['step'] == 'gift') l.leaveResult();
     if (l.card.isNotEmpty || j['step'] == 'gift' || l.step == Step.result || l.step == Step.board) return l;
     // 大会の途中でなければ、その大会の前の月から。力の画面にいた人は、次の大会へ

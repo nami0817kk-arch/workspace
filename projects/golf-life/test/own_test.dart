@@ -222,7 +222,7 @@ void main() {
   });
 
   test('大会のあとの文は、自分の成績で変わる', () {
-    Life after(List<(int, int, int)> past, {List<int> start = const [], List<int> slips = const [0, 0, 0, 0]}) {
+    Life after(List<(int, int, int)> past, {List<int> start = const [], List<int> slips = const [0, 0, 0, 0, 0]}) {
       final l = pro(30);
       // 歳・順位・大会の番号
       for (final (age, place, leg) in past) {

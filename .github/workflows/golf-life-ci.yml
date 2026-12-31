@@ -66,7 +66,7 @@ jobs:
 
       # 池へ転がるパットで、読みが終わらず試合が固まったことがある
       - name: パットの読みが終わるか
-        run: node tool/golf/putts.js
+        run: node tool/golf/putts.js && node tool/golf/ob.js
 
       - name: Run tests
         env:

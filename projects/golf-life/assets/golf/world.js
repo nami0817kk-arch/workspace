@@ -198,6 +198,8 @@ function buildMap() {
   mb.drawImage(ground, 0, 0, w, h); const L2 = HOLE.look.tint ? HOLE.look.oak[0] : HOLE.look.palm ? '#4f8f3a' : '#2f6a34';
   for (const t of TREES) { mb.fillStyle = '#0d2b1660'; mb.beginPath(); mb.arc((t.x - LAND.x0) * MK + 1.5, (LAND.f1 - t.f) * MK + 2, 4.5, 0, 7); mb.fill(); mb.fillStyle = L2; mb.beginPath(); mb.arc((t.x - LAND.x0) * MK, (LAND.f1 - t.f) * MK, 4, 0, 7); mb.fill(); }
   const a = Math.ceil(w / 3), e = Math.ceil(h / 3), [lo, lg] = paper(a, e); for (let i = 0; i < a; i++) for (let j = 0; j < e; j++) { const y = height(LAND.x0 + (i * 3 + 1.5) / MK, LAND.f1 - (j * 3 + 1.5) / MK); if (y < SEA + 1) { lg.fillStyle = y < SEA ? '#2f9fd2' : '#f0dba6'; lg.fillRect(i, j, 1, 1); } } mb.imageSmoothingQuality = 'high'; mb.drawImage(lo, 0, 0, a * 3, e * 3); // 粗く塗って、なめらかに広げる
+  mb.beginPath(); for (const [x, f, u, v] of obEdge) { mb.moveTo((x - LAND.x0) * MK, (LAND.f1 - f) * MK); mb.lineTo((u - LAND.x0) * MK, (LAND.f1 - v) * MK); }
+  for (const [c, n] of [['#0d2b16', 8], ['#fff', 4]]) { mb.strokeStyle = c; mb.lineWidth = n; mb.stroke(); }
 }
 // ホールを入れ替える。前のホールの絵は捨てる
 function buildHole(i) {
