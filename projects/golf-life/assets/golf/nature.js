@@ -1,7 +1,7 @@
 'use strict';
 // 芝・木・岩・水・空・影の描き方。絵の素は art.js（tool/golf/pack.py がまとめる。木・岩・空は Poly Haven の CC0 の素材）
 const SUN = new T.Vector3(-26, 34, 16), FOG = '#b4c6dc', time = { value: 0 };
-const load = (url, o = {}) => { const t = new T.TextureLoader().load(url); return Object.assign(t, { anisotropy: 8 }, o); };
+const pics = [], load = (url, o = {}) => { let t; pics.push(new Promise(ok => { t = new T.TextureLoader().load(url, ok, undefined, ok); })); return Object.assign(t, { anisotropy: 8 }, o); };
 const wrap = { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }, grassTex = load(ART.grass, { ...wrap, colorSpace: T.SRGBColorSpace }), skyTex = load(ART.sky, { wrapS: T.MirroredRepeatWrapping, colorSpace: T.SRGBColorSpace, generateMipmaps: false, minFilter: T.LinearFilter });
 const sunDir = { value: SUN.clone().normalize() }, inland = { value: 0 }, peaks = { value: 1 }, hillTone = { value: new T.Color('#8fc4d8') };
 // 空もようごとの光。sky2 は空の低い所の色、cloud は地面を流れる雲の影の濃さ、look・low・high・ray は仕上げ（post.js。にじみ・濃淡・あざやかさ・四隅の暗さ、暗い所と明るい所の色、光の筋）。haze は遠くの色、grade は焼いた絵にかける光、skyC と grey は空、glow は太陽のまわり、dim は影の濃さ、blow は揺れ

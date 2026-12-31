@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart' hide Step, Text;
+import 'package:webview_flutter/webview_flutter.dart' show WebViewPlatform;
 
 import 'ability.dart';
 import 'book.dart';
@@ -59,6 +60,21 @@ class _LifeScreenState extends State<LifeScreen> {
   Timer? _wait;
   void _hold() => _wait = Timer(const Duration(milliseconds: 350), () {});
 
+  /// 大会の前の2枚（大会の月と、最後の3ホールの前の順位表）にいるあいだに、試合のページを裏で開いておく。
+  Timer? _warm;
+  void _warmUp() {
+    _warm?.cancel();
+    _warm = null;
+    if (life.step != Step.home && life.step != Step.board) return MatchScreen.cool();
+    if (WebViewPlatform.instance != null) _warm = Timer(const Duration(milliseconds: 600), () => MatchScreen.warm(life)); // 画面が入れ替わる動きが終わってから
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _warmUp();
+  }
+
   Object get _key => (life.year, life.age, life.leg, life.slot, life.step, life.past, life.told);
 
   void _do(VoidCallback act) {
@@ -71,6 +87,7 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.step != Step.home) _plan = null;
     });
     if (_key != before) _hold();
+    _warmUp();
     Save.update(life);
   }
 
@@ -83,12 +100,17 @@ class _LifeScreenState extends State<LifeScreen> {
   @override
   void dispose() {
     _wait?.cancel();
+    _warm?.cancel();
+    MatchScreen.cool();
     super.dispose();
   }
 
   Future<void> _play() async {
+    _warm?.cancel();
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(life)));
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _warmUp();
   }
 
   @override

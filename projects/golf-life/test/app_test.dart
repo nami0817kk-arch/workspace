@@ -8,6 +8,7 @@ import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/game/records.dart';
+import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/match_screen.dart';
 import 'package:golf_life/save.dart';
@@ -93,6 +94,26 @@ void main() {
     expect(web.plays.last['card'], [[3, 4]]);
     expect(Save.read()!.results, [[13, 12, 2, 1, 0, 0, 16, 0, 0, 0]]);
     expect(find.text(lostHeadline), findsOneWidget);
+  });
+
+  testWidgets('大会の前の画面で試合のページを先に開き、そのまま使う。止められていたら開き直す', (tester) async {
+    for (final asleep in [false, true]) {
+      final web = FakeWeb([[3, 4]])
+        ..finish = false
+        ..asleep = asleep;
+      WebViewPlatform.instance = web;
+      final life = Life(family: '高橋', given: '樹', female: false)..leaveTale();
+      await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: LifeScreen(life)));
+      await tester.pump(const Duration(seconds: 1));
+      expect((web.pages, web.preps.length, web.plays.length), (1, asleep ? 0 : 1, 0));
+      web.asleep = false;
+      await tap(tester, find.text(goCup));
+      if (asleep) await tester.pump(const Duration(seconds: 9));
+      await tester.pump();
+      expect((web.pages, web.plays.length), (asleep ? 2 : 1, 1));
+      if (!asleep) expect(web.plays.single['holes'], web.preps.single['holes']);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('続けて2回押しても、次の画面の選択肢は選ばれない', (tester) async {

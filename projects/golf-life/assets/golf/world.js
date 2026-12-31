@@ -46,7 +46,7 @@ const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if
 function buildGround() {
   const geo = new T.PlaneGeometry(LW, LF, round(LW * .75), round(LF * .75)), p = geo.attributes.position; geo.rotateX(-PI / 2);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f), -f); }
-  geo.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), f = -p.getZ(i); if (SANDS.some(s => rad(s, x, f) < 1) || rad(GREEN, x, f) < 1) p.setY(i, p.getY(i) - .8); } // 細かい皿の下は沈める。光の向きを決めたあとに沈めないと、すぐ外の芝に三角の影が出る
+  geo.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), f = -p.getZ(i); if (SANDS.some(s => by(s, x, f, 1) && rad(s, x, f) < 1) || by(GREEN, x, f, 1) && rad(GREEN, x, f) < 1) p.setY(i, p.getY(i) - .8); } // 細かい皿の下は沈める。光の向きを決めたあとに沈めないと、すぐ外の芝に三角の影が出る
   for (const s of SANDS) buildBowl(s); buildBowl(GREEN);
   readLand(ground, kinds); const mesh = new T.Mesh(geo, groundMat); mesh.userData.keep = true; mesh.receiveShadow = true; hole.add(mesh);
 }
