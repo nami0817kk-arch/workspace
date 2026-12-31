@@ -285,7 +285,7 @@ void main() {
       times++;
     }
     expect(times, inInclusiveRange(2, 5));
-    expect(s.abilities[Ability.backhand.index], before + 7);
+    expect(s.abilities[Ability.backhand.index], inInclusiveRange(before + 7, before + 20), reason: '越えた分の7と、練習で伸びた分');
     expect(s.taught, contains(Shot.backFlash));
     expect(s.canFeat(Shot.backFlash), isTrue, reason: '越えた課題の技は、すぐ特訓できる');
     expect(() => s.plan(Practice.flaw, null), throwsStateError);

@@ -1827,7 +1827,7 @@ class Season {
   int stepOf(Skill k) => skills[k] ?? 0;
 
   /// [k] を覚える、または次の段へ磨くのに使う成長ポイント。
-  int skillCost(Skill k) => (const [40, 95, 175][min(2, stepOf(k))] * talents[k.ability.index].price * (1 - .1 * (hints[k] ?? 0))).round();
+  int skillCost(Skill k) => (const [50, 120, 220][min(2, stepOf(k))] * talents[k.ability.index].price * (1 - .1 * (hints[k] ?? 0))).round();
   bool canLearn(Skill k) => !junior && stepOf(k) < Skill.most && stock >= skillCost(k);
   void learn(Skill k) {
     if (!canLearn(k)) throw StateError('覚えられない: $k');
@@ -1945,7 +1945,7 @@ class Season {
   }
 
   /// 育つ速さの、いちばん大きな調整つまみ。
-  static const drillRate = 1.9, matchRate = .18, tireRate = .16;
+  static const drillRate = 1.45, matchRate = .3, tireRate = .16;
 
   double tireOf(List<Drill> menu) => menu.fold(0, (n, d) => n + d.tire * tireRate);
 
@@ -1953,7 +1953,7 @@ class Season {
   double forecast(List<Drill> menu, Ability a) =>
       menu.fold(0, (n, d) => n + d.gain) *
       // 大会を減らして練習ばかり積んでも、3枠目からは身につきにくい
-      (menu.length <= 2 ? 1 : (2 + (menu.length - 2) * .3) / menu.length) *
+      (menu.length <= 2 ? 1 : (2 + (menu.length - 2) * .15) / menu.length) *
       drillRate *
       (_focus.contains(a) ? 1.15 : 1) *
       (tooTired ? .7 : 1) *
@@ -2041,7 +2041,7 @@ class Season {
         add(Drill.study);
       }
     }
-    var feats = w == Work.special ? min(featNeed(nextFeat!) - (nextFeat == feat ? featDone : 0), (frames / 2).ceil()) : 0;
+    var feats = w == Work.special ? featNeed(nextFeat!) - (nextFeat == feat ? featDone : 0) : 0;
     final own = [for (final d in Drill.values) if (!d.chosen && d.trains(on)) d];
     double load(Drill d) => (seen[d] ?? 0) * 6.0 + d.tire;
     while (out.length < frames) {
@@ -2073,7 +2073,7 @@ class Season {
 
   /// 特訓できるか。覚える・進化する・ノアに見切られた技を磨き直す、のどれか。
   bool canFeat(Shot s) => !junior && (signatures.contains(s) ? noaRead == s || ripe(s) : meets(s));
-  int featNeed(Shot s) => signatures.contains(s) && !ripe(s) ? 2 : 6;
+  int featNeed(Shot s) => signatures.contains(s) && !ripe(s) ? 2 : 4;
 
   /// 特訓を終えると使える技の名前。
   Say featGoal(Shot s) => s.arts[stageOf(s) + (ripe(s) ? 1 : 0)];

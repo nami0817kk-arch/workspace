@@ -220,7 +220,7 @@ void main() {
       expect(_back(s).featDone, s.featDone);
       turns++;
     }
-    expect(turns, inInclusiveRange(2, 3));
+    expect(turns, inInclusiveRange(1, 3));
     expect((s.feat, s.lesson!.art), (null, (shot, 0)));
     expect(() => s.plan(Practice.serve, null, work: Work.special), throwsStateError);
     s

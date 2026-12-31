@@ -85,7 +85,7 @@ class WorkView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (tip, why) = s.advice(_main);
-    final menu = s.menuFor(work, frames), on = s.subjectOf(work);
+    final menu = s.menuFor(work, frames), on = s.subjectOf(work) is Ability && menu.any((d) => d.trains(s.subjectOf(work)!)) ? s.subjectOf(work) : null;
     // 3つに分けた1つぶん。日によって、この半分にも倍にもなる
     final each = on == null ? 0.0 : s.forecast(menu, on) / 3;
     final e = _main, path = e == null ? const [] : s.preview(e), hits = {if (e != null) for (final a in Ability.values) a: s.openTo(a, e)};
