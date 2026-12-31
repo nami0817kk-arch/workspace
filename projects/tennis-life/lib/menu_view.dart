@@ -366,6 +366,8 @@ class ArtsView extends StatelessWidget {
                 ? hits + 1 >= Shot.steps[stage]
                     ? tr('仕込み済み。次に決めれば、進化する', 'Ready. Land it once more and it evolves')
                     : tr('仕込み済み。あと${Shot.steps[stage] - hits}回決めると、進化する', 'Prepared. Land it ${Shot.steps[stage] - hits} more times to evolve')
+                : hits >= Shot.steps[stage]
+                ? tr('あとは、ポイントを払って仕込めば進化できる', 'Landed enough. Spend points to prepare the next stage')
                 : tr('進化には、${Shot.steps[stage]}回決めること（今$hits回）とポイントが要る', 'To evolve: land it ${Shot.steps[stage]} times ($hits so far) and spend points'),
             style: const TextStyle(fontSize: 12, color: subColor, height: 1.4)),
       const SizedBox(height: 5),

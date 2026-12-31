@@ -58,7 +58,7 @@ class TownView extends StatelessWidget {
           Text('${t.say}', style: bold(18).copyWith(height: 1.55)),
         ]),
         const SizedBox(height: 10),
-        for (final c in t.changes) Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text('・$c', style: const TextStyle(fontSize: 15, height: 1.45, color: Colors.white))),
+        for (final c in t.changes) Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(tr('・$c', '• $c'), style: const TextStyle(fontSize: 15, height: 1.45, color: Colors.white))),
       ],
     );
   }

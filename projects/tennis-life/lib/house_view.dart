@@ -110,7 +110,7 @@ class _HouseViewState extends State<HouseView> {
         _mode == _Mode.trip ? Push(art('impact', alignment: const Alignment(0, -.6))) : Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
         if (_mode == _Mode.keeps) IgnorePointer(child: _shelf()),
-        IgnorePointer(child: _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
+        IgnorePointer(child: _mode == _Mode.learn || _mode == _Mode.trip || _mode == _Mode.closet ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _mode == _Mode.live ? _next : null,
@@ -134,6 +134,18 @@ class _HouseViewState extends State<HouseView> {
   List<Widget> _live() {
     final v = _life.says[_at].$1;
     final w = _s.love;
+    // 家の中の行き先
+    final doors = [
+      (tr('家具', 'Furniture'), _Mode.goods),
+      (tr('服', 'Closet'), _Mode.closet),
+      (tr('家', 'Homes'), _Mode.houses),
+      (tr('車', 'Cars'), _Mode.cars),
+      (tr('思い出', 'Keepsakes'), _Mode.keeps),
+      (tr('本と旅', 'Training'), _Mode.learn),
+      if (_s.age >= 30) (tr('記念館', 'Museum'), _Mode.museum),
+      if (_s.elder?.museum != null) (tr('先代の館', 'Legacy'), _Mode.elder),
+    ];
+    final wide = (doors.length / 2).ceil();
     final name = switch (v) { Voice.love => '${_s.nameOf(w!)}', Voice.kid => '${_s.kid!.name}', Voice.none => null };
     return [
       Semantics(
@@ -158,17 +170,14 @@ class _HouseViewState extends State<HouseView> {
         ),
       ),
       const SizedBox(height: 8),
-      _row([
-        _door(Icons.chair_outlined, tr('家具', 'Furniture'), _Mode.goods),
-        _door(Icons.checkroom, tr('服', 'Closet'), _Mode.closet),
-        _door(Icons.home_outlined, tr('家', 'Homes'), _Mode.houses),
-        _door(Icons.directions_car_outlined, tr('車', 'Cars'), _Mode.cars),
-        _door(Icons.card_giftcard, tr('思い出', 'Keepsakes'), _Mode.keeps),
-        _door(Icons.menu_book, tr('本と旅', 'Training'), _Mode.learn),
-        // 30歳から
-        if (_s.age >= 30) _door(Icons.emoji_events_outlined, tr('記念館', 'Museum'), _Mode.museum),
-        if (_s.elder?.museum != null) _door(Icons.history, tr('先代の館', 'Legacy'), _Mode.elder),
-      ]),
+      for (final row in [doors.take(wide), doors.skip(wide)])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(spacing: 6, children: [
+            for (var i = 0; i < wide; i++)
+              Expanded(child: i < row.length ? Flat(row.elementAt(i).$1, () => _to(row.elementAt(i).$2), height: 44) : const SizedBox()),
+          ]),
+        ),
     ];
   }
 
@@ -182,7 +191,7 @@ class _HouseViewState extends State<HouseView> {
               margin: const EdgeInsets.only(top: 2),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               color: Colors.white,
-              child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: bold(11).copyWith(height: 1.2)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: bold(11).copyWith(height: 1.2))),
             ),
           ]),
         );
@@ -198,25 +207,6 @@ class _HouseViewState extends State<HouseView> {
       ),
     );
   }
-
-  /// 家の中の行き先。
-  Widget _door(IconData icon, String label, _Mode m) => Semantics(
-        button: true,
-        label: label,
-        child: GestureDetector(
-          onTap: () => _to(m),
-          child: Container(
-            width: 74,
-            height: 74,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: blueColor, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, color: Colors.white, size: 22),
-              ExcludeSemantics(child: Text(label, style: bold(13, Colors.white).copyWith(height: 1.15))),
-            ]),
-          ),
-        ),
-      );
 
   /// 上に並ぶ、見る所の切り替え。
   Widget _tab(String label, bool on, VoidCallback onTap) => Semantics(
@@ -298,7 +288,7 @@ class _HouseViewState extends State<HouseView> {
     final s = _s;
     return [
       if (s.ritual == null) ...[
-        _note(tr('サーブの前のしぐさを、1つ決める。一生、変わらない', 'Choose what you do before every serve. It\'s for life')),
+        _note(tr('サーブ前のしぐさを1つ選ぶ（一生変わらない）', 'Pick your pre-serve ritual (for life)')),
         const SizedBox(height: 6),
         _row([for (final r in Ritual.values) _chip('${r.label}', null, false, () => widget.change(() => s.ritual = r))]),
       ],
@@ -308,7 +298,7 @@ class _HouseViewState extends State<HouseView> {
       Text(tr('ラケット', 'Racket'), style: bold(15, Colors.white)),
       const SizedBox(height: 4),
       _row([for (final f in Frame.values) _chip('${f.label}', '${f.how}', f == s.frame, f.openTo(s) ? () => widget.change(() => s.frame = f) : null, width: 122, color: f.color)]),
-      Text(tr('いつでも無料で替えられる。成し遂げたことで、増えていく', 'Always free to change. What you achieve adds more'), style: bold(14, Colors.white)),
+      Text(tr('無料で替えられる。成し遂げたことで増える', 'Always free to change. What you achieve adds more'), style: bold(14, Colors.white)),
     ];
   }
 
@@ -437,7 +427,7 @@ class _HouseViewState extends State<HouseView> {
       ]),
       _note('${_hall.note}'),
       if (mine)
-        _state(tr('優勝${s.trophies.length}回。次の世代も、ここを見に来られる。', '${s.trophies.length} titles. The next generation can visit, too.'))
+        _state(tr('優勝${s.allTitles}回。次の世代も、ここを見に来られる。', '${s.allTitles} titles. The next generation can visit, too.'))
       else if (!_hall.openTo(s))
         _state('${_hall.need}')
       else

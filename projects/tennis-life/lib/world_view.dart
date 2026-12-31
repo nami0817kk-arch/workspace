@@ -68,9 +68,9 @@ class _WorldViewState extends State<WorldView> {
                   const Icon(Icons.chevron_right, size: 18, color: subColor),
                 ])
           else
-            Item([if (e.rank != null) '${e.rank}', '${s.hero.name}'].join(tr('　', '  ')), strong: true, now: true, note: [tr('あなた', 'You'), tr('${s.age}歳', '${s.age}'), '${s.style.label}'].join(_dot), tail: [
+            Item([if (e.rank != null) '${e.rank}', '${s.hero.name}'].join(tr('　', '  ')), strong: true, now: true, note: [tr('${s.age}歳', '${s.age}'), '${s.style.label}'].join(_dot), tail: [
               if (_move(e.before, e.rank) case (final t, final c)) Cell(t, 34, color: c),
-              Cell(tr('${s.wins}勝${s.losses}敗', '${s.wins}-${s.losses}'), 56),
+              Cell(tr('通算${s.wins}勝${s.losses}敗', '${s.wins}-${s.losses}'), 92),
               const SizedBox(width: 18),
             ]),
       ],
