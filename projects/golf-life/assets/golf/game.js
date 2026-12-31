@@ -439,8 +439,8 @@ function camera(dt) {
   }
   cam.position.copy(cp); cam.lookAt(cl);
   if (cliff) { const c = cliffAt(cp.x, cp.y, -cp.z); cliff.visible = !c || c.gap > (HOLE.fall ? 1.5 : 5); } // カメラが岩の裏へ回ったら、壁を描かない
-  for (const { o, of, at } of screens) { // 構えている球とのあいだや、カメラの所に来た建物は描かない
-    const n = hitting ? 16 : 0; let hide = false; for (let i = 0; i <= n && !hide; i++) { const t = n && i / n, x = lerp(cp.x, b.x, t), y = lerp(cp.y, b.y, t), f = lerp(-cp.z, b.f, t); hide = at ? n > 0 && hypot(x - at[0], f - at[1]) < 5.5 : inSolid(x, y, f, .8)?.of === of; } o.visible = !hide;
+  for (const { o, of } of screens) { // 構えている球とのあいだや、カメラの所に来た建物は描かない
+    const n = hitting ? 16 : 0; let hide = false; for (let i = 0; i <= n && !hide; i++) { const t = n && i / n, x = lerp(cp.x, b.x, t), y = lerp(cp.y, b.y, t), f = lerp(-cp.z, b.f, t); hide = SOLIDS.some(z => z.of === of && within(z, x, y, f, .8)); } o.visible = !hide;
   }
   if (jolt > .01) { const j = jolt * .07; cam.position.x += sin(clock * 91) * j; cam.position.y += sin(clock * 117) * j; cam.rotation.z += sin(clock * 83) * j * .12; jolt *= .004 ** min(.05, dt); }
   spinKick *= .02 ** dt; const fov = (W < H ? 58 : 46) + (tv?.on ? camera.w = lerp(camera.w ?? 0, tv.wide ?? 0, min(1, dt * 3)) : camera.w = 0) - spinKick * 5 - (camera.t = lerp(camera.t ?? 0, +!!tense, min(1, dt))) * 5; if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
