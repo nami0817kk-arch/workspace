@@ -60,6 +60,7 @@
   /* 卒業の日。引退まで残った3年生と、渡された後輩 */
   const grads = s => Object.keys(T.GRAD).filter(id => s.left.some(x => x.id === id && x.why === '引退' && x.y === s.y));
   function give(s, from, to) { for (const b in T.GRAD[from].x) grow1(by(s, to), b, T.GRAD[from].x[b]); s.log.push({ t: 23, x: T.PEOPLE[from].call + 'の' + T.GRAD[from].item + 'を、' + T.PEOPLE[to].call + 'に渡した' }); }
+  const full = (m, k) => k in m.cap && m.base[k] >= m.cap[k]; // 上限に届いた力。大会で壁をこえるまで、練習しても伸びない
   const grow1 = (m, b, n) => { m.base[b] = clamp(m.base[b] + n, 0, m.cap[b]); };
 
   /* ---------- 卒業生の仕事 ---------- 10月（CAREER）に進路の話。次の年から、道に立っている（s.host）。s.left の job=仕事 wish=本人の希望 */
@@ -238,7 +239,7 @@
       const l = free(m => m.fatigue < 58); if (!l.length) break;
       const m = pickOf(rng, l), P = T.PEOPLE[m.id], o = l.filter(y => y !== m);
       if (rng() < .3 && o.length && !s.cards.some(c => c.type === 'pair')) add({ id: m.id, type: 'pair', with: pickOf(rng, o).id });
-      else { const f = l => l.filter(k => k !== 'rest' && k !== (m.menu === 'rest' ? m.prev : m.menu)), ask = f(P.likes); add({ id: m.id, type: 'ask', k: pickOf(rng, ask.length ? ask : f(ran(P, m))) }); } // いまと違う練習を言い出す
+      else { const f = l => l.filter(k => k !== 'rest' && k !== (m.menu === 'rest' ? m.prev : m.menu)), ask = f(P.likes).filter(k => !full(m, k)); add({ id: m.id, type: 'ask', k: pickOf(rng, ask.length ? ask : f(ran(P, m))) }); } // いまと違う練習を言い出す
     }
     for (const m of s.team) { m.off = 0; if (m.menu === 'rest' && m.fatigue < 36) m.menu = m.prev || AIM[m.aim].plan[0]; } // 休んだ人は、元気になったら前の練習に戻す
   }
@@ -315,13 +316,13 @@
   /* 信頼(trust)と気持ち(mood)は、高いほど上がりにくい */
   const lift = (m, k, n) => { m[k] = clamp(m[k] + (n > 0 ? n * clamp((100 - m[k]) / 60, .08, 1) : n)); };
   const near = (s, a, b, n) => { s.bond[pair(a, b)] = clamp(bond(s, a, b) + n); };
-  /* おまかせ：疲れた人と悪い札の人は休ませ、ほかは目指す役割の練習を順に回す。良い札に応えるかは監督が決める */
+  /* おまかせ：疲れた人と悪い札の人は休ませ、ほかは目指す役割の練習を順に回す（上限に届いた力はとばす。全部届いたら、いちばん伸びしろのある力）。良い札に応えるかは監督が決める */
   function auto(s, power = s.power) {
-    const out = {}; for (const m of s.team) { const l = AIM[m.aim].plan, h = s.hw, k = h && h.id === m.id && !h.done[0] ? h.ab : l[((s.t >> 1) + s.team.indexOf(m)) % 4]; out[m.id] = m.fatigue > 55 || outlook(s, m, k, power).risk > .1 ? 'rest' : k; }
-    return answer(s, together(s, out), s.cards.filter(c => BAD.includes(c.type)));
+    const out = {}; for (const m of s.team) { const l = AIM[m.aim].plan, h = s.hw, k = h && h.id === m.id && !h.done[0] ? h.ab : [0, 1, 2, 3].map(i => l[((s.t >> 1) + s.team.indexOf(m) + i) % 4]).find(k => !full(m, k)) || Object.keys(AB).reduce((a, k) => m.cap[k] - m.base[k] > m.cap[a] - m.base[a] ? k : a); out[m.id] = m.fatigue > 55 || outlook(s, m, k, power).risk > .1 ? 'rest' : k; }
+    return answer(s, together(s, out, s.hw && !s.hw.done[0] ? s.hw.id : ''), s.cards.filter(c => BAD.includes(c.type)));
   }
-  /* 「大会まで続ける」：割り当てはそのまま。けがが近い人だけ休ませる */
-  const same = s => answer(s, Object.fromEntries(s.team.map(m => [m.id, outlook(s, m, m.menu, s.power).risk > .1 ? 'rest' : m.menu === 'rest' ? auto(s)[m.id] : m.menu])), s.cards.filter(c => BAD.includes(c.type)));
+  /* 「大会まで続ける」：割り当てはそのまま。けがが近い人は休ませ、上限に届いた人と3か月目になる人（続けすぎ）は、おまかせの練習に替える */
+  const same = s => answer(s, Object.fromEntries(s.team.map(m => [m.id, outlook(s, m, m.menu, s.power).risk > .1 ? 'rest' : m.menu === 'rest' || full(m, m.menu) || held(s, m, m.menu) > 2 ? auto(s)[m.id] : m.menu])), s.cards.filter(c => BAD.includes(c.type)));
 
   /* ---------- 出来事 ---------- */
   const able = (s, e) => (!e.need || [].concat(e.need).every(id => by(s, id))) && (!e.if || e.if(s, { by: id => by(s, id), bond: (a, b) => bond(s, a, b), low: low(s) }));
@@ -518,5 +519,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { Q, order, tick, may, nextSpell, lacks, wakeBy, course, held, stopOf, recall, K, styleOf, perks, has, owns, aimOf, redOf, goldOf, upOf, tip, gain, walls, shown, drills, drill, GEAR, DAY, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, ending, due, autoCard, paired, together, survey, suits, AB, ZONE, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, asks, flow, retire, raceAt, nextRace, needs, bestGear, fit, riders, lineup, beside, link, DUO, start, rank, hears, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
+  return { full, Q, order, tick, may, nextSpell, lacks, wakeBy, course, held, stopOf, recall, K, styleOf, perks, has, owns, aimOf, redOf, goldOf, upOf, tip, gain, walls, shown, drills, drill, GEAR, DAY, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, ending, due, autoCard, paired, together, survey, suits, AB, ZONE, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, asks, flow, retire, raceAt, nextRace, needs, bestGear, fit, riders, lineup, beside, link, DUO, start, rank, hears, finish, next, low, versus, reason, worst, TIER, tier, TOOL, lv, sale, funds, buy, FUND, load, goalOf, room, calls, scouts, comes, hope, invite, close, nextYear, SCOUT, FULL, hands, forkAt, seniors, alumni, careers, hire, jobOf, jobLv, campAt, campHand, campDay, campEnd, campOver, HILL, holders, power5, beatOdds, hillPlan, hillRun };
 });
