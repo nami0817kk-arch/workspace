@@ -5,6 +5,9 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/gear.dart';
 import 'package:tennis_life/game/season.dart';
 
+import 'career_test.dart' show live;
+import 'season_test.dart' show careful;
+
 void main() {
   test('装備は順に買い、使っているものだけが、試合の間だけ効く。保存しても残る', () {
     final s = Season(heroes[0])..money = 1000000;
@@ -38,4 +41,17 @@ void main() {
     final s = Season.fromJson(jsonDecode(jsonEncode(old)) as Map<String, dynamic>);
     expect(s.gearOn(Surface.hard), isEmpty);
   });
+
+  test('装備を買い続けると少し強くなるが、世界1位が当たり前にはならない', () {
+    const n = 160;
+    final plain = [for (var i = 0; i < n; i++) live(i, careful, shop: false).s];
+    final rich = [for (var i = 0; i < n; i++) live(i, careful).s];
+    double rate(List<Season> v) => v.map((s) => s.wins / (s.wins + s.losses)).reduce((a, b) => a + b) / n;
+    double ones(List<Season> v) => v.where((s) => s.bestRank == 1).length / n;
+    // ignore: avoid_print
+    print('装備なし 1位 ${ones(plain)} 勝率 ${rate(plain).toStringAsFixed(3)} / 装備あり 1位 ${ones(rich)} 勝率 ${rate(rich).toStringAsFixed(3)}');
+    expect(rate(rich), greaterThan(rate(plain)));
+    expect(rate(rich) - rate(plain), lessThan(.05));
+    expect(ones(rich), lessThan(.4));
+  }, timeout: const Timeout(Duration(minutes: 8)));
 }

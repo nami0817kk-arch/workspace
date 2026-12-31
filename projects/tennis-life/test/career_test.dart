@@ -140,19 +140,6 @@ void main() {
     expect((rich.where((s) => s.bestRank == 1).length - plain.where((s) => s.bestRank == 1).length) / n, lessThan(.12));
   }, timeout: const Timeout(Duration(minutes: 8)));
 
-  test('装備を買い続けると少し強くなるが、世界1位が当たり前にはならない', () {
-    const n = 160;
-    final plain = [for (var i = 0; i < n; i++) live(i, careful, shop: false).s];
-    final rich = [for (var i = 0; i < n; i++) live(i, careful).s];
-    double rate(List<Season> v) => v.map((s) => s.wins / (s.wins + s.losses)).reduce((a, b) => a + b) / n;
-    double ones(List<Season> v) => v.where((s) => s.bestRank == 1).length / n;
-    // ignore: avoid_print
-    print('装備なし 1位 ${ones(plain)} 勝率 ${rate(plain).toStringAsFixed(3)} / 装備あり 1位 ${ones(rich)} 勝率 ${rate(rich).toStringAsFixed(3)}');
-    expect(rate(rich), greaterThan(rate(plain)));
-    expect(rate(rich) - rate(plain), lessThan(.05));
-    expect(ones(rich), lessThan(.4));
-  }, timeout: const Timeout(Duration(minutes: 8)));
-
   test('何代続けても強くなりすぎず、保存しても同じ', () {
     const n = 60;
     final peaks = <int>[];
