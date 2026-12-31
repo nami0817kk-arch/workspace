@@ -158,11 +158,16 @@ const sdHeat = [.07, .2], fieldHeat = [.06, .18];
 /// 相手の必殺技（[Power] の番号）。最後のホールで1度だけ使う。
 const _foeUlts = [null, null, 1, 0, 2, 0, 1, 2];
 
-/// 生まれつきの特性。名前と説明は text.dart の traitTexts。[lean] があれば、その力がはじめから伸びやすい。
+/// 生まれつきの特性。名前と説明は text.dart の traitTexts。[lean] があれば、その力がはじめから伸びやすい。[home] は、伸びやすい分野だけを決めるとき。
 class Trait {
-  const Trait(this.id, {this.lean, this.mods = const [{}, {}, {}], this.touch = 0, this.awake = const [{}, {}, {}], this.awakeTouch = 0});
+  const Trait(this.id, {this.lean, this.home, this.worn = const {}, this.awakeWorn = const {}, this.mods = const [{}, {}, {}], this.touch = 0, this.awake = const [{}, {}, {}], this.awakeTouch = 0});
   final String id;
   final Power? lean;
+  final Area? home;
+  Area? get area => home ?? (lean == null ? null : Life.leanArea(lean!));
+
+  /// その人の全部に付く効き目と、目覚めたあと（名前は gear.dart）。
+  final Map<String, double> worn, awakeWorn;
 
   /// 木・鉄・パターごとの、クラブに足す効き目。
   final List<Map<String, double>> mods;
@@ -186,6 +191,36 @@ const traits = [
   Trait('stage', mods: [{'last': 1.12}, {'last': 1.12}, {'last': 1.12}], awake: [{'last': 1.25}, {'last': 1.25}, {'last': 1.25}]),
   Trait('grudge'), // 優勝を逃すと、余分に伸びる
   Trait('late'), // 高校では伸びが小さく、プロになってから大きい
+  // 伸びやすい分野
+  Trait('green', home: Area.putt, awakeWorn: {'read': .25}),
+  Trait('wild', home: Area.field, awakeWorn: {'lean': .6, 'strange': .6}),
+  Trait('heart', home: Area.body, awakeWorn: {'clutch': 1.12, 'rally': 1.12}),
+  // 打ち方
+  Trait('ruler', mods: [{'wild': .7}, {}, {}], awake: [{'wild': .4}, {}, {}]),
+  Trait('hawk', mods: [{}, {'wild': .8}, {}], awake: [{}, {'wild': .55}, {}]),
+  Trait('sky', mods: [{}, {'loft': 2, 'bite': 1.25}, {}], awake: [{}, {'loft': 3, 'bite': 1.5}, {}]),
+  Trait('bend', mods: [{'side': 1.4, 'wild': .85}, {'side': 1.4, 'wild': .85}, {}], awake: [{'side': 1.8, 'wild': .7}, {'side': 1.8, 'wild': .7}, {}]),
+  Trait('thread', mods: [{}, {'back': .12, 'bite': 1.25}, {}], awake: [{}, {'back': .25, 'bite': 1.5}, {}]),
+  Trait('swing', mods: [{'d': 1.06, 'wild': 1.2}, {}, {}], awake: [{'d': 1.1, 'wild': 1.05}, {}, {}]),
+  Trait('finger', worn: {'near': .6}, awakeWorn: {'near': .35}),
+  Trait('nail', worn: {'tap': 1.5}, awakeWorn: {'tap': 2}),
+  Trait('bell', worn: {'lag': 1.35, 'pace': .75}, awakeWorn: {'lag': 1.7, 'pace': .5}),
+  Trait('voice', worn: {'read': .2}, awakeWorn: {'read': .4}),
+  // 試合のようす
+  Trait('rain', worn: {'wet': 1.2, 'cold': 1.2}, awakeWorn: {'wet': 1.4, 'cold': 1.4}),
+  Trait('chase', worn: {'chase': 1.15}, awakeWorn: {'chase': 1.3}),
+  Trait('lead', worn: {'hold': 1.2}, awakeWorn: {'hold': 1.4}),
+  Trait('bounce', worn: {'rally': 1.3}, awakeWorn: {'rally': 1.6}),
+  Trait('trip', worn: {'strange': .5}, awakeWorn: {'strange': .2}),
+  Trait('hill', worn: {'lean': .5}, mods: [{'wild': .85}, {'wild': .85}, {}], awakeWorn: {'lean': .2}, awake: [{'wild': .7}, {'wild': .7}, {}]),
+  // 育ち方と、試合の外。dose 練習の点、play 大会の点、craft 熟練度の伸び、shop 店の値段
+  Trait('early'), // 高校では伸びが大きく、そのあとは少し小さい
+  Trait('study', worn: {'dose': 1.08}, awakeWorn: {'dose': 1.16}),
+  Trait('battle', worn: {'play': 1.25}, awakeWorn: {'play': 1.45}),
+  Trait('ride'), // 優勝すると、余分に伸びる
+  Trait('craft', worn: {'craft': 1.5}, awakeWorn: {'craft': 2}),
+  Trait('shop', worn: {'shop': .8}, awakeWorn: {'shop': .65}),
+  Trait('tank', worn: {'cups': 1}, awakeWorn: {'cups': 2}), // 疲れたまま練習しても、けがをしない（点は少し減る）
 ];
 
 /// 次の大会の課題と、果たすと伸びる力。文は text.dart の taskTexts。
@@ -265,11 +300,11 @@ class Life {
   Life({required this.family, required this.given, required this.female, this.trait, Random? random}) : _random = random ?? Random() {
     // 生まれつきの伸びしろ。名前と特性で決まる。得意な分野が2つ、苦手が1つ
     final from = Random((family + given).runes.fold<int>(1, (a, c) => a * 31 + c & 0xffffff)), order = [...Area.values]..shuffle(from);
-    if (trait?.lean case final p?) order.sort((a, b) => a == leanArea(p) ? -1 : b == leanArea(p) ? 1 : 0);
+    if (trait?.area case final p?) order.sort((a, b) => a == p ? -1 : b == p ? 1 : 0);
     for (final (i, a) in order.indexed) {
       _bless(a, i < 2 ? const [2, 2, 2, 1, 1, 1] : i < 5 ? const [2, 1, 1, 1, 1, 0] : const [1, 1, 1, 0, 0, 0], from);
     }
-    if (trait?.lean case final p?) _raise(leanArea(p), born);
+    if (trait?.area case final p?) _raise(p, born);
   }
 
   void _bless(Area a, List<int> marks, Random from) {
@@ -357,7 +392,10 @@ class Life {
   Act? did;
 
   /// 1か月の練習で入る点と、会いに行った先で伸びる分の点。
-  int get dose => ((_young || !tour ? 150 : age < 26 ? 85 : age < 31 ? 75 : 48) * (trait?.id == 'late' && !_young ? (awake ? 1.2 : 1.1) : 1)).round();
+  int get dose => ((_young || !tour ? 150 : age < 26 ? 85 : age < 31 ? 75 : 48) *
+          _worn('dose') *
+          switch (trait?.id) { 'late' when !_young => awake ? 1.2 : 1.1, 'early' => _young ? (awake ? 1.3 : 1.2) : (awake ? 1 : .95), 'tank' when tired >= tiredMax => .75, _ => 1 })
+      .round();
   int get meetDose => dose ~/ 2;
 
   /// この月の練習で打った球の出来（0〜3）。まだなら null。3球とも3なら、点が半分増える。
@@ -400,7 +438,7 @@ class Life {
   int pts = 0;
 
   /// 生まれつきの特性で伸びやすい分野は、少ない点で上がる。
-  bool easy(Area a) => trait?.lean != null && leanArea(trait!.lean!) == a;
+  bool easy(Area a) => trait?.area == a;
   static const leanCut = .75;
 
   /// 能力 [p] が [n] のとき、1つ上げるのに要る点。伸びしろ・練習道具・コーチ・特性で変わる。
@@ -430,13 +468,16 @@ class Life {
     return true;
   }
 
+  /// 疲れがいっぱいで、練習するとけがをするか。
+  bool get spent => tired >= tiredMax && trait?.id != 'tank';
+
   /// 練習する。点が入る。[add] があれば、すぐ振る。疲れがいっぱいのままだと、けがをする（運では決めない）。
   void train([List<int>? add]) {
-    if (tired >= tiredMax) {
+    if (spent) {
       hurt = true;
       tired = 1;
     } else {
-      tired++;
+      tired = min(tiredMax, tired + 1);
     }
     _calm();
     pts += gain;
@@ -519,11 +560,14 @@ class Life {
   /// 池に入れたホール（ホールの番号 → 回数）。
   final ponds = <int, int>{};
 
+  /// 店の値段。
+  int costFor(Gear g) => (g.price * _worn('shop')).round();
+
   /// 店で買う。クラブや身につける物は、そのまま使う。
   bool buy(String id) {
     final g = gearOf(id);
-    if (have.contains(id) || g.price > cash) return false;
-    cash -= g.price;
+    if (have.contains(id) || costFor(g) > cash) return false;
+    cash -= costFor(g);
     have.add(id);
     if (g.slot < kitSlots) use[g.slot] = id;
     return true;
@@ -1114,10 +1158,10 @@ class Life {
 
   /// 大会のあと。自分で打てば点が入る。高校のあいだは、体が育つ分が全部に付く。
   void _learn(int place, bool mine) {
-    final late = trait?.id == 'late', lost = trait?.id == 'grudge' && results.length > 1 && place > 1;
-    final body = switch (year) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 } - (late && _young ? 1 : 0);
+    final late = trait?.id == 'late', early = trait?.id == 'early', rides = trait?.id == 'ride' && wonOf(results.last), lost = trait?.id == 'grudge' && results.length > 1 && place > 1;
+    final body = switch (year) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 } + (early && _young ? 1 : late && _young ? -1 : 0);
     var n = !mine ? 0 : _young || !tour ? 150 : isStory ? (age < 26 ? 105 : age < 31 ? 95 : 60) : (age < 31 ? 30 : 15) + (place < 6 ? 20 : 0);
-    n = (n * (1 + (lost ? (awake ? .45 : .25) : 0) + (late && !_young ? (awake ? .5 : .3) : 0))).round();
+    n = (n * (1 + (lost ? (awake ? .45 : .25) : 0) + (late && !_young ? (awake ? .5 : .3) : 0) + (rides ? (awake ? 1 : .6) : 0)) * _worn('play')).round();
     earnedPts = n;
     pts += n;
     final got = List.filled(36, body);
@@ -1201,6 +1245,7 @@ class Life {
     for (final f in flair.map(flairOf)) {
       mixMods(m, flairMods(f, flairLevel(f, skills)));
     }
+    mixMods(m, (awake ? trait?.awakeWorn : trait?.worn) ?? const {});
     return m[k] ?? zero;
   }
 
@@ -1440,7 +1485,7 @@ class Life {
     // クラブごとに打った数。ボールと身につける物は、全部の打数
     for (final (i, n) in [...(m['used'] as List? ?? const [0, 0, 0, 0, 0]).cast<int>(), m['n'] as int, m['n'] as int].indexed) {
       final id = use[i], was = levelOf(id);
-      if (n > 0) used[id] = (used[id] ?? 0) + n;
+      if (n > 0) used[id] = (used[id] ?? 0) + (n * _worn('craft')).round();
       if (gearOf(id).mods.isNotEmpty && levelOf(id) > was && !rose.contains(id)) rose.add(id);
     }
     int of(String k) => m[k] as int? ?? 0;
@@ -1582,7 +1627,22 @@ class Life {
       'calm' => slips[2] == 0,
       'stage' => card.length > 2 && card[2][0] < card[2][1],
       'grudge' => before != null && !wonOf(before) && place < placeOf(before),
-      _ => !_young && place < 4,
+      'late' => !_young && place < 4,
+      'green' || 'bell' || 'voice' => slips[2] == 0,
+      'wild' || 'trip' => firstTime && place < 6,
+      'heart' || 'bounce' => card.indexed.any((a) => a.$2[0] > a.$2[1] && card.skip(a.$1 + 1).any((c) => c[0] < c[1])),
+      'ruler' => slips[0] + slips[4] == 0 && day[1] > 2,
+      'hawk' || 'sky' || 'thread' => day[2] > 1,
+      'bend' => day[0] > 0 && day[2] > 0,
+      'swing' => day[0] > 1,
+      'finger' => slips[3] > 0,
+      'nail' || 'hill' => card.every((c) => c[0] <= c[1]),
+      'rain' => (_wet || _cold) && place < 6,
+      'chase' => start.isNotEmpty && place < rankIn(board, 0),
+      'lead' || 'ride' => place == 1,
+      'study' => met != null,
+      'craft' => day[1] > 3,
+      _ => place < 6, // early・battle・shop・tank
     };
   }
 
@@ -1723,7 +1783,7 @@ class Life {
       ..results.addAll([for (final r in j['results'] as List) List<int>.from(r as List)]);
     // 0.30 までは、力が8回まで伸びる物差しだった。画面の数字はそのまま。特性は、名前から決まる
     final old = !j.containsKey('trait');
-    l.trait = old ? traits[(l.family + l.given).runes.fold(0, (a, c) => a + c) % traits.length] : traits.where((t) => t.id == j['trait']).firstOrNull;
+    l.trait = old ? traits[(l.family + l.given).runes.fold(0, (a, c) => a + c) % 9] : traits.where((t) => t.id == j['trait']).firstOrNull;
     for (final (to, k) in [(l.days, 'days'), (l.asks, 'asks'), (l.seen, 'seen')]) {
       to.addAll(List<int>.from(j[k] as List? ?? const []));
     }

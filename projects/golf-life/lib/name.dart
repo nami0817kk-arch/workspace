@@ -24,7 +24,8 @@ class NameScreen extends StatefulWidget {
 class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
   bool _female = false;
-  late Trait _trait = _someTrait();
+  late List<Trait> _traits = _someTraits();
+  late Trait _trait = _traits.first;
   late String? _art = widget.parent?.mastered.lastOrNull;
   late String? _club = widget.parent?.heirlooms.lastOrNull;
   late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
@@ -32,10 +33,10 @@ class _NameScreenState extends State<NameScreen> {
 
   List<String> _some(List<String> all) => ([...all]..shuffle(_rng)).take(6).toList();
 
-  /// 子は、2回に1回、親と同じ特性で生まれる。
-  Trait _someTrait([Trait? but]) {
-    final all = traits.where((t) => t != but).toList(), own = widget.parent?.trait;
-    return own != null && own != but && _rng.nextBool() ? own : all[_rng.nextInt(all.length)];
+  /// 特性の候補を3つ。子には、2回に1回、親と同じ特性が入る。
+  List<Trait> _someTraits([List<Trait> but = const []]) {
+    final own = widget.parent?.trait, all = [for (final t in traits) if (t != own && !but.contains(t)) t]..shuffle(_rng);
+    return [if (own != null && _rng.nextBool()) own, ...all].take(3).toList();
   }
 
   void _gender(bool female) => setState(() {
@@ -117,16 +118,21 @@ class _NameScreenState extends State<NameScreen> {
                 Row(children: [
                   Text(traitLabel, style: title(17)),
                   const Spacer(),
-                  TextButton(onPressed: () => setState(() => _trait = _someTrait(_trait)), child: Text(traitOther, style: bold(13.5, turf))),
+                  TextButton(onPressed: () => setState(() => _trait = (_traits = _someTraits(_traits)).first), child: Text(traitOther, style: bold(13.5, turf))),
                 ]),
-                Panel(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(traitTexts[_trait.id]!.$1, style: title(20, navy)),
-                    Text(traitTexts[_trait.id]!.$2, style: bold(14)),
-                    Text(wakeHow(traitTexts[_trait.id]!.$3), style: small),
-                  ]),
-                ),
-                const SizedBox(height: 14),
+                for (final t in _traits) ...[
+                  Panel(
+                    selected: t == _trait,
+                    onTap: () => setState(() => _trait = t),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(traitTexts[t.id]!.$1, style: title(20, navy)),
+                      Text(traitTexts[t.id]!.$2, style: bold(14)),
+                      if (t == _trait) Text(wakeHow(traitTexts[t.id]!.$3), style: small),
+                    ]),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 6),
                 if (parent == null) _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
                 _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),
                 if (parent != null && _art != null) ...[

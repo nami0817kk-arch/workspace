@@ -563,11 +563,12 @@ function speedFor(th, S, d, thin) {
 // 力・打つ所・クラブの効き目が掛け算で重なっても、回転は少しずつしか増えない（全部そろって、クラブ本来の約1.2倍。毎分1万1千回転ほどで、実際の上限に近い）
 const spinCap = (S, own) => S > own ? own * (S / own) ** .15 : S;
 // a は向き（右が正）、p は強さ、k は飛ぶ割合、side は曲げ、back は球を打つ所（正が下：高く上がって逆回転、負が上：低く出て転がる）
+// lean を小さくしても、のぼりで球が高く上がる分は残す（消すと、坂に強い人ほど損をする）
 function launch(b, a, club, p, k, side, back, wind, lie = 'tee', high = 0, lean = LEAN, bite = lieAt(lie, 'bite', b.sink), lift = 0) {
   const c = CLUBS[club], ease = max(1, k), th0 = max(c.th * ease ** -.7, high), own = max(c.S * ease ** -.45, high && .2), S0 = own * bite, thin = high ? .5 : 1, v = speedFor(th0, spinCap(S0, own), max(1, c.d * k * p), thin); // ease：速く振る人ほど低く出て、回転は速さほどには増えない（男子ツアーの平均に近づく）
   // 足元。のぼりは高く、くだりは低く。つま先上がりは左、つま先下がりは右
   const [nx, nf] = lie === 'tee' || !lean ? [0, 0] : slope(b.x, b.f), rise = nx * sin(a) + nf * cos(a), toe = nx * cos(a) - nf * sin(a), e = clamp(back, -1, 1);
-  const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean + lift, 5 * deg, 62 * deg), S = spinCap(S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), own), vh = v * cos(th);
+  const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * (lean && rise > 0 ? LEAN : lean) + lift, 5 * deg, 62 * deg), S = spinCap(S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), own), vh = v * cos(th);
   return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(th), w: S * v, tilt: clamp(side * .2 - toe * lean * .9, -.6, .6), thin, wind, hd: [sin(a), cos(a)], hops: 0, air: true, t: 0, v0: v, th, top: 0 };
 }
 // のぼりは強く、くだりは弱く。高さの差を、平らな所の何ヤード分かに直す

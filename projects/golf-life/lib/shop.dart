@@ -120,7 +120,7 @@ class _ShopViewState extends State<ShopView> {
             ? Text(using ? usingLabel : ownedLabel, style: bold(12, turf))
             : own
                 ? OutlinedButton(onPressed: () => _do(() => life.equip(g.id)), child: Text(useLabel, style: bold(14, turf)))
-                : _price(g.price, () => life.buy(g.id), '${g.name} $buyLabel'),
+                : _price(life.costFor(g), () => life.buy(g.id), '${g.name} $buyLabel'),
       ),
     );
   }

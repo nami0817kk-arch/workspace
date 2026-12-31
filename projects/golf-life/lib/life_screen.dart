@@ -394,7 +394,7 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.talks.isNotEmpty) DealPanel(life, changed: () => setState(() {})),
       if (life.guide case final g? when !tiny) _guide(g),
       Row(children: [Expanded(child: Text(monthAsk(life.months[life.slot]), style: bold(17))), _tired()]),
-      if (life.tired >= Life.tiredMax) Text(tiredFull, style: bold(13, clay)),
+      if (life.spent) Text(tiredFull, style: bold(13, clay)),
       for (final a in Act.values)
         if ((a != Act.waza || life.offers.isNotEmpty && life.opens(Guide.waza)) && (a != Act.meet || life.asks.isNotEmpty))
           Panel(
@@ -407,7 +407,7 @@ class _LifeScreenState extends State<LifeScreen> {
                   if (!slim) Text(a == Act.meet ? actMeetNote : actTexts[a.index].$2, style: small),
                 ]),
               ),
-              Text(a == Act.train && life.tired >= Life.tiredMax ? pushHurts : actCosts[a.index], style: bold(13, a == Act.train ? clay : turf)),
+              Text(a == Act.train && life.spent ? pushHurts : actCosts[a.index], style: bold(13, a == Act.train ? clay : turf)),
               const Icon(Icons.chevron_right, color: turf),
             ]),
           ),
@@ -466,7 +466,7 @@ class _LifeScreenState extends State<LifeScreen> {
 
   /// 練習で入る点を、その場で振る。
   Widget _train() {
-    final full = life.tired >= Life.tiredMax;
+    final full = life.spent;
     return SpendView(life, heading: lessonTitle, note: full ? tiredFull : trainHow(life.gain), warn: full, budget: life.pts + life.gain, extra: _balls(), back: () => setState(() => _pick = null), done: (add) => _do(() => life.train(add)));
   }
 

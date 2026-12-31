@@ -81,7 +81,7 @@ class DealScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(dealGear(g), style: bold(14)),
         Text(g.note, style: small),
-        Text(own ? dealOwn : dealBuy(g.price), style: bold(13, own ? turf : clay)),
+        Text(own ? dealOwn : dealBuy(life.costFor(g)), style: bold(13, own ? turf : clay)),
         const SizedBox(height: 6),
         Text(dealPay(d), style: bold(14, gold)),
         const SizedBox(height: 8),
