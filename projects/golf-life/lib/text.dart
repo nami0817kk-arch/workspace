@@ -670,6 +670,7 @@ const goLast = '最後の3ホールへ', goCutHoles = '予選通過をかけた3
 const missedHeadline = '予選落ち';
 const finalsHeading = '最終の順位表', prizeHeading = '賞金', rankHeading = '賞金の順位';
 String yen(int man) => man >= 10000 && man % 10000 == 0 ? '${man ~/ 10000}億円' : man >= 10000 ? '${man ~/ 10000}億${man % 10000}万円' : '$man万円';
+String netText(int man) => '税・遠征・家族の分を引いて、所持金に ${yen(man)}';
 String earnedText(int man) => '今年の合計　${yen(man)}';
 String moneyText(Life l) {
   final rank = l.money, line = l.seatLine, up = const ['国内ツアーへ上がれる', '国内ツアーに残れる', '世界ツアーに残れる'][l.tier];

@@ -657,7 +657,11 @@ class Life {
   static const edgeBase = .6;
 
   /// 予選のあとに寄っていく、首位との差と、1日に寄る割合。
-  static const closeAt = 3.2, closeBy = .4;
+  static const closeAt = 3.2, closeBy = .4, proEase = .4;
+
+  /// 相手が寄っていく、ほかの選手の首位との差。1 のころは、最後の3ホールの前に平均3打うしろで、相手はほとんど優勝しなかった（3％）。
+  /// 高校は 1 のままで14％ほど勝つ。プロは近づけた分だけ、自分も [proEase] 寄せて、優勝の割合を保つ。
+  static const foeAt = -1.5;
 
   /// 物語の無い大会で、首位との差と、ほかの選手の3ホールに足す分。舞台ごとの分（[gap]）は、このほかに足す。
   static const openFar = 1.5, openField = .28;
@@ -1243,8 +1247,8 @@ class Life {
       if (_hands && rounds[0].length > (year > 9 ? 1 : 0)) {
         // 予選のあとは、力に見合った差へ寄っていく。自分で打つ3ホールで、ひっくり返せるように
         final best = min(all[1] + now[1], pack.map((i) => all[i + 2]).reduce(min));
-        now[1] -= ((all[1] + now[1] - pack.map((i) => all[i + 2]).reduce(min) - 1) * closeBy).round();
-        now[0] -= ((all[0] + now[0] - best - closeAt - far + 2 * edgeOf(p) - heat * (heat < 0 ? .25 : .3)) * closeBy).round();
+        now[1] -= ((all[1] + now[1] - pack.map((i) => all[i + 2]).reduce(min) - (year > 9 ? foeAt : 1)) * closeBy).round();
+        now[0] -= ((all[0] + now[0] - best - closeAt + (year > 9 ? proEase : 0) - far + 2 * edgeOf(p) - heat * (heat < 0 ? .25 : .3)) * closeBy).round();
       }
       for (final (k, n) in now.indexed) {
         rounds[k].add(n);
@@ -1491,7 +1495,7 @@ class Life {
     card = [];
     _learn(place, mine);
     field = [];
-    cash += prizeOf(results.last);
+    cash += netOf(prizeOf(results.last));
     if (mine) {
       for (final id in use.take(5)) {
         final f = feats[id] ??= [0, 0, null];
@@ -1534,6 +1538,11 @@ class Life {
     final p = placeOf(r);
     return max(1, (kindOf(r).purse * (p == 1 ? .2 : .11 * pow(p - 1, -.75))).round());
   }
+
+  /// 賞金 [prize] のうち、所持金に入る分。大きな賞金ほど、税・遠征・家族に多くまわる。
+  /// 全部入れると、30歳で店の物がそろい、引退まで10億円より多く余った。今は35〜38歳でそろう。
+  static int netOf(int prize) => prize <= netFull ? prize : (netFull + (prize - netFull) * netShare).round();
+  static const netFull = 200, netShare = .12;
 
   /// 今年の賞金の合計（万円）。
   int get earned => results.where((r) => r.length > 6 && r[6] == age).fold(0, (a, r) => a + prizeOf(r));
@@ -1603,7 +1612,7 @@ class Life {
   int _rank(List<int> mine) {
     final own = scoreAt(_mean(Part.values, skills)), at = foeLevels[year]! + 6 * (const [0, 1, 1.7][tier] - (const {14, 15, 16}.contains(year) ? 0 : 1));
     final got = mine.fold<int>(0, (a, p) => a + (p == 1 ? 14 : p < 6 ? 5 : p < 11 ? 2 : 0));
-    final raw = (const [58, 62, 90][tier] - (own - at + 6) * 1.8 + (fate ?? 0) * 14 + (age == hurtAge ? 70 : 0) + max(0, age - 40) * 2 - 1.5 * min(8, mine.length) - min(45, got)).round().clamp(1, 140);
+    final raw = (const [58, 62, 104][tier] - (own - at + 6) * 1.8 + (fate ?? 0) * 14 + (age == hurtAge ? 70 : 0) + max(0, age - 40) * 2 - 1.5 * min(8, mine.length) - min(45, got)).round().clamp(1, 140);
     return gen < 2 && age < 22 ? 20 + (raw + 1) ~/ 2 : raw; // 第2章の最初の2年は、まだ国内の権利に届かない
   }
 
@@ -1669,7 +1678,7 @@ class Life {
   /// 0.53 までのプロの途中。1年の大会が4つだったので、12の日程の、いちばん近い所から続ける。
   void _adopt() {
     tier = seat ? 1 : 0;
-    wp = seasons.fold(0, (a, s) => a * .7 + 1.6 * max(6, 55 - s.rank));
+    wp = seasons.fold(0, (a, s) => a * .7 + 2.5 * max(6, 55 - s.rank));
     plans = suggestPlans();
     if (isStory && step != Step.month && step != Step.daily || step == Step.end) return;
     if (step == Step.result) return leaveResult();

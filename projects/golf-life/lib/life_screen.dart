@@ -712,7 +712,10 @@ class _LifeScreenState extends State<LifeScreen> {
           Expanded(child: Text(prizeHeading, style: bold(15))),
           TweenAnimationBuilder(tween: Tween<double>(begin: 0, end: won.toDouble()), duration: const Duration(milliseconds: 900), builder: (_, v, _) => Text(yen(v.round()), style: bold(20, won > 0 ? gold : sub))),
         ]),
-        Align(alignment: Alignment.centerRight, child: Text(earnedText(life.earned), style: small)),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text([if (Life.netOf(won) < won) netText(Life.netOf(won)), earnedText(life.earned)].join('\n'), textAlign: TextAlign.right, style: small),
+        ),
         const SizedBox(height: 4),
         Row(children: [
           Expanded(child: Text(rankHeading, style: bold(15))),

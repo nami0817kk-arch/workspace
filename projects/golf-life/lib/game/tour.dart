@@ -99,7 +99,7 @@ extension Tour on Life {
 
   /// 世界ランキング。[worldIn] より上なら、世界ツアーとメジャーに出られる。
   int get worldRank => (worldIn * pow(_worldAt / max(1, wp), 2.7)).round().clamp(1, 999);
-  static const worldIn = 50, _worldAt = 260;
+  static const worldIn = 50, _worldAt = 400;
 
   /// 今年、選べる舞台。
   List<int> get tiersOpen {

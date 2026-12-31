@@ -104,7 +104,9 @@ void main() {
       ..step = Step.home;
     final had = l.cash;
     cup(l, [[4, 4], [4, 4], [3, 4]], 1, more: {'used': [2, 1, 3, 2, 5]});
-    expect(l.cash, had + l.prizeOf(l.results.last));
+    final won = l.prizeOf(l.results.last);
+    expect([l.cash, Life.netOf(6000) < 1000, Life.netOf(80)], [had + Life.netOf(won), true, 80]);
+    expect([for (var p = 1; p < 13000; p++) Life.netOf(p) - Life.netOf(p - 1)], everyElement(greaterThanOrEqualTo(0)));
     l
       ..buy('t1')
       ..hire(Area.putt, 0);
