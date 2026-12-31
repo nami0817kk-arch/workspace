@@ -48,8 +48,8 @@ function setProps(i) {
     const b = boat(new T.Group(), white), sail = (w, h, x) => { const p = new T.Shape(); p.moveTo(0, 0); p.lineTo(w, 0); p.lineTo(0, h); add(b, new T.ShapeGeometry(p), lam(col, { side: T.DoubleSide, emissive: '#555' }), x, .9, 0); }; add(b, new T.CylinderGeometry(.05, .06, 5.6, 6), wood, 0, 3.2, 0); sail(1.9, 4.6, .1); sail(-1.5, 3.9, -.1);
     const x = sea.x + dx * sea.rx, f = sea.f + df * sea.rf; b.scale.setScalar(s); if (height(x, f) < SEA - .6) { put(b, x, f, SEA); b.rotation.y = .4 - dx; }
   }
-  if (HOLE.bridge) { // 赤いそり橋。x・f・向き・長さ
-    const [x, f, turn, len] = HOLE.bridge, g = new T.Group(), red = lam('#c4452f'), n = 12, up = t => 2.6 * sin(t * PI);
+  if (HOLE.bridge) { // そり橋（川のコースは赤、ほかは石の色）。x・f・向き・長さ
+    const [x, f, turn, len] = HOLE.bridge, g = new T.Group(), red = lam(HOLE.name ? '#b9b2a2' : '#c4452f'), n = 12, up = t => (HOLE.name ? 1.2 : 2.6) * sin(t * PI);
     for (let k = 0; k < n; k++) { const t = (k + .5) / n, z = (t - .5) * len, tilt = atan2(up(t + .5 / n) - up(t - .5 / n), len / n); const o = add(g, new T.BoxGeometry(3.4, .22, len / n * 1.08), wood, 0, up(t), z); o.rotation.x = -tilt; for (const s of [-1.6, 1.6]) { add(g, new T.BoxGeometry(.14, .14, len / n * 1.08), red, s, up(t) + 1.05, z).rotation.x = -tilt; add(g, new T.BoxGeometry(.18, 1.25, .18), red, s, up(t) + .55, z); } }
     for (const z of [-.24, .24]) for (const s of [-1.3, 1.3]) add(g, new T.CylinderGeometry(.16, .16, 7, 8), red, s, -1.2, z * len);
     const e = len / 2, at = s => height(x + sin(turn) * e * s, f + cos(turn) * e * s); put(g, x, f, max(SEA + 1, (at(1) + at(-1)) / 2)).rotation.y = turn; g.castTree = true;
