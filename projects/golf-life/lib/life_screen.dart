@@ -412,7 +412,8 @@ class _LifeScreenState extends State<LifeScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(guideTexts[g.index].$1, style: bold(15, navy)),
-              Text(guideTexts[g.index].$2, style: small),
+              // 背の低い画面で、ほかの札もあるときは、上の札が切れないように見出しだけにする
+              if (!_short || life.pts < 20 && life.digest.isEmpty && life.deal == null) Text(guideTexts[g.index].$2, style: small),
             ]),
           ),
           const Icon(Icons.chevron_right, color: turf),
