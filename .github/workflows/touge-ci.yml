@@ -34,4 +34,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: node --test tool/core_test.mjs
+      - name: 決まりのテスト（4つに分けて並べる）
+        run: |
+          for p in 0 1 2 3; do PART=$p/4 node --test tool/core_test.mjs > core$p.log 2>&1 & pids[$p]=$!; done
+          bad=0; for p in 0 1 2 3; do wait ${pids[$p]} || bad=1; cat core$p.log; done; exit $bad

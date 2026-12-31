@@ -381,7 +381,7 @@
   const needs = (s, id, k) => k === 'ace' ? (R.RACES[id].big && R.WAY[s.ways[id]].fit) || R.RACES[id].fit : SLOT[k].ab, fit = (s, id, m, k) => { const w = needs(s, id, k); return Object.keys(w).reduce((a, x) => a + w[x] * eff(m, x), 0); };
   /* いまの年の、その大会の中身。部の大会は、コースの型と相手のエースが重なる */
   function course(s, id, ways = s.ways) { const D = R.RACES[id], w = D.big && R.WAY[ways[id]]; return !w ? { id, ...D, foe: R.aceOf(id, s.y, s.t) } : { id, ...D, ...w, dif: D.dif - (D.ease?.[ways[id]] || 0), at: D.at[ways[id]], foe: R.aceOf(id, s.y, s.t) }; }
-  const riders = (s, id) => s.team.filter(m => !m.hurt && !(R.RACES[id].young && m.grade > 2));
+  const riders = (s, id) => { const l = s.team.filter(m => !(R.RACES[id].young && m.grade > 2)), ok = l.filter(m => !m.hurt); return ok.length ? ok : l; }; // 全員がけがなら、けがの人も走る
   /* すすめの布陣。エースから順に、残った中でいちばん合う人 */
   function lineup(s, id, ace) { let l = riders(s, id); const out = {}; for (const k in SLOT) { const m = k === 'ace' && l.find(x => x.id === ace) || l.reduce((a, x) => !a || fit(s, id, x, k) > fit(s, id, a, k) ? x : a, null); out[k] = m ? m.id : null; l = l.filter(x => x !== m); } return out; }
   /* 下見で見えた区間と、最後の勝負に、いちばん合う機材 */
