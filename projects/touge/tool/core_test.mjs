@@ -339,6 +339,11 @@ test('指示と逆のことが起きない：仲間が前へ出たら引くの�
   const [s2, r2] = calm(2, b => b.ab === 'flat'); go(s2, r2, 2); Q.order(r2, l.slice(0, 2), 'pull'); r2.men[r2.ace].x = -8; go(s2, r2, .5); assert(l.slice(0, 2).every(k => r2.men[k].order !== 'pull'));
   r2.men[l[3]].x = -9; r2.men[l[3]].order = 'rest'; Q.order(r2, [l[3]], 'go'); assert.equal(r2.men[l[3]].order, 'rest'); assert(Q.cant(r2, l[3], 'go') && Q.cant(r2, r2.ace, 'guard')); r2.men[r2.ace].x = 9; assert(Q.cant(r2, l[0], 'guard')); assert.equal(Q.cant(r2, l[0], 'pull'), '');
 });
+test('上限に届いた力は、おまかせも「大会まで続ける」も選ばない。続けすぎにもしない', () => {
+  const s = C.newGame('青木', 'read'), m = s.team[1], l = C.AIM[m.aim].plan, k = C.auto(s, 'mid')[m.id]; assert(!C.full(m, k)); m.base[k] = m.cap[k]; assert(C.full(m, k)); const k2 = C.auto(s, 'mid')[m.id]; assert(k2 !== k && l.includes(k2));
+  m.menu = k; assert.notEqual(C.same(s)[m.id], k); for (const x of l) m.base[x] = m.cap[x]; const k3 = C.auto(s, 'mid')[m.id]; assert(k3 !== 'rest' && !C.full(m, k3));
+  const o = s.team[2]; o.menu = o.last = C.AIM[o.aim].plan.find(x => x !== C.auto(s, s.power)[o.id]); s.set = 0; o.row = 1; assert.equal(C.same(s)[o.id], o.menu); o.row = 2; assert.notEqual(C.same(s)[o.id], o.menu);
+});
 test('相手の守り：引くほど1人ずつ減って、いなくなると知らせる', () => {
   const f = how => { let men = 0, bare = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i), q = Object.values(r.sch); assert(q.every(x => x.men === 3)); const log = ride(s, r, how, g); for (const e of log) if (/守る人がいない/.test(e.t)) { bare++; assert.equal(r.sch[e.who].men, 0); } men += q.reduce((a, x) => a + x.men, 0) / q.length; } return [men / 60, bare / 60]; }, v = f('wise'); assert(v[0] < 2.9 && v[1] > .1, v.join()); const men = how => { let n = 0; for (let i = 1; i <= 30; i++) { const [s, r] = calm(i, by('flat')), l = Object.keys(r.men).filter(k => k !== r.ace).slice(0, 4); Q.order(r, Object.keys(r.men), 'rest'); Q.order(r, l, how); go(s, r, 25); n += Object.values(r.sch).reduce((a, q) => a + q.men, 0); } return n / 30; }, a = men('rest'), b = men('pull'); assert(b < a - 1, a + ' ' + b);
 });
