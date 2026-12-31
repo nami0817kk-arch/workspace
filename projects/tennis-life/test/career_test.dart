@@ -116,8 +116,8 @@ void main() {
       for (var i = 0; i < n; i++)
         live(i, careful, yearly: (s) {
           for (final a in Ability.values) {
-            final other = s.choicesOf(a).where((k) => k != s.nextOf(a)).firstOrNull;
-            if (other != null && s.money > Season.bookCost(other) + 5000) s.study(other);
+            final book = Skill.of(a).where((k) => s.stepOf(k) == 0 && !s.reading.contains(k)).firstOrNull;
+            if (book != null && s.money > Season.bookCost + 5000) s.study(book);
           }
           final a = Ability.values.where(s.canQuest).firstOrNull;
           if (a == null || s.money < Season.questCost + 5000) return;

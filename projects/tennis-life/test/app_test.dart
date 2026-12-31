@@ -109,7 +109,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.run != null) {
       if (s.run!.over) {
         if (find.byKey(const ValueKey('auto')).evaluate().isEmpty) {
-          await tap(t('能力アップへ', 'Raise your abilities'));
+          await tap(t('育てる', 'Grow'));
           if (Facet.values.any(s.canRaise)) spent++;
           if (find.byKey(ValueKey('tip_${s.tips.firstOrNull?.name}')) case final up when up.evaluate().isNotEmpty) await tap(up);
           await tap(find.byKey(const ValueKey('auto')));
@@ -137,10 +137,16 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         if (key('facet_${f.name}').evaluate().isEmpty) await tap(key('ab_${f.of.name}'));
         await tap(key('facet_${f.name}'));
         await tap(key('auto'));
-        expect(s.stock.reduce((a, b) => a + b), lessThan(400));
-        await tap(key('arts'));
-        if (s.wishes.where(s.canFeat).firstOrNull case final x? when s.feat == null) await tap(key('feat_${x.name}'));
-        await tap(find.byType(NextButton));
+        expect(s.stock, lessThan(400));
+        await tap(key('grow1'));
+        for (final k in Skill.values) {
+          expect(key('skill_${k.name}').evaluate().isEmpty, s.stepOf(k) == Skill.most);
+        }
+        await tap(key('auto'));
+        await tap(key('grow2'));
+        for (final x in Shot.values.where(s.canFeat)) {
+          if (key('feat_${x.name}').evaluate().isNotEmpty) await tap(key('feat_${x.name}'));
+        }
         await tap(find.byType(NextButton));
         await tap(key('tab_log'));
         await tap(find.byType(NextButton));
@@ -340,10 +346,22 @@ void main() {
           ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.off ? 'rest_mother1:mother:false:-1' : k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
       }
       await show(rich()..slot = calendar.length);
-      for (final d in Day.values) {
-        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
+      // 特訓で覚えた時（0）と進化した時（1・2）
+      for (var stage = 0; stage < 3; stage++) {
+        final l = Lesson(Practice.serve, Ability.serve, Day.plain, wordOf(Coach.alone, Day.plain, Practice.serve, 0))..art = (Shot.untouchable, stage);
         await tester.pumpWidget(MaterialApp(
-            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
+            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: const [], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(Hissatsu), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pump(const Duration(seconds: 4));
+      }
+      for (final d in Day.values) {
+        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.add(Skill.serveBold.label)
+          ..raised = const [(Facet.servePace, 3), (Facet.servePlace, 0), (Facet.serveSecond, 1)];
+        await tester.pumpWidget(MaterialApp(
+            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
         await tester.pump();
         await tester.pump();
         expect(find.text(tr('練習を終える', 'Finish practice')), findsOneWidget);

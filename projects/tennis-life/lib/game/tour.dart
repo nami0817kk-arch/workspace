@@ -306,13 +306,24 @@ class Pro {
 
   /// その日の出来 [day] を足した相手。
   Opponent on(Surface surface, Say round, double day) => Opponent(
-        Player(name, style, [for (final d in _shape[style]!) (level + day + d).round().clamp(1, 99)]),
+        _body(level + day),
         surface,
         round,
         _foeNotes[style]!,
         id: id,
         habits: habits,
       );
+
+  /// 型どおりの山と谷。上位は99で頭打ちになって差が消えるので、能力は低めの所から並べ、残りを場数にする。
+  Player _body(double at) {
+    final shape = _shape[style]!, soft = Opponent.softOf(id).of, strong = Opponent.strongOf(id).of;
+    double mean(List<int> l) => l.reduce((a, b) => a + b) / l.length;
+    final force = mean([for (final d in shape) (at + d).round().clamp(1, 99)]);
+    final shown = [
+      for (final a in Ability.values) (min(at, 91) + shape[a.index] + (a == soft ? -5 : a == strong ? 5 : 0)).round().clamp(1, 99),
+    ];
+    return Player(name, style, shown, nerve: force - mean(shown));
+  }
 }
 
 /// 年齢ごとの、一番良いころとの差。25〜29歳が山。

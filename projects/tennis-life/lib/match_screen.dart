@@ -248,7 +248,6 @@ class _MatchScreenState extends State<MatchScreen> {
 
   Future<void> _hit(bool go, {bool special = false}) async {
     final m = _m.moment!, shot = go ? m.shot! : _m.plainShot, p = _m.drawKey(go: go, special: special);
-    final spark = go && p.won && _m.sparks(shot);
     _foeCame = m.foe;
     _backAt = special && shot == _m.readShot;
     setState(() {
@@ -259,13 +258,13 @@ class _MatchScreenState extends State<MatchScreen> {
       await _showArt((done) => Hissatsu(_m.foeArt!, _m.foeStage, key: const ValueKey('foe'), foe: _m.opponent, done: done));
       if (!mounted) return;
     }
-    if (special || spark) {
-      await _showArt((done) => Hissatsu(shot, _m.stageOf(shot) + (spark ? 1 : 0), key: const ValueKey('me'), spark: spark, done: done));
+    if (special) {
+      await _showArt((done) => Hissatsu(shot, _m.stageOf(shot), key: const ValueKey('me'), done: done));
       if (!mounted) return;
     }
     await _stage.hit({
       'shot': shot.name,
-      'name': '${special || spark ? shot.arts[_m.stageOf(shot) + (spark ? 1 : 0)] : go ? shot.label : _m.my.scheme.label}',
+      'name': '${special ? shot.arts[_m.stageOf(shot)] : go ? shot.label : _m.my.scheme.label}',
       'hot': go,
       'won': p.won,
       'strokes': [for (final s in p.strokes) s.json],
@@ -624,7 +623,7 @@ class _Bench extends StatelessWidget {
         if (!m.novice)
           for (final k in m.foeKnacks)
             tr(
-                '特性「${k.label.ja}」。${switch (k) {
+                '「${k.label.ja}」。${switch (k) {
                   Knack.slowStart => '最初の3ゲームが狙い目',
                   Knack.fastStart => '最初の3ゲームは耐える',
                   Knack.fade => '最終セットまで持ち込めば有利',
@@ -634,7 +633,7 @@ class _Bench extends StatelessWidget {
                   Knack.tiebreak => 'タイブレークの前に決めたい',
                   _ => '大きな会場では固くなる',
                 }}',
-                'Trait: ${k.label.en}. ${switch (k) {
+                '${k.label.en}. ${switch (k) {
                   Knack.slowStart => 'Go hard in the first three games',
                   Knack.fastStart => 'Hang on through the first three games',
                   Knack.fade => 'Take it to a decider',
@@ -644,7 +643,6 @@ class _Bench extends StatelessWidget {
                   Knack.tiebreak => 'Finish before a tiebreak',
                   _ => 'Stiff on the big stages',
                 }}'),
-        for (final k in m.knacks.where((k) => !k.good)) tr('あなたの特性「${k.label.ja}」に気をつける', 'Mind your own trait: ${k.label.en}'),
         if (m.novice)
           if (m.advice case final s?)
             tr('それなら「${s.label}」が効く。効かなくなったら、相手が手を替えた合図。その時は替えよう', '${s.label} beats that. If it stops working, they have changed plans, so change yours')
@@ -663,7 +661,7 @@ class _Bench extends StatelessWidget {
         ...switch (m.coach) {
           Coach.mira => ['${_stand()}'],
           Coach.dante => [
-              m.foe[Ability.stamina] < m.foe.overall - 4
+              m.foe[Ability.stamina] < m.foe.mean - 4
                   ? tr('体力が無い。「粘る」で走らせれば、足が止まる', 'Poor stamina. Grind, and their legs will go')
                   : tr('体力はある。長引いても落ちない', 'Good stamina. Long matches won\'t break them'),
             ],

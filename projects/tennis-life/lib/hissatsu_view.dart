@@ -23,7 +23,7 @@ class Hissatsu extends StatefulWidget {
   final Opponent? foe;
   final VoidCallback done;
 
-  /// この1球で、前の段の技から [stage] の技へ変わったか。
+  /// 特訓を終えて、[stage] の技を覚えたか、前の段から進化したところか。
   final bool spark;
 
   @override
@@ -138,8 +138,8 @@ class _HissatsuState extends State<Hissatsu> with SingleTickerProviderStateMixin
                       transform: Matrix4.skewX(-.14)..scaleByDouble(2.2 - slam * 1.2, 2.2 - slam * 1.2, 1, 1),
                       child: Column(children: [
                         if (widget.spark) ...[
-                          Text(tr('ひらめいた！', 'A flash of genius!'), style: bold(26, Colors.white).copyWith(shadows: [Shadow(color: light, blurRadius: 18)])),
-                          FittedBox(fit: BoxFit.scaleDown, child: Text(tr('「${widget.shot.arts[widget.stage - 1]}」が、変わる', '${widget.shot.arts[widget.stage - 1]} becomes'), style: bold(18, Colors.white).copyWith(shadows: [for (var i = 0; i < 3; i++) Shadow(color: dark, blurRadius: 6)]))),
+                          Text(widget.stage == 0 ? tr('会得した！', 'Learned!') : tr('進化した！', 'Evolved!'), style: bold(26, Colors.white).copyWith(shadows: [Shadow(color: light, blurRadius: 18)])),
+                          FittedBox(fit: BoxFit.scaleDown, child: Text(widget.stage == 0 ? tr('特訓の末に、新しい必殺技', 'A new special, earned in training') : tr('「${widget.shot.arts[widget.stage - 1]}」が、変わる', '${widget.shot.arts[widget.stage - 1]} becomes'), style: bold(18, Colors.white).copyWith(shadows: [for (var i = 0; i < 3; i++) Shadow(color: dark, blurRadius: 6)]))),
                         ] else
                           Text(foe == null ? tr('必殺技', 'SPECIAL') : tr('${foe.player.name}の必殺技', '${foe.player.name}: SPECIAL'), textAlign: TextAlign.center, style: bold(17, light)),
                         FittedBox(

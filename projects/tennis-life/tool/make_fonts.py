@@ -27,6 +27,7 @@ def make(w,chars,family,out,squeeze=None):
     for i in(1,16):f['name'].setName(family,i,3,1,0x409)
     f['name'].setName(family,4,3,1,0x409);f['name'].setName(family.replace(' ',''),6,3,1,0x409)
     f.save(out);print(out,os.path.getsize(out))
+text+='性散条滑' # 前の版の記録に残る文の字
 d=root+'/assets/fonts/';os.makedirs(d,exist_ok=True)
 make(400,text,'Tennis Text Regular',d+'TennisText-Regular.ttf')
 make(700,text,'Tennis Text Bold',d+'TennisText-Bold.ttf')

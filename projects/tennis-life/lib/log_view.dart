@@ -15,8 +15,6 @@ class LogView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const head = TextStyle(fontSize: 11.5, color: subColor), pad = EdgeInsets.symmetric(vertical: 6);
-    Widget cell(String t, TextStyle style, {bool left = false}) => Padding(padding: pad, child: FittedBox(fit: BoxFit.scaleDown, alignment: left ? Alignment.centerLeft : Alignment.centerRight, child: Text(t, style: style)));
     final log = [for (final l in s.log) if (l.year == s.year) l]..sort((a, b) => b.week - a.week);
     return board(
       key: const ValueKey('log'),
@@ -24,22 +22,16 @@ class LogView extends StatelessWidget {
       onBack: onBack,
       bottom: [NextButton(tr('本拠地へ戻る', 'Back home'), onBack)],
       children: [
-        Head(tr('ポイントの出入り', 'Points in and out'), tr('今年', 'this year')),
-        Table(
-          columnWidths: const {0: FixedColumnWidth(56)},
-          border: const TableBorder(horizontalInside: BorderSide(color: lineColor), bottom: BorderSide(color: lineColor)),
-          children: [
-            TableRow(children: [cell('', head), for (final p in Pts.values) cell('${p.label}', head), cell(tr('計', 'All'), head)]),
-            for (final (i, name) in [tr('練習で', 'Practice'), tr('試合で', 'Matches'), tr('使った', 'Spent')].indexed)
-              TableRow(children: [cell(name, const TextStyle(fontSize: 13), left: true), for (final v in s.flow[i]) cell('$v', digits(15)), cell('${s.flow[i].reduce((a, b) => a + b)}', digits(15, blueColor))]),
-            TableRow(children: [cell(tr('いま', 'Now'), const TextStyle(fontSize: 13), left: true), for (final v in s.stock) cell('$v', digits(15)), cell('${s.stock.reduce((a, b) => a + b)}', digits(15, blueColor))]),
-          ],
-        ),
-        Head(tr('能力の変化', 'Your abilities'), tr('年の始め → いま／上限', 'start of year → now / limit')),
+        Head(tr('育ち方', 'Growth'), tr('今年', 'this year')),
+        Pair(tr('練習で上がった数', 'Raised in practice'), '+${s.flow[2]}'),
+        Pair(tr('もらった成長ポイント', 'Growth points earned'), '${s.flow[0]}'),
+        Pair(tr('使った成長ポイント', 'Growth points spent'), '${s.flow[1]}'),
+        Pair(tr('残り', 'Left'), '${s.stock}'),
+        Head(tr('能力の変化', 'Your abilities'), tr('年の始め → いま', 'start of year → now')),
         for (final a in Ability.values)
           Item('${a.label}', onTap: () => onAbility(a), tail: [
-            _Bar(from: s.yearFrom[a.index], now: s.abilities[a.index], cap: s.limitOf(a)),
-            Cell('${s.yearFrom[a.index]} → ${s.abilities[a.index]}/${s.limitOf(a)}', 92, strong: true),
+            _Bar(from: s.yearFrom[a.index], now: s.abilities[a.index]),
+            Cell('${s.yearFrom[a.index]} → ${s.abilities[a.index]}', 72, strong: true),
           ]),
         Head(tr('今年の大会', 'Events this year'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}')),
         if (log.isEmpty) Item(tr('まだ出ていない', 'None yet')),
@@ -65,10 +57,10 @@ class LogView extends StatelessWidget {
   }
 }
 
-/// 年の始め（薄い）から、いま（濃い）まで。縦線が上限。
+/// 年の始め（薄い）から、いま（濃い）まで。
 class _Bar extends StatelessWidget {
-  const _Bar({required this.from, required this.now, required this.cap});
-  final int from, now, cap;
+  const _Bar({required this.from, required this.now});
+  final int from, now;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +73,6 @@ class _Bar extends StatelessWidget {
           const ColoredBox(color: Color(0xffe3e5e0)),
           fill(now > from ? now : from, now >= from ? blueColor : redColor),
           fill(now > from ? from : now, const Color(0xff8fa8a0)),
-          Align(alignment: Alignment(cap / 50 - 1, 0), child: const SizedBox(width: 2, child: ColoredBox(color: inkColor, child: SizedBox.expand()))),
         ]),
       ),
     );

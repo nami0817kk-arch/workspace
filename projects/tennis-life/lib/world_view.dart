@@ -97,22 +97,28 @@ Future<void> openPro(BuildContext context, Season s, Pro p, {List<Widget> more =
         Pair(tr('弱い所', 'Weak spot'), tr('${o.soft.label}（「${on(o.soft).label}」が通る）', '${o.soft.label} (${on(o.soft).label} gets through)')),
         Pair(tr('強い所', 'Strong spot'), tr('${o.strong.label}（「${on(o.strong).label}」は通りにくい）', '${o.strong.label} (${on(o.strong).label} is harder)')),
         Pair(tr('弱い側', 'Weak side'), note != null || known.contains(Habit.shallowBack) ? '${o.weak.label}' : hidden),
-        if (!s.junior) Pair(tr('特性', 'Traits'), [for (final k in o.knacks) '${k.label}'].join(_dot)),
+        if (!s.junior) Pair(tr('得意・苦手な場面', 'Good and bad moments'), [for (final k in o.knacks) '${k.label}'].join(_dot)),
         for (final h in p.habits) Pair(tr('癖', 'Habit'), known.contains(h) ? '${h.label}' : hidden),
         if (known.isNotEmpty) for (final h in p.habits) if (known.contains(h)) Item('${cureOf(h)}'),
         if (!s.junior)
           Pair(tr('必殺技', 'Special'), art == null ? tr('持っていない', 'None') : s.seenArts.contains(p.id) ? '${art.$1.arts[art.$2]}' : tr('持っている（まだ見ていない）', 'Has one, not seen yet')),
         if (note case (final x, final n, final w)?) Item(tr('前は「${x.label}」がいちばん効いた（$n本中$w点）', 'Last time ${x.label} worked best ($w of $n)')),
+        Pair(tr('通る練習', 'What to work on'), [for (final a in o.opening.uses) '${a.label}'].join(_dot), color: blueColor),
         Head(tr('能力くらべ', 'Abilities compared'), tr('あなた／相手', 'you / them')),
         if (met == null)
           Item(tr('戦うと、数字が分かる', 'Play them to see the numbers'))
-        else
+        else ...[
+          Item(tr('総合', 'Overall'), strong: true, note: o.player.nerve >= .5 ? tr('相手は、能力の平均に場数の${o.player.nerve.round()}を足した力', 'Theirs adds ${o.player.nerve.round()} for big-match experience') : null, tail: [
+            Cell('${s.hero.overall.round()}', 34, strong: s.hero.overall >= o.player.overall),
+            Cell('${o.player.overall.round()}', 34, strong: o.player.overall > s.hero.overall),
+          ]),
           for (final a in Ability.values)
             if ((s.abilities[a.index], o.player[a]) case (final mine, final theirs))
               Item('${a.label}', tail: [
                 Cell('$mine', 34, strong: mine >= theirs, color: mine > theirs ? blueColor : null),
                 Cell('$theirs', 34, strong: theirs > mine, color: theirs > mine ? redColor : null),
               ]),
+        ],
       ];
     });
 
