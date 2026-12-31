@@ -159,7 +159,7 @@ void walk(Size size, bool female) {
             expect(tester.getRect(find.text(say(c.say, at))).bottom, lessThan(size.height));
           }
           await tap(tester, find.text(say(at.daily.choices[y % 3].say, at)));
-          expect(find.text(partsGrew(Save.read()!)), findsOneWidget);
+          for (final t in partsGrew(Save.read()!)) { expect(find.text(t), findsWidgets); }
           await tap(tester, find.text(continueLabel));
         case Step.home:
           // 今の大会は、1年の予定の中に1つだけ

@@ -137,7 +137,7 @@ String ptsLeft(int n) => 'あと$n点';
 String ptsHave(int n) => 'まだ振っていない点が、$n点ある';
 String costText(int n) => '$n点で＋1';
 const cupPtsHeading = 'この大会で入った点';
-String partsGrew(Life l) => [for (final p in Part.values) if (l.upOf(p) > 0) '${partTexts[p.index]}+${l.upOf(p)}'].join('　');
+List<String> partsGrew(Life l) => [for (final p in Part.values) if (l.upOf(p) > 0) '${partTexts[p.index]}+${l.upOf(p)}'];
 const grewHeading = '伸びた能力';
 String grewRest(int n) => 'ほかに$nつの能力も、伸びた';
 
