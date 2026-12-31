@@ -589,7 +589,7 @@
   function squad() {
     const Q = C.Q, sp = Q.spells(r).map(x => x.who), star = k => k === r.ace; $('squad').replaceChildren(...r.ids.map(k => {
       const m = r.men[k], n = Math.round(m.legs), on = run.sel.includes(k), t = m.out ? '終わり' : m.x > 0 ? m.order === 'rest' ? '戻る' : '前' + Math.ceil(m.x) + '秒' : m.x < -2 ? '後' + Math.ceil(-m.x) + '秒' : m.x < 0 && m.order === 'rest' ? '追う' : DOING[m.order], can = sp.includes(k);
-      const b = button('', ['x-' + m.order, m.mine && 'mine', star(k) && 'ace', can && 'can', m.out && 'out'].filter(Boolean).join(' '), () => { run.sel = on ? run.sel.filter(x => x !== k) : [...run.sel, k]; run.paused = true; draw(); }); b.disabled = !!m.out; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', call(k) + '、' + t + '、脚' + n + (star(k) ? '、エース' : '') + (can ? '、必殺が使える' : ''));
+      const b = button('', ['x-' + m.order, m.mine && 'mine', star(k) && 'ace', can && 'can', m.out && 'out'].filter(Boolean).join(' '), () => { run.sel = on ? run.sel.filter(x => x !== k) : [...run.sel, k]; run.paused = true; draw(); }); b.disabled = !!m.out || !!r.dash; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', call(k) + '、' + t + '、脚' + n + (star(k) ? '、エース' : '') + (can ? '、必殺が使える' : ''));
       b.append(face(k), el('b', '', call(k)), el('i', '', t), bar(n, n < 22 ? 'x' : n < 48 ? 'w' : ''), el('u', '', n), ...(star(k) ? [el('em', '', 'エース')] : []), ...(can ? [el('s', '', '★')] : [])); return b;
     }));
   }
@@ -599,9 +599,9 @@
   const row3 = l => { const d = el('div', 'row3'); for (const [t, c, fn, off] of l) { const b = button(t, c, fn); b.disabled = !!off; d.append(b); } return d; };
   const send = (...c) => { run.cmd = c; run.sel = []; run.paused = false; run.kick(); };
   function deck() {
-    const d = $('ask'), Q = C.Q, l = run.sel; if (!l.length) {
-      const h = el('div', 'hint'), sp = [1, 2, 4], v = meta.fast || 0; h.append(el('b', '', run.paused ? '止まっています' : '部員を押すと、時間が止まって指示が出せる'), el('span', '', '何もしなければ、森下の作戦で走る。● は監督が指示した人' + (Q.spells(r).length ? '、★ は必殺が使える人。' : '。')));
-      d.replaceChildren(h, row3([['全員おまかせ', '', () => send('o', r.ids, 'auto'), !r.ids.some(k => r.men[k].mine)], ['速さ ×' + sp[v], '', () => { meta.fast = (v + 1) % 3; keepMeta(); deck(); }], [run.paused ? '進める ▶' : '止める', 'main', () => { run.paused = !run.paused; run.kick(); draw(); }]])); return;
+    const d = $('ask'), Q = C.Q, l = r.dash ? [] : run.sel; if (!l.length) {
+      const h = el('div', 'hint'), sp = [1, 2, 4], v = meta.fast || 0; h.append(el('b', '', r.dash ? 'もう、指示は届かない。あとは、信じるだけ' : run.paused ? '止まっています' : '部員を押すと、時間が止まって指示が出せる'), el('span', '', r.dash ? 'ゴールの時に見えている順番が、そのまま順位になる。' : '何もしなければ、森下の作戦で走る。● は監督が指示した人' + (Q.spells(r).length ? '、★ は必殺が使える人。' : '。')));
+      d.replaceChildren(h, row3([['全員おまかせ', '', () => send('o', r.ids, 'auto'), r.dash || !r.ids.some(k => r.men[k].mine)], ['速さ ×' + sp[v], '', () => { meta.fast = (v + 1) % 3; keepMeta(); deck(); }], [run.paused ? '進める ▶' : '止める', 'main', () => { run.paused = !run.paused; run.kick(); draw(); }]])); return;
     }
     const one = l.length < 2 && l[0], z = Q.zone(r), i = el('div', 'info'), spell = one && Q.spells(r).find(x => x.who === one), on = k => r.on[k] && r.i <= r.on[k].z, stuck = on('calm') || l.every(k => on('engine') && r.on.engine.who === k);
     i.append(...(one ? [plate(C.by(s, one)), ...r.fx(one, z.ab, l.every(k => r.men[k].order === 'pull') ? 'pull' : 'wait').slice(0, 1).map(t => el('span', 'fx ' + (K.RED[t] ? 'red' : K.GOLD[t] ? 'gd' : 'bl'), K.TRAIT[t].n))] : [el('span', '', l.map(call).join('・') + 'へ')]), hear(Math.min(...l.map(k => C.hears(s, r, k)))));
@@ -613,7 +613,7 @@
     d.replaceChildren(i, sub, four, row3([['やめる', '', () => { run.sel = []; run.paused = false; run.kick(); draw(); }], ['おまかせ', '', () => send('o', l, 'auto')], ['エースにする', '', () => send('a', one), !one || one === r.ace]]));
   }
   const scenery = () => { const z = C.Q.zone(r), a = race.end === 'sprint' || race.end === 'flat'; land = { ti: z.ti, ab: z.ab, kind: z.last ? a ? 'town' : 'last' : LAND[z.ti] || 'paddy', env: z.env || r.env, sand: z.ti === '砂の浮いた下り', wind: z.wind }; $('race').dataset.ab = z.ab; };
-  function draw() { if (replay()) return; scenery(); $('race').classList.toggle('stop', run.paused); const x = C.Q.LEN && r.km / C.Q.LEN * 100; $('cr').setAttribute('width', x); $('cur').setAttribute('d', `M${x} 26 V92`); $('rk').textContent = land.ti; $('rkm').textContent = 'あと ' + Math.ceil(left()) + 'km'; pack(); pips(); squad(); deck(); }
+  function draw() { if (replay()) return; scenery(); $('race').classList.toggle('stop', run.paused); const x = C.Q.LEN && r.km / C.Q.LEN * 100; $('cr').setAttribute('width', x); $('cur').setAttribute('d', `M${x} 26 V92`); $('rk').textContent = land.ti; $('rkm').textContent = r.dash ? (r.over ? '最後の直線' : 'あと ' + Math.round(C.Q.left(r) * 1000) + 'm') + '　' + C.Q.place(r) + '番手' : 'あと ' + Math.ceil(left()) + 'km'; pack(); pips(); squad(); deck(); }
   /* 話す人。森下か、部員 */
   const tell = (t, k = 'mori', n = 4) => { run.hold = n; $('crew').replaceChildren(face(k), el('p', '', t)); };
   /* 1度見た演出は、短くする */
@@ -668,11 +668,11 @@
   function showRace() { if (!replay() && $('race').hidden) { Snd.bgm(r.step ? 'climb' : 'race'); openRace(); } }
   async function play3d(o) {
     if (!scene || replay()) return;
-    showRace(); $('race').classList.add('film'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const foe = race.foe, name = foe.call, me = o.hero ? call(o.hero) : s.name, cams = $('cams');
+    showRace(); $('race').classList.add('film'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const L = r.out.order.map(x => x[0]), by1 = L[o.rank === 1 ? 1 : o.rank < 4 ? o.rank - 2 : 0], foe = by1 === race.foe.school ? race.foe : { key: 'foe' + L.indexOf(by1) % 4, call: by1, school: by1 }, name = foe.call, me = o.hero ? call(o.hero) : s.name, cams = $('cams');
     cams.replaceChildren(...[['auto', '自動'], ['back', '後ろ'], ['side', '横'], ['front', '正面']].map(([k, n]) => { const b = button(n, '', () => { scene.camera(k); press(cams, b); }); b.setAttribute('aria-pressed', k === 'auto'); return b; }), button('とばす', '', () => scene.stop()));
     const legs = r.men[o.hero].legs;
     await scene.play({ field: 80, ...o, hero: o.hero && A(o.hero), ace: o.ace && A(o.ace), mate: o.mate && A(o.mate), mateName: o.mate && call(o.mate), env: r.env || 'clear', rival: foe.key, color: R.HUE[foe.school], dye: ['kiryu', 'kamishiro'].includes(foe.key) ? null : R.COLOR[foe.school], se: k => Snd.se(k), rivalName: name, aceName: o.ace ? call(o.ace) : '', meName: me, say: x => { $('say').textContent = x; },
-      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && (c[2] === k || (c[2] === 'M' && k === 'A')), who = k === 'H' ? o.hero : c?.[2] === 'M' ? o.mate : o.ace; if (on) { e.querySelector('img')?.remove(); if (k === 'R') e.append(img(foe.pic)); else if (who) e.append(img(CUT(who))); e.querySelector('i').textContent = k === 'H' ? me : k === 'R' ? name : call(who); e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
+      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && (c[2] === k || (c[2] === 'M' && k === 'A')), who = k === 'H' ? o.hero : c?.[2] === 'M' ? o.mate : o.ace; if (on) { e.querySelector('img')?.remove(); if (k === 'R') { if (foe.pic) e.append(img(foe.pic)); } else if (who) e.append(img(CUT(who))); e.querySelector('i').textContent = k === 'H' ? me : k === 'R' ? name : call(who); e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
       hud: h => { $('left').textContent = h.left === null ? land.ti : h.over ? 'ゴール' : '残り ' + Math.round(h.left * 50) * 10 + ' m'; $('gap').textContent = (h.who === 5 ? call(o.ace) + ' ' : '') + (h.over ? h.place + '位' : h.place + '番手') + (h.over || h.lag === null || h.lag < .05 ? '' : '　先頭と ' + h.lag.toFixed(1) + ' 秒'); Snd.ride({ v: h.v, legs, left: h.left }); } });
     Snd.ride(null); $('race').classList.remove('film');
   }
@@ -684,7 +684,7 @@
     await say(id === 'nat' ? 'camp' : season(C.month(s.t)), 'mori', [ENV[r.env] || ['空は晴れ。風は、少しだけ。', '雲が、ゆっくり流れている。走るには、いい日だ。', 'よく晴れた。ゴールの旗が、小さくゆれている。'][(s.y + s.results.length) % 3], ...(s.results.length || s.y > 1 ? [] : ['「全部の学校が、1つの集団で走ります。最後の5kmで、エースが勝負します」', '「それまでは、みんなでエースを風から守って、脚を残します。脚は、走るための元気です」', '「何もしなければ、わたしの作戦で走ります。監督は、好きな時に、好きな人へ指示を出してください」']), ['「無線、つながってます。…監督、みんなを、お願いします」', '「無線、よし。補給、よし。…わたしの心臓だけ、よくないです」', '「みんな、こっちを見てます。監督、何か言ってあげてください」', '「記録帳、新しいページを開きました。いい字で書けますように」'][(s.y + s.results.length + 3) % 4]]);
     await drive();
     const out = C.finish(s, r, rng);
-    if (r.hero) await play3d({ type: 'self', hero: r.hero, mate: !r.held && r.mate, rank: out.rank, from: out.rank > 3 ? out.rank + 3 : 5, sprint: race.end !== 'climb' });
+    if (r.hero) await play3d({ type: 'self', hero: r.hero, mate: !r.held && r.mate, rank: out.rank, from: out.rank, sprint: race.end !== 'climb' });
     leaveRace(); await result(out); race = r = run = null; land = {}; await after(out);
   }
   const leaveRace = () => { if (!replay()) { $('race').onclick = null; Snd.ride(null); Snd.bgm('result'); } };
@@ -710,7 +710,7 @@
       if (no.length) { Snd.se('bad'); tell(no.map(call).join('と') + 'は、うなずかない。指示を聞かなかった。', no[0]); } else if (k === 'a') tell(call(a) + 'をエースにした。森下が、みんなに伝えた。', a); else if (k === 'fin') tell('「最後まで、指示は出せます。『引く』の人がいると、' + call(a) + 'さんが楽になります」', 'mori', 6);
       else if (k === 'o' && b !== 'auto' && !told.has(a[0])) { const m = C.by(s, a[0]), x = C.recall(r, m, Q.zone(r).ab), T1 = T.RIDE[m.id]; told.add(m.id); tell(x ? T1[x[0]].replace('{k}', x[1]) : T1[b === 'go' ? 'go' : b === 'rest' ? 'save' : 'keep'], m.id); } else if (k === 'o') tell(b === 'auto' ? '「ここからは、わたしの作戦で走ります」' : a.map(call).join('と') + 'が、うなずいた。', b === 'auto' ? 'mori' : a[0]);
     }
-    if (replay()) return; Snd.ride(null); const h = r.hero, pal = r.train.reduce((a, k) => !a || C.bond(s, k, h) > C.bond(s, a, h) ? k : a, ''), duo = pal && !r.held && C.bond(s, pal, h) >= C.DUO; r.mate = pal;
+    if (replay()) return; const at = Q.place(r); draw(); tell(at < 2 ? call(r.hero) + 'が、先頭で最後の直線へ！' : call(r.hero) + 'が、' + at + '番手で最後の直線へ！', r.hero); await wait(1600); Snd.ride(null); const h = r.hero, pal = r.train.reduce((a, k) => !a || C.bond(s, k, h) > C.bond(s, a, h) ? k : a, ''), duo = pal && !r.held && C.bond(s, pal, h) >= C.DUO; r.mate = pal;
     if (r.held) await cutin(h, '前のまま、来た！', '前で逃げていた' + call(h) + 'が、' + call(r.held) + 'より先に、最後の直線へ入ってきた。', { p: 'low' }); else if (pal) await cutin(duo ? pal : h, duo ? P[pal].duo : '託された', duo ? call(pal) + P[pal].last : r.train.map(call).join('・') + 'が、残りの脚を全部、' + call(h) + 'の前で使った。'); else if (!scene) await cutin(h, '踏み切った！', 'ゴールの線が見える。もう、だれも声を出していない。');
   }
   /* 大会の目あて。部が残る4位と、全国へ行く3位は別々に出す */
