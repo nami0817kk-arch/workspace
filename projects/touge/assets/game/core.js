@@ -391,7 +391,7 @@
   const link = (s, line) => { const l = beside(line); return l.reduce((a, [x, y]) => a + bond(s, x, y), 0) / (l.length || 1); };
   /* 大会。US=自分の学校。どれも race.js の決まりで走る。小さな3つは3区間の短い形（C.led＝区間の並び） */
   const US = 'うち';
-  const RISE = { rec: 8, pref: 2.5, nat: 9, last: 11, rookie: 4, winter: 3, spring: 4 }, CHUP = 1.6, NEED = 10, DUO = 45, SIX = 6, MID = 62; // NEED=学校の強さと、場面の力の数字の差 DUO=息が合うと呼ぶ仲 SIX=主役の学校の数 MID=race.js の中での、6校の力の平均
+  const RISE = { rec: 8, pref: 2.5, nat: 12, last: 11, rookie: 4, winter: 3, spring: 4 }, CHUP = 1.6, NEED = 10, DUO = 45, SIX = 6, MID = 62; // NEED=学校の強さと、場面の力の数字の差 DUO=息が合うと呼ぶ仲 SIX=主役の学校の数 MID=race.js の中での、6校の力の平均
   /* 大会の前に決まっている、天気と6つの区間。known=下見で分かっている区間（日程で「下見」に止まっていれば、全部と天気） */
   const rise = (s, id) => s.y < 2 ? 0 : RISE[id] * (s.ch ? 1 : .5) + s.ch * CHUP; // 2年目からの、ほかの学校の強さの足し
   function survey(s, id, rng) {
