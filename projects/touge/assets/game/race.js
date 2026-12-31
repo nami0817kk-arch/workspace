@@ -14,7 +14,7 @@
   const say = (r, k, t, who, more) => r.feed.push({ k, t, who, ...more }), note = (r, t) => r.log.push([zone(r).ti, t.replace(/！$/, '')]);
   const play = (r, k, t, who, mate) => { r.plays[k] = (r.plays[k] || 0) + 1; say(r, 'play', t, who, { id: k, mate }); note(r, t); };
   /* 部員の力は、幅を SPAN 倍にちぢめて、6校と同じ目盛り（平均62）にそろえる。8人の力を束ねるぶん、1人ずつの差は小さくてよい */
-  const SPAN = .5, BASE = 54, memo = (r, k, a, how) => { const m = (r.memo[k] ??= {})[a] ??= {}; return m[how] ??= { p: 62 + (r.A(k, a, how) - BASE) * SPAN, c: r.cost(k, a, how) }; }, force = (r, k, a, how) => memo(r, k, a, how).p, ease = (r, k, a, how) => memo(r, k, a, how).c; // memo=区間ごとに1度だけ計算する
+  const SPAN = 1.2, BASE = 54, memo = (r, k, a, how) => { const m = (r.memo[k] ??= {})[a] ??= {}; return m[how] ??= { p: 62 + (r.A(k, a, how) - BASE) * SPAN, c: r.cost(k, a, how) }; }, force = (r, k, a, how) => memo(r, k, a, how).p, ease = (r, k, a, how) => memo(r, k, a, how).c; // memo=区間ごとに1度だけ計算する
   /* 必殺で続いている効き目。z=いつまでか（区間の番号） */
   const on = (r, id) => r.on[id] && r.i <= r.on[id].z ? r.on[id].who : '', A = (r, k, a, how) => force(r, k, a, how) + (on(r, 'cry') ? r.on.cry.n : 0) - (r.men[k].weak === r.i ? 9 : 0);
   function enter(r) { Object.assign(r, { ids: Object.keys(r.men), six: Object.keys(r.sch), km: 0, i: 0, train: [], ace: r.line.ace || Object.keys(r.men)[0], pace: 0, hot: 0, feed: [], plays: {}, on: {}, memo: {}, dry: null, fin: null, dash: null, told: null, over: false, bare: 0, z0: -1 }); for (const k in r.men) Object.assign(r.men[k], { order: 'rest', mine: false }); for (const n in r.sch) Object.assign(r.sch[n], { act: 'sit', next: '', wait: 0, wear: 0 }); for (const o of r.rest) o.x = 0; }
