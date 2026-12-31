@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
@@ -33,6 +34,8 @@ class LogView extends StatelessWidget {
             _Bar(from: s.yearFrom[a.index], now: s.abilities[a.index]),
             Cell('${s.yearFrom[a.index]} → ${s.abilities[a.index]}', 72, strong: true),
           ]),
+        Head(tr('球の速さと回転', 'Ball speed and spin'), tr('いつもの1球', 'your usual ball')),
+        ...ballRows(Arm(s.hero, tall: s.me.tall)),
         Head(tr('今年の大会', 'Events this year'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}')),
         if (log.isEmpty) Item(tr('まだ出ていない', 'None yet')),
         for (final l in log)
@@ -51,7 +54,6 @@ class LogView extends StatelessWidget {
         Pair(tr('勝敗', 'Record'), tr('${s.wins}勝${s.losses}敗', '${s.wins}-${s.losses}')),
         Pair(tr('優勝', 'Titles'), tr('${s.allTitles}回（うち合間の大会 ${s.minorTitles}回）', '${s.allTitles} (${s.minorTitles} in extra events)')),
         Pair(tr('最高順位', 'Best ranking'), tr('${s.bestRank}位', 'No. ${s.bestRank}')),
-        Pair(tr('ノアとの対戦', 'Against Noa'), tr('${s.lifeRival.$1}勝${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
       ],
     );
   }

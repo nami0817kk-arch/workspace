@@ -1,10 +1,13 @@
+import 'dart:math';
+
 import '../l10n.dart';
+import 'ball.dart';
 import 'data.dart';
 import 'match.dart';
 import 'rally.dart';
 
 /// 試合の数字。**並びは保存に使うので変えない（足すのは後ろへ）**
-enum Stat { points, serves, firstIn, firstWon, secondWon, aces, doubles, winners, errors, chances, breaks, long }
+enum Stat { points, serves, firstIn, firstWon, secondWon, aces, doubles, winners, errors, chances, breaks, long, topServe, firstKmh, firsts, foreKmh, foreRpm, fores, backKmh, backRpm, backs }
 
 /// 自分と相手の [Stat]。映している打ち合い（[Point.strokes]）から数えるだけで、試合の進み方には触らない。
 class MatchStats {
@@ -30,6 +33,22 @@ class MatchStats {
       if (!fault) _add(p.server, Stat.firstIn);
       if (to == p.server) _add(p.server, fault ? Stat.secondWon : Stat.firstWon);
     }
+    for (final x in s) {
+      final side = x.mine ? Side.me : Side.foe, b = x.ball;
+      void sum(Stat kmh, Stat? rpm, Stat n) {
+        _of[side.index][kmh.index] += b!.kmh;
+        if (rpm != null) _of[side.index][rpm.index] += b.rpm;
+        _add(side, n);
+      }
+
+      if (b == null) continue;
+      if (x.serve) _of[side.index][Stat.topServe.index] = max(at(side, Stat.topServe), b.kmh);
+      // 必殺技の球は、いつもの球の平均に混ぜない
+      if (x.art != null) continue;
+      if (b.kind == Kind.first) sum(Stat.firstKmh, null, Stat.firsts);
+      if (b.kind == Kind.fore) sum(Stat.foreKmh, Stat.foreRpm, Stat.fores);
+      if (b.kind == Kind.back) sum(Stat.backKmh, Stat.backRpm, Stat.backs);
+    }
     final by = last.mine ? Side.me : Side.foe;
     _add(by, switch (last.end) { End.into => last.serve ? Stat.aces : Stat.winners, _ => last.serve ? Stat.doubles : Stat.errors });
     if (s.length >= longFrom) _add(to, Stat.long);
@@ -42,10 +61,13 @@ class MatchStats {
   void merge(MatchStats t) {
     for (final s in Side.values) {
       for (final k in Stat.values) {
-        _of[s.index][k.index] += t.at(s, k);
+        _of[s.index][k.index] = k == Stat.topServe ? max(at(s, k), t.at(s, k)) : at(s, k) + t.at(s, k);
       }
     }
   }
+
+  /// 平均。まだ1球も無ければ0。
+  int mean(Side s, Stat sum, Stat n) => at(s, n) == 0 ? 0 : (at(s, sum) / at(s, n)).round();
 
   static double _share(int a, int b) => b == 0 ? 0 : a / b;
   double firstIn(Side s) => _share(at(s, Stat.firstIn), at(s, Stat.serves));

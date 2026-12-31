@@ -47,10 +47,10 @@ enum Trainer {
 
 /// 年の始めに自分で決める目標。難しいほど強化費が多い。
 enum Goal {
-  top300(Say('世界300位に入る', 'Break into the top 300'), 2500),
+  /// 名前は保存に使うので、中身を替えても残す。
+  top300(Say('世界500位に入る', 'Break into the top 500'), 2500),
   title(Say('大会で優勝する', 'Win a title'), 4500),
-  rival(Say('ライバルに勝ち越して終える', 'Finish ahead of your rival head-to-head'), 5000),
-  slam(Say('4大大会の予選に出られる順位になる', 'Reach a grand slam qualifying ranking'), 7000);
+  slam(Say('世界400位に入る', 'Break into the top 400'), 7000);
 
   const Goal(this.label, this.reward);
   final Say label;
@@ -137,23 +137,22 @@ enum Story {
       Say('いったん離れる（気持ちが軽くなる）', 'Step away (your mood lifts)')),
   sponsor(
       Say('用具メーカーからの話', 'An offer from a racket maker'),
-      Say('「あなたの勝ち上がり方が気に入りました」。毎回 \$500 の支援と、目標を越えたときの契約金。ただし、撮影や催しで少し疲れます。',
-          '"We like the way you fight." \$500 every stop, plus a bonus if you hit their target. But photo shoots and events will tire you a little.'),
+      Say('毎回 \$500 の支援と、目標を越えたときの契約金。撮影や催しで少し疲れる。', '\$500 every stop, plus a bonus if you hit the target. Shoots and events tire you a little.'),
       Say('契約する', 'Sign the deal'),
       Say('今は断る', 'Not now')),
   familyMoney(
-      Say('家からの電話', 'A call from home'),
-      Say('残高が心細い。母は何も聞かずに言った。「少しなら、送れるよ」', 'Money is running out. Your mother doesn\'t ask. "We can send you a little," she says.'),
+      Say('家からの仕送り', 'Help from home'),
+      Say('残高が少ない。家から仕送りを受けられる。', 'Money is running low. Your family can send some.'),
       Say('仕送りを受け取る', 'Accept the money'),
       Say('自分で何とかする（メンタル +2）', 'I\'ll manage (Mental +2)')),
   familyLosing(
       Say('負けが続いた夜', 'A night after another loss'),
-      Say('「一度、帰っておいで。ごはん作っておくから」。母の声は、いつもより明るかった。', '"Come home for a few days. Dinner will be ready." Your mother sounds brighter than usual.'),
+      Say('負けが続いている。家で休むこともできる。', 'You are on a losing run. You could rest at home.'),
       Say('家で休む（体が軽くなり、調子も戻る）', 'Go home (rested, and form recovers)'),
       Say('残って練習する（メンタル +2）', 'Stay and train (Mental +2)')),
   gift(
       Say('家のテレビ', 'The old TV at home'),
-      Say('家のテレビは、もう何年も色がおかしい。母は「映るから、いいの」と笑う。', 'The TV at home has shown the wrong colors for years. "It still works," your mother laughs.'),
+      Say('家のテレビは、もう何年も色がおかしい。', 'The TV at home has shown the wrong colors for years.'),
       Say('新しいテレビを贈る', 'Buy her a new one'),
       Say('今年はやめておく', 'Not this year'),
       800),

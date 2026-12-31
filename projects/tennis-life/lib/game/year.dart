@@ -146,7 +146,6 @@ enum End { chosen, last, limit, injury }
 enum Aim {
   wall(Say('次の壁を越える', 'Break the next barrier'), Say('もっと大きな大会へ', 'On to bigger events')),
   title(Say('トロフィーを増やす', 'Win more titles'), Say('どこかの町で、最後まで勝つ', 'Win it all, somewhere')),
-  rival(Say('ノアの前を行く', 'Stay ahead of Noa'), Say('順位でも、コートの上でも', 'In the rankings and on court')),
   healthy(Say('けがなく1年を戦う', 'Stay healthy all year'), Say('11月まで、自分の足で立つ', 'Still standing in November'));
 
   const Aim(this.label, this.note);

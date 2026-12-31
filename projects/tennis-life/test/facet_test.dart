@@ -11,10 +11,10 @@ import 'season_test.dart' show playBy, best;
 
 void main() {
   test('24の能力は、どれを磨いても勝ちが増える', () {
-    double rate(Facet? f) {
+    double rate(Facet? f, [int n = 3000]) {
       var won = 0;
       final hero = Player(heroes[3].name, heroes[3].style, heroes[3].abilities, tilt: [for (final x in Facet.values) x == f ? 30 : 0]);
-      for (var i = 0; i < 3000; i++) {
+      for (var i = 0; i < n; i++) {
         final foe = Opponent(heroes[i % 4], Surface.values[i % 3], const Say('', ''), const Say('', ''), id: i % 40);
         final m = TennisMatch(hero, foe, random: Random(i));
         playBy(m, (m) {
@@ -24,7 +24,7 @@ void main() {
         });
         if (m.winner == Side.me) won++;
       }
-      return won / 3000;
+      return won / n;
     }
 
     final plain = rate(null), ups = <Facet, double>{};
@@ -34,10 +34,12 @@ void main() {
       print('${f.name} ${((up - plain) * 100).toStringAsFixed(1)}');
       ups[f] = up;
     }
-    expect([for (final e in ups.entries) if (e.value <= plain) e.key], isEmpty, reason: '試合に効いていない');
+    // 効き目の小さい所は、3000試合ではたまたま逆転する。数を増やして確かめる
+    final low = [for (final e in ups.entries) if (e.value <= plain) e.key], base = low.isEmpty ? 0.0 : rate(null, 15000);
+    expect([for (final f in low) if (rate(f, 15000) <= base) f], isEmpty, reason: '試合に効いていない');
     final a = Season(heroes[3], random: Random(5)), b = Season(heroes[3], random: Random(5))..tilt[Facet.bodyTough.index] = 6;
     expect(b.painRisk, lessThan(a.painRisk));
-  });
+  }, timeout: const Timeout(Duration(minutes: 5)));
 
   test('組み立てが使う所と試す所は、どれも別の24のうちにある', () {
     for (final s in Scheme.values) {

@@ -14,11 +14,11 @@ class ZukanView extends StatelessWidget {
   final Set<String> found;
 
   static final shots = [for (final s in Shot.values) if (s.signature) s];
-  static final nicks = [for (final d in Deed.values) if (d.nick != null) d];
+  static final nicks = [for (final d in Deed.values) if (d.nick != null && d != Deed.noa) d];
   static final total = shots.length * 3 + Skill.values.length + nicks.length;
 
   /// 前の版の、もう無い印は数えない。
-  static int countOf(Set<String> found) => found.length - [for (final k in Knack.values) if (!k.good && found.contains('knack:${k.name}')) k].length;
+  static int countOf(Set<String> found) => found.length - [for (final k in Knack.values) if (!k.good && found.contains('knack:${k.name}')) k].length - (found.contains('nick:noa') ? 1 : 0);
 
   Future<void> _show(BuildContext context, Shot s, int stage) => Navigator.push(
       context,

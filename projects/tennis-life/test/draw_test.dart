@@ -12,7 +12,7 @@ void main() {
     for (var seed = 0; seed < 12; seed++) {
       final s = Season(heroes[seed % 4], random: Random(seed));
       for (var y = 0; y < 3; y++) {
-        final all = s.standings, others = [for (final e in all) if (e.pro != null && e.pro!.id != Roster.rivalId) e.rank!];
+        final all = s.standings, others = [for (final e in all) if (e.pro != null) e.rank!];
         expect(others.toSet().length, others.length);
         expect(others.contains(s.rank), isFalse);
         expect([for (final e in all) if (e.pro == null) e.rank], [s.rank]);
@@ -26,7 +26,7 @@ void main() {
         if (s.talk case final t?) s.reply(t.replies.first);
         winter(s, seed);
         s
-          ..settle(Aim.values[seed % 4], s.coach)
+          ..settle(Aim.values[seed % Aim.values.length], s.coach)
           ..nextYear();
       }
     }

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'people.dart';
 import 'tour.dart';
 
 /// 主人公の国。違うのは、育った町のコート・遠い大会の費用・名前の候補だけ。
@@ -89,62 +90,55 @@ class Me {
       };
 }
 
-/// 幼い頃の場面その1。テニスを始めたきっかけ。
-enum Spark {
-  racket(Say('押し入れで、母の古いラケットを見つけた', 'You found Mom\'s old racket in the closet'), Style.allRound, Style.net, [Ability.mental, Ability.backhand]),
-  tv(Say('夜のテレビで、遠い国の決勝を見た', 'You saw a final from far away on late-night TV'), Style.power, Style.net, [Ability.serve, Ability.forehand]),
-  wall(Say('町のコートの壁に、暗くなるまで打っていた', 'You hit against the wall of the town court until dark'), Style.grinder, Style.allRound, [Ability.footwork, Ability.stamina]);
+/// くじで決まる、18歳の選手。能力の合計と才能の数は誰でも同じで、形だけが違う（引き直すだけで強くならないように）。
+class Rolled {
+  const Rolled(this.player, this.talents, this.skills, this.shot, {required this.lefty, required this.likes, required this.tall});
 
-  const Spark(this.label, this.first, this.second, this.good);
-  final Say label;
-  final Style first, second;
-  final List<Ability> good;
-}
-
-/// その2。ラケットを持った手。
-enum Hand {
-  right(Say('右手', 'The right hand')),
-  left(Say('左手', 'The left hand')),
-  switched(Say('左利きだけど、右手を選んだ', 'You\'re left-handed, but you chose the right'));
-
-  const Hand(this.label);
-  final Say label;
-
-  int bonus(Ability a) => switch ((this, a)) {
-        (right, Ability.forehand) || (left, Ability.serve) => 2,
-        (switched, Ability.backhand) => 3,
-        (switched, Ability.forehand) => -1,
-        _ => 0,
-      };
-}
-
-/// その3。足が喜んだコート。
-Say groundOf(Surface s) => switch (s) {
-      Surface.hard => const Say('日ざしに焼けた、かたいコート', 'A hard court baked by the sun'),
-      Surface.clay => const Say('靴下まで赤くなる、土のコート', 'A clay court that turned your socks red'),
-      Surface.grass => const Say('夏のあいだだけ開く、芝のコート', 'A grass court that opened only in summer'),
-    };
-
-/// 3つの答えから決まる、始めの型と12歳の能力。型は、練習と試合の選び方でこのあと変わっていく。
-Player childOf(Spark spark, Hand hand, Surface ground) {
-  final lean = {for (final s in Style.values) s: 0};
-  void add(Style s, int by) => lean[s] = lean[s]! + by;
-  add(spark.first, 3);
-  add(spark.second, 2);
-  switch (ground) {
-    case Surface.hard:
-      add(Style.power, 2);
-      add(Style.allRound, 1);
-    case Surface.clay:
-      add(Style.grinder, 3);
-    case Surface.grass:
-      add(Style.net, 4);
+  factory Rolled.draw(Random r) {
+    T one<T>(List<T> v) => v[r.nextInt(v.length)];
+    final base = one(heroes), tall = 174 + r.nextInt(19), reach = (tall - 183) / 4;
+    final all = [
+      for (final a in Ability.values)
+        (61 + (base[a] - 61) * .8 + r.nextInt(6) + r.nextInt(6) - 5 + (a == Ability.serve ? reach : a == Ability.footwork ? -reach : 0)).round().clamp(_low, _high),
+    ];
+    for (var rest = total - all.reduce((a, b) => a + b); rest != 0;) {
+      final i = r.nextInt(8), v = all[i] + rest.sign;
+      if (v < _low || v > _high) continue;
+      all[i] = v;
+      rest -= rest.sign;
+    }
+    // 得意な能力ほど、才能も出やすい
+    final order = [...Ability.values], luck = [for (final v in all) v + r.nextInt(16)];
+    order.sort((a, b) => luck[b.index] - luck[a.index]);
+    final talents = [for (final a in Ability.values) _talents[order.indexOf(a)]];
+    final strong = [...Ability.values]..sort((a, b) => all[b.index] - all[a.index]);
+    final deck = [for (final a in strong.take(5)) ...Skill.of(a)]..shuffle(r);
+    return Rolled(
+      Player(base.name, base.style, all, tilt: [for (final _ in Ability.values) ...[...one(_tilts)]..shuffle(r)]),
+      talents,
+      // 4つを1段ずつか、1つだけ深く
+      r.nextInt(3) == 0 ? {deck[0]: 2, deck[1]: 1} : {for (final k in deck.take(4)) k: 1},
+      one([for (final a in strong.take(4)) Shot.learnedBy(a)]),
+      lefty: r.nextInt(5) == 0,
+      likes: one(Surface.values),
+      tall: tall,
+    );
   }
-  final top = lean.values.reduce(max), style = lean[spark.first] == top ? spark.first : Style.values.firstWhere((s) => lean[s] == top);
-  final grown = heroes.firstWhere((h) => h.style == style);
-  return Player(grown.name, style, [
-    for (final a in Ability.values) (33 + (grown[a] - 61) * .55 + hand.bonus(a) + (spark.good.contains(a) ? 2 : 0)).round(),
-  ]);
+
+  /// プロになるときの、能力8つの合計。
+  static const total = 488;
+  static const _low = 48, _high = 76;
+  static const _talents = [Talent.gift, Talent.gift, Talent.quick, Talent.quick, Talent.normal, Talent.normal, Talent.slow, Talent.slow];
+  static const _tilts = [[0, 0, 0], [1, 0, -1], [2, -1, -1], [3, -1, -2]];
+
+  /// 名前と型、能力、その中の3つずつのずれ。
+  final Player player;
+  final List<Talent> talents;
+  final Map<Skill, int> skills;
+  final Shot shot;
+  final bool lefty;
+  final Surface likes;
+  final int tall;
 }
 
 const _t = Tier.town, _d = Tier.district, _n = Tier.national, _w = Tier.junior;

@@ -233,7 +233,7 @@ void main() {
     expect(s.newMatch().signatures.length, 8);
   });
 
-  test('決めた回数がそろったら、特訓で進化する。ノアに見切られた技は、特訓で磨き直せる', () {
+  test('決めた回数がそろったら、特訓で進化する', () {
     final s = _new()..skills = {};
     final shot = s.signatures.first;
     s.mastery = {shot: Shot.steps[0] - 1};
@@ -245,10 +245,6 @@ void main() {
     }
     expect(s.lesson!.art, (shot, 1));
     expect(s.canFeat(shot), isFalse);
-
-    s.noaRead = shot;
-    drill(s);
-    expect((s.noaRead, s.stageOf(shot)), (null, 1));
   });
 
   test('前の版の記録：6種のポイントは合わせ、できることと良い特性はスキルに換わり、悪い特性は消える', () {

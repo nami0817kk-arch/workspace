@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/match.dart';
+import 'game/rally.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
+import 'game/tally.dart';
 import 'hissatsu_view.dart';
 import 'l10n.dart';
 import 'stage.dart';
@@ -82,10 +85,22 @@ class _MatchScreenState extends State<MatchScreen> {
       'venue': widget.venue,
       'foe': _m.opponent.id,
       'style': _m.foe.style.name,
-      'noa': _m.opponent.id == Roster.rivalId,
       'top': top,
       'ritual': ?widget.ritual,
+      'words': {
+        'into': tr('決まった', 'WINNER'), 'net': tr('ネット', 'NET'), 'long': tr('アウト', 'OUT'), 'ace': tr('エース', 'ACE'), 'fault': tr('フォルト', 'FAULT'), //
+        'double': tr('ダブルフォルト', 'DOUBLE FAULT'), 'mine': tr('あなたの点', 'Your point'), 'foe': tr('相手の点', 'Their point'),
+      },
     });
+    // 得点は、球が落ちた瞬間に動かす
+    _stage.onCall = () {
+      if (mounted && (_phase == _Phase.run || _phase == _Phase.play) && _point != null) setState(_settle);
+    };
+    _stage.onArt = (mine) async {
+      if (!mounted || _phase != _Phase.play) return;
+      final shot = _result!.strokes.firstWhere((s) => s.mine == mine && s.art != null);
+      await _showArt((done) => Hissatsu(shot.art!, shot.stage, key: ValueKey(mine), foe: mine ? null : _m.opponent, brief: true, done: done));
+    };
     if (mounted) _m.bench ? _bench() : _run();
   }
 
@@ -118,7 +133,8 @@ class _MatchScreenState extends State<MatchScreen> {
     _m.moment != null ? _lead(_m.moment!) : _run();
   }
 
-  /// 手を替えた直後と、2ゲームに1度は、1点をサーブから決着まで見せる。残りは文と得点で早く進める。
+  /// 手を替えた直後と、2ゲームに1度は、1点をサーブから決着まで見せる。残りは決めた1球だけを手早く見せる。
+  /// どちらも、球が落ちた瞬間に得点が動く。
   Future<void> _run() async {
     final turn = ++_turn;
     _timer?.cancel();
@@ -126,7 +142,7 @@ class _MatchScreenState extends State<MatchScreen> {
     while (_m.winner == null && !_m.bench) {
       final p = _m.drawPoint();
       if (p == null) break;
-      final show = _stage.ready.value && _quick >= 9;
+      final live = _stage.ready.value, show = live && _quick >= 9;
       _quick = show ? 0 : _quick + 1;
       setState(() => _point = p);
       if (show) {
@@ -140,6 +156,15 @@ class _MatchScreenState extends State<MatchScreen> {
           if (_m.foePlan == Scheme.net) 'foeRush': fault + (serving ? 3 : 2),
           if (_m.foePlan == Scheme.grind) 'deep': 1.6,
         });
+      } else if (live) {
+        final s = p.strokes;
+        await _stage.brief({
+          'server': p.server.name,
+          'ad': p.advantage,
+          'stroke': s.last.json,
+          'double': s.last.serve && s.length > 1,
+          'net': (s.last.mine ? _m.my.scheme : _m.foePlan) == Scheme.net && !s.last.serve && s.last.ball?.kind != Kind.lob,
+        });
       } else {
         final c = Completer<void>();
         _timer = Timer(const Duration(milliseconds: 420), c.complete);
@@ -147,7 +172,6 @@ class _MatchScreenState extends State<MatchScreen> {
       }
       if (!mounted || turn != _turn) return;
       setState(_settle);
-      if (show) _stage.idle();
     }
     _check();
   }
@@ -162,7 +186,7 @@ class _MatchScreenState extends State<MatchScreen> {
   void _take(Point p) {
     final games = _m.myGames + _m.foeGames, sets = _m.sets.length, news = _m.settle(p);
     final ended = _m.sets.length > sets || _m.myGames + _m.foeGames > games;
-    _log.insert(0, _Line(p.text, won: p.won, score: ended ? '' : _m.pointText));
+    _log.insert(0, _Line(p.text, won: p.won, score: ended ? '' : _m.pointText, last: p.strokes.last, double: p.strokes.length > 1 && p.strokes.last.serve));
     for (final n in news) {
       _log.insert(0, _Line(n));
     }
@@ -249,18 +273,17 @@ class _MatchScreenState extends State<MatchScreen> {
   Future<void> _hit(bool go, {bool special = false}) async {
     final m = _m.moment!, shot = go ? m.shot! : _m.plainShot, p = _m.drawKey(go: go, special: special);
     _foeCame = m.foe;
-    _backAt = special && shot == _m.readShot;
+    _point = p;
     setState(() {
       _result = p;
       _phase = _Phase.play;
     });
-    if (m.foe) {
-      await _showArt((done) => Hissatsu(_m.foeArt!, _m.foeStage, key: const ValueKey('foe'), foe: _m.opponent, done: done));
-      if (!mounted) return;
-    }
-    if (special) {
-      await _showArt((done) => Hissatsu(shot, _m.stageOf(shot), key: const ValueKey('me'), done: done));
-      if (!mounted) return;
+    // 3D が映らない端末では、技の絵だけを順に見せる。映るなら、打つ瞬間に 3D の側から呼ばれる（onArt）
+    if (!_stage.ready.value) {
+      for (final s in p.strokes.where((s) => s.art != null)) {
+        await _showArt((done) => Hissatsu(s.art!, s.stage, key: ValueKey(s.mine), foe: s.mine ? null : _m.opponent, done: done));
+        if (!mounted) return;
+      }
     }
     await _stage.hit({
       'shot': shot.name,
@@ -271,7 +294,7 @@ class _MatchScreenState extends State<MatchScreen> {
     });
     if (!mounted) return;
     setState(() {
-      _take(p);
+      _settle();
       _quick = 0;
       _phase = _Phase.result;
     });
@@ -280,9 +303,6 @@ class _MatchScreenState extends State<MatchScreen> {
 
   /// 終わった1点で、相手が必殺技を出したか。
   bool _foeCame = false;
-
-  /// 見切られている技を、あえて使ったか。
-  bool _backAt = false;
 
   void _continue() {
     setState(() => _result = null);
@@ -416,15 +436,13 @@ class _MatchScreenState extends State<MatchScreen> {
         const SizedBox(height: 10),
         if (_m.canSpecial)
           _askTile(tr('必殺技「${m.shot!.arts[_m.stageOf(m.shot!)]}」', 'Special: ${m.shot!.arts[_m.stageOf(m.shot!)]}'),
-              m.shot == _m.readShot
-                  ? tr('ノアに見切られている。それでも通せば、技がひと回り大きくなる', 'Noa has figured this one out. Force it through anyway and it grows')
-                  : tr('1試合に1回。決まれば次の2点も流れが来る。外せば相手に渡る', 'Once a match. Land it and the next two points lean your way. Miss and they lean theirs'), _m.oddsOf(go: true, special: true), () => _hit(true, special: true), hot: true),
+              tr('1試合に1回。必ず決まり、次の${2 + _m.stageOf(m.shot!)}点も流れが来る', 'Once a match. It always lands, and the next ${2 + _m.stageOf(m.shot!)} points lean your way'), null, () => _hit(true, special: true), hot: true),
         if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: !_m.canSpecial),
         _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
         SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),
       ];
 
-  Widget _askTile(String title, String note, Odds odds, VoidCallback onTap, {bool hot = false}) => Padding(
+  Widget _askTile(String title, String note, Odds? odds, VoidCallback onTap, {bool hot = false}) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Material(
           color: hot ? sunColor : const Color(0xff1f4a72),
@@ -440,7 +458,7 @@ class _MatchScreenState extends State<MatchScreen> {
                   ]),
                 ),
                 const SizedBox(width: 10),
-                Text('${odds.label}', style: bold(17, hot ? inkColor : Colors.white)),
+                Text(odds == null ? tr('必ず決まる', 'Sure thing') : '${odds.label}', style: bold(17, hot ? inkColor : Colors.white)),
               ]),
             ),
           ),
@@ -454,13 +472,21 @@ class _MatchScreenState extends State<MatchScreen> {
         if (p.special || _foeCame)
           Text(
               p.special && p.won
-                  ? _backAt ? tr('見切られた技で、破り返した！　流れが来ている', 'You broke through with the shot he had figured out! The match is leaning your way') : tr('必殺技が決まった。流れが来ている', 'Your special landed. The match is leaning your way')
+                  ? tr('必殺技が決まった。流れが来ている', 'Your special landed. The match is leaning your way')
                   : p.won
                       ? tr('相手の必殺技を破った！　流れが来ている', 'You broke their special! The match is leaning your way')
-                      : p.special
-                          ? tr('必殺技を返された。流れが相手に傾いた', 'They answered your special. The match is leaning their way')
-                          : tr('相手の必殺技が決まった。流れが相手に傾いた', 'Their special landed. The match is leaning their way'),
+                      : tr('相手の必殺技が決まった。流れが相手に傾いた', 'Their special landed. The match is leaning their way'),
               style: bold(15, p.won ? _winColor : _loseColor)),
+        // 決めた1球の速さと回転
+        if (p.strokes.last.ball case final b?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text.rich(TextSpan(style: const TextStyle(fontSize: 13, color: _softColor), children: [
+              TextSpan(text: '${p.strokes.last.mine ? tr('あなた', 'You') : _m.foe.name}  ${p.strokes.last.name ?? b.kind.label}  '),
+              TextSpan(text: '${b.kmh}', style: digits(22, Colors.white)),
+              TextSpan(text: ' km/h  ${b.spin} ${b.turns}'),
+            ])),
+          ),
         if (p.why != Why.go) Text('${p.text}', style: bold(15, p.won ? _winColor : _loseColor)),
         if (_m.myPoints + _m.foePoints == 0) Text('${_m.lastCall}', style: bold(16, Colors.white)),
         const SizedBox(height: 14),
@@ -484,7 +510,20 @@ class _MatchScreenState extends State<MatchScreen> {
             ),
           )),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
+        // 自分と相手の、ここまでの数字
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text.rich(TextSpan(style: const TextStyle(fontSize: 12.5, color: _softColor), children: [
+            for (final (name, k) in [(tr('決めた点', 'Winners'), Stat.winners), (tr('ミス', 'Errors'), Stat.errors), (tr('最速サーブ', 'Top serve'), Stat.topServe)]) ...[
+              TextSpan(text: '$name '),
+              TextSpan(text: '${_m.tally.at(Side.me, k)}-${_m.tally.at(Side.foe, k)}', style: digits(15, Colors.white)),
+              TextSpan(text: k == Stat.topServe ? ' km/h' : '     '),
+            ],
+          ])),
+        ),
+        const SizedBox(height: 2),
         Text(_tacticText(_m.my), style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
         const SizedBox(height: 4),
         Row(children: [
@@ -503,10 +542,14 @@ String _tacticText(Tactic t) => tr(
 
 /// 流れてくる1行。[won] が無いものは、点ではない知らせ。
 class _Line {
-  const _Line(this.text, {this.won, this.score = ''});
+  const _Line(this.text, {this.won, this.score = '', this.last, this.double = false});
   final Say text;
   final bool? won;
   final String score;
+
+  /// 決着の1球。
+  final Stroke? last;
+  final bool double;
 }
 
 class _LogRow extends StatelessWidget {
@@ -527,7 +570,14 @@ class _LogRow extends StatelessWidget {
               padding: EdgeInsets.only(top: first ? 5 : 3, right: 8),
               child: Icon(won ? Icons.circle : Icons.close, size: 13, color: won ? _winColor : _loseColor, semanticLabel: won ? tr('取った', 'Won') : tr('落とした', 'Lost')),
             ),
-          Expanded(child: Text('${line.text}', style: first ? bold(17, color).copyWith(height: 1.3) : TextStyle(fontSize: 14, height: 1.35, color: color))),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${line.text}', style: first ? bold(17, color).copyWith(height: 1.3) : TextStyle(fontSize: 14, height: 1.35, color: color)),
+              if (line.last case final s?)
+                if (s.ball case final b?)
+                  Text('${s.call(double: line.double)}${tr('・', ' · ')}${s.mine ? tr('あなたの', 'your ') : tr('相手の', 'their ')}${s.name ?? b.kind.label}  ${b.kmh} km/h  ${b.spin} ${b.turns}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.35, color: _softColor)),
+            ]),
+          ),
           if (line.score.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 8), child: Text(line.score, style: digits(first ? 17 : 14, _softColor))),
         ]),
       ),
@@ -559,7 +609,7 @@ class _Bench extends StatelessWidget {
         ),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
-            _head(first ? _teller() : tr('見えたこと', 'What you see')),
+            _head(first ? tr('相手の情報', 'Scouting report') : tr('見えたこと', 'What you see')),
             for (final (i, l) in (first ? _heard() : _seen()).indexed) _dot(l, strong: i == 0),
             _head(tr('組み立て', 'Game plan')),
             for (final s in m.open) _scheme(s),
@@ -598,9 +648,6 @@ class _Bench extends StatelessWidget {
     );
   }
 
-  /// ノアに見切られている技の名前。
-  String? get _mine => m.readShot == null ? null : '${m.readShot!.arts[m.stageOf(m.readShot!)]}';
-
   /// 相手の強い所・弱い所と、それが効く組み立て。
   List<String> _edges() {
     final o = m.opponent;
@@ -612,10 +659,7 @@ class _Bench extends StatelessWidget {
   }
 
   List<String> _heard() => [
-        if (_mine case final a?) tr('「$a」は、前の試合で見切られた。別の決め技か、それでも通すか', '$a was figured out last time. Pick another shot, or force it through'),
-        if (m.studied case final s?)
-          tr('あなたの「${s.label}」を覚えて、備えてきた。「${s.beaters[0].label}」か「${s.beaters[1].label}」で来そうだ', 'They have studied your ${s.label}. Expect ${s.beaters[0].label} or ${s.beaters[1].label}')
-        else if (m.tip case final s?)
+        if (m.tip case final s?)
           tr('ふだんは「${s.label}」で来る', 'Usually plays: ${s.label}')
         else
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
@@ -675,12 +719,6 @@ class _Bench extends StatelessWidget {
         },
         ..._habits(),
       ];
-
-  String _teller() => switch (m.coach) {
-        null => tr('先生の話', 'Your teacher says'),
-        Coach.alone => tr('自分で調べたこと', 'What you found out'),
-        final c => tr('${c.label}の話', '${c.label} says'),
-      };
 
   Say _stand() => const [Say('リターンは後ろで構えている', 'They return from deep'), Say('リターンはふつうの位置', 'They return from a normal spot'), Say('リターンは前で構えている', 'They stand in to return')][m.foeStand];
 
@@ -887,8 +925,6 @@ Widget _summary(BuildContext context, TennisMatch m) {
       Head(tr('答え合わせ', 'The answers')),
       for (final t in [
         tr('弱かったのは${m.opponent.weak.label}${m.rumor == m.opponent.weak ? '' : '（うわさは外れ）'}', 'The weak side was the ${'${m.opponent.weak.label}'.toLowerCase()}${m.rumor == m.opponent.weak ? '' : ' (the rumor was wrong)'}'),
-        if (m.opponent.id == Roster.rivalId)
-          if (m.main case final s?) tr('ノアは、あなたの「${s.label}」を覚えた。次は備えてくる', 'Noa has learned your ${s.label} and will be ready for it next time'),
         if (m.missing case (final foe, final mine))
           tr('「${foe.label}」に勝てる手が無かった。「${mine.label}」は、練習「${Practice.teaching(mine).aim}」で覚えられる', 'You had no answer to ${foe.label}. Learn ${mine.label} by practicing ${Practice.teaching(mine).label}'),
         tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),

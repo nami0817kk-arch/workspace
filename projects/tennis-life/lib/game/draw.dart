@@ -77,8 +77,7 @@ class Draw {
 
     final level = r.event.tier.main[n - 3] + lift;
     Seat seat(Pro who) {
-      // ノアは、途中で負けることも、だれかに隠れることもない
-      final upset = rng.nextInt(10) < 3 && n > 3 && who.id != Roster.rivalId, star = pick(who.level + 4), fell = n > 3 ? rng.nextInt(n - 3) : 0;
+      final upset = rng.nextInt(10) < 3 && n > 3, star = pick(who.level + 4), fell = n > 3 ? rng.nextInt(n - 3) : 0;
       return upset ? Seat(who, was: star, fell: fell) : Seat(who);
     }
 

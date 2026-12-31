@@ -132,9 +132,9 @@ final lives = <Life>[
     (_n, const Say('待つのが、うまくなった。\n光も、相手の球も。', 'You have learned to wait.\nFor the light, and for the ball.')),
   ], when: (s) => _hob(s, _camera, 2)),
   Life('mend2', 'mend', 'dusk', [
-    (_n, const Say('この前は、3匹。\n写真を、ノアに送った。', 'Three fish last time.\nYou sent Noa a photo.')),
+    (_n, const Say('この前は、3匹。\n写真を、1枚だけ撮った。', 'Three fish last time.\nYou took just one photo.')),
     (_n, const Say('返事は「小さい」の一言だった。', 'The reply was one word: "Small."')),
-  ], when: (s) => _hob(s, _rod, 1) && s.noaPlays),
+  ], when: (s) => _hob(s, _rod, 1)),
   Life('mend3', 'mend', 'day', [
     (_n, const Say('両手を広げても、足りない魚だった。\n誰も信じてくれない。', 'It was longer than your arms could reach.\nNobody believes you.')),
     (_n, const Say('写真は、無い。\n放してから、思い出した。', 'There\'s no photo.\nYou remembered only after letting it go.')),

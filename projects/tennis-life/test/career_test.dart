@@ -31,7 +31,7 @@ Season whole(int seed, Legend? elder) {
     if (s.talk case final t?) s.reply(t.replies.first);
     if (s.mustDecide) s.decide(s.age >= until ? Road.stop : s.canGoOn ? Road.go : s.canLast ? Road.last : Road.stop);
     winter(s, seed, off);
-    s.settle(Aim.values[(seed + s.year) % 4], s.coach);
+    s.settle(Aim.values[(seed + s.year) % Aim.values.length], s.coach);
     if (s.sendoff == 1) s.endSendoff(s.sendoffMatch()..playOut());
     if (s.ending != null) return (s: s, hands: hands);
     s.nextYear();
@@ -62,13 +62,12 @@ void main() {
     late List<double> hands;
     for (final MapEntry(:key, value: (plan, care)) in kinds.entries) {
       final n = key == '考えて選ぶ' || key == 'ふつうだけ' ? 300 : 120;
-      final byAge = <int, List<int>>{}, level = <int, List<int>>{}, noa = <int, List<int>>{};
+      final byAge = <int, List<int>>{}, level = <int, List<int>>{};
       final lives = [
         for (var i = 0; i < n; i++)
           live(i, plan, care: care, yearly: (s) {
             (byAge[s.age] ??= []).add(s.rank);
             (level[s.age] ??= []).add(s.hero.overall.round());
-            (noa[s.age] ??= []).add(s.rivalRank);
           }),
       ];
       double avg(num Function(Season) f) => lives.map((l) => f(l.s)).fold(0.0, (a, b) => a + b) / n;
@@ -83,15 +82,13 @@ void main() {
           '4大大会の優勝 ${slamsWon[key]!.toStringAsFixed(2)} '
           '1位 ${(avg((s) => s.bestRank == 1 ? 1 : 0) * 100).round()}% へたり ${avg((s) => s.wear).toStringAsFixed(1)} '
           '場面 ${avg((s) => s.told.length).toStringAsFixed(1)} 残高 ${avg((s) => s.money).round()} '
-          '勝率 ${(avg((s) => s.wins / (s.wins + s.losses)) * 100).round()}% ノア ${avg((s) => s.rivalWins).toStringAsFixed(1)}-${avg((s) => s.rivalLosses).toStringAsFixed(1)}');
+          '勝率 ${(avg((s) => s.wins / (s.wins + s.losses)) * 100).round()}%');
       // ignore: avoid_print
-      print('  ${[for (final a in byAge.keys.where((a) => a.isEven)) '$a歳 ${mid(byAge[a]!)}位(力${mid(level[a]!)} ノア${mid(noa[a]!)})'].join(' ')}');
+      print('  ${[for (final a in byAge.keys.where((a) => a.isEven)) '$a歳 ${mid(byAge[a]!)}位(力${mid(level[a]!)})'].join(' ')}');
       if (key != '考えて選ぶ') continue;
       hands = [for (var y = 0; y < 20; y++) [for (final l in lives) if (l.hands.length > y) l.hands[y]].fold(0, (a, b) => a + b) / max(1, lives.where((l) => l.hands.length > y).length)];
       // ignore: avoid_print
       print('  自分の試合 ${[for (final h in hands) h.toStringAsFixed(1)].join(' ')} 計 ${lives.map((l) => l.hands.fold(0, (a, b) => a + b)).fold(0, (a, b) => a + b) ~/ n}');
-      final beat = avg((s) => s.rivalWins) / avg((s) => s.rivalWins + s.rivalLosses);
-      expect(beat, inInclusiveRange(.5, .72), reason: 'ノアは、最後まで競り合う相手');
       expect(top[n ~/ 2], inInclusiveRange(2, 15), reason: '考えて選べば、世界の上位には届く');
       expect(lives.where((l) => l.s.bestRank == 1).length / n, inInclusiveRange(.07, .28), reason: '世界1位は、うまく読んでも5〜10人に1人');
       expect(hands.take(12), everyElement(inInclusiveRange(3.5, 10)), reason: '自分で戦うのは、年に5つほど');
@@ -159,19 +156,12 @@ void main() {
     expect(peaks.last, greaterThanOrEqualTo(2), reason: '代を重ねると、誰でも1位になってしまう');
   }, timeout: const Timeout(Duration(minutes: 8)));
 
-  test('発表した最後の1年は、ノアとの対戦が必ず入り、引退試合で終わる', () {
-    var alive = 0, met = 0, foes = 0;
+  test('発表した最後の1年は、引退試合で終わる', () {
+    var ended = 0;
     for (var i = 0; i < 80; i++) {
       final s = Season(heroes[i % 4], coach: Coach.values[i % 4], random: Random(i));
-      var hurt = false;
       while (s.ending == null) {
-        playYear(s, (s) {
-          // 体を大事にする人は、ノアが去ったあとまで続けられる
-          final (p, e, f) = (i % 3 == 0 ? gentle : careful)(s);
-          if (!s.farewell) return (p, e, f);
-          hurt |= s.pain != null;
-          return (p, s.noaAt ?? e, f);
-        }, best);
+        playYear(s, i % 3 == 0 ? gentle : careful, best);
         s.toShow = 0;
         if (s.talk case final t?) s.reply(t.replies.first);
         if (s.mustDecide) s.decide(s.canLast && s.age >= (i % 3 == 0 ? 36 : 30 + i % 4) ? Road.last : s.canGoOn ? Road.go : Road.stop);
@@ -183,29 +173,21 @@ void main() {
       if (s.ending != End.last) continue;
       final foe = s.sendoffFoe;
       expect((foe.player.overall - s.hero.overall).abs(), lessThan(6));
-      expect(foe.id == Roster.starId, s.noaPlays);
-      foes |= s.noaPlays ? 1 : 2;
+      expect(foe.id, Roster.starId);
       final before = (s.wins, s.losses, s.rank);
       s.endSendoff(s.sendoffMatch()..playOut());
       expect((s.wins, s.losses, s.rank), before);
       expect(s.album.last.kind, Snap.sendoff);
       expect(lifeAlbum(s.album).last.kind, Snap.sendoff);
-      if (s.noaPlays && !hurt) {
-        alive++;
-        if (s.firsts.contains(First.lastRival)) met++;
-      }
+      ended++;
     }
-    // ignore: avoid_print
-    print('最後の1年: ノアが現役 $alive 最後の対戦 $met 相手 $foes');
-    expect(alive, greaterThan(5));
-    expect(foes, 3, reason: 'ノアが現役の年と、去ったあとの年の両方を通る');
-    expect(met, alive);
+    expect(ended, greaterThan(5));
   }, timeout: const Timeout(Duration(minutes: 4)));
 
   test('受け継ぐもの：道ごとに始まり方が変わる', () {
     final old = _live(Season(heroes.first, random: Random(8)), 8, careful, 99, Care.guard, null).s;
-    Season next(After a) => Season.eve(old.me, childOf(Spark.racket, Hand.right, Surface.clay), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
-    final plain = Season.eve(old.me, childOf(Spark.racket, Hand.right, Surface.clay), random: Random(1));
+    Season next(After a) => Season.eve(old.me, Rolled.draw(Random(3)), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
+    final plain = Season.eve(old.me, Rolled.draw(Random(3)), random: Random(1));
     int gifts(Season s) => s.talents.map((t) => t.index).reduce((a, b) => a + b);
     for (final a in After.values) {
       final s = next(a);

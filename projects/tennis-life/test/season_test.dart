@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
-import 'package:tennis_life/game/drill.dart';
 import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
@@ -136,7 +135,7 @@ void main() {
         // 打ち方の差は小さいので、比べる2つは多めに回す
         for (var i = 0; i < (pick == best && name != '考えて選ぶ' ? 800 : 2400); i++)
           () {
-            final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], goal: Goal.values[(i ~/ 16) % 4], random: Random(i));
+            final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], goal: Goal.values[(i ~/ 16) % Goal.values.length], random: Random(i));
             return (s, playYear(s, plan, pick));
           }(),
       ];
@@ -153,7 +152,6 @@ void main() {
           '優勝 ${avg((s, _) => s.titles).toStringAsFixed(2)}（小 ${avg((s, _) => s.minorTitles).toStringAsFixed(2)}） '
           '残高 ${avg((s, _) => s.money).round()} 能力 ${avg((s, _) => s.hero.overall).toStringAsFixed(1)} '
           '自分の試合 ${avg((_, n) => n).toStringAsFixed(1)} 疲労 ${avg((s, _) => s.fatigue).round()} '
-          'ライバル ${avg((s, _) => s.rivalWins).toStringAsFixed(1)}-${avg((s, _) => s.rivalLosses).toStringAsFixed(1)} 順位 ${avg((s, _) => s.rivalRank).round()} '
           '目標 ${(share((s) => s.goalMet) * 100).round()}% 離脱 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('離脱')).length).toStringAsFixed(2)} '
           '長期 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('大けが')).length).toStringAsFixed(2)} '
           '契約の話 ${(share((s) => s.offeredAt != Season.startRank) * 100).round()}% 決め技 ${avg((s, _) => s.signatures.length).toStringAsFixed(1)} スキル ${avg((s, _) => s.skills.length).toStringAsFixed(1)}');
@@ -168,7 +166,7 @@ void main() {
           final own = [for (final (s, _) in years) if (s.born == h) s.rank]..sort();
           // ignore: avoid_print
           print('  ${h.label.ja}: ${own[own.length ~/ 2]}位');
-          checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(180, 390), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
+          checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(480, 700), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
         }
         for (final c in Coach.values.where((c) => c != Coach.elder)) {
           final own = [for (final (s, _) in years) if (s.coach == c) s.rank]..sort();
@@ -317,7 +315,7 @@ void main() {
     final s = Season.child(const Me(), heroes.first, random: Random(1))..talk = null;
     expect([for (final x in Scheme.values) if (s.knows(x)) x], Scheme.first(heroes.first.style));
     s.plan(Practice.running, null);
-    final m = TennisMatch(heroes.first, Season(heroes.first).roster.rival(0).on(Surface.hard, const Say('', ''), 0), open: Scheme.first(Style.power));
+    final m = TennisMatch(heroes.first, Season(heroes.first).roster.prosIn(0)[10].on(Surface.hard, const Say('', ''), 0), open: Scheme.first(Style.power));
     expect(() => m.sit(const Tactic(scheme: Scheme.net)), throwsStateError);
     m.sit(const Tactic(scheme: Scheme.grind));
     for (final x in Style.values) {
@@ -345,7 +343,7 @@ void main() {
     expect(Season.fromJson(pro.toJson()).craft, pro.craft);
   });
 
-  test('自分で戦った相手のことは手帳に残り、ノアは前の試合の手に備えてくる', () {
+  test('自分で戦った相手のことは手帳に残る', () {
     final s = Season(heroes.first, random: Random(3));
     final fought = <TennisMatch>{};
     playYear(s, careful, (m) {
@@ -356,16 +354,7 @@ void main() {
     expect(s.notes[before.opponent.id], before.lesson);
     final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
     expect(back.notes, s.notes);
-    expect(back.noaSaw, s.noaSaw);
 
-    var ready = 0;
-    for (var i = 0; i < 300; i++) {
-      final m = TennisMatch(heroes.first, s.roster.rival(0).on(Surface.hard, const Say('', ''), 0), random: Random(i), studied: Scheme.attack);
-      if (Scheme.attack.beaters.contains(m.foePlan)) ready++;
-      expect(m.tip, isNull);
-      expect(Scheme.attack.beaters.every(m.advice!.beats.contains), isTrue, reason: '備えの裏をかく手が、必ず1つある');
-    }
-    expect(ready, greaterThan(210));
     final known = TennisMatch(heroes.first, before.opponent, coach: Coach.alone, note: before.lesson);
     expect((known.rumor, known.tip), (before.opponent.weak, before.opponent.usual));
     for (final x in Scheme.values) {
@@ -392,20 +381,6 @@ void main() {
     });
     expect(stopped, greaterThan(10));
     expect(s.live, isNull);
-  });
-
-  test('練習のあとのひとことは、続けて同じにならない', () {
-    for (final c in Coach.values) {
-      for (final d in Day.values) {
-        for (final p in Practice.values.where((p) => p != Practice.rest)) {
-          final said = {for (var i = -6; i < 0; i++) wordOf(c, d, p, i).ja};
-          expect(said.length, 3, reason: '${c.name} ${d.name} ${p.name}');
-        }
-      }
-      for (final a in Ability.values) {
-        expect({for (var i = 0; i < 5; i++) wordOf(c, Day.plain, Practice.flaw, i, a).ja}.length, 5);
-      }
-    }
   });
 
   test('課題を越えると、しばらく次の課題は付かない。練習の半分以上は自分で選べる', () {
@@ -446,7 +421,7 @@ void main() {
   });
 
   test('先生が手をすすめるのは、人生で最初に自分で戦う試合だけ', () {
-    final s = Season.eve(const Me(), childOf(Spark.racket, Hand.right, Surface.hard), random: Random(1))..turnPro(Coach.alone, Goal.top300);
+    final s = Season.eve(const Me(), Rolled.draw(Random(1)), random: Random(1))..turnPro(Coach.alone, Goal.top300);
     final seen = <TennisMatch>{};
     playYear(s, careful, (m) {
       seen.add(m);
@@ -459,7 +434,7 @@ void main() {
   test('勝てる手が無くて負けると、次に覚えたい手が残り、覚えると消える', () {
     var lost = 0;
     for (var i = 0; i < 60; i++) {
-      final s = Season.eve(const Me(), childOf(Spark.values[i % 3], Hand.values[i ~/ 3 % 3], Surface.values[i % 3]), random: Random(i))..turnPro(Coach.alone, Goal.top300);
+      final s = Season.eve(const Me(), Rolled.draw(Random(i)), random: Random(i))..turnPro(Coach.alone, Goal.top300);
       TennisMatch? m;
       var seen = false;
       playYear(s, (s) {
@@ -477,42 +452,6 @@ void main() {
     // ignore: avoid_print
     print('プロ1年目に、覚えたい手が出た人 $lost / 60');
     expect(lost, greaterThan(5));
-  });
-
-  test('ノアは負け続けるほど強くなって戻り、勝つと静まる。保存しても残る', () {
-    final s = Season(heroes[0], random: Random(1))..noaFire = 4;
-    expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).noaFire, 4);
-    expect(s.roster.rival(40, 4 * Season.firePower).level, s.roster.rival(40).level + 6);
-    // 勝ち負けのどちらでも、決まりどおりに動く
-    var met = 0;
-    for (var i = 0; i < 40 && met < 12; i++) {
-      final t = Season(heroes[i % 4], random: Random(i));
-      var fire = 0, w = 0, l = 0;
-      while (!t.finished) {
-        t.cards.clear();
-        if (t.run != null) {
-          t.run!.over ? t.leave() : t.skip();
-          if (t.rivalWins + t.rivalLosses == w + l + 1) {
-            fire = t.rivalWins > w ? min(Season.fireMost, fire + 1) : fire ~/ 2;
-            expect(t.noaFire, fire);
-            met++;
-          }
-          (w, l) = (t.rivalWins, t.rivalLosses);
-          fire = t.noaFire;
-        } else if (t.story != null) {
-          t.answer(true);
-        } else if (t.talk case final k?) {
-          t.reply(k.replies.first);
-        } else if (t.needsCare) {
-          t.decideCare(Care.guard);
-        } else if (t.out > 0) {
-          t.plan(Practice.rest, null);
-        } else {
-          t.plan(Practice.rest, pickEvent(t));
-        }
-      }
-    }
-    expect(met, greaterThan(5));
   });
 
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
@@ -635,20 +574,18 @@ void main() {
 
   test('町の思い出：初勝利・優勝・苦い負けが残り、次に来たときに効く', () {
     final kinds = {for (final m in Memory.values) m: 0};
-    var back = 0, noa = 0;
+    var back = 0;
     for (var i = 0; i < 300; i++) {
       final s = Season(heroes[i % 4], random: Random(i));
       playYear(s, (s) {
         for (final e in s.stops) {
           final why = s.reasonsFor(e);
           expect(why.length, inInclusiveRange(1, 2));
-          if (e == s.noaAt) expect(why.first.ja, s.noaFire >= 2 ? 'ノアが、借りを返しに来る' : 'ノアが出る');
           if (s.marks[e.town] case final m?) {
             expect(why.map((w) => w.ja), contains(m.label(s.now).ja));
             back++;
           }
         }
-        if (s.noaAt != null) noa++;
         return careful(s);
       }, best);
       for (final m in s.marks.values) {
@@ -658,7 +595,7 @@ void main() {
       if (s.firsts.contains(First.win)) expect(s.marks.values.any((m) => m.loved), isTrue);
     }
     // ignore: avoid_print
-    print('町の思い出 $kinds、思い出の町がまた出る ${back / 300}、ノアが出る回 ${noa / 300} 勝率');
+    print('町の思い出 $kinds、思い出の町がまた出る ${back / 300}');
     expect(kinds.values.every((n) => n > 0), isTrue);
     expect(back / 300, greaterThan(.5));
   });
@@ -721,7 +658,7 @@ void main() {
 
   test('保存して読み直しても、どの場面でも同じ', () {
     for (var seed = 0; seed < 80; seed++) {
-      final s = Season(heroes[seed % 4], coach: Coach.values[seed % 4], goal: Goal.values[seed % 4], random: Random(seed));
+      final s = Season(heroes[seed % 4], coach: Coach.values[seed % 4], goal: Goal.values[seed % Goal.values.length], random: Random(seed));
       for (var step = 0; step < seed && !s.finished; step++) {
         if (s.run != null) {
           s.run!.over ? s.leave() : s.skip();

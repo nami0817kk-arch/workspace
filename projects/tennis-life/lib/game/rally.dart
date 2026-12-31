@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../l10n.dart';
+import 'ball.dart';
 import 'data.dart';
 
 /// 1打の終わり方。[on] はまだ続く。1本目のサーブだけは、[net] か [long] でも2本目へ続く。
@@ -8,12 +9,70 @@ enum End { on, into, net, long }
 
 /// 打ち合いの1打。どこへ飛ぶかは見せる側（tool/match3d/main.js）が決める。
 class Stroke {
-  const Stroke(this.text, {required this.mine, this.end = End.on, this.serve = false});
+  const Stroke(this.text, {required this.mine, this.end = End.on, this.serve = false, this.ball, this.art, this.stage = 0, this.name});
   final Say text;
   final bool mine, serve;
   final End end;
 
-  Map<String, Object> get json => {'text': '$text', 'mine': mine, 'end': end.name, 'serve': serve};
+  /// 速さと回転。
+  final Ball? ball;
+
+  /// 必殺技の1球なら、その技と段（0〜2）。
+  final Shot? art;
+  final int stage;
+
+  /// 球の種類のかわりに見せる名前。
+  final Say? name;
+
+  Stroke as({Ball? ball, Shot? art, int? stage, Say? name}) =>
+      Stroke(text, mine: mine, end: end, serve: serve, ball: ball ?? this.ball, art: art ?? this.art, stage: stage ?? this.stage, name: name ?? this.name);
+
+  /// 決着の判定。3D に出る言葉と同じ。まだ続く球には無い。
+  Say call({bool double = false}) => double
+      ? const Say('ダブルフォルト', 'Double fault')
+      : switch (end) {
+          End.into => serve ? const Say('エース', 'Ace') : const Say('決まった', 'Winner'),
+          End.net => const Say('ネット', 'Net'),
+          _ => const Say('アウト', 'Out'),
+        };
+
+  Map<String, Object> get json => {
+        'text': '$text', 'mine': mine, 'end': end.name, 'serve': serve, //
+        if (art case final a?) ...{'art': a.name, 'level': stage},
+        if (ball case final b?) ...{'kind': b.kind.name, 'kmh': b.kmh, 'rpm': b.rpm, 'name': '${name ?? b.kind.label}', 'spin': '${b.spin} ${b.turns}'},
+      };
+}
+
+/// 必殺技がぶつかる1点。[mine] は自分の技、[foe] は相手の技。どちらかは必ずある。
+/// 自分の技は必ず決まる。相手の技と重なったら、相手の技を自分の技で打ち抜く。
+List<Stroke> artRally(Shot shot, bool won, Random rng, {required bool serving, int? mine, (Shot, int)? foe}) {
+  final serves = serving && serveShots.contains(shot);
+  final list = [
+    if (serving && !serves) ...[_plainServe, Stroke(_pick(rng, _replies), mine: false)],
+  ];
+  Stroke my([End end = End.on, Say? text]) => Stroke(text ?? (end == End.on ? _opening(shot) : _finish(shot, rng)), mine: true, serve: serves, end: end, art: mine == null ? null : shot, stage: mine ?? 0);
+  assert(won || mine == null);
+  // サーブの技は、相手が構える前に決まる
+  if (mine != null && serves) return [my(End.into)];
+  if (foe case (final art, final stage) when mine != null) {
+    return [
+      if (serving) _plainServe else Stroke(_pick(rng, _again), mine: true),
+      Stroke(const Say('相手の必殺技が来る！', 'Here comes their special!'), mine: false, end: End.on, art: art, stage: stage),
+      my(End.into),
+    ];
+  }
+  if (foe case (final art, final stage)) {
+    list.add(my());
+    list.add(Stroke(won ? const Say('相手の必殺技が来る！', 'Here comes their special!') : const Say('相手の必殺技が、コートを貫いた……', 'Their special tears through the court…'),
+        mine: false, end: won ? End.on : End.into, art: art, stage: stage));
+    if (won) list.add(const Stroke(Say('必殺技を、真っ向から打ち返した！', 'You hit their special straight back!'), mine: true, end: End.into));
+    return list;
+  }
+  if (shot == Shot.twentyBalls) {
+    list.addAll([my(), for (var i = 0; i < 2; i++) ...[Stroke(_pick(rng, _replies), mine: false), Stroke(_pick(rng, _again), mine: true)]]);
+    return list..add(Stroke(_pick(rng, _foeMiss), mine: false, end: End.net));
+  }
+  return list..add(my(End.into));
 }
 
 /// サーブで始まる打ち方。静かな深呼吸は、自分のサーブならサーブとして打つ。
@@ -87,8 +146,8 @@ List<Stroke> _hitting(Shot shot, bool won, Random rng) {
   }
 }
 
-/// ふつうの1点。必ずサーブから始まる。[length] が大きいほど長く続く。[miss] は1本目のサーブを外す割合。文は出さない。
-List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, int length = 1, double miss = .15}) {
+/// ふつうの1点。[winner] は、決めて終わる（true）か、負けた側のミスで終わる（false）か。無ければくじ。必ずサーブから始まる。[length] が大きいほど長く続く。[miss] は1本目のサーブを外す割合。文は出さない。
+List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, int length = 1, double miss = .15, bool? winner}) {
   const none = Say('', '');
   Stroke serve([End end = End.on]) => Stroke(none, mine: server, end: end, serve: true);
   End out() => rng.nextBool() ? End.net : End.long;
@@ -96,12 +155,12 @@ List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool 
   if (fault) return [serve(out()), serve(out())];
   final list = [if (rng.nextDouble() < miss) serve(out()), serve()];
   // 決めた側が打つか、負けた側が外すか。その人の番で終わるまで続ける
-  final winner = rng.nextBool(), last = winner ? won : !won, extra = min(3, rng.nextInt(2) + length ~/ 2);
+  final coin = rng.nextBool(), clean = winner ?? coin, last = clean ? won : !won, extra = min(3, rng.nextInt(2) + length ~/ 2);
   var turn = !server;
   for (var i = 0; i < extra || turn != last; i++, turn = !turn) {
     list.add(Stroke(none, mine: turn));
   }
-  return list..add(Stroke(none, mine: last, end: winner ? End.into : out()));
+  return list..add(Stroke(none, mine: last, end: clean ? End.into : out()));
 }
 
 Say _opening(Shot s) => switch (s) {

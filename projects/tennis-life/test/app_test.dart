@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
-import 'package:tennis_life/game/drill.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/hissatsu_view.dart';
@@ -47,13 +46,24 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   Finder t(String ja, String e) => find.text(tr(ja, e));
   await tap(t('新しい人生を始める', 'Start a new life'));
   // フランス・自分で書いた名前・左利き
+  await tap(find.byKey(const ValueKey('nation')));
   await tap(find.text('${Nation.france.label}'));
   await tester.enterText(find.byType(TextField).first, 'Mio');
+  // 引き直すと、名前はそのままで別の選手になる
+  List<String> seen() => [for (final a in Ability.values) for (final x in tester.widgetList<Text>(find.descendant(of: find.byKey(ValueKey('roll_${a.name}')), matching: find.byType(Text)))) x.data!];
+  final first = seen();
+  await tap(find.byKey(const ValueKey('reroll')));
+  final second = seen();
+  expect(second, isNot(first));
+  await tap(find.byKey(const ValueKey('roll_serve')));
+  await tester.tapAt(const Offset(160, 5));
+  await tester.pumpAndSettle();
   await tap(find.byType(NextButton));
-  await tap(find.text('${Spark.tv.label}'));
-  await tap(find.text('${Hand.left.label}'));
-  await tap(find.text('${groundOf(Surface.clay)}'));
-  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (17, false, true, Nation.france, 'Mio', Surface.clay));
+  expect((kept!.age, kept!.me.woman, kept!.me.nation, kept!.me.given.ja), (17, false, Nation.france, 'Mio'));
+  // 見えていた数字のまま始まる
+  for (final a in Ability.values) {
+    expect(second, contains('${kept!.abilities[a.index]}'));
+  }
   expect((herTour, kidLook), (false, false));
   var matches = 0, offs = 0, passed = 0, arts = 0, spent = 0;
   for (var i = 0; i < 3000 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
@@ -62,7 +72,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
       final skip = t('決めどころへ', 'Next decision'), dare = t('勝負をかける', 'Go for it'), stay = t('このままいく', 'Stay the course');
       final art = find.byType(Hissatsu), special = find.textContaining(RegExp(tr('^必殺技「', '^Special: ')));
-      final next = [art, back, go, skip, if (i.isEven && dare.evaluate().isNotEmpty) special, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
+      final next = [art, back, go, skip, if (dare.evaluate().isNotEmpty) special, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
       if (next == art) arts++;
       // 作戦を替えてからコートへ
       final plan = find.byKey(ValueKey(Scheme.values[i % 5]));
@@ -88,7 +98,6 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.finished && s.toShow > 0) {
       await tap(s.toShow == 1 ? t('アルバムを閉じる', 'Close the album') : t('次の写真', 'Next photo'));
     } else if (s.leavingHome && s.talk == null) {
-      await tap(t('コーチを選ぶ', 'Choose your coach'));
       await tap(find.byType(NextButton));
       await tap(find.text('${Trainer.halvard.label}'));
       await tap(find.byType(NextButton));
@@ -103,9 +112,9 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('これで冬を過ごす', 'Spend the winter this way'));
       expect(kept!.offs.length, 1);
     } else if (s.finished && s.talk == null) {
-      await tap(find.text('${Aim.rival.label}'));
+      await tap(find.text('${Aim.title.label}'));
       await tap(t('これで来年へ', 'Set for next year'));
-      expect((kept!.aim, kept!.nextCoach), (Aim.rival, s.coach));
+      expect((kept!.aim, kept!.nextCoach), (Aim.title, s.coach));
     } else if (s.run != null) {
       if (s.run!.over) {
         if (find.byKey(const ValueKey('auto')).evaluate().isEmpty) {
@@ -186,7 +195,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   expect(spent, greaterThan(2), reason: 'ポイントを振れた回');
   expect(kept!.worked, isNotNull);
   await tap(t('19歳の1年へ', 'On to age 19'));
-  expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
+  expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.title, 1));
   await tester.pumpWidget(const SizedBox());
 }
 
@@ -219,7 +228,7 @@ void main() {
     await press('新しい人生を始める');
     await press('新しく始める');
     expect(kept, isNull);
-    expect(find.text('あなたのこと'), findsOneWidget);
+    expect(find.text('引き直す'), findsOneWidget);
   });
 
   testWidgets('連れて行く人・契約・離脱・初めての場面も崩れない', (tester) async {
@@ -267,7 +276,7 @@ void main() {
       expect(key('other_house'), findsOneWidget);
       await tester.tapAt(const Offset(160, 5));
       await tester.pumpAndSettle();
-      for (final name in [tr('調子', 'Form'), tr('お金', 'Money'), tr('ノア', 'Noa')]) {
+      for (final name in [tr('調子', 'Form'), tr('お金', 'Money')]) {
         await press(find.text(name).first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -348,7 +357,7 @@ void main() {
       await show(rich()..slot = calendar.length);
       // 特訓で覚えた時（0）と進化した時（1・2）
       for (var stage = 0; stage < 3; stage++) {
-        final l = Lesson(Practice.serve, Ability.serve, Day.plain, wordOf(Coach.alone, Day.plain, Practice.serve, 0))..art = (Shot.untouchable, stage);
+        final l = Lesson(Practice.serve, Ability.serve, Day.plain)..art = (Shot.untouchable, stage);
         await tester.pumpWidget(MaterialApp(
             home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: const [], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
         await tester.pump();
@@ -358,7 +367,7 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
       }
       for (final d in Day.values) {
-        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.add(Skill.serveBold.label)
+        final l = Lesson(Practice.serve, Ability.serve, d)..learned.add(Skill.serveBold.label)
           ..raised = const [(Facet.servePace, 3), (Facet.servePlace, 0), (Facet.serveSecond, 1)];
         await tester.pumpWidget(MaterialApp(
             home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
@@ -461,9 +470,6 @@ void main() {
           // 次の人生は、その続きから始まる
           expect(find.text(tr('別の人', 'Someone new')), kin == null ? findsNothing : findsOneWidget);
           await tap(find.byType(NextButton));
-          await tap(find.byWidgetPredicate((w) => w is Text && (w.data ?? '').contains(kin == null ? '${Spark.racket.label}' : hall!.single.name.toString())).last);
-          await tap(find.text('${Hand.right.label}'));
-          await tap(find.text('${groundOf(Surface.clay)}'));
           expect(kept!.generation, kin == null ? 1 : 2);
           await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: kept, save: (_) {}, hall: hall!));
           await tap(find.text(tr('殿堂', 'Hall of fame')));

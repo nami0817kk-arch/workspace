@@ -60,7 +60,7 @@ void main() {
       double rate(Reader? r) {
         var won = 0;
         for (var i = 0; i < 1500; i++) {
-          final hero = heroes[i % 4], pro = Roster(i, hero.style).rival(0), at = Surface.values[i % 3];
+          final hero = heroes[i % 4], pro = Roster(i, hero.style).near(64, Random(i), const {}, 0), at = Surface.values[i % 3];
           final m = TennisMatch(hero, pro.on(at, const Say('', ''), hero.overall + diff - pro.on(at, const Say('', ''), 0).player.overall), random: Random(i));
           r == null ? m.playOut() : playBy(m, r);
           if (m.winner == Side.me) won++;

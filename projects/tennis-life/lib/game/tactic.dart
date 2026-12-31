@@ -128,6 +128,20 @@ Say skilled(Skill k, int turn) => switch (turn % 3) {
 
 enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, focus, go, ace, fault, none }
 
+/// その文が、決めた球（true）と、負けた側のミス（false）のどちらを言っているか。どちらでもよければ null。
+/// 映す打ち合いと文を食い違わせないために使う。
+bool? endingOf(Say text, bool won) {
+  final t = text.ja;
+  if (won) {
+    if (RegExp(r'ミス|崩れ|焦れ|焦|詰ま|ぶれ|外れ|荒れ|乱れ|振り遅|間に合わ|下を向い|つんのめ|振り切れな|待てなかった|返せない').hasMatch(t)) return false;
+    if (RegExp(r'抜い|たたい|たたき|たたいた|決まった|決めた|越し|沈め|落とし|止めた|終わらせた|届かない|動けなかった|見送|がら空き|裏が空い|浅く返|踏み込|打ち返した|逆へ返した|ライン|出た$|弾んだ|遅れた|打つ所が消え|止まっている|追ってこない').hasMatch(t)) return true;
+  } else {
+    if (RegExp(r'ミス|先に崩れ|振り切れな|つんのめ|差し込まれ|息が切れ|苦手だ|外された|受けきれなかった|打つ所が無い').hasMatch(t)) return false;
+    if (RegExp(r'抜かれ|たたかれ|止められ|越され|打たれ|打ち返され|返され|落とされ|足が出ない|戻りが遅れ|先回り|待たれて|いい球|詰められ').hasMatch(t)) return true;
+  }
+  return null;
+}
+
 /// 1点を分けた理由を、ひとことで。[turn] で言い方が替わる。
 Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, required Scheme foe, Habit? habit, Skill? skill, int turn = 0}) {
   final ja = my.aim.label.ja, en = my.aim.label.en.toLowerCase();
