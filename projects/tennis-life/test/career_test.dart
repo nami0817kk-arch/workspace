@@ -101,7 +101,7 @@ void main() {
       // ignore: avoid_print
       print('  自分の試合 ${[for (final h in hands) h.toStringAsFixed(1)].join(' ')} 計 ${lives.map((l) => l.hands.fold(0, (a, b) => a + b)).fold(0, (a, b) => a + b) ~/ n}');
       expect(top[n ~/ 2], inInclusiveRange(2, 15), reason: '考えて選べば、世界の上位には届く');
-      expect(lives.where((l) => l.s.bestRank == 1).length / n, inInclusiveRange(.01, .11), reason: '世界1位は、うまく読んでも20人に1人ほど');
+      expect(lives.where((l) => l.s.bestRank == 1).length / n, lessThan(.05), reason: '世界1位は、うまく読んでも50人に1人ほど');
       expect(hands.take(12), everyElement(inInclusiveRange(3.5, 10)), reason: '自分で戦うのは、年に5つほど');
     }
     for (final other in ['休むだけ', '課題を無視', '無理ばかり', '試合に出るだけ', 'ふつうだけ', '鍛えるだけ']) {
