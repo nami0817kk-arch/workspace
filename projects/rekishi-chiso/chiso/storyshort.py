@@ -690,9 +690,24 @@ def draw_label(img: Image.Image, font_of, y: int = 40, right: bool = False) -> N
     d.text((x0 + 16, y + 26), AI_LABEL, font=f, fill=(255, 255, 255, 235), anchor="lm")
 
 
-def cta_top(style_y: int | None, text_y: float) -> int | None:
-    """締めの札の y。最後の字幕が下（text_y: 0.8 など）だと札と重なる（12-31）ので、そのときは字幕の上へ。"""
-    return int(H * 0.60) if style_y is None and text_y > TEXT_Y else style_y
+def ink(layer: Image.Image, pos: tuple[int, int] = (0, 0)) -> tuple[int, int, int, int] | None:
+    """層の、実際に描いてある範囲（画面の座標）。何も描いていなければ None。"""
+    b = layer.getchannel("A").getbbox()
+    return b and (b[0] + pos[0], b[1] + pos[1], b[2] + pos[0], b[3] + pos[1])
+
+
+def hits(a, b) -> bool:
+    return bool(a and b) and a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def cta_layer(font_of, caption, y: int | None = None, sub_y: int | None = None) -> Image.Image:
+    """締めの札の層。caption（最後の字幕の描いてある範囲）と重なるなら、字幕のすぐ上へ動かす（12-31 に重なったまま予約した）。"""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw_cta(lay, font_of, y, sub_y)
+    if hits(ink(lay), caption):
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        draw_cta(lay, font_of, caption[1] - 110 - 16)
+    return lay
 
 
 def draw_cta(img: Image.Image, font_of, y: int | None = None, sub_y: int | None = None) -> None:
@@ -1152,7 +1167,7 @@ class Overlay:
         self.text_y_max = 0.74 if s == "C" else None
         self.credit_y1 = 1840 if s == "C" else 1736
         self.label_y = {"A": 30, "B": 30, "C": 24}.get(s)
-        self.cta_y = 1700 if s == "C" else None             # None＝いつもの 0.80（draw_cta・cta_top）
+        self.cta_y = 1700 if s == "C" else None             # None＝いつもの 0.80（draw_cta・cta_layer）
         self.sub_y = 1530 if s == "C" else None          # 登録のお願いの y（C は下に年表バー 1640 があるので、その上に置く）
 
     def header_layer(self) -> Image.Image | None:
@@ -1480,8 +1495,7 @@ class Renderer:
             if ov.text_y_max:
                 y = min(y, ov.text_y_max)
             self.text.append(block_layers(b, self.font_of, int(H * y), box=bool(shot.get("text_box"))))
-        self.cta = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        draw_cta(self.cta, self.font_of, cta_top(ov.cta_y, y if self.text else 0.0), ov.sub_y)
+        self.cta = cta_layer(self.font_of, ink(self.text[-1][0][0], self.text[-1][1]) if self.text else None, ov.cta_y, ov.sub_y)
         self._first = None
 
     def _picture(self, k: int, t: float, n: int) -> Image.Image:
@@ -1518,6 +1532,46 @@ class Renderer:
             img = Image.blend(img, self._first, _ease((t - (self.total - LOOP_FADE)) / LOOP_FADE))
         return img
 
+    def _card(self, kind: str, spec: dict, t0: float, ats: list, t: float) -> Image.Image:
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        if kind == "year":
+            card_year(lay, spec, t, t0, self.font_of)
+        elif kind == "versus":
+            card_versus(lay, spec, t, t0, self.font_of)
+        elif kind == "columns":
+            card_columns(lay, spec, ats, t, self.font_of)
+        elif kind == "table":
+            card_rows(lay, spec, ats, t, self.font_of)
+        elif kind == "map":
+            card_map(lay, spec, t, t0, self.font_of, self.assets)
+        dy = self.overlay.card_dy                         # 上の常時表示が大きい案では、カードを丸ごと下げる
+        return lay.crop((0, -dy, W, H - dy)) if dy else lay
+
+    def clashes(self) -> list[str]:
+        """字幕・締めの札が、ほかの字（カード・見出し・出典・「いま」の札・年表）と重なる所。build は1件でもあれば書き出さない。"""
+        out = []
+
+        def look(what: str, box, t: float) -> None:
+            k = max([i for i, sp in enumerate(self.spans) if sp.start <= t + 1e-9] or [0])
+            others = [("出典・ラベル", self.label[k])]
+            others += [("カード", self._card(kind, spec, t0, ats, t)) for kind, spec, t0, t1, ats in self.cards if t0 < t < t1 - CARD_FADE]
+            if self.header is not None:
+                others.append(("見出し", self.header))
+            if self.now:
+                cur = self.now[max([i for i, x in enumerate(self.now) if x[0] <= t + 1e-9] or [0])]
+                others += [("「いま」の札", cur[1])] + ([("年表", self.bars[cur[2]])] if self.bars else [])
+            out.extend(f"{t:.1f}秒：{what} と {name}" for name, lay in others if hits(box, ink(lay)))
+
+        for b, (layers, pos) in zip(self.blocks, self.text):
+            what = "字幕「" + "".join(screen_plain(u.text) for u in b.units) + "」"
+            for t in {b.start + 0.3, b.end - 0.1}:            # 出た直後と、消える直前（カードが途中で出入りする）
+                look(what, ink(layers[0], pos), t)
+        t = self.total - LOOP_FADE
+        look("締めの札", ink(self.cta), t)
+        if self.text and hits(ink(self.cta), ink(self.text[-1][0][0], self.text[-1][1])):
+            out.append(f"{t:.1f}秒：締めの札 と 最後の字幕")
+        return list(dict.fromkeys(out))
+
     def _render(self, n: int) -> Image.Image:
         t = (n + 0.5) / FPS
         ramp = 1.0 if self.hook_clear <= 0 else min(1.0, max(0.0, (t - self.hook_clear) / 0.4))     # 見出し帯・ラベル・出典は掴みのあとから（hook_clear: 0 なら0秒から）
@@ -1547,21 +1601,7 @@ class Renderer:
             a = a_out if kind in ("columns", "table") else a_in * a_out          # 列・行は個別にフェードイン、全体は最後に消える
             if a <= 0.002 or t < t0:
                 continue
-            lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            if kind == "year":
-                card_year(lay, spec, t, t0, self.font_of)
-            elif kind == "versus":
-                card_versus(lay, spec, t, t0, self.font_of)
-            elif kind == "columns":
-                card_columns(lay, spec, ats, t, self.font_of)
-            elif kind == "table":
-                card_rows(lay, spec, ats, t, self.font_of)
-            elif kind == "map":
-                card_map(lay, spec, t, t0, self.font_of, self.assets)
-            dy = self.overlay.card_dy                     # 上の常時表示が大きい案では、カードを丸ごと下げる
-            if dy:
-                lay = lay.crop((0, -dy, W, H - dy))
-            _over(img, lay, a)
+            _over(img, self._card(kind, spec, t0, ats, t), a)
         if self.header is not None and ramp > 0.002:
             _over(img, self.header, ramp)
         for lay, a in labels:
@@ -1856,6 +1896,8 @@ def build(path, config: dict, voices: dict, readings: dict, out_dir: Path, work_
                                                   encoding="utf-8")
     r = Renderer(blocks, spans, doc, config, assets_dir(config), art_dir_of(doc, path), total, dips_of(lines, voice_t),
                  voice_end=voice_t[-1][1])
+    if bad := r.clashes():
+        raise ValueError("画面の字が重なるので書き出しません（text_y・cards を直す）：\n  " + "\n  ".join(bad))
     (out_dir / f"{stem_out}_sync.md").write_text(
         f"# {stem_out} 画面の文字と声の時刻（ブロックを一度に出す）\n\n画面のブロックをつなげると語り（「、」「。」を除く）と一致する。"
         "時刻は合成に渡した audio_query のモーラ長から求めたブロックの話し始め（0.2秒のフェードで丸ごと出て、次のブロックが始まるまで残る）。\n\n"

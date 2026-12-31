@@ -222,10 +222,38 @@ def test_subscribe_request_drawn_above_the_cta_pill():
         assert box[0] > 60 and box[2] < S.W - 60                                      # 画面の端に寄らない
 
 
-def test_cta_moves_above_a_low_caption():
-    assert S.cta_top(None, S.TEXT_Y) is None                                           # いつもの高さの字幕なら今までどおり
-    assert S.cta_top(1700, 0.80) == 1700                                               # C は年表バーの上に決めてある
-    assert S.cta_top(None, 0.80) + 110 < S.H * 0.80 - 100                              # 2行の字幕（中心 0.8）の上に収まる
+def _gothic():
+    font = "C:/Windows/Fonts/YuGothB.ttc"
+    if not Path(font).exists():
+        pytest.skip("字体が無い")
+    return {"gothic": font}
+
+
+def test_cta_never_overlaps_the_last_caption():
+    font_of = S.make_font_of(_gothic())
+    lines = _lines()
+    last = S.plan(lines, [3.0] * len(lines))[1][-1]
+    usual = S.ink(S.cta_layer(font_of, None))
+    for y in (0.60, 0.66, 0.71, 0.74, 0.80, 0.84):                                     # 0.71 は 12-31 の直しでは重なったまま
+        for cta_y, sub_y in ((None, None), (1700, 1530)):                              # いつもの形と C
+            (layer,), pos = S.block_layers(last, font_of, int(S.H * y))
+            caption = S.ink(layer, pos)
+            box = S.ink(S.cta_layer(font_of, caption, cta_y, sub_y))
+            assert not S.hits(box, caption) and box[1] > 0
+            if (y, cta_y) == (0.60, None):
+                assert box == usual                                                    # 重ならない高さなら動かさない
+
+
+def test_clashes_reports_overlapping_text(monkeypatch):
+    fonts = _gothic()
+    monkeypatch.setattr(S, "load_source", lambda *a, **k: Image.new("RGB", (S.W, S.H)))
+    lines = _lines()
+    doc = dict(S.load(SCRIPT))
+    voice, blocks, spans, total = S.plan(lines, [3.0] * len(lines))
+    r = S.Renderer(blocks, spans, doc, {"fonts": fonts}, Path("."), Path("."), total, voice_end=voice[-1][1])
+    assert {x.split("：", 1)[1] for x in r.clashes()} == {"字幕「1615年大坂の陣で長女の茶々は」 と 出典・ラベル"}   # この回に本当にある重なり
+    r.text[-1] = S.block_layers(blocks[-1], r.font_of, S.ink(r.cta)[1] + 60)           # 札の上に字幕を置く
+    assert any("締めの札 と 最後の字幕" in x for x in r.clashes())
 
 
 def test_last_block_is_the_question_and_stays_long():
