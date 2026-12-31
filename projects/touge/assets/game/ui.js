@@ -572,8 +572,8 @@
   function pack() {
     const p = $('pack'), M = r.men; if (!p.firstChild) p.append(...r.ids.map(rider4)); const W = k => M[k].order === 'pull' ? 3 : M[k].order === 'guard' ? 2 : k === r.ace ? 1 : 0, mid = middle(), key = r.ace + r.ids.filter(k => W(k) > 2); if (p.key !== key || performance.now() - p.at > 4000) { p.key = key; p.at = performance.now(); p.w = Object.fromEntries(r.ids.map(k => [k, W(k)])); } /* 並び直すのは、引く人が替わった時か4秒に1度 */ const seat = r.ids.filter(k => seen4(k, mid)).sort((a, b) => p.w[a] - p.w[b]), z = C.Q.zone(r);
     for (const e of p.children) {
-      const k = e.dataset.k, m = M[k], i = seat.indexOf(k), n = seat.length; if (Math.abs(i - e.dataset.i) > 1) { e.classList.remove('mv'); void e.offsetWidth; e.classList.add('mv'); } e.dataset.i = i; e.style.left = i < 0 ? m.x > mid && !m.out ? '135%' : '-35%' : (n < 2 ? 50 : 10 + i * 76 / (n - 1)) + '%'; e.style.zIndex = i + 1; e.dataset.pose = m.legs < 22 ? 'tired' : z.ab === 'climb' ? 'up' : m.order === 'rest' && k !== r.ace ? '' : 'low';
-      e.classList.toggle('star', k === r.ace); e.classList.toggle('hi', i % 2 === 1); e.classList.toggle('gust', i === n - 1 && m.order === 'pull'); if (m.dead && !e.classList.contains('bye')) { e.classList.add('bye'); e.append(img('bye_' + A(k) + '.webp')); } else if (!m.dead && e.classList.contains('bye')) { e.classList.remove('bye'); e.lastChild.remove(); }
+      const k = e.dataset.k, m = M[k], i = seat.indexOf(k), n = seat.length; if (n > 2 && Math.abs(i - e.dataset.i) > 1) { e.classList.remove('mv'); void e.offsetWidth; e.classList.add('mv'); } e.dataset.i = i; e.style.left = i < 0 ? m.x > mid && !m.out ? '135%' : '-35%' : 48 + (i - (n - 1) / 2) * Math.min(76 / (n - 1 || 1), 24) + '%'; e.style.zIndex = i + 1; e.dataset.pose = m.legs < 22 ? 'tired' : z.ab === 'climb' ? 'up' : m.order === 'rest' && k !== r.ace ? '' : 'low';
+      e.classList.toggle('star', k === r.ace); e.classList.toggle('hi', n > 5 && i % 2 === 1); e.classList.toggle('gust', i === n - 1 && m.order === 'pull'); if (m.dead && !e.classList.contains('bye')) { e.classList.add('bye'); e.append(img('bye_' + A(k) + '.webp')); } else if (!m.dead && e.classList.contains('bye')) { e.classList.remove('bye'); e.lastChild.remove(); }
     }
   }
   /* 前と後ろにいる人たち。差が近い人は、1つにまとめる */
@@ -649,7 +649,7 @@
   });
   /* 残り5kmの1回だけは、必ず選ぶ。だれで・どこから。返すのは [だれ, どこから] */
   const lastAsk = () => new Promise(res => {
-    const Q = C.Q, tip = Q.advise(r), T1 = { far: '脚が多く残っている時に強い', mid: '平地の速さで押し切る', near: '最後の速さで抜く。引く人がいると強い' }; let { who, kick } = tip; const best = k => Math.max(...Object.keys(Q.KICK).map(x => Q.worth(r, k, x, 1.5)));
+    const Q = C.Q, tip = Q.advise(r), T1 = { far: '脚が多く残っている時に強い', mid: '平地の速さで押し切る', near: '最後の速さで抜く。引く人が要る' }; let { who, kick } = tip; const best = k => Math.max(...Object.keys(Q.KICK).map(x => Q.worth(r, k, x, 1.5)));
     const l = [...Q.live(r)].sort((a, b) => best(b) - best(a)).slice(0, 4); if (!l.includes(who)) l.unshift(who); if (Q.live(r).includes(r.ace) && !l.includes(r.ace)) l.splice(-1, 1, r.ace);
     const show1 = () => {
       const a = el('div', 'pick'), b = el('div', 'pick'), m = C.by(s, who), rec = on => on ? [el('em', 'osu', 'おすすめ')] : [], y = $('sheet').firstChild?.scrollTop || 0, opt = (box, on, fn, ...k) => { const e = button('', '', fn); e.setAttribute('aria-pressed', on); e.append(...k); box.append(e); }, ab = (k, id) => { const u = el('u', '', C.AB[k] + ' '); u.append(letter(C.ab(C.by(s, id), k))); return u; };
