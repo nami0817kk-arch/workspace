@@ -592,6 +592,19 @@ function advance(s, dt, pin) {
   s.x += s.vx * dt; s.f += s.vf * dt; hitCliff(s); s.y = height(s.x, s.f);
   if (s.t > 30) return rest(s);
 }
+// 旗の近くへ落ちる球は、下り始めたら旗の側から見る。先に落ちる所まで計算して、木や坂に隠れない場所 at（x・y・f）と、切り替える時 t（球の時計）を返す。無ければ null で、球を追うまま
+function tvPlace(s, from, pin) {
+  if (hypot(pin[0] - from.x, pin[1] - from.f) < 50) return null; const u = { ...s }, path = []; let land = null;
+  for (let i = 0; i < 4000; i++) { const e = advance(u, .01, pin); if (!land) { path.push([u.x, u.y, u.f, u.t]); if (e === 'bounce' || e === 'water') land = path.at(-1); else if (e) return null; } if (ENDS.includes(e)) break; }
+  if (!land || hypot(land[0] - pin[0], land[2] - pin[1]) > 24) return null; const [x, , f, t] = land, top = height(...pin);
+  const a = atan2(pin[0] - from.x, pin[1] - from.f), high = path.reduce((m, p) => p[1] > m[1] ? p : m), cut = max(high[3], t - 2.4), see = path.filter((p, i) => p[3] > cut && i % 30 === 0);
+  for (const up of [2.6, 4.5, 7]) for (const [turn, far] of [[.2, 15], [-.2, 15], [.35, 14], [-.35, 14], [.25, 10], [-.25, 10], [.7, 13], [-.7, 13]]) {
+    const X = pin[0] + sin(a + turn) * far, F = pin[1] + cos(a + turn) * far, Y = max(SEA, height(X, F)) + up;
+    const clear = ([x, y, f]) => { for (let i = 1; i < 16; i++) { const k = i / 16, px = lerp(X, x, k), py = lerp(Y, y, k), pf = lerp(F, f, k); if (py < height(px, pf) + .15 || inTree(px, py, pf)) return false; } return true; };
+    if (min(hypot(X - x, F - f), hypot(X - u.x, F - u.f)) > 7 && !inTree(X, Y, F) && clear([pin[0], top + .4, pin[1]]) && clear([x, max(SEA, height(x, f)) + .4, f]) && see.every(clear)) return { at: [X, Y, F], t: cut };
+  }
+  return null;
+}
 // 離した間合いのずれ（ミリ秒）から、当たりの良さ。tight は、芝や砂で狭くなる割合
 const judge = (ms, tight = 1) => { const e = abs(ms) / tight; return e < 42 ? 0 : e < 105 ? 1 : e < 200 ? 2 : 3; };
 const luckOf = q => (Math.random() * 2 - 1) * (q ? 1 : .35); // 会心なら、芝や砂でもぶれが小さい

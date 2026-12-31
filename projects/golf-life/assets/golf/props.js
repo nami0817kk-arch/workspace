@@ -1,20 +1,20 @@
 'use strict';
 // 見せ場：見物の人・看板・ロープ・花・灯台・帆船。球には当たらない
 
-/* ---------- 見物の人。打つ人の体を、立つ姿と喜ぶ姿の2枚に写し、いつもこちらへ向ける ---------- */
-const FANS = 8, fansRT = new T.WebGLRenderTarget(192 * FANS, 768, { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), cheer = { value: 0 }; let cheerTill = 0; // この時刻まで、見物の人が喜ぶ
-const fanMat = new T.ShaderMaterial({ transparent: true, uniforms: { ...mood, fans: { value: fansRT.texture }, cheer, time }, vertexShader: `attribute vec4 at; attribute float who; uniform float cheer, time; varying vec2 vU; varying float vD;
-    void main() { vec2 d = normalize(cameraPosition.xz - at.xz); float up = step(.5, cheer); vU = vec2((who + position.x + .5) / ${FANS}., (position.y + up) * .5); vec3 p = vec3(at.x + d.y * position.x * 1.45 * at.w, at.y + (position.y * 2.9 - .1) * at.w + up * abs(sin(time * 7. + at.x * 3.)) * .16, at.z - d.x * position.x * 1.45 * at.w); vec4 q = viewMatrix * vec4(p, 1.); vD = -q.z; gl_Position = projectionMatrix * q; if (distance(at.xz, cameraPosition.xz) < 13.) gl_Position = vec4(2., 2., 2., 1.); }`,
+/* ---------- 見物の人。打つ人の体を、立つ姿・喜ぶ姿・頭をかかえる姿の3枚に写し、いつもこちらへ向ける ---------- */
+const FANS = 8, fansRT = new T.WebGLRenderTarget(160 * FANS, 960, { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), mob = { value: new T.Vector2() }, mobTill = [0, 0]; let mobUp = 1, gate = 0; // mob：喜ぶ人と、頭をかかえる人の割合。mobTill：その時刻まで。gate：大会の大きさ（0〜4）で、見物の人の数が決まる
+const fanMat = new T.ShaderMaterial({ transparent: true, uniforms: { ...mood, fans: { value: fansRT.texture }, mob, time }, vertexShader: `attribute vec4 at; attribute float who; uniform float time; uniform vec2 mob; varying vec2 vU; varying float vD;
+    void main() { vec2 d = normalize(cameraPosition.xz - at.xz); float r = fract(at.x * .73 + at.z * .37), up = step(r, mob.x - .001), down = (1. - up) * step(r, mob.y - .001); vU = vec2((who + position.x + .5) / ${FANS}., (position.y + up + down * 2.) / 3.); vec3 p = vec3(at.x + d.y * position.x * 1.45 * at.w, at.y + (position.y * 2.9 - .1) * at.w + up * abs(sin(time * 7. + at.x * 3.)) * .16, at.z - d.x * position.x * 1.45 * at.w); vec4 q = viewMatrix * vec4(p, 1.); vD = -q.z; gl_Position = projectionMatrix * q; if (distance(at.xz, cameraPosition.xz) < 13.) gl_Position = vec4(2., 2., 2., 1.); }`,
   fragmentShader: `uniform sampler2D fans; uniform vec3 fogC, grade; uniform vec2 fogR; varying vec2 vU; varying float vD; void main() { vec4 c = texture2D(fans, vU); if (c.a < .3) discard; gl_FragColor = vec4(mix(c.rgb / c.a * grade, fogC, smoothstep(fogR.x, fogR.y, vD) * .9), smoothstep(.3, .75, c.a));\n#include <colorspace_fragment>\n}` });
 function shootFans() {
   const shirts = ['#2f8a8f', '#d4574a', '#3f8f5f', '#e3b341', '#5a7cc0', '#a8558a', '#6a55a8', '#2f6790'] /* 生成りや白は、夕日で肌の色に見えるので使わない */, hairs = ['#2b2320', '#5a3a28', '#3a2c26', '#8a6a48', '#241f1e', '#4a3428', '#a9a39a', '#33261f'], hats = ['#ffffff', '#f3ead4', '#2f4f6f', '#ffffff', '#c94f3d', '#ffe9b0', '#5b7f4a', '#ffffff'], who = Object.keys(BODY);
   const vis = scene.children.map(o => o.visible), fog = scene.fog, c = new T.OrthographicCamera(-.725, .725, 2.8, -.1, .1, 20), at = man.position.clone(), turn = man.rotation.y; scene.children.forEach(o => o.visible = o === man || !!o.isLight); scene.fog = null; man.visible = true;
   man.position.set(0, 60, 0); sun.target.position.set(0, 60, 0); sun.position.set(6, 72, 9); gl.setRenderTarget(fansRT); gl.setClearColor(0, 0); gl.clear(); gl.autoClear = false;
-  for (let i = 0; i < FANS; i++) for (let up = 0; up < 2; up++) {
-    dress({ size: [1, .92, 1.02, .86, .97, .72, .95, 1][i], body: who[i % who.length], shirt: shirts[i], hair: hairs[i], hat: hats[i] }); man.rotation.y = -PI / 2 + (i % 3 - 1) * .35; react(up ? 'jump' : 'droop', up ? .8 + i * .07 : 0); face(up ? 'joy' : 'set');
-    c.position.set(0, 60, 8); c.lookAt(0, 60, 0); fansRT.viewport.set(i * 192, up * 384, 192, 384); fansRT.scissor.copy(fansRT.viewport); fansRT.scissorTest = true; gl.setRenderTarget(fansRT); gl.render(scene, c);
+  for (let i = 0; i < FANS; i++) for (let up = 0; up < 3; up++) {
+    dress({ size: [1, .92, 1.02, .86, .97, .72, .95, 1][i], body: who[i % who.length], shirt: shirts[i], hair: hairs[i], hat: hats[i] }); man.rotation.y = -PI / 2 + (i % 3 - 1) * .35; react(['droop', 'jump', 'hold'][up], up ? .8 + i * .07 : 0); face(['set', 'joy', 'sad'][up]);
+    c.position.set(0, 60, 8); c.lookAt(0, 60, 0); fansRT.viewport.set(i * 160, up * 320, 160, 320); fansRT.scissor.copy(fansRT.viewport); fansRT.scissorTest = true; gl.setRenderTarget(fansRT); gl.render(scene, c);
   }
-  fansRT.viewport.set(0, 0, 192 * FANS, 768); fansRT.scissorTest = false; gl.autoClear = true; gl.setRenderTarget(null); scene.fog = fog; scene.children.forEach((o, i) => o.visible = vis[i]); man.position.copy(at); man.rotation.y = turn;
+  fansRT.viewport.set(0, 0, 160 * FANS, 960); fansRT.scissorTest = false; gl.autoClear = true; gl.setRenderTarget(null); scene.fog = fog; scene.children.forEach((o, i) => o.visible = vis[i]); man.position.copy(at); man.rotation.y = turn;
 }
 
 // 湯気と水けむりの粒、滝の水
@@ -36,9 +36,14 @@ function setProps(i) {
   { obEdge = obLine(); const at = []; for (const [x, f] of obEdge) if (at.every(p => hypot(p[0] - x, p[1] - f) > 13)) at.push([x, f]);
     if (at.length) { const m = new T.InstancedMesh(new T.BoxGeometry(.3, 2, .3).translate(0, .8, 0), lam('#ffffff', { emissive: '#8a8a84' }), at.length), o = new T.Matrix4(); at.forEach(([x, f], k) => m.setMatrixAt(k, o.makeTranslation(x, height(x, f), -f))); m.computeBoundingSphere(); hole.add(m); } }
   // 見物の人：ティーの左右のロープの外と、グリーンの奥
-  { const at = [], who = [], stand = (x, f, s = 1) => { const y = height(x, f); if (y < SEA + .6 || surf(x, f) === 'sand') return; at.push(x, y, -f, s * (.96 + q() * .1)); who.push(((who.at(-1) ?? 0) + 1 + floor(q() * 3)) % FANS); };
+  { const at = [], who = [], w = rngOf(91 + i), stand = (x, f, s = 1) => { const y = height(x, f); if (y < SEA + .6 || surf(x, f) === 'sand') return; at.push(x, y, -f, s * (.96 + q() * .1)); who.push(((who.at(-1) ?? 0) + 1 + floor(q() * 3)) % FANS); };
     for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const f = 21 + k * 2.6 + q() * 1.6; stand(s * ((s > 0 ? 5.6 : 6.9) + (f - 17) * .148 + q() * 1.5), f); }
-    const a0 = atan2(GREEN.x, GREEN.f); for (let k = 0; k < 16; k++) { const a = a0 + (k / 15 - .5) * 1.9, r = 1.5 + q() * .22; stand(GREEN.x + sin(a) * GREEN.rx * r, GREEN.f + cos(a) * GREEN.rf * r); }
+    const tee = who.length, a0 = atan2(GREEN.x, GREEN.f); for (let k = 0; k < 16; k++) { const a = a0 + (k / 15 - .5) * 1.9, r = 1.5 + q() * .22; stand(GREEN.x + sin(a) * GREEN.rx * r, GREEN.f + cos(a) * GREEN.rf * r); }
+    // 大きな大会ほど、うしろに列が増える
+    const more = (x, f) => { if (!inTree(x, height(x, f) + 1.5, f)) stand(x, f); };
+    const span = who.length - tee < 10 ? 4.8 : 2.6; // 奥が池や砂で立てないときは、横まで回る
+    for (let k = 0; k < gate * 9; k++) { const row = 1 + floor(k / 9), f = 22 + k % 9 * 2.6 + w() * 1.6; for (const s of [-1, 1]) more(s * ((s > 0 ? 5.6 : 6.9) + (f - 17) * .148 + row * 1.7 + w()), f); }
+    for (let k = 0; k < gate * 28; k++) { const a = a0 + ((k % 28 + w() * .7) / 27.7 - .5) * span, r = 1.62 + floor(k / 28) * .15 + w() * .12; more(GREEN.x + sin(a) * GREEN.rx * r, GREEN.f + cos(a) * GREEN.rf * r); }
     const g = new T.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute('position', quad.attributes.position); g.setAttribute('at', new T.InstancedBufferAttribute(Float32Array.from(at), 4)); g.setAttribute('who', new T.InstancedBufferAttribute(Float32Array.from(who), 1)); g.instanceCount = who.length;
     const m = new T.Mesh(g, fanMat); m.frustumCulled = false; m.userData.keep = true; m.renderOrder = 1; hole.add(m);
     const d = new T.InstancedMesh(new T.CircleGeometry(.42, 14).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#16301a', transparent: true, opacity: .42, depthWrite: false }), who.length), o = new T.Matrix4(); who.forEach((_, k) => d.setMatrixAt(k, o.makeTranslation(at[k * 4] + .12, at[k * 4 + 1] + .05, at[k * 4 + 2] - .1))); d.computeBoundingSphere(); hole.add(d);
