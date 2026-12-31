@@ -576,7 +576,7 @@
   /* 前と後ろにいる人たち。差が近い人は、1つにまとめる */
   function pips() {
     const mid = middle(), all = [...r.ids.filter(k => !r.men[k].out && !seen4(k, mid)).map(k => ({ k, x: r.men[k].x - mid })), ...C.Q.rivals(r).filter(n => !mid || r.sch[n].x).map(n => ({ n, x: r.sch[n].x - mid, q: r.sch[n] })), ...(mid ? [{ g: 1, x: -mid }] : [])].filter(e => e.x > 0 || e.x < -2);
-    const put = (box, l) => { const g = []; for (const e of l) { const h = g.find(h => Math.abs(h[0].x - e.x) < 5); h ? h.push(e) : g.push([e]); } box.replaceChildren(...g.slice(0, 3).map(h => { const d = el('div'), foe = h.find(e => e.n); h.slice(0, 4).forEach(e => { if (e.k) return d.append(face(e.k)); if (e.g) return d.append(el('s', '', '集団')); const i = el('i', '', e.n[0]); i.style.background = dot(e.n); if (['#ffffff', '#f2c230', '#39a9e0', '#b7d63a'].includes(dot(e.n))) i.style.color = '#111'; d.append(i); }); d.append(el('u', '', (h[0].x > 0 ? '前 ＋' : '後ろ －') + Math.ceil(Math.abs(h[0].x)) + '秒' + (foe && h.length < 2 ? '・' + mood(foe.q) : ''))); return d; })); };
+    const put = (box, l) => { const g = []; for (const e of l) { const h = g.find(h => Math.abs(h[0].x - e.x) < 5); h ? h.push(e) : g.push([e]); } box.replaceChildren(...g.slice(0, 3).map(h => { const d = el('div'), foe = h.find(e => e.n); h.slice(0, 4).forEach(e => { if (e.k) return d.append(face(e.k)); if (e.g) return d.append(el('s', '', '集団')); const i = el('i', '', e.n[0]); i.style.background = dot(e.n); if (['#ffffff', '#f2c230', '#39a9e0', '#b7d63a'].includes(dot(e.n))) i.style.color = '#111'; d.append(i); }); const u = el('u', '', (h[0].x > 0 ? '＋' : '－') + Math.ceil(Math.abs(h[0].x)) + '秒' + (foe && h.length < 2 ? '・' + mood(foe.q) : '')); u.prepend(el('small', '', h[0].x > 0 ? '前 ' : '後ろ ')); d.append(u); return d; })); };
     put($('pipF'), all.filter(e => e.x > 0).sort((a, b) => b.x - a.x)); put($('pipB'), all.filter(e => e.x < 0).sort((a, b) => b.x - a.x));
   }
   /* コースの形と、いまの位置 */
@@ -696,11 +696,11 @@
     async function live() {
       showRace(); if (run.zone < 0) { if (!seen('free')) await howto(); tell('「無線、つながってます。監督、みんなをお願いします」'); }
       for (;;) {
-        await news(); draw(); if (!$('crew').firstChild) tell(Q.hint(r)); if (run.cmd) { const c = run.cmd; run.cmd = null; return [now(), ...c]; } if (r.over) return [now(), 'end']; if (r.i !== at1) return [now(), '-'];
+        await news(); draw(); if (!$('crew').firstChild) tell(Q.hint(r) || '「みんな、いい感じです」'); if (run.cmd) { const c = run.cmd; run.cmd = null; return [now(), ...c]; } if (r.over) return [now(), 'end']; if (r.i !== at1) return [now(), '-'];
         if (r.i === r.beats.length && !r.fin) { Snd.bgm('climb'); Snd.ride(null); return [now(), 'fin', ...await lastAsk()]; }
         if (run.paused) { Snd.ride(null); await new Promise(res => { run.kick = res; }); continue; }
         Snd.ride({ v: 5 + r.pace, legs: Math.round(r.men[r.ace].legs), left: null }); await nap(850 / [1, 2, 4][meta.fast || 0]); if (run.paused || run.cmd) continue;
-        const w = C.tick(s, r); if (w) { draw(); await awake(w); } if (r.z0 !== run.zone) { run.zone = r.z0; const b = r.beats[r.z0]; tell(b ? b.hap && !r.hap.who ? b.ti : fill2(b.say[0]) : race.last || fill(R.FINAL[race.end].say), 'mori', 6); } else if (--run.hold <= 0) tell(Q.hint(r), 'mori', 6);
+        const w = C.tick(s, r); if (w) { draw(); await awake(w); } if (r.z0 !== run.zone) { run.zone = r.z0; const b = r.beats[r.z0]; tell(b ? b.hap && !r.hap.who ? b.ti : fill2(b.say[0]) : race.last || fill(R.FINAL[race.end].say), 'mori', 6); } else if (--run.hold <= 0) { const h = Q.hint(r); if (h) tell(h, 'mori', 6); }
       }
     }
     for (;;) {
@@ -722,7 +722,7 @@
   /* 1人ずつの働き */
   const ACT = { pull: '集団を引いた', chase: '前を追った', ally: 'ほかの学校と逃げた', send: '前へ飛び出した', fetch: '仲間を助けに行った' };
   function did(o, w) {
-    const x = w.acts.map(a => '「' + a.ti + '」で' + ACT[a.as || a.k]); if (w.ahead > 1) x.push(w.ahead + '区間、前を走った'); if (w.back) x.push('1人で追って、集団に戻った'); else if (w.fell) x.push('途中で、集団から離れた'); if (w.guard) x.unshift('エースを、' + Math.round(R.RACES[o.id].km / o.segs.length * w.guard) + 'km守った'); if (w.gave) x.push('最後に' + call(w.gave) + 'を送り出した'); if (w.duel) x.push('最後の5kmを、勝負した'); if (w.held) x.push('前で逃げ続けて、うちで最初にゴールした'); return x.join('。') || '集団の中で、風を分け合った';
+    const g = []; for (const a of w.acts) { const ally = (a.as || a.k) === 'ally', k = ally ? 'send' : a.as || a.k, q = g.find(q => q.k === k && (k === 'send' ? q.i >= a.i - 1 : 1)); if (!q) g.push({ k, ally, i: a.i, l: [a.ti] }); else { q.i = a.i; q.ally ||= ally; if (!q.l.includes(a.ti)) q.l.push(a.ti); } } const x = g.map(({ k, l, ally }) => k === 'send' && l.length > 1 ? '「' + l[0] + '」で飛び出して、「' + l.at(-1) + '」まで' + (ally ? 'ほかの学校と' : '') + '前を走った' : '「' + l.join('」「') + '」で' + ACT[ally ? 'ally' : k]); if (w.back) x.push('1人で追って、集団に戻った'); else if (w.fell) x.push('途中で、集団から離れた'); if (w.guard) x.unshift('エースを、' + Math.round(R.RACES[o.id].km / o.segs.length * w.guard) + 'km守った'); if (w.gave) x.push('最後に' + call(w.gave) + 'を送り出した'); if (w.duel) x.push('最後の5kmを、勝負した'); if (w.held) x.push('前で逃げ続けて、うちで最初にゴールした'); return x.join('。') || '集団の中で、風を分け合った';
   }
   /* 区間ごとの、集団の速さに足りなかった力。いちばん苦しかった所と、その理由 */
   function losses(o) {
@@ -733,7 +733,7 @@
   }
   /* 着いた順。上の6校と、うち */
   function goals(o) { const u = el('ol', 'goal'); o.order.forEach((n, i) => { if (i > 5 && n !== C.US) return; const li = el('li', n === C.US ? 'me' : ''), c = el('i'); c.style.background = dot(n); li.append(el('b', '', i + 1), c, n === C.US ? 'うち' + (o.ace ? '（' + call(o.ace) + '）' : '') : n + (n === o.foe.school ? '（' + o.foe.call + '）' : '')); u.append(li); }); return u; }
-  function logs(o) { const u = el('ul', 'logs'), l = []; for (const [a, t] of o.log) { const [, w, x] = /^([^、]+)(が、集団(?:から遅れた|に戻った))$/.exec(t) || [], q = x && l.find(q => q[0] === a && q[2] === x); if (q) q[1] = q[1].slice(0, -x.length) + '・' + w + x; else l.push([a, t, x]); } l.forEach(([a, t], i) => { const li = el('li'); li.append(el('b', '', l[i - 1]?.[0] === a ? '' : a), el('span', '', t)); u.append(li); }); return u; }
+  function logs(o) { const u = el('ul', 'logs'), l = []; for (const [a, t] of o.log) { const [, w, x] = /^([^、]+)(が、集団(?:から遅れた|に戻った))$/.exec(t) || [], q = x && l.find(q => q[0] === a && q[2] === x), y = /^(.+)を、つかまえた$/.exec(t)?.[1], z = y && l.findLast(e => e[0] === a && e[1] === y + 'が、飛び出した'), v = z && l.find(e => e[0] === a && e[3] === y); if (v) { l.splice(l.indexOf(z), 1); v[1] = y + 'の飛び出しを、' + ++v[4] + '回つかまえた'; } else if (z) { z[1] = y + 'の飛び出しを、つかまえた'; z[3] = y; z[4] = 1; } else if (q) q[1] = q[1].slice(0, -x.length) + '・' + w + x; else l.push([a, t, x]); } l.forEach(([a, t], i) => { const li = el('li'); li.append(el('b', '', l[i - 1]?.[0] === a ? '' : a), el('span', '', t)); u.append(li); }); return u; }
   function result(o) {
     if (replay()) return;
     return new Promise(res => {
