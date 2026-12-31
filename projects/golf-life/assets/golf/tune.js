@@ -1,6 +1,6 @@
 'use strict';
 // 曲と人の声。中身は bgm_*.js（tool/golf/music.py）と voice_*.js（tool/golf/voice.py）。鳴らす口（AC・out・wake）は game.js
-const BGM = {}, VOICE = {}, TUNES = ['day', 'sea', 'calm', 'day', 'hill', 'hill', 'calm', 'sea', 'calm', 'day', 'sea', 'calm', 'hill', 'calm', 'hill', 'calm', 'hill', 'calm', 'day', 'sea', 'sea', 'calm', 'hill', 'sea', 'calm', 'hill', 'day']; // HOLES のコースの並び
+const BGM = {}, VOICE = {}, TUNES = ['day', 'sea', 'calm', 'day', 'hill', 'hill', 'calm', 'sea', 'calm', 'day', 'sea', 'calm', 'hill', 'calm', 'hill', 'calm', 'hill', 'calm', 'day', 'sea', 'sea', 'calm', 'hill', 'sea', 'calm', 'hill', 'day', 'sea', 'hill', 'calm', 'calm', 'day', 'sea', 'hill', 'day', 'sea', 'day', 'hill', 'calm', 'hill', 'calm', 'day', 'sea', 'calm', 'hill', 'sea', 'day', 'calm', 'sea', 'hill']; // HOLES のコースの並び
 const files = {}, grab = f => files[f] ??= new Promise(ok => { const s = document.createElement('script'); s.src = f + '.js'; s.onload = s.onerror = ok; document.head.append(s); });
 const decode = d => new Promise((ok, no) => AC.decodeAudioData(Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer, ok, no));
 let tune = null, talkTill = 0, soft_;

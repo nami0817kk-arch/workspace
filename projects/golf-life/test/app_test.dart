@@ -156,7 +156,7 @@ void main() {
     expect(later.toSet(), hasLength(later.length));
     final third = of(Life(family: 'a', given: 'b', female: false)..gen = 3);
     expect(third.toSet(), hasLength(third.length));
-    expect({...first, ...later, ...third}, hasLength(20)); // 難しい7コースは、日程の大会だけ
+    expect({...first, ...later, ...third}, hasLength(20)); // 番号20からのコースは、日程の大会だけ
     expect((heir..year = 6).holes, [45, 46, 47]);
     final ages = [for (final y in route) years[y].age];
     expect(ages, [...ages]..sort());
