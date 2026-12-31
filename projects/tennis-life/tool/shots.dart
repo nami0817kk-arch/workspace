@@ -79,7 +79,7 @@ void main() {
       Feat feat(int at, int age, int rank, Event e, String score, [int n = 0]) => Feat(at, age, rank, e.title, const Say('L・ベルク', 'L. Berg'), score, n);
       final clay = calendar[3].$2.last;
       old
-        ..met = {Face.jukka.id: (9, 5), Face.dimi.id: (2, 6), Roster.rivalId: (11, 14)}
+        ..met = {Face.jukka.id: (9, 5), Face.dimi.id: (2, 6)}
         ..fame.feats.addAll({Deed.win: feat(1, 18, 340, calendar[1].$2.first, '6-4 3-6 7-5'), Deed.third: feat(60, 24, 40, clay, '4-6 7-6 6-3'), Deed.clay: feat(75, 26, 9, clay, '6-4 3-6 7-5')})
         ..fame.nicks = [Deed.third, Deed.clay];
       await shot('L0_dub', old..fame.dub = Deed.clay);
@@ -137,8 +137,7 @@ void main() {
       foe
         ..cards = []
         ..rules = []
-        ..fame.dub = null
-        ..fame.heard = clayVoice;
+        ..fame.dub = null;
       await shot('La_heard', foe);
       if (const bool.fromEnvironment('LEGACY')) return tester.pumpWidget(const SizedBox());
 
@@ -294,7 +293,7 @@ void main() {
         ('m', 402.0, 874.0, null),
         ('s', 320.0, 568.0, null),
         ('p', 1032.0, 1376.0, null),
-        ('r', 402.0, 874.0, Roster(3, Style.power).rival(0).on(Surface.grass, const Say('決勝', 'Final'), 0)),
+        ('r', 402.0, 874.0, Roster(3, Style.power).prosIn(6)[40].on(Surface.grass, const Say('決勝', 'Final'), 0)),
       ]) {
         tester.view.physicalSize = Size(w * 2, h * 2);
         tester.view.padding = tester.view.viewPadding = h < 600 ? const FakeViewPadding(top: 40) : const FakeViewPadding(top: 118, bottom: 68);

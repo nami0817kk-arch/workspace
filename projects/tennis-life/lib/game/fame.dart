@@ -39,9 +39,6 @@ class Fame {
     }
     nicks = [for (final d in j['nicks'] as List) Deed.values.byName(d as String)];
     dub = j['dub'] == null ? null : Deed.values.byName(j['dub'] as String);
-    lastWon = {for (final e in (j['lastWon'] as Map).entries) int.parse(e.key as String): e.value as bool};
-    toldFifth = {for (final id in j['toldFifth'] as List) id as int};
-    if (j['heard'] case final List<dynamic> h) heard = (Say(h[0] as String, h[1] as String), Say(h[2] as String, h[3] as String));
   }
 
   final Map<Tally, int> n = {};
@@ -53,26 +50,11 @@ class Fame {
   /// まだ見せていない、異名の付いた場面。
   Deed? dub;
 
-  /// 相手ごとの、前の対戦に勝ったか。
-  Map<int, bool> lastWon = {};
-
-  /// 5回目からのひとことを、もう聞いた相手。
-  Set<int> toldFifth = {};
-
-  /// 直前の大会での（だれが, 何と言ったか）。だれの言葉でもないときは、名前が空。
-  (Say, Say)? heard;
-
-  /// この大会で、負ける1点前をしのいで勝った。王者に勝った。保存しない。
-  bool _saved = false, _upset = false;
-
   Map<String, dynamic> toJson() => {
         'n': {for (final e in n.entries) e.key.name: e.value},
         'feats': {for (final e in feats.entries) e.key.name: e.value.toJson()},
         'nicks': [for (final d in nicks) d.name],
         'dub': dub?.name,
-        'lastWon': {for (final e in lastWon.entries) '${e.key}': e.value},
-        'toldFifth': [...toldFifth],
-        'heard': heard == null ? null : [heard!.$1.ja, heard!.$1.en, heard!.$2.ja, heard!.$2.en],
       };
 
   int of(Tally t) => n[t] ?? 0;
@@ -94,38 +76,24 @@ class Fame {
       dub = d;
       final name = wordsOf(s, d, d.nick!);
       s.timeline.add((min(s.now, (s.year + 1) * calendar.length - 1), Say('「${name.ja}」と呼ばれ始めた', 'People began to call you "${name.en}"')));
-    } else {
-      heard = (const Say('', ''), d.world);
     }
   }
 
   /// 1試合のあと。[Season.met] に入れたあとで呼ぶ。
-  void match(Season s, Run r, TennisMatch m, {required bool auto}) {
+  void match(Season s, Run r, TennisMatch m) {
     final won = m.winner == Side.me, id = m.opponent.id;
-    if (r.played.length == 1) {
-      heard = null;
-      _saved = _upset = false;
-    }
-    lastWon[id] = won;
-    if (!auto && s.met[id]!.$1 + s.met[id]!.$2 >= 5) toldFifth.add(id);
     if (r.event.surface == Surface.clay) {
       n[Tally.clay] = won ? of(Tally.clay) + 1 : 0;
       n[Tally.clayBest] = max(of(Tally.clayBest), of(Tally.clay));
       if (of(Tally.clayBest) >= 20) _do(s, Deed.clayKing, r);
     }
-    if (id == Roster.rivalId) {
-      if (won && of(Tally.noaRow) >= 4) _do(s, Deed.noa, r, of(Tally.noaRow));
-      n[Tally.noaRow] = won ? 0 : of(Tally.noaRow) + 1;
-    }
     if (!won) return;
     _do(s, Deed.win, r);
     if (m.sets.length == 3 && _add(Tally.third) >= 30) _do(s, Deed.third, r);
     if (m.saved > 0) {
-      _saved = true;
       if (_add(Tally.saves) >= 9) _do(s, Deed.saves, r);
     }
     if (s.rank > 1 && id == s.topId) {
-      _upset = true;
       if (_add(Tally.kings) >= 2) _do(s, Deed.king, r);
     }
   }
@@ -157,14 +125,6 @@ class Fame {
       if (of(Tally.top10) == 0 && s.age >= 30) _do(s, Deed.late, r);
       n[Tally.top10] = 1;
     }
-    if (heard != null) return;
-    final fits = [
-      if (_upset) ...upsetVoices,
-      if (_saved) ...escapeVoices,
-      if (r.champion) ...[if (e.trait == Trait.home) townVoice, if (e.surface == Surface.clay) clayVoice, ...cheerVoices],
-      if (lostFinal) ...sighVoices,
-    ];
-    if (fits.isNotEmpty) heard = fits[r.seed % fits.length];
   }
 
   void hurt(Season s, {required bool long}) {
@@ -262,7 +222,6 @@ class Book {
         for (final d in chapters) Leaf(put(d, d.title), [(false, put(d, d.before)), (true, put(d, d.quote)), (false, put(d, d.after))]),
         Leaf(const Say('あの人を語る', 'In Their Words'), [
           for (final x in friends.take(2)) ...voice(x.id, x.full, x.up, x.down),
-          if (s.met.containsKey(Roster.rivalId)) ...voice(Roster.rivalId, Roster.rivalName, noaUp, noaDown),
         ]),
         Leaf(const Say('おわりに', 'One Last Thing'), [(false, put(nick, nick.end!)), const (false, Say('テオ・ランベール', 'Theo Lambert'))]),
       ],

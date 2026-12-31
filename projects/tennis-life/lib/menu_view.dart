@@ -88,7 +88,7 @@ class WorkView extends StatelessWidget {
         Work.study => _main == null ? tr('出る大会を決めると選べる', 'Choose an event first') : tr('「${s.studyOf(_main!).label}」に備える。当たると勝ちやすい', 'Prepare for ${s.studyOf(_main!).label}. Easier wins if they play it'),
         Work.special => s.nextFeat == null
             ? tr('スキルを★3まで磨くと、必殺技の特訓ができる', 'Sharpen a skill to three stars to train a special')
-            : tr('「${s.featGoal(s.nextFeat!)}」の特訓（${s.nextFeat == s.feat ? s.featDone : 0}/${s.featNeed(s.nextFeat!)}）', 'Train ${s.featGoal(s.nextFeat!)} (${s.nextFeat == s.feat ? s.featDone : 0}/${s.featNeed(s.nextFeat!)})'),
+            : tr('「${s.featGoal(s.nextFeat!)}」の特訓（${s.nextFeat == s.feat ? s.featDone : 0}/${Season.featNeed}）', 'Train ${s.featGoal(s.nextFeat!)} (${s.nextFeat == s.feat ? s.featDone : 0}/${Season.featNeed})'),
         _ => [for (final f in Facet.inside(w.ability!)) whole('${f.label} ${s.facet(f)}')].join(tr('・', ' · ')),
       };
 
@@ -375,15 +375,13 @@ class _RaiseViewState extends State<RaiseView> {
     final has = s.signatures.contains(x), stage = s.stageOf(x), feat = s.feat == x, can = s.canFeat(x), hits = s.mastery[x] ?? 0, root = x.root!;
     final left = has && stage < 2 ? Shot.steps[stage] - hits : 0;
     final state = feat && can
-        ? tr('特訓中 ${s.featDone}／${s.featNeed(x)}', 'Training ${s.featDone}/${s.featNeed(x)}')
+        ? tr('特訓中 ${s.featDone}／${Season.featNeed}', 'Training ${s.featDone}/${Season.featNeed}')
         : can
             ? tr('特訓できる', 'Ready to train')
             : has
                 ? [tr('1段目', 'Stage 1'), tr('2段目', 'Stage 2'), tr('極めた', 'Mastered')][stage]
                 : tr('あと★${Skill.most - s.stepOf(root)}', '${Skill.most - s.stepOf(root)} star(s) to go');
-    final next = s.noaRead == x && !s.ripe(x)
-        ? tr('ノアに見切られている。決めるか、特訓で磨き直す', 'Noa can read this one. Land it anyway, or rework it in training')
-        : has
+    final next = has
             ? stage == 2
                 ? tr('もう、これ以上は無い', 'There is nothing beyond this')
                 : can

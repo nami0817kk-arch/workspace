@@ -14,8 +14,8 @@ import 'package:tennis_life/zukan_view.dart';
 const _p = Player(Say('a', 'a'), Style.power, [60, 60, 60, 60, 60, 60, 60, 60]);
 const _o = Opponent(_p, Surface.hard, Say('', ''), Say('', ''), id: 3);
 
-TennisMatch _new(int seed, {int landed = 0, Shot? foeArt, bool foeRead = false, Shot? readShot}) =>
-    TennisMatch(_p, _o, random: Random(seed), signatures: Shot.values.where((s) => s.signature).toList(), stages: {for (final s in Shot.values) if (s.signature) s: Shot.stageAt(landed)}, foeArt: foeArt, foeRead: foeRead, readShot: readShot);
+TennisMatch _new(int seed, {int landed = 0, Shot? foeArt, bool foeRead = false}) =>
+    TennisMatch(_p, _o, random: Random(seed), signatures: Shot.values.where((s) => s.signature).toList(), stages: {for (final s in Shot.values) if (s.signature) s: Shot.stageAt(landed)}, foeArt: foeArt, foeRead: foeRead);
 
 /// 作戦は替えずに最後まで。[special] なら、最初に出せる所で必殺技を出す。
 void _play(TennisMatch m, {required bool special}) {
@@ -53,7 +53,8 @@ void main() {
         m.settle(p);
         if (p.special) {
           used++;
-          expect(m.surge, p.won ? 2 : -2);
+          expect(p.won, isTrue, reason: '自分の必殺技は、必ず決まる');
+          expect(m.surge, 3, reason: '進化した技は、流れが1点長い');
           expect(m.specialUsed, isTrue);
         } else if (!p.key) {
           expect(m.surge.abs(), max(0, before.abs() - 1));
@@ -94,33 +95,6 @@ void main() {
     final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
     expect(back.stageOf(Shot.runningWinner), 1);
     expect(back.seenArts, {100});
-  });
-
-  test('ノアに見切られた技は決まりにくく、保存しても残る', () {
-    (double, Shot) chance(Shot? read) {
-      final m = _new(3, readShot: read);
-      while (!m.canSpecial) {
-        if (m.bench) m.sit(m.my);
-        if (m.drawPoint() case final p?) {
-          m.settle(p);
-        } else if (!m.canSpecial) {
-          m.settle(m.drawKey(go: false));
-        }
-      }
-      var won = 0;
-      for (var i = 0; i < 4000; i++) {
-        if (m.drawKey(go: true, special: true).won) won++;
-      }
-      return (won / 4000, m.moment!.shot!);
-    }
-
-    final (free, shot) = chance(null);
-    expect(free - chance(shot).$1, inInclusiveRange(.03, .13));
-    final s = Season(heroes[0], random: Random(1))
-      ..noaRead = Shot.stepIn
-      ..noaUp = 1;
-    final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-    expect((back.noaRead, back.noaUp), (Shot.stepIn, 1));
   });
 
   testWidgets('図鑑は、見つけたものだけ名前を出し、技は押すと見られる', (t) async {

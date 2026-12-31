@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
-import 'package:tennis_life/game/drill.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/hissatsu_view.dart';
@@ -113,9 +112,9 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('これで冬を過ごす', 'Spend the winter this way'));
       expect(kept!.offs.length, 1);
     } else if (s.finished && s.talk == null) {
-      await tap(find.text('${Aim.rival.label}'));
+      await tap(find.text('${Aim.title.label}'));
       await tap(t('これで来年へ', 'Set for next year'));
-      expect((kept!.aim, kept!.nextCoach), (Aim.rival, s.coach));
+      expect((kept!.aim, kept!.nextCoach), (Aim.title, s.coach));
     } else if (s.run != null) {
       if (s.run!.over) {
         if (find.byKey(const ValueKey('auto')).evaluate().isEmpty) {
@@ -196,7 +195,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   expect(spent, greaterThan(2), reason: 'ポイントを振れた回');
   expect(kept!.worked, isNotNull);
   await tap(t('19歳の1年へ', 'On to age 19'));
-  expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
+  expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.title, 1));
   await tester.pumpWidget(const SizedBox());
 }
 
@@ -229,7 +228,7 @@ void main() {
     await press('新しい人生を始める');
     await press('新しく始める');
     expect(kept, isNull);
-    expect(find.text('あなたのこと'), findsOneWidget);
+    expect(find.text('引き直す'), findsOneWidget);
   });
 
   testWidgets('連れて行く人・契約・離脱・初めての場面も崩れない', (tester) async {
@@ -277,7 +276,7 @@ void main() {
       expect(key('other_house'), findsOneWidget);
       await tester.tapAt(const Offset(160, 5));
       await tester.pumpAndSettle();
-      for (final name in [tr('調子', 'Form'), tr('お金', 'Money'), tr('ノア', 'Noa')]) {
+      for (final name in [tr('調子', 'Form'), tr('お金', 'Money')]) {
         await press(find.text(name).first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -358,7 +357,7 @@ void main() {
       await show(rich()..slot = calendar.length);
       // 特訓で覚えた時（0）と進化した時（1・2）
       for (var stage = 0; stage < 3; stage++) {
-        final l = Lesson(Practice.serve, Ability.serve, Day.plain, wordOf(Coach.alone, Day.plain, Practice.serve, 0))..art = (Shot.untouchable, stage);
+        final l = Lesson(Practice.serve, Ability.serve, Day.plain)..art = (Shot.untouchable, stage);
         await tester.pumpWidget(MaterialApp(
             home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: const [], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));
         await tester.pump();
@@ -368,7 +367,7 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
       }
       for (final d in Day.values) {
-        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.add(Skill.serveBold.label)
+        final l = Lesson(Practice.serve, Ability.serve, d)..learned.add(Skill.serveBold.label)
           ..raised = const [(Facet.servePace, 3), (Facet.servePlace, 0), (Facet.serveSecond, 1)];
         await tester.pumpWidget(MaterialApp(
             home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], valueOf: (_) => 64, filled: (_) => 40, onDone: () {})));

@@ -129,11 +129,11 @@ void main() {
       for (final (serving, foe) in [for (final a in [true, false]) for (final b in [null, (Shot.runningWinner, 1)]) (a, b)]) {
         if (!shot.fits(serving ? Turn.serving : Turn.receiving)) continue;
         for (final mine in [2, if (foe != null) null]) {
-          for (final won in [true, false]) {
+          for (final won in [true, if (mine == null) false]) {
             final s = artRally(shot, won, rng, serving: serving, mine: mine, foe: foe);
             sound(s, won);
             expect(s.where((x) => x.mine && x.art == shot).length, mine == null ? 0 : 1);
-            expect(s.where((x) => !x.mine && x.art != null).length, foe == null ? 0 : 1);
+            expect(s.where((x) => !x.mine && x.art != null).length, foe == null || mine != null && serving && serveShots.contains(shot) ? 0 : 1);
             expect(s.any((x) => x.art != null && (x.end == End.net || x.end == End.long)), isFalse);
           }
         }

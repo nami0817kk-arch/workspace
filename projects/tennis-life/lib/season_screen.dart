@@ -207,7 +207,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
           venue: homeOf(s.ground, s.month),
           drill: _drill(l.practice, l.ability),
           art: _practiceArt(l.practice, l.ability),
-          noa: l.practice == Practice.prepare && s.noaAround,
           gains: s.gains,
           valueOf: s.facet,
           filled: s.filled,
@@ -809,8 +808,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// ひざに布を巻く絵は、足を痛めたときだけ。ほかは治療室。
   static String _painArt(Season s) => s.pain!.weakened.contains(Ability.footwork) ? 'trainer' : 'b_clinic';
 
-  /// 体を見てくれる人。12〜14歳は、クラブのグスト。
-  static String _healer(Season s) => s.trainer == Trainer.none ? tr('大会の医師', 'The tournament doctor') : '${s.trainerName}';
 
   Widget _outView(Season s) => page(
         key: ValueKey('out${s.slot}${s.out}'),
@@ -823,8 +820,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         children: [
           ..._news(s),
           Text(
-              tr('${s.pain!.label}を痛めている。${_healer(s)}は首を振った。「今は、治すことだけ考えよう」。',
-                  'Your ${s.pain!.label} is hurt. ${_healer(s)} shakes their head. "Right now, think only about healing."'),
+              tr('${s.pain!.label}を痛めている。治るまで大会に出られない。', 'Your ${s.pain!.label} is hurt. No events until it heals.'),
               style: const TextStyle(fontSize: 17, height: 1.75)),
           if (s.comingBack) ...[
             const SizedBox(height: 12),
@@ -843,10 +839,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ..._news(s),
           Text(
               s.painCount > 0
-                  ? tr('${_healer(s)}が眉をひそめた。「前にも言ったよ。このままだと、大きなけがになる」。',
-                      '${_healer(s)} frowns. "I warned you before. Keep this up and it will be serious."')
-                  : tr('${_healer(s)}が押すと、鈍い痛みが走る。「今なら軽い。どうする？」',
-                      '${_healer(s)} presses, and a dull pain answers. "It\'s still minor. What do you want to do?"'),
+                  ? tr('前にも痛めている。無理をすると大けがになりやすい。', 'You have hurt it before. Push it and it can turn serious.')
+                  : tr('今なら軽い。どうするかを選ぶ。', 'Still minor. Choose what to do.'),
               style: const TextStyle(fontSize: 17, height: 1.75)),
           const SizedBox(height: 14),
           for (final c in Care.values)
@@ -897,13 +891,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Pair(tr('今年 稼いだ', 'Earned this year'), _usd(s.earned - s.since[4])),
         Pair(tr('今年 使った', 'Spent this year'), _usd(s.spent - s.since[5])),
         if (s.deal case final d?) Pair(tr('契約', 'Sponsor'), tr('あと${d.until - s.now}回のうちに${d.target}位', 'No. ${d.target} within ${d.until - s.now} stops')),
-      ]);
-
-  void _aboutNoa(Season s) => openPro(context, s, s.noaPro, more: [
-        if (s.junior) Pair(tr('いまの順位', 'Ranking'), _rank(s.rivalRank)),
-        if (s.noaSaw case final c?) Item(tr('あなたの「${c.label}」を覚えた。次は、それに強い手で来る', 'Knows your ${c.label} game now, and will come with an answer to it')),
-        if (s.noaRead case final x?) Item(tr('「${x.arts[s.stageOf(x)]}」を見切っている', 'Can read your ${x.arts[s.stageOf(x)]}')),
-        if (s.noaFire >= 2) Item(tr('負けが続いて、燃えている', 'Burning after losing to you')),
       ]);
 
   void _go(_Place p) => setState(() => _place = p);
@@ -1007,7 +994,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
           (tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? warnColor : null, () => _aboutBody(s)),
           s.junior ? (tr('背', 'Height'), '${s.height.round()}cm', null, null) : (tr('お金', 'Money'), _usd(s.money), s.money < 2000 ? warnColor : null, () => _aboutMoney(s)),
           (tr('今年', 'This year'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}'), null, () => _go(_Place.log)),
-          if (s.noaPlays && s.noaAround) (tr('ノア', 'Noa'), _rank(s.rivalRank), s.rivalRank < s.rank ? warnColor : null, () => _aboutNoa(s)),
         ]),
         Head(tr('今月やること', 'This month')),
         step(0, tr('練習', 'Practice'), _set ? tr('決めた：${work.label}', 'Set: ${work.label}') : tr('すすめ：${work.label}', 'Suggested: ${work.label}'), () => _go(_Place.practice)),
@@ -1041,7 +1027,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           Item('${f.event.title}', strong: f == main, note: ['${dateOf(dayOf(startOf(s.slot) + f.at))}${tr('〜', '')}', '${f.event.tier.label}', '${f.event.surface.label}'].join(_dot), tail: [Text(f == main ? tr('自分で戦う', 'You play') : tr('結果だけ', 'Result only'), style: const TextStyle(fontSize: 12, color: dimText))]),
         if (s.slot + 1 < s.months.length)
           Pair(tr('次は${_month(s.months[s.slot + 1].$1)}', 'Next: ${_month(s.months[s.slot + 1].$1)}'), '${Phase.of(s.months[s.slot + 1].$1).label}'),
-        Head(tr('ひとこと', 'Today')),
+        Head(tr('お知らせ', 'News')),
         for (final (who, text) in _says(s))
           Container(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1307,7 +1293,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
       else if (!s.inMain(e))
         Item(tr('予選から（${_rank(e.tier.mainRank)}以内なら本戦から）', 'Via qualifying (direct entry at ${_rank(e.tier.mainRank)})')),
       if (s.mustPlay(e)) Item(tr('出る義務がある。休むと0点が1年残る', 'Required. Skipping leaves a zero for a year'), color: redColor),
-      if (e == s.noaAt) Pair(tr('ノアが出る', 'Noa is playing'), tr('対戦 ${s.lifeRival.$1}勝${s.lifeRival.$2}敗', 'head-to-head ${s.lifeRival.$1}-${s.lifeRival.$2}'), onTap: () => _aboutNoa(s)),
       Pair('${e.surface.label}', fit > 0 ? tr('得意なコート', 'suits you') : fit < 0 ? tr('苦手なコート', 'a poor fit') : e.surface == s.me.likes ? tr('足が喜ぶコート', 'your feet love it') : tr('ふつう', 'neutral'), color: fit > 0 ? blueColor : fit < 0 ? redColor : null),
       if (e.trait case final t?) Item('${t.label}', note: '${t.note}'),
       if (s.rank <= e.tier.seeds) Item(tr('シードが付く', 'You\'re seeded'), color: blueColor),
@@ -1402,7 +1387,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
           if (!p.auto)
             if (s.notes[p.foeId] case final n?) tr('${p.foe}には「${n.$1.label}」がいちばん効いた（${n.$2}本中${n.$3}点）', '${n.$1.label} worked best against ${p.foe} (${n.$3} of ${n.$2})'),
         if (s.wanted case final w?) tr('「${w.$1.label}」に負けた。勝てる手は「${w.$2.label}」', 'You lost to ${w.$1.label}. The answer is ${w.$2.label}'),
-        if (s.noaSaw case final c? when s.run!.played.any((p) => p.foeId == Roster.rivalId)) tr('ノアは、あなたの「${c.label}」を覚えた', 'Noa has learned your ${c.label} game'),
         if (s.flaw case final f?) tr('課題：${flawOf(f)}', 'Flaw: ${flawOf(f)}'),
       ];
 
@@ -1419,7 +1403,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   /// 対戦の前。上に相手、下に自分。
   Widget _versusView(Season s) {
-    final r = s.run!, foe = s.opponent, rival = r.rivalNext, past = s.met[foe.id];
+    final r = s.run!, foe = s.opponent, past = s.met[foe.id];
     final gap = foe.player.overall - s.hero.overall;
     const shadow = [Shadow(color: Color(0xff0c1012), blurRadius: 10), Shadow(color: Color(0xff0c1012), blurRadius: 4)];
     return poster(
@@ -1435,9 +1419,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               height: h * .42,
               child: ClipPath(
                 clipper: const _Half(upper: true),
-                child: rival
-                    ? Transform.scale(scale: 1.35, alignment: const Alignment(0, -.6), child: art('noa', alignment: const Alignment(0, -.7)))
-                    : Stack(fit: StackFit.expand, children: [
+                child: Stack(fit: StackFit.expand, children: [
                         art(courtArt(r.event.surface, r.event.trait), alignment: const Alignment(.4, 0)),
                         const ColoredBox(color: Color(0x330c1012)),
                         Transform.translate(
@@ -1457,7 +1439,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ]);
           return Stack(children: [
             Positioned.fill(
-              child: _playing || rival && herTour && !kidLook
+              child: _playing
                   ? still
                   : Backdrop({
                       'kind': 'versus',
@@ -1465,7 +1447,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       'venue': venueOf(r.event, fans: s.memory?.loved ?? false),
                       'foe': foe.id,
                       'style': foe.player.style.name,
-                      'noa': rival,
                     }, still: ColoredBox(color: deepColor, child: still)),
             ),
             Positioned.fill(child: shade(.2)),
@@ -1485,7 +1466,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
       ],
       top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${r.event.title}$_dot${r.roundName(r.round)}', style: bold(15, Colors.white).copyWith(shadows: shadow)),
-        if (rival) Text(tr('ライバル対決', 'Rival match'), style: bold(15, sunColor).copyWith(shadows: shadow)),
       ]),
       bottom: [
         for (final t in _townLines(s)) _ribbon(t, size: 15, back: 0xb30c1012),
@@ -1502,10 +1482,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               past == null ? tr('初対戦', 'First meeting') : tr('対戦 ${past.$1}勝${past.$2}敗', 'Head-to-head ${past.$1}-${past.$2}'),
             ].join(_dot),
             style: bold(15, Colors.white)),
-        if (Face.of(foe.id) case final f?)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(tr('「${f.greet(s)}」', '"${f.greet(s)}"'), style: bold(17, Colors.white).copyWith(height: 1.5)))
-        else
-          Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
+        Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
         const SizedBox(height: 6),
         if (foe.softTo(r.focus)) Text(tr('伸ばしてきた「${r.focus!.label}」が、弱い所に通る', 'Your ${r.focus!.label} work hits their weak spot'), style: bold(14, paleColor).copyWith(height: 1.6)),
         HabitLine(foe.habits, s.knownHabits),
@@ -1530,11 +1507,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (s.run!.played.isEmpty)
           if (s.memory case final m?)
             m.loved
-                ? tr('${m.label(s.now, s.way)}。客席から、あなたの名前を呼ぶ声がする。', '${m.label(s.now, s.way)}. The crowd is calling your name.')
+                ? tr('${m.label(s.now, s.way)}。応援が付く', '${m.label(s.now, s.way)}. The crowd is with you')
                 : '${m.label(s.now, s.way)}',
-        if (s.farewell && s.run!.played.isEmpty) tr('この町で打つのは、これが最後。客が、立って迎えてくれた。', 'Your last time in this town. The crowd rises as you walk out.'),
-        if (s.fame.nicks.lastOrNull case final d? when s.run!.played.isEmpty || s.run!.round == s.run!.rounds - 1)
-          tr('「${s.fame.wordsOf(s, d, d.nick!)}」と、客席から声が飛ぶ。', '"${s.fame.wordsOf(s, d, d.nick!)}!" someone calls from the stands.'),
         if (s.loveHere) s.voice(s.love!, s.kidAge >= 2 ? const Say('{n}と{kid}が、客席にいる。', '{n} and {kid} are in the stands.') : const Say('{n}が、客席にいる。', '{n} is in the stands.')),
       ];
 
@@ -1553,9 +1527,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 大会のあとの、町と世の中のひとこと・体のこと。
   List<Widget> _aftermath(Season s) => [
         if (_newsLines(s) case final all when all.isNotEmpty) for (final n in all) Text(n, style: thick(13, blueColor)),
-        if (s.marked case final m? when m.kind != Memory.settled)
-          Text(m.loved ? tr('この町は、あなたの名前を忘れない。', 'This town won\'t forget your name.') : tr('この町のことは、しばらく忘れられそうにない。', 'You won\'t forget this town for a while.'), style: thick(13, blueColor)),
-        if (s.fame.heard case (final who, final what)) Text(who.ja.isEmpty ? '$what' : tr('$who「$what」', '$who: "$what"')),
         if (s.rank > s.rankBefore) Text(tr('去年のこの月の点が消え、順位が下がった。', 'Last year\'s points for this month dropped off.')),
         if (s.pain case final b?)
           Text(
@@ -1603,7 +1574,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
         _line(tr('今年いちばんの順位', 'Best ranking'), _rank(s.yearBest)),
         _line(tr('出た大会', 'Events played'), '${s.events - s.since[3]}'),
         _line(tr('勝敗', 'Record'), tr('${s.wins - s.since[0]}勝 ${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}')),
-        _line(tr('ノアとの通算', 'All-time against Noa'), tr('${s.lifeRival.$1}勝 ${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
         _line(tr('稼いだお金', 'Earned'), _usd(s.earned - s.since[4])),
         _line(tr('使ったお金', 'Spent'), _usd(s.spent - s.since[5])),
         _line(tr('残高', 'Balance'), _usd(s.money)),

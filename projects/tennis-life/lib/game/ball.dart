@@ -59,19 +59,19 @@ class Arm {
   final int Function(Facet)? _off;
   final int tall;
 
-  double _v(Facet f) => who.at(f) + (_off?.call(f) ?? 0) + who.nerve * .5;
+  double v(Facet f) => who.at(f) + (_off?.call(f) ?? 0) + who.nerve * .5;
 
   /// いつもの球。[push] は攻める度合い（-1〜1）。攻めるほど速く、守るほど回転が増える。
   Ball usual(Kind k, {double push = 0}) {
     final (double kmh, double rpm) = switch (k) {
-      Kind.first => (142 + .68 * _v(Facet.servePace) + .45 * (tall - 183) + push * 9, 1500 + 10 * _v(Facet.servePlace) - push * 350),
-      Kind.second => (112 + .5 * _v(Facet.serveSecond) + push * 5, 2200 + 24 * _v(Facet.serveSecond)),
-      Kind.fore => (80 + .55 * _v(Facet.forePower) + push * 7, 1500 + 20 * _v(Facet.foreSteady) - push * 250),
-      Kind.back => (76 + .48 * _v(Facet.backPower) + push * 6, 1100 + 17 * _v(Facet.backSteady) - push * 200),
-      Kind.slice => (60 + .25 * _v(Facet.backSlice), 1000 + 17 * _v(Facet.backSlice)),
-      Kind.volley => (55 + .35 * _v(Facet.netVolley), 700 + 8 * _v(Facet.netVolley)),
-      Kind.drop => (48, 1000 + 14 * _v(Facet.netVolley)),
-      Kind.lob => (62, 1700 + 10 * _v(Facet.footBalance)),
+      Kind.first => (142 + .68 * v(Facet.servePace) + .45 * (tall - 183) + push * 9, 1500 + 10 * v(Facet.servePlace) - push * 350),
+      Kind.second => (112 + .5 * v(Facet.serveSecond) + push * 5, 2200 + 24 * v(Facet.serveSecond)),
+      Kind.fore => (80 + .55 * v(Facet.forePower) + push * 7, 1500 + 20 * v(Facet.foreSteady) - push * 250),
+      Kind.back => (76 + .48 * v(Facet.backPower) + push * 6, 1100 + 17 * v(Facet.backSteady) - push * 200),
+      Kind.slice => (60 + .25 * v(Facet.backSlice), 1000 + 17 * v(Facet.backSlice)),
+      Kind.volley => (55 + .35 * v(Facet.netVolley), 700 + 8 * v(Facet.netVolley)),
+      Kind.drop => (48, 1000 + 14 * v(Facet.netVolley)),
+      Kind.lob => (62, 1700 + 10 * v(Facet.footBalance)),
     };
     return Ball(k, kmh.round(), rpm.round());
   }

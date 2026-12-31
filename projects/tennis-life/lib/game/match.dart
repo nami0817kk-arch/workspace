@@ -87,7 +87,6 @@ class TennisMatch {
     List<Scheme>? open,
     this.polished = const {},
     this.note,
-    this.studied,
     this.novice = false,
     this.last = false,
     this.grand = false,
@@ -98,7 +97,6 @@ class TennisMatch {
     this.foeArt,
     this.foeStage = 0,
     this.foeRead = false,
-    this.readShot,
     this.tall = 183,
   })  : _rng = random ?? Random(),
         known = {...known},
@@ -107,10 +105,7 @@ class TennisMatch {
         _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
     if (trait == Trait.home) momentum = 1;
-    foePlan = switch (studied) {
-      final s? when _rng.nextDouble() < .8 => _any(s.beaters),
-      _ => _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values),
-    };
+    foePlan = _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values);
     foeStand = opponent.habits.contains(Habit.standsBack) ? 0 : _rng.nextInt(3);
     // うわさの外れやすさ。20回のうち
     final miss = switch (coach) { Coach.mira => 1, Coach.elder => 4, Coach.alone => 10, _ => 6 };
@@ -155,9 +150,6 @@ class TennisMatch {
 
   /// 前に自分で戦ったときの記録。
   final Note? note;
-
-  /// 相手が覚えて備えてきた、こちらの組み立て。
-  final Scheme? studied;
 
   /// 決めたことの記録（[種類, それまでの点の数, 中身…]）。同じ種の乱数で [replay] すると、同じ試合になる。
   List<List<int>> moves = [];
@@ -216,10 +208,10 @@ class TennisMatch {
   late int foeStand;
 
   /// 相手がふだんする組み立て。一人で回っていると、誰も教えてくれない。
-  Scheme? get tip => studied != null || coach == Coach.alone && note == null ? null : opponent.usual;
+  Scheme? get tip => coach == Coach.alone && note == null ? null : opponent.usual;
 
   /// 相手が始めに出しそうな手の全部に勝てて、いちばん自分に合う手。まだ覚えていなければ null。
-  Scheme? get advice => open.where((s) => (studied?.beaters ?? [opponent.usual]).every(s.beats.contains)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
+  Scheme? get advice => open.where((s) => s.beats.contains(opponent.usual)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
 
   /// 自分で戦う、人生で最初の試合。先生が手をすすめ、決めることを減らす。
   final bool novice;
@@ -240,12 +232,6 @@ class TennisMatch {
   double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .11 : .065;
   int stageOf(Shot s) => stages[s] ?? 0;
 
-  /// 相手（ノア）に見切られている自分の技。
-  final Shot? readShot;
-
-  /// この試合で必殺技に使った技と、決まったか。相手の必殺技を破ったか。まだ無ければ null。
-  Shot? specialShot;
-  bool? specialWon, foeBroken;
 
   /// 相手の必殺技・その段階・前に見たことがあるか。
   final Shot? foeArt;
@@ -505,9 +491,9 @@ class TennisMatch {
   }
 
   /// 次の1点を取る割合。
-  double _chance({bool go = false, bool special = false}) {
+  double _chance({bool go = false}) {
     final tactics = _parts().fold(0.0, (a, p) => a + p.$2);
-    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) + (special ? .07 + stageOf(moment!.shot!) * .04 + _tuned(moment!.shot!) - (moment!.shot == readShot ? .08 : 0) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
+    return (_base() + _detail() + _lift + tactics * _weight + (go ? _goGain(moment!.shot!) : 0) - (moment?.foe ?? false ? (foeRead ? .04 : .09) : 0)).clamp(.1, .9);
   }
 
   /// いまの組み立てから自然に出る決め技か。
@@ -521,13 +507,10 @@ class TennisMatch {
     return fresh.where(suits).firstOrNull ?? fresh.firstOrNull ?? fit.firstOrNull;
   }
 
-  /// 中心の能力が高いほど、必殺技は決まりやすい。
-  double _tuned(Shot s) => (hero[s.mine] - 66).clamp(-10, 20) * .002;
-
   double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs] - foe.nerve).clamp(-20, 20) * .003;
 
   /// 大事な1点の見込み。数字では見せない。
-  Odds oddsOf({required bool go, bool special = false}) => Odds.of(_chance(go: go, special: special) * 100);
+  Odds oddsOf({required bool go}) => Odds.of(_chance(go: go) * 100);
 
   /// 作戦を抜きにした、1点を取る割合。
   double _base() {
@@ -560,14 +543,24 @@ class TennisMatch {
     }
     final serving = server == Side.me, won = _rng.nextDouble() < _chance(), r = _rng.nextDouble();
     // サーブだけで決まる点は、結果のあとで割りふる
-    final ace = won == serving && r < (serving ? const [.03, .1, .2][my.serve] : const [.04, .09, .18][opponent.pace]);
-    final fault = won != serving && r < (serving ? const [.02, .06, .12][my.serve] : const [.05, .06, .1][opponent.pace]);
+    final ace = won == serving && r < aceRate(serving ? Side.me : Side.foe);
+    final fault = won != serving && r < faultRate(serving ? Side.me : Side.foe);
     final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : _cause(won);
     final text = _textOf(cause, won);
     return Point(server, advantage, won, cause.$1, text,
         _dress(pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving), winner: endingOf(text, won)), lob: text.ja.contains(RegExp('頭の上')), short: text.ja.contains(RegExp('短く|前に落とし|ゆるく落とし|軽く落とされ'))),
         habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
   }
+
+  /// サーブで取った点が、エースになる割合。サーブの速さ・コース・背と、受ける側の反応・返す力の差で変わる。
+  double aceRate(Side s) {
+    final (by, to) = s == Side.me ? (arm, foeArm) : (foeArm, arm);
+    final edge = (by.v(Facet.servePace) * 2 + by.v(Facet.servePlace)) / 3 + (by.tall - 183) * .3 - (to.v(Facet.returnReact) + to.v(Facet.returnBlock)) / 2;
+    return ((s == Side.me ? const [.05, .11, .2][my.serve] : const [.05, .1, .18][opponent.pace]) * exp(edge / 14)).clamp(.01, .5);
+  }
+
+  /// 落とした点が、ダブルフォルトになる割合。2本目の確かさで減る。
+  double faultRate(Side s) => (s == Side.me ? const [.03, .07, .13][my.serve] : const [.05, .06, .1][opponent.pace]) * exp((66 - (s == Side.me ? arm : foeArm).v(Facet.serveSecond)) / 20).clamp(.3, 1.6);
 
   /// 1本目のサーブを外す割合。攻めるほど外れ、取られた点ほど2本目になっている。勝ち負けは先に決まっていて、変わらない。
   static double _missRate(int serve, bool held) => const [.24, .37, .47][serve] + (held ? -.08 : .13);
@@ -577,7 +570,8 @@ class TennisMatch {
     final m = moment;
     if (m == null || go && m.shot == null || special && !(go && canSpecial)) throw StateError('大事な1点ではない');
     _note([1, _points, special ? 2 : go ? 1 : 0]);
-    final won = _rng.nextDouble() < _chance(go: go, special: special), serving = server == Side.me;
+    // 自分の必殺技は、必ず決まる（2027-01-01 ユーザー「必殺技が外れる」）
+    final won = _rng.nextDouble() < _chance(go: go) || special, serving = server == Side.me;
     final cause = go ? (Why.go, 0.0, null) : _cause(won);
     return Point(server, advantage, won, cause.$1, _textOf(cause, won),
         _dress(special || m.foe
@@ -714,14 +708,12 @@ class TennisMatch {
       }
       if (p.special) {
         specialUsed = true;
-        specialShot = moment!.shot;
-        specialWon = p.won;
       }
       if (moment?.foe ?? false) {
         foeShown = true;
-        foeBroken = p.won;
       }
-      if (p.special || (moment?.foe ?? false)) surge = p.won ? 2 : -2;
+      // 自分の必殺技は、進化するほど流れが長く続く
+      if (p.special || (moment?.foe ?? false)) surge = p.special ? 2 + stageOf(_spent!) : p.won ? 2 : -2;
       moment = null;
       _momentsInSet++;
       _gamesSinceMoment = 0;

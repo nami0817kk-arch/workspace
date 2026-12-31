@@ -44,13 +44,23 @@ class Stroke {
 }
 
 /// 必殺技がぶつかる1点。[mine] は自分の技、[foe] は相手の技。どちらかは必ずある。
-/// 決まれば抜け、破られるときは必ず打ち返される（技を出して自分から外すことはない）。
+/// 自分の技は必ず決まる。相手の技と重なったら、相手の技を自分の技で打ち抜く。
 List<Stroke> artRally(Shot shot, bool won, Random rng, {required bool serving, int? mine, (Shot, int)? foe}) {
   final serves = serving && serveShots.contains(shot);
   final list = [
     if (serving && !serves) ...[_plainServe, Stroke(_pick(rng, _replies), mine: false)],
   ];
   Stroke my([End end = End.on, Say? text]) => Stroke(text ?? (end == End.on ? _opening(shot) : _finish(shot, rng)), mine: true, serve: serves, end: end, art: mine == null ? null : shot, stage: mine ?? 0);
+  assert(won || mine == null);
+  // サーブの技は、相手が構える前に決まる
+  if (mine != null && serves) return [my(End.into)];
+  if (foe case (final art, final stage) when mine != null) {
+    return [
+      if (serving) _plainServe else Stroke(_pick(rng, _again), mine: true),
+      Stroke(const Say('相手の必殺技が来る！', 'Here comes their special!'), mine: false, end: End.on, art: art, stage: stage),
+      my(End.into),
+    ];
+  }
   if (foe case (final art, final stage)) {
     list.add(my());
     list.add(Stroke(won ? const Say('相手の必殺技が来る！', 'Here comes their special!') : const Say('相手の必殺技が、コートを貫いた……', 'Their special tears through the court…'),
@@ -60,10 +70,9 @@ List<Stroke> artRally(Shot shot, bool won, Random rng, {required bool serving, i
   }
   if (shot == Shot.twentyBalls) {
     list.addAll([my(), for (var i = 0; i < 2; i++) ...[Stroke(_pick(rng, _replies), mine: false), Stroke(_pick(rng, _again), mine: true)]]);
-    return list..add(Stroke(_pick(rng, won ? _foeMiss : _foeWinner), mine: false, end: won ? End.net : End.into));
+    return list..add(Stroke(_pick(rng, _foeMiss), mine: false, end: End.net));
   }
-  if (won) return list..add(my(End.into));
-  return list..addAll([my(), const Stroke(Say('必殺技を、読まれていた。打ち返される……', 'They read your special and hit it back past you…'), mine: false, end: End.into)]);
+  return list..add(my(End.into));
 }
 
 /// サーブで始まる打ち方。静かな深呼吸は、自分のサーブならサーブとして打つ。

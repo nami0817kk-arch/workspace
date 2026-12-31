@@ -19,12 +19,11 @@ class SendoffView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = season, foe = s.sendoffFoe, back = !s.noaPlays;
+    final s = season, foe = s.sendoffFoe;
     return poster(
       key: const ValueKey('sendoff'),
       back: [
-        Backdrop({'kind': 'versus', 'surface': s.groundSurface.name, 'venue': sendoffVenue, 'foe': foe.id, 'style': foe.player.style.name, 'noa': back, if (back) 'bare': true}, still: art(back ? 'court' : 'home', alignment: const Alignment(0, -.6))),
-        if (back) const Figure('noa'),
+        Backdrop({'kind': 'versus', 'surface': s.groundSurface.name, 'venue': sendoffVenue, 'foe': foe.id, 'style': foe.player.style.name}, still: art('home', alignment: const Alignment(0, -.6))),
         shade(.3),
         sink(deepColor, .42, .7),
       ],
@@ -33,11 +32,8 @@ class SendoffView extends StatelessWidget {
         Text(tr('引退試合', 'Your farewell match'), style: bold(31, Colors.white).copyWith(height: 1.2)),
         const SizedBox(height: 8),
         Text(
-            back
-                ? tr('相手は、1人しか思いつかなかった。先にコートを去ったノアが、古いラケットを1本だけ持って、線の向こうに立っている。',
-                    'You could think of only one opponent. Noa, who left the game before you, stands across the net with a single old racket.')
-                : tr('相手に名乗り出たのは、10歳下の${foe.player.name.ja.split('・').first}だった。「あなたの試合を見て、始めたんです」。声が、少し震えていた。',
-                    '${foe.player.name.en.split(' ').first} is ten years younger, and asked to be the one. "I started because I watched you play." The voice shook a little.'),
+            tr('相手に名乗り出たのは、10歳下の${foe.player.name.ja.split('・').first}だった。',
+                    '${foe.player.name.en.split(' ').first} is ten years younger, and asked to be the one.'),
             style: const TextStyle(fontSize: 17, height: 1.7, color: Colors.white)),
         if (s.love case final w?) Text(s.voice(w, const Say('{n}が、いちばん前の席にいる。', '{n} is in the front row.')), style: bold(16, Colors.white).copyWith(height: 1.7)),
         const SizedBox(height: 14),

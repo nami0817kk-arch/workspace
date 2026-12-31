@@ -61,7 +61,7 @@ class _WorldViewState extends State<WorldView> {
           if (e.pro case final p?)
             Item([if (e.rank != null) '${e.rank}', '${p.name}'].join(tr('　', '  ')),
                 key: ValueKey('pro${p.id}'),
-                strong: p.id == Roster.rivalId || Face.of(p.id) != null || p.id == Roster.starId,
+                strong: Face.of(p.id) != null || p.id == Roster.starId,
                 note: [tr('${p.age}歳', '${p.age}'), '${p.style.label}', '${_as(p).usual.label}'].join(_dot),
                 onTap: () => openPro(context, s, p),
                 tail: [

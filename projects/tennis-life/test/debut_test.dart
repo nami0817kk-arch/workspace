@@ -32,7 +32,7 @@ Season debut(int seed, [Legend? elder]) => Season.eve(someone(seed), _roll(seed)
 Season _again(Season s) => Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
 
 void main() {
-  test('プロになるとき、強さは新人の幅にそろい、ノアとの通算は残る', () {
+  test('プロになるとき、強さは新人の幅にそろい', () {
     final ranks = <int>[];
     for (var i = 0; i < 240; i++) {
       final s = _again(debut(i));
@@ -40,7 +40,7 @@ void main() {
       final shown = [...s.abilities];
       s.turnPro(Coach.values[i % 4], Goal.top300);
       expect(s.abilities, shown, reason: 'つくる画面で見た数字のまま始まる');
-      expect((s.age, s.now, s.rank, s.money, s.junior, s.wins, s.lifeRival), (18, 0, Season.startRank, 6000, false, 0, (2, 4)));
+      expect((s.age, s.now, s.rank, s.money, s.junior, s.wins), (18, 0, Season.startRank, 6000, false, 0));
       expect(s.abilities.reduce((a, b) => a + b), inInclusiveRange(476, 500));
       expect(s.abilities, everyElement(inInclusiveRange(40, 82)));
       expect(Scheme.values.where(s.knows).length, 3);
@@ -51,7 +51,7 @@ void main() {
     ranks.sort();
     // ignore: avoid_print
     print('プロ1年目の順位 ${ranks[24]}/${ranks[120]}/${ranks[216]}');
-    expect(ranks[120], inInclusiveRange(160, 360));
+    expect(ranks[120], inInclusiveRange(400, 700));
   }, timeout: const Timeout(Duration(minutes: 4)));
 
   test('前の版の、学生の途中だった記録は、プロになる所へ進む', () {
@@ -100,6 +100,6 @@ void main() {
     }
     herTour = true;
     addTearDown(() => herTour = false);
-    expect('${Roster.rivalName} ${Roster.starName}', 'リア・ヴァルシュ イリアナ・ソーレ');
+    expect('${Roster.starName}', 'イリアナ・ソーレ');
   });
 }

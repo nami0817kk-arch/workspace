@@ -9,9 +9,9 @@ import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
 
-/// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
+/// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、成果が出る。
 class LessonView extends StatefulWidget {
-  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, required this.valueOf, required this.filled, this.noa = false, this.strip = true, required this.onDone});
+  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, required this.valueOf, required this.filled, this.strip = true, required this.onDone});
   final Lesson lesson;
   final Map<String, Object> venue;
   final String drill, art;
@@ -23,8 +23,6 @@ class LessonView extends StatefulWidget {
   /// 次の1つまで、何％たまったか。
   final int Function(Facet) filled;
 
-  /// ノアもコートにいる。
-  final bool noa;
 
   /// 週が過ぎる帯を出すか。このあと大会まで進む場面があるときは出さない。
   final bool strip;
@@ -42,7 +40,7 @@ class _LessonViewState extends State<LessonView> {
   void initState() {
     super.initState();
     _stage
-        .lesson(this, {'kind': 'lesson', 'surface': Surface.hard.name, 'venue': widget.venue, 'drill': widget.drill, 'noa': widget.noa, 'day': widget.lesson.day.name})
+        .lesson(this, {'kind': 'lesson', 'surface': Surface.hard.name, 'venue': widget.venue, 'drill': widget.drill, 'day': widget.lesson.day.name})
         .then((_) => _finish());
   }
 
@@ -87,7 +85,6 @@ class _LessonViewState extends State<LessonView> {
             ? [
                 Text(head, style: bold(32, l.day == Day.plain || l.day == Day.off ? Colors.white : sunColor).copyWith(height: 1.2)),
                 const SizedBox(height: 6),
-                Text('${l.word}', style: const TextStyle(fontSize: 17, height: 1.6)),
                 const SizedBox(height: 8),
                 if (widget.gains.isNotEmpty)
                   Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xffb7cbc3))),

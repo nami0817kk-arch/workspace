@@ -1,6 +1,5 @@
 import '../l10n.dart';
 import 'data.dart';
-import 'season.dart';
 
 /// 成し遂げたこと。1つが、記者の本の1章になる。下にあるものほど大きい。名前は保存に使うので変えない。
 ///
@@ -355,179 +354,62 @@ enum Deed {
   final Say? nick, why, sub, end, shelf;
 }
 
-/// 大会のあとの、世の中のひとこと（だれが, 何と言ったか）。
-const townVoice = (Say('町の人たち', 'The whole town'), Say('わたしが育てた。', 'I raised that kid.'));
-const clayVoice = (Say('コートをならす人', 'The groundskeeper'), Say('靴の裏を見せてごらん。ほら、コートの半分を持って帰る気だ。', 'Show me your soles. See? You\'re taking half my court home.'));
-const cheerVoices = [
-  (Say('客席の子ども', 'A child in the crowd'), Say('サインの字、読めない。でも、うれしい。', 'I can\'t read your signature. I love it.')),
-  (Say('会場の係の人', 'A court attendant'), Say('今夜は、鍵をかけるのがもったいないよ。', 'Seems a shame to lock up tonight.')),
-  (Say('帰りのバスの運転手', 'The bus driver'), Say('どの席も、あんたの話だ。静かにしてくれとは言えなくてね。', 'Every seat is talking about you. I couldn\'t bring myself to ask for quiet.')),
-  (Say('売店の人', 'The drinks seller'), Say('氷まで売り切れたよ。来年も頼む。', 'I even ran out of ice. Come back next year.')),
-  (Say('宿の主人', 'The innkeeper'), Say('もう1泊、ただでいい。そのかわり、話を聞かせてくれ。', 'One more night, on the house. But you have to tell me everything.')),
-  (Say('客席の老人', 'An old man in the crowd'), Say('50年見てきた。……今日のは、3番目だな。', 'Fifty years I have been watching. ...Today was the third best.')),
-  (Say('ボール拾いの子', 'A ball kid'), Say('最後の球、返さなくてもいいですか。', 'Would it be all right if I kept the last ball?')),
-  (Say('花屋', 'The florist'), Say('1本も残ってない。みんな、コートに投げちまった。', 'Not a stem left. They threw every one onto the court.')),
-  (Say('駅前のパン屋', 'The baker by the station'), Say('今朝だけ、ボールの形に焼いたよ。もう無い。', 'I baked them round like tennis balls this morning. All gone.')),
-  (Say('会場の音響係', 'The sound engineer'), Say('あなたの名前、3回も言えた。いい日だ。', 'I got to say your name three times. A good day.')),
-  (Say('客席の親子', 'A parent in the stands'), Say('この子、帰り道でずっと素振りしてたの。傘で。', 'My kid practiced swings all the way home. With an umbrella.')),
-  (Say('線審だった人', 'A retired line judge'), Say('線の上だったよ。あの1球は、まちがいなく。', 'It was on the line. That one ball, no question.')),
-  (Say('写真屋', 'The photographer'), Say('いい顔が撮れすぎて、選べない。', 'Too many good faces. I can\'t pick one.')),
-  (Say('となりの町の人', 'Someone from the next town'), Say('うちの町にも来てくれよ。コートは、これから作る。', 'Come to our town, too. We\'ll build a court.')),
-];
-const sighVoices = [
-  (Say('客席の人', 'Someone in the crowd'), Say('次の決勝も、切符を買うよ。もちろん、あなたを見に。', 'I\'ll buy a ticket for the next final. To see you, of course.')),
-  (Say('そうじの人', 'The cleaner'), Say('あなたの席のタオル、たたんであったよ。負けたのにね。', 'You had folded your towel. After losing, too.')),
-  (Say('前の席の子ども', 'A child in the front row'), Say('負けた人も、かっこいいんだね。', 'So the one who loses can be cool too.')),
-  (Say('会場の係の人', 'A court attendant'), Say('明かりは、ゆっくり消すよ。急がなくていい。', 'I\'ll turn the lights off slowly. Take your time.')),
-  (Say('売店の人', 'The drinks seller'), Say('これ、持っていきな。お代は、次に勝ったときで。', 'Take this one. Pay me when you win the next.')),
-  (Say('ボール拾いの子', 'A ball kid'), Say('あの長い1点、ぼくたち全員、息を止めてました。', 'That long point. All of us ball kids held our breath.')),
-  (Say('客席の老人', 'An old man in the crowd'), Say('負けた決勝のほうが、長く覚えているものだよ。', 'It\'s the finals you lose that stay with you.')),
-  (Say('帰りのバスの運転手', 'The bus driver'), Say('今日は遠回りするよ。外でも見てな。', 'I\'ll take the long way tonight. Watch the window.')),
-];
-const escapeVoices = [
-  (Say('客席の老人', 'An old man in the crowd'), Say('バスを1本逃したよ。……まあ、いいか。次も逃すかもしれんな。', 'I missed my bus. ...Ah, well. I may miss the next one too.')),
-  (Say('最後まで残った客', 'Someone who stayed'), Say('席を立たなくてよかった。となりの人は、今ごろ駅で悔しがってるよ。', 'Glad I kept my seat. The person beside me is at the station now, kicking themselves.')),
-  (Say('会場の係の人', 'A court attendant'), Say('勝った人の名札、まちがえて外すところだったよ。', 'I nearly took down the wrong name card.')),
-  (Say('客席の子ども', 'A child in the crowd'), Say('まだ終わってないって、ぼくだけ言ってたんだ。', 'I was the only one saying it wasn\'t over.')),
-];
-const upsetVoices = [
-  (Say('記者の1人', 'One of the reporters'), Say('王者の記事を、もう書いてきたんだ。……全部、書き直しだ。', 'I had already written up the champion. ...Now I start again.')),
-  (Say('王者の荷物持ち', 'The champion\'s bag carrier'), Say('帰りの便を、まだ取っていなかったんだよ。', 'We hadn\'t booked the flight home yet.')),
-  (Say('売店の人', 'The drinks seller'), Say('途中から、だれも買いに来なくなった。席を立てなかったんだな。', 'Nobody came to buy after a while. They couldn\'t leave their seats.')),
-  (Say('客席の人', 'Someone in the crowd'), Say('隣の人に、名前を聞かれたよ。もう覚えたってさ。', 'The person next to me asked your name. They know it now.')),
-];
-
 /// 何度も当たる顔なじみ。番号は 110 から。名前と並びは保存に使うので変えない。
 /// 名前は代と男女で替わる（`l10n.dart`）ので、文の中では `{f}` とだけ書く。せりふに「おれ」などは使わない。
 enum Face {
   /// 負けると、必ず言い訳をする。
   bruno(Say('ブルーノ・カステル', 'Bruno Castel'), 1, 85, 34, Style.grinder,
-      first: Say('先に言っておく。今日は、朝から腰が重い。', 'I should tell you now. My back has been stiff since morning.'),
-      beat: Say('前の試合？　あれは、靴ひもが長すぎたんだ。', 'Last time? My laces were too long.'),
-      lost: Say('前の試合は、実力だ。……ひじは痛かったがね。', 'Last time was pure skill. ...My elbow did hurt, though.'),
-      fifth: Say('もう{n}回目か。言い訳が、そろそろ足りない。', 'Match number {n}. I\'m running out of excuses.'),
-      last: Say('今日は、どこも痛くない。……困ったな。', 'Nothing hurts today. ...That\'s a problem.'),
-      bye: Say('{f}が引退した。理由を聞かれて、「弱くなったからだ」とだけ答えた。言い訳は、しなかった。', '{f} has retired. Asked why, the answer was only: "I got weaker." No excuses.'),
       up: Say('「負けた理由は、いくらでもある。ひじ、靴ひも、風。……書くなよ。1つだけ本当のことを言うと、あいつが強かった」', '"I have plenty of reasons for losing. My elbow, my laces, the wind. ...Don\'t print this. The only true one is that my opponent was better."'),
       down: Say('「こっちの勝ち越し？　数えまちがいだろう。もう一度、調べてくれ。勝った気が、1度もしない」', '"I\'m ahead? You must have miscounted. Check again. It never once felt like winning."')),
 
   /// 18歳の春、安宿で相部屋だった。
   jukka(Say('ユッカ・ハロネン', 'Jukka Halonen'), 0, 86, 35, Style.allRound,
-      first: Say('パンの半分、まだ返してもらってないぞ。', 'You still owe me half a loaf of bread.'),
-      beat: Say('また負けたら、今夜のパンは、こっちが買うよ。', 'If I lose again, I am buying the bread tonight.'),
-      lost: Say('この前は悪かったな。……うそだ。すごく、うれしかった。', 'Sorry about last time. ...That\'s a lie. I was thrilled.'),
-      fifth: Say('あの宿の、天井のしみを覚えてるか。数えたら4つだった。……もう、それより多く当たったな。', 'Remember the stains on that ceiling? I counted four. ...We have played more matches than that now.'),
-      last: Say('あの部屋から、遠くまで来たな。2人とも。', 'It\'s a long way from that room. For both of us.'),
-      bye: Say('{f}が引退した。次の宿に、パンが半分だけ届いていた。', '{f} has retired. At your next hotel, half a loaf of bread was waiting.'),
       up: Say('「あの部屋で、先に起きるのは、いつも向こうだった。コートでも、先に行かれた。……いびきだけは、こっちの勝ちだ」', '"In that room, I was never the first one up. It was the same on court. ...At least I win at snoring."'),
       down: Say('「戦績は、こっちが上。でも、パンの取り合いは全敗だ。そっちも書いてくれ」', '"I\'m ahead on court. But I lost every fight over the bread. Put that in too."')),
 
   /// 6つ上。いつも、いちばんに祝う。
   oskar(Say('オスカー・ヴィンテル', 'Oskar Vinter'), 6, 91, 36, Style.power,
-      first: Say('いい目をしているね。その年の頃は、まだ負け方も知らなかったよ。', 'Good eyes. At your age I hadn\'t even learned how to lose.'),
-      beat: Say('優勝したら、いちばんに電話するよ。番号は、変えてないね？', 'If you win this, I\'ll be the first to call. Same number?'),
-      lost: Say('この前の最後の1球は、きみのほうが、いい球だった。', 'That last ball the other day. Yours was the better one.'),
-      fifth: Say('{n}回目だね。家族より、きみの顔を見ている気がするよ。', 'Match number {n}. I think I see you more than my own family.'),
-      last: Say('来年は、客席にいるよ。いちばん前を、もう取ってある。', 'Next year I\'ll be in the stands. I have already booked the front row.'),
-      bye: Say('{f}が引退した。空になったロッカーに、「次の人へ。ここは日当たりがいい」と紙が貼ってあった。', '{f} has retired. On the empty locker was a note: "To the next one. You get good sun here."'),
       up: Say('「祝いの電話は、いつもいちばんにかけた。1度だけ、話し中だった。家の人に、先を越されたらしい」', '"I was always the first to call and congratulate. Once, the line was busy. The family had beaten me to it."'),
       down: Say('「勝った夜は、眠れなかった。あの人に勝ったのに、なぜ優勝していないのかと、考えてしまってね」', '"I couldn\'t sleep the nights I won. I kept thinking: I beat that player, so why am I not champion?"')),
 
   /// コートでは話さない。1度だけ、口を開く。
   dimi(Say('ディミ・ラザール', 'Dimi Lazar'), 2, 88, 34, Style.power,
-      first: Say('……。（名前を呼ばれても、こちらを見ない）', '... (Doesn\'t look up, even when the names are called.)'),
-      beat: Say('……。（目だけで、うなずいた）', '... (Nods, with the eyes only.)'),
-      lost: Say('……。（指を1本立てた。もう1度、の意味らしい）', '... (Holds up one finger. Once more, it seems to mean.)'),
-      fifth: Say('……きみの球は、いい音がする。', '...Your shots have a good sound.'),
-      last: Say('……。（ラケットを、胸の前で1度だけ止めた）', '... (Holds the racket still against the chest, just once.)'),
-      bye: Say('{f}が引退した。会見は4秒で終わった。「ありがとう」。声を初めて聞いた記者が、3人いた。', '{f} has retired. The press conference lasted four seconds. "Thank you." Three reporters had never heard that voice before.'),
       up: Say('「……いい音だった」', '"...It had a good sound."'),
       down: Say('「……次は、負けると思っていた」', '"...Every time, I thought I would lose the next one."')),
 
   /// 変な打ち方を、必ず試す。
   charo(Say('チャロ・メディーノ', 'Charo Medino'), -3, 83, 35, Style.net,
-      first: Say('今日は、背中のうしろで打つよ。笑ったら、そっちの負け。', 'I\'m going to hit one behind my back today. Laugh and you lose.'),
-      beat: Say('この前は負けたけど、客は11回笑った。新記録だよ。', 'I lost last time, but the crowd laughed eleven times. A new record.'),
-      lost: Say('勝っちゃったね。あの股のあいだの1本は、まぐれだよ。', 'Oops, I won. That one between the legs was a fluke.'),
-      fifth: Say('{n}回目だよ。今日は、そっちも1本くらい変なの打って。', 'Match number {n}! Come on, hit just one silly shot today.'),
-      last: Say('とっておきを、最後まで取っておいたんだ。見てて。', 'I have been saving my best one for the end. Watch this.'),
-      bye: Say('{f}が引退した。最後の1球で、ラケットを頭の上で回してから、空振りした。客席は、今年いちばん笑った。', '{f} has retired. On the last ball came a twirl of the racket overhead, and a clean miss. It was the biggest laugh of the year.'),
       up: Say('「どんな変な球も、真面目な顔で全部返してくる。あれが、いちばん笑えた」', '"Every silly shot came straight back, with a perfectly serious face. That was the funniest part."'),
       down: Say('「勝った試合より、1回だけ笑わせた試合を覚えてる。ラケットで顔を隠してた。見えてたよ」', '"I forget the ones I won. I remember the one time I got a laugh. The racket went up to hide it. I saw."')),
 
   /// 9つ上。元世界3位が、落ちてくる途中。
   viktor(Say('ヴィクトル・ゾラン', 'Viktor Zoran'), 9, 94, 37, Style.allRound,
-      first: Say('3位だった頃なら、きみとは当たらなかった。……いい時に来たね。', 'When I was No. 3, we would never have met. ...You came at a good time.'),
-      beat: Say('きみは上り、わたしは下り。階段のまん中で、また会ったね。', 'You\'re going up, I\'m going down. We meet again on the stairs.'),
-      lost: Say('下りの階段にも、手すりはあるんだよ。', 'There\'s a handrail on the way down too, you know.'),
-      fifth: Say('{n}回目か。きみと打つと、自分が何位だったか忘れるよ。', 'Number {n} already. When we play, I forget what my ranking used to be.'),
-      last: Say('3位の頃より、よく眠れている。本当だよ。', 'I sleep better than I did at No. 3. Really.'),
-      bye: Say('{f}が引退した。順位表から名前が消えた日、町のコートで、子どもに打ち方を教えていたそうだ。', '{f} has retired. On the day that name left the rankings, its owner was on a public court, teaching children to hit.'),
       up: Say('「3位の頃のわたしと、1度戦わせてみたかった。……いや、やめておこう。勝ててしまうな、あの人は」', '"I would have liked my old No. 3 self to have a try. ...No, better not. I know who would win."'),
       down: Say('「負けたあとも、ドアを押さえて待っていてくれた。上っていく人は、ふつう、待たないものだよ」', '"After losing, my opponent held the door for me. People on their way up don\'t usually wait."')),
 
   /// 大けがから3度戻った。
   sam(Say('サム・オケレ', 'Sam Okele'), 4, 87, 36, Style.grinder,
-      first: Say('3回壊れて、3回直した。今日は、いい音で動くよ。', 'Broken three times, fixed three times. Everything\'s running smoothly today.'),
-      beat: Say('負けても、次の日また歩けた。それがどれだけいいことか、いつかわかるよ。', 'I lost, and I could still walk the next day. One day you will know how good that is.'),
-      lost: Say('痛い所はない？　……よかった。じゃあ、今日も本気で行く。', 'Nothing hurting? ...Good. Then I won\'t hold back today either.'),
-      fifth: Say('{n}回目だ。これまで全部、2人とも自分の足で帰った。最高の記録だよ。', 'Match number {n}. So far, both of us walked home every time. That\'s a great record.'),
-      last: Say('4回目のけがの前に、自分で決めたよ。えらいだろう？', 'I decided for myself, before a fourth injury could. Good for me, right?'),
-      bye: Say('{f}が引退した。3度の手術をした3人の医者が、そろって客席で泣いていた。', '{f} has retired. Three surgeons, one for each operation, sat crying side by side in the stands.'),
       up: Say('「強い人は、多い。相手のけがを先に心配する人は、少ない。負けたけど、いい負けだった」', '"Plenty of people are strong. Few ask about your injuries first. I lost, but they were good losses."'),
       down: Say('「勝った日に、向こうから「膝は？」と聞かれた。試合より、そっちを覚えてる」', '"The day I won, I was asked how my knee was. I remember that more than the match."')),
 
   /// 9つ下。子どもの頃に、サインをもらった。
   luis(Say('ルイ・アランダ', 'Luis Aranda'), -9, 91, 37, Style.power,
-      first: Say('これ、覚えてますか。子どものとき、もらったサインです。', 'Do you remember this? You signed it for me when I was little.'),
-      beat: Say('サイン、もう1枚ください。負けた日の分も、集めてるんです。', 'One more autograph, please. I collect them for the days I lose, too.'),
-      lost: Say('勝ったとき、すみませんって言いそうになりました。', 'When I won, I almost said sorry.'),
-      fifth: Say('当たるのは、{n}回目です。部屋の壁は、まだサインの分が空いてます。', 'This is match number {n}. There\'s still room on the wall.'),
-      last: Say('今日で最後なんて、まだ言わないでください。', 'Please don\'t say yet that this is the last time.'),
-      bye: Say('{f}が引退した。', '{f} has retired.'),
       up: Say('「サインをもらった人に、負けた。子どもの頃の自分が、いちばん喜んでいました」', '"I lost to the person whose autograph I had. The child I used to be was delighted."'),
       down: Say('「勝った夜、壁のサインに向かって、小さい声で「ありがとうございました」と言いました」', '"The night I won, I turned to the autograph on my wall and said a very quiet thank-you."'));
 
   const Face(this.full, this.older, this.peak, this.until, this.style,
-      {required this.first, required this.beat, required this.lost, required this.fifth, required this.last, required this.bye, required this.up, required this.down});
+      {required this.up, required this.down});
   final Say full;
 
   /// 主人公より何歳上か、いちばん良い頃の強さ、最後の年齢。
   final int older, peak, until;
   final Style style;
 
-  /// 対戦の前のひとこと。初めて・前に負かした・前に負けた・5回目からの1度だけ（`{n}` は何回目か）・最後の年。
-  final Say first, beat, lost, fifth, last;
-
-  /// 引退の知らせと、本で語る言葉（主人公が勝ち越した・負け越した）。
-  final Say bye, up, down;
+  /// 本で語る言葉（主人公が勝ち越した・負け越した）。
+  final Say up, down;
 
   static const firstId = 110;
   int get id => firstId + index;
   static Face? of(int id) => id >= firstId && id < firstId + values.length ? values[id - firstId] : null;
   int ageIn(int year) => 18 + year + older;
-
-  /// 対戦の前のひとこと。
-  Say greet(Season s) {
-    final (w, l) = s.met[id] ?? (0, 0);
-    if (w + l == 0) return first;
-    // 年下のルイだけは、主人公のほうが先に去る
-    if (this == luis ? s.farewell : ageIn(s.year) == until) return last;
-    if (w + l >= 4 && !s.fame.toldFifth.contains(id)) return Say(fifth.ja.replaceAll('{n}', '${w + l + 1}'), fifth.en.replaceAll('{n}', '${w + l + 1}'));
-    return s.fame.lastWon[id] ?? w >= l ? beat : lost;
-  }
 }
-
-const noaUp = Say('「対戦の数は、数えていない。……数えると、負けているのがわかるからな」', '"I never counted our matches. ...If I did, I would know I was behind."');
-const noaDown = Say('「戦績では勝っている。だが、いちばん思い出すのは、負けた試合のほうだ」', '"I\'m ahead on paper. But the ones I think about are the ones I lost."');
-
-/// あなたに負け続けているノアの、うわさ。
-const noaFires = [
-  Say('ノアが、朝の練習を1時間早めたらしい。', 'They say Noa now starts practice an hour earlier.'),
-  Say('ノアのコートの灯りが、夜まで消えないという。', 'The lights on Noa\'s court stay on into the night, I hear.'),
-  Say('ノアが、あなたの試合を毎晩見ているという。', 'Noa watches your matches every night, they say.'),
-  Say('ノアの打つ球の音が、変わったらしい。', 'Word is the ball sounds different off Noa\'s racket.'),
-  Say('ノアの部屋の壁には、あなたの写真が1枚だけ貼ってあるという。', 'There\'s one picture on Noa\'s wall, they say. It\'s of you.'),
-  Say('「次は勝つ」。ノアは、記者にそれだけ言って帰った。', '"Next time I win." That was all Noa told the reporters.'),
-  Say('ノアが、休みの日を練習に替えたという。', 'Noa has given up days off to practice, they say.'),
-];

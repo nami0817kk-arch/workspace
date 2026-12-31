@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 
 import 'cast.dart';
 import 'game/data.dart';
-import 'game/tour.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
@@ -109,8 +108,6 @@ class _HissatsuState extends State<Hissatsu> with SingleTickerProviderStateMixin
             clipper: _Slant(way),
             child: foe == null
                 ? art(picture, alignment: Alignment(0, picture == 'eyes' ? 0 : -.92))
-                : foe.id == Roster.rivalId
-                    ? art('noa', alignment: const Alignment(0, -.6))
                     : ColoredBox(color: dark, child: Image.asset(foeArtPath(foe.id, foe.player.style.name), fit: BoxFit.cover, alignment: Alignment.topCenter, excludeFromSemantics: true)),
             ),
           ),

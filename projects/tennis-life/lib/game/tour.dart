@@ -356,9 +356,8 @@ class Roster {
       Style.net => Style.power,
       Style.allRound => Style.power,
     };
-    rivalHabits = _twoHabits(rng);
-    rivalStyle = style;
-    rivalStops = ([for (var i = 0; i < calendar.length; i++) i]..shuffle(rng)).take(7).toSet();
+    starHabits = _twoHabits(rng);
+    starStyle = style;
   }
 
   final int seed;
@@ -409,32 +408,12 @@ class Roster {
   /// 10歳下の若手。30歳前後の壁になる。
   static const starId = 101, starName = Say('イリヤン・ソーレ', 'Ilian Sorre');
   static int starAge(int year) => year + 8;
-  Pro star(int year) => Pro(starId, starName, rivalStyle == Style.power ? Style.allRound : Style.power, 96 - max(0, 22 - starAge(year)) * 3.5, rivalHabits.reversed.toList(),
+  Pro star(int year) => Pro(starId, starName, starStyle == Style.power ? Style.allRound : Style.power, 96 - max(0, 22 - starAge(year)) * 3.5, starHabits.reversed.toList(),
       age: starAge(year));
-  late final Style rivalStyle;
-  late final List<Habit> rivalHabits;
-
-  /// ライバルが、近くの大会に出る回。
-  late final Set<int> rivalStops;
+  late final Style starStyle;
+  late final List<Habit> starHabits;
 
   static const kidId = 300;
-  static const rivalId = 100, rivalName = Say('ノア・ヴァルシュ', 'Noa Valsh');
-
-  /// ノアの1月の強さ。18歳から。一番良いころの高さは人生ごとに少し違う。
-  static const _rivalYears = <double>[64.0, 69.4, 73, 76.5, 80, 83, 85, 87, 88, 88, 88, 87.5, 87, 86, 84, 82, 79, 76, 73];
-  static const rivalLast = 35;
-
-  /// [more] は、あなたに負け続けたぶんの意地。
-  Pro rival(int now, [double more = 0]) {
-    if (now < 0) {
-      // 15歳からは、18歳の強さへ向けてゆっくり上がる
-      return Pro(rivalId, rivalName, rivalStyle, now < -3 * calendar.length ? min(63, 45 + juniorStep * (now / calendar.length + 6)) : 61 + (now / calendar.length + 3), rivalHabits, age: 18 + yearOf(now));
-    }
-    final year = min(now ~/ calendar.length, rivalLast - 18), t = (now - year * calendar.length) / calendar.length;
-    final gift = (seed % 7 - 3) * min(1.0, year / 6);
-    return Pro(rivalId, rivalName, rivalStyle, _rivalYears[year] + (_rivalYears[year + 1] - _rivalYears[year]) * min(1.0, t) + gift + more, rivalHabits, age: 18 + year);
-  }
-
   static List<Habit> _twoHabits(Random rng) => ([...Habit.values]..shuffle(rng)).take(2).toList();
 
   /// この人生で会う顔なじみ。相部屋だったユッカと、ほかの4人。
@@ -451,7 +430,7 @@ class Roster {
     return close.isEmpty ? null : close[rng.nextInt(close.length)];
   }
 
-  /// その年の顔なじみ。プロでない年は null。若いうちは、ノアと同じくらいの速さで伸びる。
+  /// その年の顔なじみ。プロでない年は null。若いうちは、早く伸びる。
   Pro? faceIn(Face f, int year) {
     final age = f.ageIn(year);
     return age < 18 || age > f.until ? null : Pro(f.id, f.full, f.style, f.peak + (age < 25 ? (age - 25) * 3.2 : curve(age)), _twoHabits(Random(seed + f.id)), age: age);
