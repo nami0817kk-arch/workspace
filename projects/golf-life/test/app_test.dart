@@ -96,6 +96,46 @@ void main() {
     expect(find.text(lostHeadline), findsOneWidget);
   });
 
+  testWidgets('ホールの途中で抜けても、打った所から続く。ホールが終われば消える', (tester) async {
+    final web = FakeWeb([])
+      ..finish = false
+      ..mid = {'i': 0, 'turn': 0, 'P': [{'shots': 2}, {'shots': 1}]};
+    WebViewPlatform.instance = web;
+    Save.update(Life(family: '高橋', given: '樹', female: false)..leaveTale());
+    await tester.pumpWidget(const GolfLifeApp());
+    await tap(tester, find.textContaining(resumeLife));
+    await tap(tester, find.text(goCup));
+    expect(web.plays.single['mid'], isNull);
+    await tap(tester, find.descendant(of: find.byType(MatchScreen), matching: find.text(backLabel)));
+    expect(Save.read()!.mid, web.mid);
+    web
+      ..mid = null
+      ..holes = [[5, 4]];
+    await tap(tester, find.text(resumeCup(0)));
+    expect((web.plays.last['mid'] as Map)['P'], [{'shots': 2}, {'shots': 1}]);
+    expect(Save.read()!.card, [[5, 4]]);
+    expect(Save.read()!.mid, isNull);
+  });
+
+  testWidgets('コースができなければ、1度だけ自分で開き直し、だめならわけを出す', (tester) async {
+    final web = FakeWeb([[3, 4]])
+      ..finish = false
+      ..builds = false;
+    WebViewPlatform.instance = web;
+    await tester.pumpWidget(MaterialApp(home: MatchScreen(Life(family: '高橋', given: '光', female: false))));
+    await tester.pump(const Duration(seconds: 1));
+    expect((web.pages, find.text(courseFailed).evaluate().length), (1, 0));
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pump(const Duration(seconds: 1));
+    expect((web.pages, find.text(courseFailed).evaluate().length), (2, 0));
+    await tester.pump(const Duration(seconds: 20));
+    expect((web.pages, find.text(courseFailed).evaluate().length), (2, 1));
+    web.builds = true;
+    await tap(tester, find.text(retryLabel));
+    await tester.pump(const Duration(seconds: 30));
+    expect((web.pages, find.text(courseFailed).evaluate().length), (3, 0));
+  });
+
   testWidgets('大会の前の画面で試合のページを先に開き、そのまま使う。止められていたら開き直す', (tester) async {
     for (final asleep in [false, true]) {
       final web = FakeWeb([[3, 4]])
@@ -354,9 +394,9 @@ void main() {
       l.rest(); // 月が終わって、大会へ
       return l.match();
     }
-    expect((((play('wind')['me'] as Map)['gear'] as List)[0] as Map)['wind'], closeTo(.6, .05));
-    expect((((play('calm')['me'] as Map)['gear'] as List)[4] as Map)['tight'], closeTo(1.2, .1));
-    expect((play('mud')['me'] as Map)['touch'], closeTo(.2, .1));
+    expect((((play('wind')['me'] as Map)['gear'] as List)[0] as Map)['wind'], closeTo(.5, .05));
+    expect((((play('calm')['me'] as Map)['gear'] as List)[4] as Map)['tight'], closeTo(1.35, .1));
+    expect((play('mud')['me'] as Map)['touch'], closeTo(.35, .1));
     expect((play('stage')['gauge'], play('mud')['gauge']), (1, 0));
     num sd(List<int> places) => (play('mud', places: places)['foe'] as Map)['sd'] as num;
     expect(sd([1, 1]), lessThan(sd([])));
@@ -442,6 +482,18 @@ void main() {
     expect((l.met, l.task), ('water', 'near'));
     expect(l.upOf(Part.tee), greaterThan(5));
     expect(Life.fromJson(l.toJson()).toJson(), l.toJson());
+  });
+
+  test('伸びやすい特性は、その分野が少ない点で上がる。遅咲きは、高校を出てから練習の点が増える', () {
+    Life born(String? id) => Life(family: 'a', given: 'b', female: false, trait: traits.where((t) => t.id == id).firstOrNull)..talents.fillRange(0, 36, 1);
+    int cost(Life l, Area a) => a.parts.fold(0, (n, p) => n + l.costOf(p, 30));
+    for (final t in traits.where((t) => t.lean != null)) {
+      for (final a in Area.values) {
+        expect(cost(born(t.id), a), a == Life.leanArea(t.lean!) ? lessThan(cost(born(null), a)) : cost(born(null), a));
+      }
+    }
+    expect(born('late').dose, born(null).dose);
+    expect((born('late')..year = 12..old = 26).dose, greaterThan((born(null)..year = 12..old = 26).dose));
   });
 
   test('特性は、合った働きを2回すると目覚め、子にも少し伝わる', () {

@@ -627,7 +627,7 @@ class _LifeScreenState extends State<LifeScreen> {
         if (taskTexts[life.task] case final t?) Text('$taskHeading　$t', style: bold(13, gold)),
       ],
     ], [
-      FilledButton(onPressed: life.direct ? _play : () => _do(() => life.go(plan)), child: Text(life.card.isNotEmpty ? resumeCup(life.card.length) : life.tour ? goSelf : goCup)),
+      FilledButton(onPressed: life.direct ? _play : () => _do(() => life.go(plan)), child: Text(life.midway ? resumeCup(life.card.length) : life.tour ? goSelf : goCup)),
       // プロの大会は、任せることも、出ないこともできる（節目の大会は、出る）
       if (life.tour && life.card.isEmpty)
         Row(spacing: 8, children: [
@@ -674,7 +674,7 @@ class _LifeScreenState extends State<LifeScreen> {
         ]),
       ),
     ], [
-      FilledButton(onPressed: _play, child: Text(life.card.isNotEmpty ? resumeCup(life.card.length) : cut == null ? goLast : goCutHoles)),
+      FilledButton(onPressed: _play, child: Text(life.midway ? resumeCup(life.card.length) : cut == null ? goLast : goCutHoles)),
     ]);
   }
 

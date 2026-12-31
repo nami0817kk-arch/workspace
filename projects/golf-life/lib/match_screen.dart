@@ -27,7 +27,8 @@ class _Stage {
           ready = true;
           if (hear == null && prep != null) web.runJavaScript('golf.prep($prep)');
         }
-        hear?.call(j);
+        // 裏で用意しているあいだに倒れたら、使わずに開き直す
+        j['kind'] == 'fell' ? fell?.call() : hear?.call(j);
       })
       ..setNavigationDelegate(NavigationDelegate(onWebResourceError: (e) {
         // 裏にいる間に片付けられることがある
@@ -89,6 +90,9 @@ class _MatchScreenState extends State<MatchScreen> {
   bool _ready = false, _failed = false, _over = false;
   Timer? _limit;
 
+  /// ホールができずに、自分で開き直した回数。1度でだめなら、わけを出して待つ。
+  int _tries = 0;
+
   @override
   void initState() {
     super.initState();
@@ -102,19 +106,31 @@ class _MatchScreenState extends State<MatchScreen> {
       _failed = true;
       return;
     }
-    _limit?.cancel();
-    // 先に開いておいたページが裏で止められていたら、早めに開き直す
-    _limit = Timer(Duration(seconds: warm == null ? 20 : 8), () => setState(warm == null ? () => _failed = true : _load));
+    _wait(warm == null ? 20 : 8, warm == null ? _give : _load); // 先に開いておいたページが裏で止められていたら、早めに開き直す
     _stage?.close();
     final stage = _stage = warm ?? _Stage();
     stage
       ..hear = _hear
       ..fell = () {
-        // 読み直すと、終えたホールの次から始まる
-        if (mounted) setState(_load);
+        // 読み直すと、打った球の続きから始まる
+        if (mounted) setState(_again);
       };
     if (stage.ready) WidgetsBinding.instance.addPostFrameCallback((_) => _hear(const {'kind': 'ready'}));
   }
+
+  /// [seconds] 秒のうちに次の知らせが無ければ、[then]。
+  void _wait(int seconds, VoidCallback then) {
+    _limit?.cancel();
+    _limit = Timer(Duration(seconds: seconds), () => setState(then));
+  }
+
+  void _give() {
+    _limit?.cancel();
+    _ready = false;
+    _failed = true;
+  }
+
+  void _again() => _tries++ > 0 ? _give() : _load();
 
   void _hear(Map<String, dynamic> m) {
     if (!mounted || _over) return;
@@ -123,12 +139,20 @@ class _MatchScreenState extends State<MatchScreen> {
     _over = m['kind'] == 'done' || m['kind'] == 'quit';
     switch (m['kind']) {
       case 'ready':
-        _limit?.cancel();
+        _wait(20, _again); // コースができて絵が出る（start）まで見張る
         _stage!.web.runJavaScript('golf.play(${jsonEncode({...widget.lesson ? life.lessonMatch() : widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
         });
+      case 'making':
+        _wait(20, _again);
+      case 'start':
+        _limit?.cancel();
+        _tries = 0;
+      case 'shot':
+        life.mid = m['mid'] as Map<String, dynamic>;
+        Save.update(life);
       case 'quiet':
         Save.setQuiet(m['on'] as bool);
       case 'hole':

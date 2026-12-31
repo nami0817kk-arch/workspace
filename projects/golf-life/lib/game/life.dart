@@ -178,11 +178,12 @@ class Trait {
 const traits = [
   Trait('spring', lean: Power.pow, awake: [{'d': 1.04}, {}, {}]),
   Trait('clock', lean: Power.tight, awake: [{'tight': 1.08}, {'tight': 1.08}, {'tight': 1.08}]),
-  Trait('wrist', lean: Power.spin, awakeTouch: .15),
-  Trait('wind', mods: [{'wind': .6}, {'wind': .6}, {}], awake: [{'wind': .3}, {'wind': .3}, {}]),
-  Trait('mud', touch: .2, awakeTouch: .4),
-  Trait('calm', mods: [{}, {}, {'tight': 1.2}], awake: [{}, {}, {'tight': 1.45}]),
-  Trait('stage'), // 必殺技が1つたまって始まる
+  Trait('wrist', lean: Power.spin, awakeTouch: .3),
+  Trait('wind', mods: [{'wind': .5}, {'wind': .5}, {}], awake: [{'wind': .2}, {'wind': .2}, {}]),
+  Trait('mud', touch: .35, awakeTouch: .6),
+  Trait('calm', mods: [{}, {}, {'tight': 1.35}], awake: [{}, {}, {'tight': 1.8}]),
+  // 必殺技が1つ（目覚めれば2つ）たまって始まる。必殺技をまだ覚えていないうちも、最後のホールで輪が合いやすい
+  Trait('stage', mods: [{'last': 1.12}, {'last': 1.12}, {'last': 1.12}], awake: [{'last': 1.25}, {'last': 1.25}, {'last': 1.25}]),
   Trait('grudge'), // 優勝を逃すと、余分に伸びる
   Trait('late'), // 高校では伸びが小さく、プロになってから大きい
 ];
@@ -356,7 +357,7 @@ class Life {
   Act? did;
 
   /// 1か月の練習で入る点と、会いに行った先で伸びる分の点。
-  int get dose => _young || !tour ? 150 : age < 26 ? 85 : age < 31 ? 75 : 48;
+  int get dose => ((_young || !tour ? 150 : age < 26 ? 85 : age < 31 ? 75 : 48) * (trait?.id == 'late' && !_young ? (awake ? 1.2 : 1.1) : 1)).round();
   int get meetDose => dose ~/ 2;
 
   /// この月の練習で打った球の出来（0〜3）。まだなら null。3球とも3なら、点が半分増える。
@@ -398,10 +399,14 @@ class Life {
   /// まだ振っていない点。
   int pts = 0;
 
-  /// 能力 [p] が [n] のとき、1つ上げるのに要る点。伸びしろ・練習道具・コーチで変わる。
+  /// 生まれつきの特性で伸びやすい分野は、少ない点で上がる。
+  bool easy(Area a) => trait?.lean != null && leanArea(trait!.lean!) == a;
+  static const leanCut = .75;
+
+  /// 能力 [p] が [n] のとき、1つ上げるのに要る点。伸びしろ・練習道具・コーチ・特性で変わる。
   int costOf(Part p, [int? n]) {
     final base = _costs[talents[p.index]][min(3, (n ?? at(p)) ~/ 15)], tool = have.any((id) => id.startsWith('t') && gearOf(id).parts.contains(p)), c = coach;
-    return max(1, (base * (tool ? toolCut : 1) * (c != null && c.$1 == p.area ? coaches[c.$2].$2 : 1)).round());
+    return max(1, (base * (tool ? toolCut : 1) * (c != null && c.$1 == p.area ? coaches[c.$2].$2 : 1) * (easy(p.area) ? leanCut : 1)).round());
   }
 
   /// [add] のとおりに上げるのに要る、全部の点。
@@ -717,6 +722,12 @@ class Life {
 
   /// ほかの選手の、ホールごとのパーとの差。立体の試合が決めて、1ホール終わると届く。
   List<List<int>> field = [];
+
+  /// ホールの途中（旗・風・2人の球と打数・飛んでいる球）。1打ごとに届き、そのホールが終わると消える。中身は game.js の keep だけが読み書きする。
+  Map<String, dynamic>? mid;
+
+  /// 大会を打っている途中か。
+  bool get midway => card.isNotEmpty || mid != null;
 
   /// 最後の3ホールに入る前の通算（パーとの差）。自分、相手、[rivals] の順。親子の勝負と、0.32 までの大会の途中は空。
   List<int> start = [];
@@ -1106,7 +1117,7 @@ class Life {
     final late = trait?.id == 'late', lost = trait?.id == 'grudge' && results.length > 1 && place > 1;
     final body = switch (year) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 } - (late && _young ? 1 : 0);
     var n = !mine ? 0 : _young || !tour ? 150 : isStory ? (age < 26 ? 105 : age < 31 ? 95 : 60) : (age < 31 ? 30 : 15) + (place < 6 ? 20 : 0);
-    if (n > 0 && isStory) n += (lost ? (awake ? 90 : 45) : 0) + (late && !_young ? (awake ? 150 : 90) : 0);
+    n = (n * (1 + (lost ? (awake ? .45 : .25) : 0) + (late && !_young ? (awake ? .5 : .3) : 0))).round();
     earnedPts = n;
     pts += n;
     final got = List.filled(36, body);
@@ -1224,7 +1235,7 @@ class Life {
   int _mine([double part = 1]) => (((year < _hardest + 1 ? 1.5 : -1.5) - (_hands ? edgeBase : -.25 - .2 * max(0, gap)) - edgeOf(tactic!) + (isStory && !seat && year > 9 ? .25 : 0) + (hurt ? .5 : 0)) * part + _luck() * _swing[tactic!.index] * sqrt(part)).round();
 
   /// 大会の前の画面から進む。親子の勝負と、前の版の途中の大会は、そのまま打つ。
-  bool get direct => year == 0 || card.isNotEmpty;
+  bool get direct => year == 0 || midway;
 
   /// 作戦を決めて、最後の3ホールの前まで進める。プロの大会は、2日目に予選通過の線がある。
   void go(Power p) {
@@ -1399,6 +1410,7 @@ class Life {
         'gauge': gauge,
         'day': day,
         'card': card,
+        'mid': mid,
         'notes': [for (final h in holes) bookAt(h) == 0 ? null : {'n': bookAt(h), 'best': book[h]![1], 'tips': notesOf(h, bookAt(h))}],
         'flow': flow,
         'breath': breathed,
@@ -1407,7 +1419,7 @@ class Life {
   /// 練習場に渡す設定。[kind] は near（旗に寄せる）か out（深い芝と砂から出す）。必殺技は無し。
   Map<String, Object?> drill(String kind) {
     final m = match();
-    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'notes': null, 'flow': 0, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
+    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'mid': null, 'talk': null, 'marks': const <String, Object?>{}, 'notes': null, 'flow': 0, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
   }
 
   /// 練習の月に、3球だけ打つ設定。[unit] は、出来1つごとの点。
@@ -1415,6 +1427,7 @@ class Life {
 
   /// 1ホール終わるたびに、立体の試合から届く。
   void hole(Map<String, dynamic> m) {
+    mid = null;
     card = [for (final c in m['card'] as List) List<int>.from(c as List)];
     marks = Map.of(m['marks'] as Map<String, dynamic>);
     field = [for (final f in m['field'] as List) List<int>.from(f as List)];
@@ -1493,6 +1506,7 @@ class Life {
     if (mine && trait != null && !awake && _stirs(place)) stir = ++xp >= wakeAt ? 2 : 1;
     played = card;
     card = [];
+    mid = null;
     _learn(place, mine);
     field = [];
     cash += netOf(prizeOf(results.last));
@@ -1656,7 +1670,7 @@ class Life {
         'guided': [for (final g in guided) g.name], 'book': book.map((k, v) => MapEntry('$k', v)), 'flow': flow, 'breathed': breathed,
         'tried': tried, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'owners': owners, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
         'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
-        'card': card, 'field': field, 'marks': marks, 'results': results, 'shots': shots, 'perfect': perfect,
+        'card': card, 'field': field, 'marks': marks, 'mid': mid, 'results': results, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'gauge': gauge, 'day': day,
         'trait': trait?.id, 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
         'start': start, 'rounds': rounds, 'pack': pack, 'cut': cut, 'tactic': tactic?.name, 'sums': sums, 'seat': seat, 'seasons': [for (final s in seasons) [s.age, s.cups, s.wins, s.best, s.rank, s.seat ? 1 : 0, s.tier, s.world]],
@@ -1685,6 +1699,7 @@ class Life {
     if (step == Step.month || step == Step.daily) return _open();
     // 物語の無い大会の途中なら、その大会の前から
     card = [];
+    mid = null;
     field = [];
     start = [];
     cut = null;
@@ -1782,12 +1797,14 @@ class Life {
       ..ult = named('ult')
       ..gauge = j['gauge'] as int? ?? 0
       ..field = [for (final f in j['field'] as List? ?? const []) List<int>.from(f as List)]
+      ..mid = j['mid'] as Map<String, dynamic>?
       ..day = List<int>.from(j['day'] as List? ?? const [0, 0, 0]);
     // 0.29 までの、もう通らない年の途中なら、次の大会の前へ
     final lost = !route.contains(l.year);
     if (lost) {
       l
         ..card = []
+        ..mid = null
         ..field = []
         ..year = l.next!
         ..step = Step.home;

@@ -24,6 +24,12 @@ class FakeWeb extends WebViewPlatform {
   int pages = 0;
   bool asleep = false;
 
+  /// false なら、コースを作れなかったつもりで start を返さない。
+  bool builds = true;
+
+  /// ホールの途中で抜けたときの、1打ごとの知らせ。
+  Map<String, Object?>? mid;
+
   @override
   PlatformWebViewController createPlatformWebViewController(PlatformWebViewControllerCreationParams p) => _Controller(p, this);
   @override
@@ -52,6 +58,7 @@ class _Controller extends PlatformWebViewController {
     if (js.startsWith('golf.prep(')) return web.preps.add(jsonDecode(js.substring('golf.prep('.length, js.length - 1)) as Map<String, dynamic>);
     final cfg = jsonDecode(js.substring('golf.play('.length, js.length - 1)) as Map<String, dynamic>;
     web.plays.add(cfg);
+    if (web.builds) tell({'kind': 'start'});
     if (cfg['balls'] != null) {
       tell({'kind': 'ball', 'marks': web.marks});
       return tell({'kind': 'quit'});
@@ -66,6 +73,7 @@ class _Controller extends PlatformWebViewController {
       card.add(h);
       tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1, 'drive': 180 + h[0], 'near': 1.5, if (cfg['start'] != null) 'sum': lead() < 0 ? [-30, 0] : [20, 0], 'water': 0, 'sand': 1, 'putt': 3, 'save': 0, 'miss': 0.4, 'gauge': 1, 'day': web.day, 'field': const [[0, 0, 0]]});
     }
+    if (web.mid case final mid?) tell({'kind': 'shot', 'mid': mid});
     final won = lead() < 0;
     // 「次へ」を続けて2回押した人のつもりで、2度送る
     for (var i = 0; web.finish && i < 2; i++) {
