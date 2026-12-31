@@ -1,0 +1,421 @@
+# 動画は dev/output の film-kit-next/ep-utsuke で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/nobunaga-utsuke-story.yaml
+prebuilt: true
+out: nobunaga_utsuke_story_main
+art_dir: out/story/nobunaga_utsuke/main
+main_art_dir: out/story/nobunaga_utsuke/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。ただし、紙の肖像の一枚は、長興寺に伝わる織田信長の肖像画（安土桃山時代）です。
+chapters:
+  0:
+    label: 序章 残らず話せ
+    now: null
+    dates: {}
+  1:
+    label: 第1章 人の肩に、ぶら下がって歩く
+    now: null
+    dates: {}
+  2:
+    label: 第2章 朝と夕に、馬
+    now: null
+    dates: {}
+  3:
+    label: 第3章 あれこそ、国を持つ人だ
+    now: null
+    dates: {}
+  4:
+    label: 第4章 父の家臣が、弟の側にいた
+    now: null
+    dates: {}
+  5:
+    label: 第5章 藤原信長
+    now: null
+    dates: {}
+  6:
+    label: 第6章 手を温めよ、口を温めよ
+    now: null
+    dates: {}
+  7:
+    label: 第7章 わざと、だったのか
+    now: null
+    dates: {}
+  8:
+    label: 第8章 途中で、死ぬ馬まで出た
+    now: null
+    dates: {}
+  9:
+    label: 第9章 脇差を、口にくわえて
+    now: null
+    dates: {}
+  10:
+    label: 第10章 少し、まねをしてみせよ
+    now: null
+    dates: {}
+  11:
+    label: 第11章 写本に、その話はなかった
+    now: null
+    dates: {}
+  12:
+    label: まとめ うつけは、毎日なにをしていたのか
+    now: null
+    dates: {}
+references: [『信長公記 巻之上』, 『太田牛一『信長公記』編纂過程の研究』, 『武田信玄』, 『尾張名所図会 附録 2編』, 『尾張』, 『新出三冊本『信長公記』小考』, 『公道』, '『信長記 15巻 [1]』', 『亀山志：名古屋万松寺史』, 『愛知県史 第1巻』, 『尾張志 2 名古屋』, 『大乃伎・蛇池散策コース』, 『太田牛一『信長記』振仮名覚書』, 『プレジデントオンライン』, 『尾張国遺存織田信長史料写真集』, 『愛知県史 別巻』, 『智多郡・篠島商人宛て自由通行令』, 『今川氏の尾張進出と弘治年間前後の織田信長・織田信勝』, 『天下人の城 応援ブログ』, 『平手政秀』, 『2-10 勝幡』, 『群書類従』, 『平手政秀の死についての記事』, 『2-15 信秀の死と後継問題』, 『亀山志』, 『愛知県史蹟名勝天然紀念物調査報告 第5』, 『名古屋市史 政治編第一』, 『神宮遷宮記 第4巻』, 『清洲城下町遺跡出土の動物遺体』, 『遺構からみた那古野城の残影』, 『日葡辞書 邦訳の引用』, 『空者』, 『甲陽軍鑑』, 『真書太閤記』, 『3-9 信長の上洛と桶狭間合戦前の状況』, 『尾張津島天王祭』, 『異国叢書 第1』, 『西区の魅力』, 『山田地区に伝わる伝説・むかし話一覧』, 『名古屋市中区の公式ページ』, 『熱田神宮略記』, 『デジタル大辞泉「うつけ」』, 『精選版 日本国語大辞典「うつけ」』, 『デジタル大辞泉「茶筅髪」』, 『ブリタニカ国際大百科事典 小項目事典「鉄砲伝来」』, 『デジタル大辞泉「桶狭間の戦い」』, 『ブリタニカ国際大百科事典 小項目事典「平手政秀」』, 『改訂新版 世界大百科事典「平手政秀」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  NB_AOGU:
+    scene: 舞台は1550年代の尾張の国。 信長（22歳）が、縁側に座った村の年寄りたちを、うちわであおいで笑っている。年寄りの一人が涙ぐんでいる。
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  NB_ARASHI:
+    scene: 舞台は1554年の冬の日本。 荒れた灰色の海を、兵を乗せた木の舟が何そうも、大波の中を進んでいく。
+    pan: h
+    crops: *id001
+  NB_ATSUTA:
+    scene: 舞台は1549年の冬の尾張の国。 海に近い、大きな森のある神社の門前の町。参道を行きかう旅人と荷を運ぶ人。
+    pan: h
+    crops: *id001
+  NB_BABA:
+    scene: 1550年代の夜明けの馬場。人のいない広い草地に、朝もやと、つながれた一頭の馬。
+    pan: h
+    crops: *id001
+  NB_DOSAN:
+    scene: 舞台は1553年の春の尾張の国境。 60歳ほどの武将（剃った頭、するどい目、しわの深い顔、濃い紫の羽織）の顔から胸まで。
+    pan: h
+    crops: *id001
+  NB_DOSAN2:
+    scene: 舞台は1550年代の日本。 60歳ほどの武将（剃った頭、するどい目、しわの深い顔、濃い紫の羽織）が、山城の縁側から広い平野を見下ろしている。斜め横から。
+    pan: h
+    crops: *id001
+  NB_FUDE:
+    scene: 舞台は1550年代の日本。模様や紋のない無地の着物だけ。 1549年11月、板の間の部屋で、信長（16歳）が低い机に向かい、筆で紙に書きつけている。横に無地の黒い着物の年配の役人が座って見守る。戸は全部閉まった障子。
+    pan: h
+    crops: *id001
+  NB_FUNE:
+    scene: 舞台は1549年の冬の尾張の国。 冬の海の小さな港に、荷を積んだ木の舟が並び、商人たちが荷をおろしている。
+    pan: h
+    crops: *id001
+  NB_GYORETSU:
+    scene: 舞台は1550年代の日本。模様や紋のない無地の着物だけ。 信長（20歳）が馬に乗って街道を来る。薄い白い麻の着物の片袖を外して肩を出し、腰の縄の帯に小さなひょうたんを七つぶら下げ、虎と豹の毛皮をつぎ合わせた短い袴、はだしに草鞋、木と布の簡素な和式の鞍。後ろに長い朱色の槍の列。
+    pan: h
+    crops: *id001
+  NB_GYUICHI:
+    scene: 1610年、84歳の老いた武士（真っ白な髷、深いしわ、灰色の着物）が、灯の下の低い机で、とじた本に筆で書いている。字は読めない。
+    pan: h
+    crops: *id001
+  NB_HIRATE:
+    scene: 舞台は1544年から1550年ごろの尾張の国。 55歳ほどの武士（おだやかで上品な顔、白髪まじりの髷、茶色の肩衣）の顔から胸まで。
+    pan: h
+    crops: *id001
+  NB_HITORI:
+    scene: 舞台は1553年の早い春の尾張の国。 夕暮れの川原に、信長（20歳）が一人で座り、水面を見ている後ろ姿。
+    pan: h
+    crops: *id001
+  NB_ICHIBA:
+    scene: 舞台は1550年の尾張の国。 にぎやかな戦国時代の市場の町。板ぶきの家、野菜や布の店、行きかう町人。
+    pan: h
+    crops: *id001
+  NB_IMATERA:
+    scene: 現代の日本の都会のビルの間にある、小さな寺の門と木々。看板も人も無い。
+    pan: h
+    crops: *id001
+  NB_JAIKE:
+    scene: 現代の日本の住宅地の中の、木に囲まれた静かな池。看板も人も無い。
+    pan: h
+    crops: *id001
+  NB_JUSHIN:
+    scene: 舞台は1552年の春の尾張の国。 肩衣の若い武士の後ろに、年配の重臣たちが四人、行儀よく並んで座っている。
+    pan: h
+    crops: *id001
+  NB_KAKERU:
+    scene: 舞台は1550年代の尾張の国。 夏の街道を、信長（22歳）がたった一人、馬で全力で駆けている。土ぼこり。
+    pan: h
+    crops: *id001
+  NB_KAO:
+    scene: 舞台は1549年の夏の尾張の町。 信長（16歳）の顔から胸まで。まっすぐこちらを見ている。
+    pan: h
+    crops: *id001
+  NB_KAO2:
+    scene: 舞台は1550年代の日本。 信長（18歳）の横顔。城の櫓の窓辺で、遠くの野を見ている。昼の光。
+    pan: h
+    crops: *id001
+  NB_KAO3:
+    scene: 舞台は1550年代の日本。 信長（20歳）が、夕方の縁側に片ひざを立てて座り、考えこんでいる。斜め前から、胸から上。
+    pan: h
+    crops: *id001
+  NB_KATA:
+    scene: 舞台は1549年の夏の尾張の町。 信長（16歳）が、仲間の若者二人の肩に腕をかけてぶら下がるように、市場を歩いていく後ろ姿。
+    pan: h
+    crops: *id001
+  NB_KOSHI:
+    scene: 舞台は1549年の夏の尾張の町。 帯に下げた、小さなひょうたん、革の袋、縄の束と、朱色の刀の鞘の大写し。顔は写らない。
+    pan: h
+    crops: *id001
+  NB_KOURO:
+    scene: 舞台は1552年の春の尾張の国。 祭壇の前の香炉と、床に散った茶色の粉のお香。煙がひとすじ。人はいない。
+    pan: h
+    crops: *id001
+  NB_KUMU:
+    scene: 舞台は1550年代の尾張の国。 冬枯れの堤の下の大きな池で、大勢の百姓が桶で水をくみ出している。
+    pan: h
+    crops: *id001
+  NB_KURA:
+    scene: 舞台は1549年の冬の尾張の国。 土蔵の中。棚に並んだ着物の包み、壺、刀を、商人が帳面を手に数えている。
+    pan: h
+    crops: *id001
+  NB_KUWA:
+    scene: 舞台は1550年代の尾張の国。 刈りあとの田で、笠をかぶった農民の姿の男が鍬を打ちながら、横目で遠くの鳥を見ている。
+    pan: h
+    crops: *id001
+  NB_KUWAE:
+    scene: 舞台は1550年代の尾張の国。 信長（22歳、下帯の上に白い麻の着物をまとう）が、短い脇差を口にくわえ、冬の池に胸まで入っていく。
+    pan: h
+    crops: *id001
+  NB_KYO:
+    scene: 舞台は1550年代の日本。模様や紋のない無地の着物だけ。 1559年の早春、京都の大通り。土の道の両側に、石を置いた板ぶき屋根の平屋の低い町家。のれんは無地。信長（26歳）と、派手な色の着物の若い武士の一行が歩き、道ばたの町人が細い帯の着物で見ている。
+    pan: h
+    crops: *id001
+  NB_MAI:
+    scene: 舞台は1550年代の尾張の国。 信長（25歳）が、灯のともる座敷で、扇を開いて一人で舞っている。
+    pan: h
+    crops: *id001
+  NB_MAKKO:
+    scene: 舞台は1550年代の日本。模様や紋のない無地の着物だけ。 寺の本堂。信長（18歳）が仏前の祭壇に向かって立ち、右手でつかんだ抹香の粉を祭壇へ向かって投げつける瞬間を、斜め後ろから。顔は横顔。
+    pan: h
+    crops: *id001
+  NB_MIOKURU:
+    scene: 舞台は1550年代の尾張の国。 街道で、馬の上の剃った頭の老武将が、去っていく行列の長い槍を、苦い顔で見送っている。
+    pan: h
+    crops: *id001
+  NB_MOCHI:
+    scene: 舞台は1559年ごろの日本。 信長（17歳）が、市場の道のまん中で立ったまま、白い餅にかぶりついている。まわりの町人が驚いて見ている。
+    pan: h
+    crops: *id001
+  NB_MURAKI:
+    scene: 舞台は1554年の冬の日本。 深い空堀のある土の砦に、足軽たちが取りついて攻め上っている。煙。
+    pan: h
+    crops: *id001
+  NB_NAGAE:
+    scene: 舞台は1550年の尾張の国。 とても長い朱色の槍を立てて並ぶ、足軽たちの列。槍は人の背の3倍以上。
+    pan: h
+    crops: *id001
+  NB_NAGOYA:
+    scene: 舞台は1550年の尾張の国。 広い平野の台地の上の、土塁と柵と低い板ぶきの館の城。天守は無い。朝の光。
+    pan: h
+    crops: *id001
+  NB_NAMIDA:
+    scene: 舞台は1550年代の尾張の国。 信長（21歳、黒い鎧、兜なし、刀は写さない）の顔から胸まで。夕暮れの陣の中で、目にたまった涙がほおを一筋流れている。
+    pan: h
+    crops: *id001
+  NB_NEGAI:
+    scene: 1552年、座敷で、着物の商人たちが三人、両手をついて若い信長（19歳）に願い出ている。信長は書きつけを手に聞いている。
+    pan: h
+    crops: *id001
+  NB_NOKOSU:
+    scene: 舞台は1553年の早い春の尾張の国。 主のいない座敷。たたんだ茶色の肩衣と扇が畳に置かれ、障子から朝の光。人はいない。
+    pan: h
+    crops: *id001
+  NB_NOZOKU:
+    scene: 舞台は1553年の春の尾張の国境。 町はずれの小屋の中から、剃った頭の老武将が、板のすきまから外の道をのぞいている。
+    pan: h
+    crops: *id001
+  NB_ODORI:
+    scene: 舞台は1550年代の尾張の国。 夏の夕方、村の広場で、鬼の面や地蔵の姿の人たちが輪になって踊っている。かがり火。
+    pan: h
+    crops: *id001
+  NB_OKE:
+    scene: 1560年5月、激しい雨のあがった丘の道を、足軽の軍勢が駆け下りていく。
+    pan: h
+    crops: *id001
+  NB_ONO:
+    scene: 舞台は1550年代の尾張の国。 炭火の中で赤く焼けた、鉄の手斧の大写し。まわりに火の粉。
+    pan: h
+    crops: *id001
+  NB_OTOUTO:
+    scene: 舞台は1552年の春、尾張の大きな寺での葬儀。 17歳の若い武士（やさしい丸顔、月代を剃ったきちんとした髷、折り目の正しい灰色の肩衣と袴）が、正しい姿勢で座っている。
+    pan: h
+    crops: *id001
+  NB_OYOGI:
+    scene: 舞台は1550年の尾張の国。 夏の広い川で、若者たちが泳いでいる。手前の水面から肩まで出した信長（17歳）。
+    pan: h
+    crops: *id001
+  NB_SARU:
+    scene: 舞台は1552年の春の尾張の国。 寺の本堂から、光の中へ大またで出ていく信長（19歳）の後ろ姿。左右の武士たちが顔を見合わせている。
+    pan: h
+    crops: *id001
+  NB_SEISO:
+    scene: 舞台は1553年の春の尾張の国境。 正装した信長（20歳。この場面だけは髪をきちんと折った髷、濃い紺色の長い袴、黒い肩衣）が、寺の縁側にまっすぐ立っている。
+    pan: h
+    crops: *id001
+  NB_SHIN:
+    scene: 舞台は1559年ごろの日本。 39歳の威厳のある武将（がっしりした顔、口ひげとほおひげ、深緑の着物）の顔から胸まで。奥に暗い座敷。
+    pan: h
+    crops: *id001
+  NB_SHIN2:
+    scene: 舞台は1550年代の日本。 39歳の威厳のある武将（がっしりした顔、口ひげとほおひげ、黒い髷、深緑の着物）が、暗い座敷で腕を組み、考えながら少し笑っている。斜め横から。
+    pan: h
+    crops: *id001
+  NB_SHONEN:
+    scene: 1530年代、山国の館の庭で、少年（12歳、後ろで一つに結んだ髪、背中に土のついた着物）が、馬の横に立ち、まわりの大人が笑っている。
+    pan: h
+    crops: *id001
+  NB_SOGI:
+    scene: 舞台は1552年の春、尾張の大きな寺での葬儀。 広い本堂に、数えきれないほどの僧が並んで座っている。奥に祭壇とろうそく。
+    pan: h
+    crops: *id001
+  NB_SUEMORI:
+    scene: 舞台は1552年の春の尾張の国。 低い丘の上の、土塁と柵と櫓のある城。桜の咲くころ。
+    pan: h
+    crops: *id001
+  NB_TAIMEN:
+    scene: 舞台は1559年ごろの日本。 山国の館の座敷で、武将と旅の僧が向き合って座り、武将が身を乗り出して聞いている。
+    pan: h
+    crops: *id001
+  NB_TAIZA:
+    scene: 舞台は1550年代の尾張の国。 寺の座敷で、剃った頭の60歳の武将（濃い紫の羽織）と、正装の若い武将（20歳、頭の上で髪を二つ折りにした小さな髷、月代は剃らない、黒い肩衣と濃い紺色の長い袴）が、湯づけの椀と箸をのせた膳をはさんで向き合っている。
+    pan: h
+    crops: *id001
+  NB_TAKA2:
+    scene: 舞台は16世紀の日本。電気も近代の建物も無い時代。 信長（25歳）の胸から上。左のこぶしにとまらせた鷹を見つめている。秋の野、朝の光。
+    pan: h
+    crops: *id001
+  NB_TAKAGARI:
+    scene: 舞台は1550年代の尾張の国。 秋の野で、供の武士が引く馬のかげに身をかがめてかくれながら、左のこぶしに鷹をとまらせて歩く信長（25歳）。馬の背は布と木の簡素な和式の鞍。遠くの水辺に鳥。
+    pan: h
+    crops: *id001
+  NB_TAKE:
+    scene: 舞台は1544年から1550年ごろの尾張の国。 館の庭に、切ったばかりの青竹が20本ほど束ねて積まれている。朝の光。
+    pan: h
+    crops: *id001
+  NB_TAORE:
+    scene: 舞台は1550年代の尾張の国。 夏の街道のわきで、疲れて横たわった馬の首を、ひざをついた武士がなでている。馬の背は布と木の簡素な和式の鞍。道のずっと先へ、こちらに背を向けて走り去る一騎の小さな後ろ姿。
+    pan: h
+    crops: *id001
+  NB_TE:
+    scene: 舞台は16世紀の日本。電気も近代の建物も無い時代。 冬の夜の座敷で、二人の武士（45歳と70歳、質素な着物）が火鉢に手をかざして話している。明かりは、紙を張った四角い行灯だけ。
+    pan: h
+    crops: *id001
+  NB_TEN:
+    scene: 舞台は1559年ごろの日本。 50歳ほどの旅の僧（剃った頭、日に焼けた顔、灰色の衣）の顔から胸まで。おだやかに話している。
+    pan: h
+    crops: *id001
+  NB_TEPPO:
+    scene: 舞台は1550年の尾張の国。 信長（17歳）が、火縄銃を構えて的をねらっている。横で師匠の武士が見守る。
+    pan: h
+    crops: *id001
+  NB_TERA:
+    scene: 舞台は1553年の早い春の尾張の国。 できたばかりの小さな寺の門と、手を合わせる信長（20歳）の後ろ姿。
+    pan: h
+    crops: *id001
+  NB_TSUKUSHI:
+    scene: 舞台は1552年の春、尾張の大きな寺での葬儀。 旅の僧（45歳、日に焼けた顔、すり切れた黒い衣）が、大勢の僧の中で一人だけ、感心した目で前を見ている。
+    pan: h
+    crops: *id001
+  NB_UMA:
+    scene: 舞台は1550年の尾張の国。 朝もやの川原を、信長（17歳）が馬で駆けている。
+    pan: h
+    crops: *id001
+  NB_UMAHOSHI:
+    scene: 舞台は1553年の早い春の尾張の国。 馬屋の前で、信長（20歳）が見事な黒い馬に手をのばし、馬の持ち主の若い武士が頭を下げて断っている。
+    pan: h
+    crops: *id001
+  NB_URI:
+    scene: 舞台は1549年の夏の尾張の町。 信長（16歳）が、店先の縁台に腰かけ、黄緑色の瓜にかぶりついている。
+    pan: h
+    crops: *id001
+  NB_YARI:
+    scene: 舞台は1550年の尾張の国。 野原で、足軽たちが長い竹の棒を持って、上から打ち合う稽古をしている。手前で腕を組んで見ている信長の後ろ姿。
+    pan: h
+    crops: *id001
+  NB_YUMI:
+    scene: 舞台は1550年の尾張の国。 信長（17歳）が、大きな弓を引きしぼっている横顔。
+    pan: h
+    crops: *id001
+  NB_YUMITEPPO:
+    scene: 舞台は1554年の冬の日本。 草の野で、弓を引く武士と、火縄銃を構える武士が、離れて向き合っている。
+    pan: h
+    crops: *id001
+  NB_ZEN:
+    scene: 舞台は1544年から1550年ごろの尾張の国。 上品な武士の手が、湯気の立つ椀と焼き魚の膳を、客の前に静かに置いている大写し。
+    pan: h
+    crops: *id001
+  RE_GEKO:
+    scene: 長い袴をすって歩く武士たちの腰から下、白い足袋、脇差、畳、障子の日ざし
+    pan: h
+    crops: *id001
+  RE_GIFU:
+    scene: 岩山の上の天守のある城、ふもとの草ぶきの村、川と小舟、夕焼け、紅葉まじりの山
+    pan: h
+    crops: *id001
+  RE_HON:
+    scene: 老いた両手がめくるとじ本、戦の挿絵、細かい字（読めない）、行灯
+    pan: h
+    crops: *id001
+  RE_KAWA:
+    scene: 川に囲まれた板の塀の城、米俵を積んだ舟、板の桟橋、草ぶきの小屋、緑の岸の草、曇り空
+    pan: h
+    crops: *id001
+  RE_KUGE:
+    scene: 黒い烏帽子の老人の後ろ姿、紺の装束、筆と巻紙、障子、掛け軸、火の無い灯台
+    pan: h
+    crops: *id001
+  RE_MICHI:
+    scene: 松林の土の道、もや、遠い山、枯れたしだ
+    pan: h
+    crops: *id001
+  RE_NIKKI:
+    scene: 机に開いたとじ本、にじんだ墨の続け字、すずりと筆、文鎮
+    pan: h
+    crops: *id001
+  RE_NOH:
+    scene: 板の台で扇を持って舞う老人（金茶の着物、素足）、見て笑う武士たち、畳、雪の庭
+    pan: h
+    crops: *id001
+  RE_PORT:
+    scene: 緑の肩衣と袴、白い小袖、月代と髷、細いひげ、扇、上と下に墨の字
+    pan: h
+    crops: *id001
+  RE_RETSU:
+    scene: 肩衣と長い袴の武士の列の後ろ姿、白い足袋、松の絵の金のふすま、畳、障子
+    pan: h
+    crops: *id001
+  RE_ROUKA:
+    scene: 人のいない広い板の間、障子の日ざし、松の絵の金のふすま、奥に掛け軸
+    pan: h
+    crops: *id001
+  RE_SHOMOTSU:
+    scene: 積んだ古いとじ本、虫めがね、白い手袋、木の机、洋書の並ぶ本棚
+    pan: h
+    crops: *id001
+  RE_SOU:
+    scene: 黒い衣の僧の手と膝、白い紙の本、筆、すずり、油の灯、素足、板の床、夜
+    pan: h
+    crops: *id001
+  RE_TE:
+    scene: 筆を持つ手、白い巻紙、行灯、すずり、暗い部屋
+    pan: h
+    crops: *id001
+  RE_TEGAMI:
+    scene: 机に広げた巻紙の続け字（読めない）、行灯、すずりと筆、文鎮、畳
+    pan: h
+    crops: *id001
+  RE_UMA:
+    scene: 笠の旅人が馬で駆ける後ろ姿、背中に四角い荷、松並木、夕焼け、草ぶきの家、土ぼこり
+    pan: h
+    crops: *id001
+  RE_YOMU:
+    scene: 月代と髷の武士が巻物を指でたどる、とじ本、行灯、本棚、畳、障子
+    pan: h
+    crops: *id001
+shots: ['0 ai:NB_TAIMEN wide', '0.1 ai:NB_SHIN face', '1 ai:NB_TEN wide', '1.2 ai:NB_SHIN left', '2 ai:NB_ICHIBA wide', '2.1 ai:NB_KAO face', '3 ai:NB_URI wide', '4 ai:NB_SHIN2 wide', '5 ai:NB_UMA wide', '5.1 ai:NB_TEN right', '6 ai:NB_KATA left', '6.1 ai:NB_GYUICHI face', '7 ai:NB_KAO left', '7.2 ai:NB_KAO face', '8 ai:NB_URI wide', '8.2 ai:NB_URI left', '9 ai:NB_KOSHI wide', '9.2 ai:NB_NAGAE wide', '10 ai:NB_URI left', '10.3 ai:NB_MOCHI wide', '11 ai:NB_KATA wide', '11.2 ai:NB_KATA left', '12 ai:NB_MOCHI left', '12.2 ai:NB_MOCHI right', '13 ai:NB_GYUICHI right', '14 ai:RE_HON wide', '14.1 ai:NB_KAO3 wide', '15 ai:NB_GYUICHI wide', '15.1 ai:NB_ICHIBA right', '15.2 ai:NB_MOCHI face', '16 ai:NB_KATA right', '17 ai:RE_NIKKI wide', '18 ai:NB_BABA wide', '19 ai:NB_OYOGI wide', '19.3 ai:NB_OYOGI left', '20 ai:NB_YUMI right', '20.2 ai:NB_TEPPO wide', '20.3 ai:NB_YARI right', '21 ai:NB_TEPPO left', '22 ai:NB_YARI wide', '22.1 ai:NB_YARI left', '23 ai:NB_NAGAE wide', '24 ai:NB_NAGAE right', '24.3
+    ai:NB_YARI wide', '25 ai:NB_UMA left', '25.1 ai:NB_KAO2 wide', '26 ai:NB_TAIMEN left', '26.1 ai:NB_UMA right', '26.2 ai:NB_TEN wide', '27 ai:NB_TEN face', '27.1 ai:NB_YUMI left', '28 ai:NB_MOCHI wide', '28.1 ai:NB_BABA left', '29 ai:NB_SOGI wide', '30 ai:NB_KOURO wide', '30.2 ai:NB_SOGI wide', '31 ai:RE_SHOMOTSU wide', '31.3 ai:RE_SHOMOTSU right', '32 ai:NB_OTOUTO wide', '33 ai:NB_KOSHI wide', '33.2 ai:NB_KAO3 face', '34 ai:NB_MAKKO wide', '34.1 ai:NB_SARU wide', '35 ai:RE_NIKKI left', '35.3 ai:NB_SARU left', '36 ai:NB_SARU right', '37 ai:NB_TSUKUSHI wide', '37.2 ai:NB_TSUKUSHI face', '38 ai:NB_GYUICHI left', '39 ai:NB_SARU wide', '39.2 ai:NB_JUSHIN wide', '40 ai:NB_KOURO wide', '40.1 ai:NB_MAKKO right', '41 ai:RE_SHOMOTSU wide', '41.1 ai:NB_MAKKO face', '42 ai:NB_SUEMORI wide', '43 ai:NB_JUSHIN wide', '43.1 ai:NB_SUEMORI left', '44 ai:NB_MAKKO right', '45 ai:NB_OTOUTO wide', '45.2 ai:NB_OTOUTO left', '46 ai:RE_SHOMOTSU left', '46.2 ai:NB_SOGI left', '47 ai:NB_SOGI right', '47.1 ai:RE_HON
+    wide', '48 ai:RE_TE wide', '49 ai:NB_KATA right', '49.1 ai:NB_JUSHIN left', '50 ai:NB_NAGOYA wide', '51 ai:NB_ATSUTA wide', '51.1 ai:NB_ATSUTA left', '52 ai:NB_ATSUTA right', '52.2 ai:NB_FUNE wide', '53 ai:NB_FUDE wide', '53.1 ai:NB_FUDE face', '54 ai:RE_TEGAMI wide', '55 ai:NB_URI right', '56 ai:NB_FUDE left', '56.1 ai:RE_TEGAMI left', '56.2 ai:NB_ATSUTA wide', '57 ai:NB_NAGOYA left', '57.1 ai:NB_FUDE wide', '58 ai:NB_FUNE wide', '58.2 ai:NB_FUNE left', '59 ai:NB_KURA wide', '59.1 ai:NB_KURA left', '59.2 ai:NB_KURA right', '60 ai:NB_KURA face', '61 ai:NB_NEGAI wide', '61.1 ai:NB_NEGAI left', '62 ai:NB_TAKE wide', '62.3 ai:NB_TAKE left', '63 ai:NB_FUDE face', '63.2 ai:RE_TEGAMI wide', '64 ai:NB_NEGAI right', '65 ai:NB_FUNE right', '65.1 ai:NB_NAGOYA right', '66 ai:RE_ROUKA wide', '66.1 ai:RE_SOU wide', '67 ai:NB_ICHIBA wide', '67.1 ai:NB_NAGOYA wide', '68 ai:NB_KATA wide', '68.1 ai:NB_FUDE left', '68.2 ai:NB_KAO3 left', '69 ai:NB_HIRATE right', '70 ai:NB_HIRATE wide', '70.1 ai:RE_MICHI
+    wide', '71 ai:NB_TE wide', '71.2 ai:NB_TE left', '72 ai:RE_TE left', '73 ai:RE_UMA wide', '73.1 ai:NB_HIRATE face', '74 ai:RE_GIFU wide', '75 ai:NB_NOKOSU wide', '76 ai:NB_NOKOSU left', '77 ai:RE_TEGAMI left', '77.2 ai:RE_HON left', '78 ai:RE_HON right', '79 ai:NB_UMAHOSHI wide', '79.2 ai:NB_UMAHOSHI right', '80 ai:NB_UMAHOSHI right', '80.2 ai:NB_KAO3 face', '81 ai:NB_NOKOSU right', '82 ai:RE_SHOMOTSU right', '83 ai:NB_HITORI wide', '83.1 ai:NB_HIRATE wide', '84 ai:NB_TERA wide', '84.2 ai:NB_IMATERA wide', '85 ai:NB_HITORI left', '85.1 ai:NB_DOSAN left', '86 ai:NB_DOSAN wide', '86.3 ai:NB_DOSAN face', '87 ai:NB_DOSAN right', '88 ai:NB_DOSAN2 wide', '89 ai:RE_RETSU wide', '89.2 ai:NB_NOZOKU wide', '90 ai:NB_GYORETSU wide', '90.1 ai:NB_GYORETSU face', '90.3 ai:NB_KOSHI left', '91 ai:NB_GYORETSU left', '91.1 ai:NB_GYORETSU right', '91.2 ai:NB_NOZOKU right', '92 ai:RE_ROUKA wide', '92.1 ai:NB_SEISO wide', '93 ai:NB_SEISO left', '93.2 ai:NB_SEISO face', '94 ai:NB_SEISO right', '95 ai:NB_SEISO
+    wide', '95.2 ai:NB_KAO3 wide', '96 ai:NB_TAIZA wide', '96.2 ai:NB_TAIZA left', '97 ai:NB_GYORETSU wide', '97.1 ai:NB_NAGAE left', '97.2 ai:NB_MIOKURU wide', '98 ai:NB_MIOKURU left', '99 ai:NB_MIOKURU face', '99.2 ai:NB_DOSAN2 face', '100 ai:NB_MIOKURU left', '101 ai:RE_TEGAMI right', '101.2 ai:NB_DOSAN2 left', '102 ai:NB_NAGAE wide', '102.1 ai:NB_YARI left', '103 ai:RE_KAWA wide', '103.2 ai:RE_KAWA left', '105 ai:NB_KAKERU left', '105.1 ai:NB_TAORE wide', '106 ai:NB_TAORE left', '106.2 ai:NB_TAORE left', '106.3 ai:NB_BABA wide', '107 ai:NB_KAKERU right', '108 ai:NB_MURAKI wide', '108.2 ai:NB_ARASHI wide', '109 ai:NB_MURAKI left', '109.1 ai:NB_MURAKI right', '110 ai:NB_NAMIDA wide', '110.2 ai:NB_NAMIDA face', '111 ai:NB_NAGOYA right', '112 ai:NB_DOSAN2 wide', '112.1 ai:NB_DOSAN face', '113 ai:NB_TEPPO left', '113.1 ai:NB_YUMITEPPO wide', '113.4 ai:NB_YUMITEPPO left', '113.5 ai:NB_YUMITEPPO right', '114 ai:NB_TEPPO wide', '115 ai:NB_KUMU right', '115.2 ai:RE_MICHI wide', '116 ai:NB_NEGAI
+    right', '117 ai:NB_KUMU wide', '118 ai:NB_KUMU left', '119 ai:NB_KUWAE wide', '119.1 ai:NB_KUWAE left', '120 ai:NB_KUWAE right', '120.2 ai:NB_KUMU right', '121 ai:NB_KUWAE face', '121.3 ai:NB_KUMU wide', '122 ai:RE_GEKO wide', '122.1 ai:NB_KAO2 wide', '123 ai:NB_ATSUTA left', '123.2 ai:NB_ONO wide', '124 ai:NB_ONO left', '124.2 ai:NB_ONO right', '125 ai:NB_ONO wide', '126 ai:NB_ONO left', '127 ai:NB_GYUICHI left', '128 ai:RE_GEKO left', '129 ai:NB_ODORI left', '129.2 ai:NB_ODORI wide', '129.3 ai:NB_MAI wide', '130 ai:NB_ODORI right', '130.2 ai:NB_AOGU wide', '131 ai:NB_AOGU right', '131.1 ai:NB_AOGU right', '132 ai:NB_ODORI left', '132.1 ai:NB_ICHIBA right', '133 ai:NB_TAIMEN wide', '134 ai:NB_TAIMEN left', '134.1 ai:NB_TEN left', '134.2 ai:NB_TERA left', '135 ai:NB_TEPPO left', '136 ai:NB_SHIN wide', '137 ai:NB_TEN right', '138 ai:NB_SHIN2 wide', '138.1 ai:RE_NOH wide', '138.3 ai:NB_MAI wide', '138.4 ai:NB_MAI face', '139 ai:NB_SHIN right', '139.3 ai:NB_MAI right', '140 ai:NB_MAI left',
+  '141 ai:NB_SHIN face', '141.2 ai:NB_TEN face', '141.4 ai:NB_TAIMEN right', '142 ai:NB_SHIN2 left', '142.1 ai:NB_TAKA2 wide', '143 ai:NB_KUWA right', '143.2 ai:NB_TAKAGARI right', '144 ai:NB_TAKAGARI wide', '145 ai:NB_TAKAGARI right', '145.1 ai:NB_TAKA2 right', '146 ai:NB_KUWA wide', '146.2 ai:NB_KUWA left', '147 ai:NB_TAKA2 face', '148 ai:NB_OKE left', '149 ai:NB_SHIN wide', '149.2 ai:NB_TAIMEN right', '150 ai:NB_SHIN2 face', '151 ai:NB_UMA right', '151.2 ai:NB_KAO2 left', '152 ai:RE_SHOMOTSU left', '152.2 ai:RE_NIKKI wide', '153 ai:NB_GYUICHI right', '153.2 ai:RE_NIKKI right', '154 ai:NB_IMATERA left', '154.1 ai:RE_HON left', '155 ai:NB_GYUICHI face', '156 ai:NB_TAKAGARI wide', '157 ai:RE_NIKKI left', '157.1 ai:NB_TAKAGARI right', '158 ai:RE_SHOMOTSU wide', '158.1 ai:NB_GYUICHI wide', '159 ai:NB_GYUICHI left', '159.1 ai:NB_OKE wide', '160 ai:RE_HON right', '160.2 ai:NB_SHONEN wide', '161 ai:NB_SHONEN left', '161.1 ai:NB_SHONEN right', '162 ai:RE_HON wide', '162.1 ai:NB_SHIN2 right', '163
+    ai:RE_YOMU wide', '164 ai:RE_GEKO wide', '164.1 ai:NB_SEISO left', '165 ai:NB_KYO wide', '165.2 ai:RE_KUGE wide', '165.3 ai:NB_KYO left', '166 ai:NB_KYO right', '166.1 ai:NB_ZEN left', '167 ai:RE_PORT wide', '167.2 ai:RE_PORT left', '167.3 ai:RE_PORT right', '168 ai:NB_OKE wide', '168.1 ai:NB_OKE right', '169 ai:NB_KAO wide', '170 ai:NB_UMA wide', '170.1 ai:NB_OYOGI right', '170.2 ai:NB_TEPPO face', '171 ai:NB_FUDE right', '171.1 ai:NB_TAKA2 wide', '172 ai:NB_URI right', '173 ai:NB_BABA left', '173.1 ai:NB_MOCHI right', '175 ai:NB_ICHIBA left', '176 ai:NB_HITORI right', '177 ai:RE_KAWA right', '177.2 ai:NB_ZEN right', '178 ai:NB_NAGOYA left', '178.1 ai:NB_NAGOYA wide', '179 ai:NB_JAIKE wide', '179.1 ai:NB_JAIKE left', '180 ai:NB_KUWAE wide', '181 ai:NB_JAIKE right', '181.1 ai:NB_UMA left', '182 ai:NB_MAI left', '182.2 ai:NB_BABA wide']

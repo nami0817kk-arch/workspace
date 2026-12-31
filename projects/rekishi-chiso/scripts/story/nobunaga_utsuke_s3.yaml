@@ -1,0 +1,92 @@
+# ショート 信長、大蛇の池に入る（2026-12-31）。本編 scripts/nobunaga-utsuke-story.yaml の第九章（大蛇の池）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第九章の終わり（同じ日、近くの城で刺し殺す相談があったという話）。
+title: 信長、大蛇の池に入る
+yt_title: 織田信長が脇差をくわえて池に入った　大蛇が出たといううわさを自分で確かめた日
+description: |-
+  ある年の正月、尾張の安食村で、大蛇が出たといううわさが立ちました。織田信長は、見た人から話を聞き、村人と池の水をくみ出し、最後は脇差を口にくわえて、自分で池に入ります。
+
+  出どころは『信長公記』です。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、うつけと呼ばれた信長が毎日していたことを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#織田信長', '#武田信玄', '#戦国時代', '#信長公記', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga_utsuke
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_utsuke_story_s3
+header:
+  tag: 大うつけと呼ばれた、信長
+  title: 大蛇の池へ、《自分で入る》
+now:
+- {at: ある年, text: ある年の正月　安食村, point: 0}
+- {at: 次の日, text: 次の日　蛇の池, point: 1}
+- {at: しばらく, text: 次の日　蛇の池, point: 2}
+timeline:
+- {label: "うわさ"}
+- {label: "水くみ"}
+- {label: "池の中"}
+shots:
+  C1: {kind: film, film: ep-utsuke, cut: 217, text_y: 0.8}
+  C2: {kind: film, film: ep-utsuke, cut: 213, text_y: 0.8}
+  C3: {kind: film, film: ep-utsuke, cut: 214, text_y: 0.8}
+  C4: {kind: film, film: ep-utsuke, cut: 215, text_y: 0.8}
+  C5: {kind: film, film: ep-utsuke, cut: 216, text_y: 0.8}
+  C6: {kind: film, film: ep-utsuke, cut: 218, text_y: 0.8}
+  C7: {kind: film, film: ep-utsuke, cut: 219, text_y: 0.8}
+  C8: {kind: film, film: ep-utsuke, cut: 220, text_y: 0.8}
+  C9: {kind: film, film: ep-utsuke, cut: 223, text_y: 0.8}
+  C10: {kind: film, film: ep-utsuke, cut: 224, text_y: 0.8}
+lines:
+  # fact: ntA-22
+- 語り: "大蛇が出た。そのうわさを、信長は、池に入って、《自分で確かめた》。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: ntA-22
+- 語り: "ある年の正月。尾張の、安食村の男が、堤で、黒くて太いものを見た。｜顔は、鹿のよう。目は、星のように、光っていた。"
+  shots: [C2, C3]
+  tone: 重い
+  pause: 0.12
+  # fact: ntA-22
+- 語り: "信長は、男を呼んで、本人から、話を聞く。"
+  shot: C3
+  tone: しみじみ
+  pause: 0.12
+  # fact: ntA-22
+- 語り: "次の日、近くの村の百姓を集めた。池の水を、桶で、くみ出せ。｜四時間ほど、くむ。それでも、水は、七分ほどのところから、減らない。"
+  shots: [C4, C5]
+  tone: しみじみ
+  pause: 0.12
+  # fact: ntA-22
+- 語り: "すると、信長は、《脇差を口にくわえて》、冷たい池に、もぐった。"
+  shot: C6
+  tone: 強調
+  pause: 0.12
+  # fact: ntA-22
+- 語り: "しばらくして、上がってくる。蛇らしいものは、いない。｜もう一人にも、もぐらせて、確かめて、帰った。"
+  shots: [C7, C8]
+  tone: しみじみ
+  pause: 0.12
+  # fact: ntA-23
+- 語り: "ところが、この日、近くの城では、別の相談が、できていた。"
+  shot: C9
+  tone: 重い
+  pause: 0.12
+  # fact: ntA-23
+- 語り: "まっすぐ帰った信長は、何から、助かったのか。"
+  shot: C10
+  tone: 疑問
+  pause: 0.12

@@ -1,0 +1,433 @@
+# 動画は dev/output の film-kit-next/ep-hanbei-if で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/hanbei-if-story.yaml
+prebuilt: true
+out: hanbei_if_story_main
+art_dir: out/story/hanbei_if/main
+main_art_dir: out/story/hanbei_if/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 あの戦場は、息子の土地だった
+    now: null
+    dates: {}
+  1:
+    label: 第1章 播磨で死ぬなら、戦場と同じだ
+    now: null
+    dates: {}
+  2:
+    label: 第2章 秀吉の家来では、なかった
+    now: null
+    dates: {}
+  3:
+    label: 第3章 殺しました、と報告した
+    now: null
+    dates: {}
+  4:
+    label: 第4章 もしも、三木城が落ちる日を見ていたら
+    now: null
+    dates: {}
+  5:
+    label: 第5章 舅が、追い出された
+    now: null
+    dates: {}
+  6:
+    label: 第6章 七日間で、三人
+    now: null
+    dates: {}
+  7:
+    label: 第7章 もしも、備中の陣にいたら
+    now: null
+    dates: {}
+  8:
+    label: 第8章 垂井で、足が止まった
+    now: null
+    dates: {}
+  9:
+    label: 第9章 昔より、弱くなりました
+    now: null
+    dates: {}
+  10:
+    label: 第10章 止める人が、いなくなる
+    now: null
+    dates: {}
+  11:
+    label: 第11章 もしも、五十七歳の父がいたら
+    now: null
+    dates: {}
+  12:
+    label: 第12章 父を、書いた
+    now: null
+    dates: {}
+  13:
+    label: まとめ もしも、半兵衛が生きていたら
+    now: null
+    dates: {}
+references: [『豊鑑』, 『信長公記』, 『黒田家譜 巻1〜2』, 『諸家系譜』, 『当代記』, 『織田時代史』, 『陸軍特別大演習記念 特別展観図録』, 『大日本史料 第11編之1』, 『近世日本国民史 豊臣氏時代甲篇』, 『茂茂久岐禰』, 『新撰美濃志』, 『寛政重修諸家譜』, 『竹中重利』, 『古今武家盛衰記』, 『前野長康』, 『蜂須賀正勝』, 『宮部継潤』, 『武功雑記』, 『雑史集』, 『豊臣秀長』, 『竹茶杓 銘 泪』, 『黒田孝高』, 『近世軍記』, 『関原軍記大成』, 『竹中重門』, 『シン・関ヶ原』, 『史籍集覧26』, 『岡山』, 『太閤秀吉公御時代分限帳』, 『新校群書類従 第16巻』, 『不破名勝誌』, 『バタビヤ城日誌』, 『大垣市史 上巻』, 『復古記 第11冊』, 『岐阜県史蹟名勝天然記念物調査報告書 第5』, 『竹中氏陣屋跡』, 『関ヶ原古戦場』, 『故花菴備忘録』, 『名将言行録』, 『士談』, 『日本大百科全書』, 『世界大百科事典』, 『日本の城がわかる事典「伊丹城」』, 『改訂新版 世界大百科事典「黒田孝高」』, 『ブリタニカ国際大百科事典 小項目事典「豊臣秀吉」』, 『百科事典マイペディア「関ヶ原の戦」』, 『ブリタニカ国際大百科事典 小項目事典「黒田長政」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  HB_ANDO:
+    scene: 舞台は1580年夏の日本。 白髪の長いあごひげのある75歳ほどの武将（灰色の着物、深いしわ）の顔から胸まで。くやしそうな目。
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  HB_ARIOKA:
+    scene: 舞台は1578年の秋から冬の日本。 大きな城の門へ、31歳の武将が供も連れずに一人、馬で入っていく後ろ姿。曇り空。
+    pan: h
+    crops: *id001
+  HB_BODAI:
+    scene: 舞台は1579年夏の日本。 緑の低い山の上の、櫓と柵のある小さな山城。ふもとに村と青い田。
+    pan: h
+    crops: *id001
+  HB_DOI2:
+    scene: 舞台は昔の日本。 江戸時代の終わり、薄く雪の残る野で、農民たちが木の鍬と竹のもっこで土を盛り、低い土の囲いを築いている。横で羽織の武士が指図している。
+    pan: h
+    crops: *id001
+  HB_FUSHIMI68:
+    scene: 1868年1月の夕方、京都の南の街道で、黒い洋式の軍服の兵と、和服に刀の武士たちが、煙の中を退いていく後ろ姿。
+    pan: h
+    crops: *id001
+  HB_FUTARI:
+    scene: 舞台は1600年の日本。 霧の晴れていく野を見下ろす山の斜面に、鎧の若い武将が二人、並んで立っている後ろ姿。一人はやせて、一人は大柄。
+    pan: h
+    crops: *id001
+  HB_HANASU:
+    scene: 舞台は1582年6月の美濃の国。 村の道で、38歳の細面の武将（紺の着物に白い陣羽織、刀に手をかけていない）が、槍を持った村の侍たちの前に一人で立ち、静かに話している。
+    pan: h
+    crops: *id001
+  HB_HIDENAGEKI:
+    scene: 舞台は1579年夏の日本。 陣幕の中で、小柄でやせた42歳の武将（薄い口ひげ、しわのある顔、茶色の陣羽織）が、床几に座り、顔を手でおおって悲しんでいる。
+    pan: h
+    crops: *id001
+  HB_HIKO:
+    scene: 舞台は1582年6月の日本。 18歳の若い武士（きりっとした顔、黒い鎧）が、煙の流れる廊下で槍を構えて前を見ている。
+    pan: h
+    crops: *id001
+  HB_HOUBI:
+    scene: 舞台は1577年ごろの日本。 座敷の畳の上の白木の台に、小さな銀の板が積まれ、手前に両手をついた武士。
+    pan: h
+    crops: *id001
+  HB_IKKI:
+    scene: 舞台は1582年6月の日本。 田植えの済んだ田のあぜ道に、槍や竹槍を持った村の侍たちが、数十人集まっている。
+    pan: h
+    crops: *id001
+  HB_IMA:
+    scene: 現代の日本の田園。四角く囲む低い土の壁に草がはえ、木が一本立つ、小さな史跡。人はいない。晴れた秋の午後。
+    pan: h
+    crops: *id001
+  HB_IMAMON:
+    scene: 現代の日本。石垣と水のある堀の上に建つ、古い白い壁の木の門。青空。看板も人も無い。
+    pan: h
+    crops: *id001
+  HB_INUYAMA:
+    scene: 舞台は1600年の日本。 川岸の崖の上に立つ、木造の小さな天守の城。夏の光。
+    pan: h
+    crops: *id001
+  HB_IRORI:
+    scene: 舞台は1582年6月の美濃の国。 いろりを囲んで、細面の38歳の武将と、長い白いあごひげの老武将が、向き合って座っている。暖かい火の光。
+    pan: h
+    crops: *id001
+  HB_ITTETSU:
+    scene: 舞台は1582年6月の美濃の国。 白髪の体の大きな67歳の武将（太い眉、黒い羽織）が、座敷で書状を前に、難しい顔をしている。
+    pan: h
+    crops: *id001
+  HB_JU:
+    scene: 舞台は1582年6月の日本。 山の館の広間に、10歳の男の子（紺の着物に袴）が、一人で上座に座っている。広い部屋に、ほかにほとんど人がいない。
+    pan: h
+    crops: *id001
+  HB_KAESHI:
+    scene: 舞台は1582年6月の日本。 雨上がりの海沿いの街道を、鎧の軍勢が泥をはねて走っていく。先頭に馬の武将。
+    pan: h
+    crops: *id001
+  HB_KAGO:
+    scene: 舞台は1579年6月、日本の播磨の国の戦の陣。同じ人物＝竹中半兵衛（35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織）。 初夏の街道を、肩を借りながら馬に乗った半兵衛と、供の武士が三人、ゆっくり進む後ろ姿。
+    pan: h
+    crops: *id001
+  HB_KAKERU:
+    scene: 舞台は1582年から1583年の美濃の国。 夕暮れの山すその街道を、馬の軍勢が土ぼこりをあげて全力で駆けていく。
+    pan: h
+    crops: *id001
+  HB_KAKU:
+    scene: 舞台は江戸時代の初めの日本。 59歳の武士（細面、まっすぐな眉、白髪の髷、病でやつれた顔、灰色の着物）が、低い机で筆を持ち、書きかけの紙を前に遠くを見ている。
+    pan: h
+    crops: *id001
+  HB_KAKUSU2:
+    scene: 舞台は1579年から1582年の日本。「半兵衛」は、35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織。 山の館の奥の部屋。11歳の男の子（後ろで一つに結んだ髪、灰色の着物）が低い机で書物を読んでいる。閉じた障子に、外の見張りの武士の影だけが映る。
+    pan: h
+    crops: *id001
+  HB_KANBE:
+    scene: 舞台は1579年の日本。 やつれた32歳の武将（ひげ、細くなった頬、黒い着物）の顔から胸まで。目に涙。
+    pan: h
+    crops: *id001
+  HB_KAO:
+    scene: 舞台は1579年6月、日本の播磨の国の戦の陣。同じ人物＝竹中半兵衛（35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織）。 半兵衛の顔から胸まで。奥にぼけた陣幕。静かな昼の光。
+    pan: h
+    crops: *id001
+  HB_KAO2:
+    scene: 舞台は1579年から1582年の日本。「半兵衛」は、35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織。 半兵衛の横顔。陣屋の中で、広げた絵図に目を落として考えこんでいる。窓からの光。
+    pan: h
+    crops: *id001
+  HB_KAO3:
+    scene: 舞台は1579年から1582年の日本。「半兵衛」は、35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織。 半兵衛が、山の館の縁側に座り、遠くの山を見ている。朝の光。肩から上を斜め横から。
+    pan: h
+    crops: *id001
+  HB_KARA:
+    scene: 舞台は1590年代の日本。 主のいない茶室。釜から湯気が立ち、座ぶとんは無く、畳に光が落ちている。
+    pan: h
+    crops: *id001
+  HB_KATSUIE2:
+    scene: 舞台は1579年から1582年の日本。「半兵衛」は、35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織。 夏の青葉の街道で馬を止め、不安そうに前の山道を見つめる、60歳ほどの大柄な武将（濃い灰色のひげ、茶色の旅の羽織）。
+    pan: h
+    crops: *id001
+  HB_KIN:
+    scene: 舞台は1590年代の日本。 金色のふすまの大広間の奥に、小柄な老いた天下人（白髪の髷、派手な赤と金の羽織）が一人で座り、広間はがらんとしている。
+    pan: h
+    crops: *id001
+  HB_KITAGATA:
+    scene: 舞台は1582年6月の日本。 夜明け前の川のそばの小さな城。たいまつを持った軍勢が、柵の前に迫っている。
+    pan: h
+    crops: *id001
+  HB_KOYA:
+    scene: 舞台は1579年の日本。 霧の深い杉の森の中の、石の道と、古い寺の門。人はいない。
+    pan: h
+    crops: *id001
+  HB_KYAKU:
+    scene: 舞台は江戸時代の初めの日本。 雪の見える座敷で、37歳の武士と、27歳の学者（剃った頭、黒い衣）が、書物を広げて楽しそうに語り合っている。
+    pan: h
+    crops: *id001
+  HB_KYUSAKU:
+    scene: 舞台は1582年6月の日本。 36歳の武将（細面、紺の鎧）が、馬の上から、村の方を険しい顔で見ている。
+    pan: h
+    crops: *id001
+  HB_MIKI2:
+    scene: 舞台は昔の日本。 1579年6月の播磨。遠くの丘の上の白壁と板屋根の城を、竹の柵と、藍と白の布の陣幕、板ぶきの小屋の陣が取り囲む広い眺め。手前に田と川。
+    pan: h
+    crops: *id001
+  HB_MINO:
+    scene: 舞台は1582年6月の美濃の国。 広い平野と、青い田、遠くに山なみ。川ぞいに小さな城がいくつか見える眺め。
+    pan: h
+    crops: *id001
+  HB_MITSU:
+    scene: 舞台は1600年の秋の日本。 夜の座敷で、41歳の細い顔の武将（剃った頭、黒い羽織）と、57歳の細面の老武将が、灯をはさんで向き合って座っている。
+    pan: h
+    crops: *id001
+  HB_MITSUYASU:
+    scene: 舞台は1570年代から1590年の日本。 50歳を過ぎた大柄な大名（日に焼けた顔、白髪まじりの髷、深緑の羽織）が、城の縁側から、雪の残る高い山なみを眺めている。
+    pan: h
+    crops: *id001
+  HB_MIZUZEME:
+    scene: 舞台は1582年6月の日本。 水に囲まれた城。まわりは湖のような水面と、長い土の堤。手前の丘に陣幕。梅雨の曇り空。
+    pan: h
+    crops: *id001
+  HB_MON:
+    scene: 舞台は江戸時代の初めの日本。 石垣と堀の上に建つ、白い壁の大きな二階建ての木の門。奥に緑の山。朝の光。
+    pan: h
+    crops: *id001
+  HB_MUNE:
+    scene: 舞台は1579年夏の日本。 主のいなくなった板の間。たたまれた白い陣羽織と軍配が、朝の光の中に置かれている。人はいない。
+    pan: h
+    crops: *id001
+  HB_MUSUKO7:
+    scene: 舞台は1579年夏の日本。 山の館の縁側に、7歳の男の子（髪を後ろで一つに結んだ、紺の着物）が一人で座り、庭を見ている後ろ姿。
+    pan: h
+    crops: *id001
+  HB_NARABI:
+    scene: 舞台は1577年ごろの日本。 冬の陣の前で、二人の武将が並んで遠くの城を見ている。一人は35歳の細面で白い陣羽織、もう一人は31歳のがっしりした武将で黒い鎧。
+    pan: h
+    crops: *id001
+  HB_NEGAI:
+    scene: 舞台は1577年ごろの日本。 小柄でやせた33歳の武士（茶色の肩衣）が、座敷で主君に向かって身を乗り出し、熱心に頼んでいる。
+    pan: h
+    crops: *id001
+  HB_NIGIRI:
+    scene: 舞台は1582年から1583年の美濃の国。 夜、村の人たちが、街道の脇の長い台に、握り飯と水の桶を並べている。たいまつの光。
+    pan: h
+    crops: *id001
+  HB_NIJO:
+    scene: 舞台は1582年6月の日本。 夜明けの京都。大きな御所の屋敷の屋根の向こうに煙が上がり、塀の外を兵の列が囲んでいる。
+    pan: h
+    crops: *id001
+  HB_NIWA:
+    scene: 舞台は1600年の秋の日本。 霧の野を見下ろす山の上に、白い陣羽織の老いた武将の後ろ姿が一人。
+    pan: h
+    crops: *id001
+  HB_NOBU:
+    scene: 舞台は1577年ごろの日本。 城の座敷で、43歳の細面の権力者（高い鼻、薄い口ひげ、濃い赤の羽織）が、前に座る人をまっすぐ見すえている。
+    pan: h
+    crops: *id001
+  HB_OI:
+    scene: 舞台は1600年の秋の日本。 57歳の竹中半兵衛（細面、まっすぐな眉、白髪の髷、静かな目、紺の着物に白い陣羽織）の顔から胸まで。奥にぼけた山。
+    pan: h
+    crops: *id001
+  HB_OKURI:
+    scene: 舞台は1578年の秋から冬の日本。 夕暮れの山道を、35歳の細面の武将と、馬に乗った11歳の男の子、供の武士が二人、山の城へ登っていく後ろ姿。
+    pan: h
+    crops: *id001
+  HB_SAIKAI:
+    scene: 舞台は1579年の日本。 座敷で、やつれてひげの伸びた32歳の武将が、12歳の男の子を抱きしめている。
+    pan: h
+    crops: *id001
+  HB_SHIGE:
+    scene: 舞台は1600年の日本。 28歳の武将（やさしい細面、まっすぐな眉、黒い鎧）の顔から胸まで。奥にぼけた朝の霧。
+    pan: h
+    crops: *id001
+  HB_SHOJU:
+    scene: 舞台は1578年の秋から冬の日本。 11歳の男の子（髪を後ろで一つに結んだ、浅黄色の着物に袴）が、座敷で背筋を伸ばして正座している。
+    pan: h
+    crops: *id001
+  HB_TARUIYORU:
+    scene: 舞台は1582年から1583年の美濃の国。 夜の宿場の村。家々の前にかがり火が並び、街道を照らしている。
+    pan: h
+    crops: *id001
+  HB_TASUKE:
+    scene: 舞台は1570年代から1590年の日本。 草の斜面で、足を傷めて座りこんだ若い武士の前に、細面の26歳の武将が、馬で駆けつけ、兵たちが囲んで守っている。
+    pan: h
+    crops: *id001
+  HB_TEGAMI:
+    scene: 舞台は1600年の日本。 座敷の灯の下で、28歳の武将と、もう一人の若い武将（21歳、丸い顔）が、開いた手紙を一緒に見ている。
+    pan: h
+    crops: *id001
+  HB_TENMON:
+    scene: 舞台は1580年夏の日本。 湖のほとりの山の上に、大きな城と天守。朝の光。
+    pan: h
+    crops: *id001
+  HB_TOMERU:
+    scene: 舞台は1578年の秋から冬の日本。 夜の座敷で、35歳の細面の武将（紺の着物に白い肩衣）が、両手をついて顔を上げ、必死に何かを訴えている。灯の光。
+    pan: h
+    crops: *id001
+  HB_TOSHI:
+    scene: 舞台は1570年代から1590年の日本。 48歳の竹中半兵衛（細面、まっすぐな眉、静かな目、こめかみに白髪、紺の着物に灰色の羽織）の顔から胸まで。
+    pan: h
+    crops: *id001
+  HB_TOYO:
+    scene: 舞台は江戸時代の初めの日本。 机の上に重ねた、紙をとじただけの書きかけの本と、置かれた筆。灯の光。字は読めない。
+    pan: h
+    crops: *id001
+  HB_TSUIHO:
+    scene: 舞台は1580年夏の日本。 城の広い座敷で、白髪の年配の武将が三人、頭を下げている後ろ姿。奥の一段高い所に、赤い羽織の主君が座る。
+    pan: h
+    crops: *id001
+  HB_UMI:
+    scene: 舞台は1590年代の日本。 海辺の大きな城の前の港に、たくさんの和船がならび、荷を積む人々。
+    pan: h
+    crops: *id001
+  HB_YAMAI:
+    scene: 舞台は1579年6月、日本の播磨の国の戦の陣。同じ人物＝竹中半兵衛（35歳、細面、まっすぐな眉、静かな目、紺の着物に白い陣羽織）。 陣屋の板の間に敷いた寝床で、半兵衛が青白い顔で上半身を起こし、そばに年配の医者が座っている。
+    pan: h
+    crops: *id001
+  HB_YOWAKU:
+    scene: 舞台は1570年代から1590年の日本。 座敷で、上座の小柄な武将（茶色の陣羽織）に向かって、細面の34歳の武将が、一人だけ静かに首を横に振っている。まわりの武士たちが驚いて見ている。
+    pan: h
+    crops: *id001
+  HB_YUBE2:
+    scene: 舞台は昔の日本。 1595年の京都。夕暮れの広い川原と浅い流れ、向こう岸に低い板ぶきの町並みと寺の屋根、遠くに山。人はいない。
+    pan: h
+    crops: *id001
+  HB_YUKINAGA2:
+    scene: 舞台は昔の日本。 1600年9月、山の村で、雨にぬれた地面に立つ42歳の日に焼けた武将（黒い髷、短いあごひげ、破れた黒い着物、刀なし）を、村人四人が囲んでいる。
+    pan: h
+    crops: *id001
+  HB_YUKU:
+    scene: 舞台は1580年夏の日本。 夕暮れの街道を、笠をかぶった年老いた武士と若い武士が、荷物を背負って歩いていく後ろ姿。
+    pan: h
+    crops: *id001
+  RE_ENZA:
+    scene: 丸い敷物が六つ、まん中に小さな行灯、障子、外に緑の庭
+    pan: h
+    crops: *id001
+  RE_FUDE:
+    scene: 筆を持つ年配の手、大きな和紙、行灯、すずり、右の端に墨のしみ
+    pan: h
+    crops: *id001
+  RE_FUMI:
+    scene: 黒塗りの箱の中の折った手紙、畳、障子、左の奥に格子ごしの庭
+    pan: h
+    crops: *id001
+  RE_FUSHIMI:
+    scene: 黒い天守と石垣、城下の瓦屋根、川と荷を積んだ舟、柳、緑の木
+    pan: h
+    crops: *id001
+  RE_GUNGI:
+    scene: 行灯を囲む髷の武士八人、刀、畳、障子（筆で描いた絵の調子）
+    pan: h
+    crops: *id001
+  RE_GUNZEI:
+    scene: 枯れ野を進む槍と旗の長い軍勢、馬、赤い葉と葉の落ちた木、霧の山
+    pan: h
+    crops: *id001
+  RE_HEYA:
+    scene: 金色のふすま、低い机と巻物、足の長い灯、外に夕空と城、生け花
+    pan: h
+    crops: *id001
+  RE_HIROMA:
+    scene: 松を描いた金の壁、上段の間、ろうそくの燭台七本、畳、障子
+    pan: h
+    crops: *id001
+  RE_HON:
+    scene: 開いた和本と重ねた和本、行灯、筆、すずり、小さなつぼ、掛け軸、すすきの生け花
+    pan: h
+    crops: *id001
+  RE_IEY58:
+    scene: 白髪まじりの大柄な老人、茶色の着物、手紙、障子、外に明るい緑のかえでと川
+    pan: h
+    crops: *id001
+  RE_NAGAI:
+    scene: 夕焼けの谷を行く騎馬の列、田、草ぶきの家、茶色の木、すすき、遠くの城
+    pan: h
+    crops: *id001
+  RE_NANGU:
+    scene: 枯れた草とすすきの野、色づいた山、雲
+    pan: h
+    crops: *id001
+  RE_OSAKA:
+    scene: 黒い天守と石垣、広い土の庭、赤みのある若葉の枝、夕方の空
+    pan: h
+    crops: *id001
+  RE_SAWA:
+    scene: 山の上の城、湖、舟、城下町、田畑、雲間の光（筆で描いた絵の調子）
+    pan: h
+    crops: *id001
+  RE_SEKI:
+    scene: 旗と槍の大軍、白いすすき、霧の山、かがり火、灯ろう、陣小屋
+    pan: h
+    crops: *id001
+  RE_SEKI2:
+    scene: 枯れ野とすすき、小さな軍勢、白い陣幕、色づいた山
+    pan: h
+    crops: *id001
+  RE_SHOMOTSU:
+    scene: 重ねた和本と開いた和本、白い手袋、虫めがね、木の机、本棚
+    pan: h
+    crops: *id001
+  RE_SOUDAN:
+    scene: 行灯を囲んで顔を寄せる髷の武士五人、足袋、畳、ふすま
+    pan: h
+    crops: *id001
+  RE_TARUI:
+    scene: 街道の家並み、実った黄色い稲、色づいた木、笠の旅人、霧の山
+    pan: h
+    crops: *id001
+  RE_TERU:
+    scene: 紺の着物の武士が正座、刀掛け、障子、掛け軸、すすきの生け花、左の端に白い筒形の灯
+    pan: h
+    crops: *id001
+  RE_YAKATA:
+    scene: 塀と門の屋敷、鎧の番人、屋根のある川舟二そう、石の船着き場、川
+    pan: h
+    crops: *id001
+  RE_YOMU:
+    scene: 白髪まじりの髷の老人、茶色の着物に灰色の肩衣、手紙、行灯、障子、畳
+    pan: h
+    crops: *id001
+shots: ['0 ai:RE_SEKI wide', '0.1 ai:RE_SEKI2 wide', '1 ai:HB_SHIGE wide', '1.1 ai:HB_SHOJU wide', '2 ai:HB_OI wide', '3 ai:HB_KAO wide', '3.1 ai:HB_MUNE wide', '4 ai:HB_KAO face', '4.1 ai:HB_KIN wide', '5 ai:HB_MIKI2 wide', '5.1 ai:HB_NIWA wide', '6.2 ai:HB_MIKI2 left', '7 ai:HB_YAMAI wide', '7.2 ai:HB_KAGO left', '8 ai:HB_YAMAI face', '8.1 ai:HB_KAO2 wide', '9 ai:HB_KAGO wide', '10 ai:RE_HON wide', '10.1 ai:HB_YAMAI left', '11 ai:HB_KAO wide', '11.2 ai:RE_SHOMOTSU wide', '11.3 ai:HB_MUNE left', '12 ai:RE_SHOMOTSU left', '12.1 ai:HB_NARABI face', '13 ai:HB_MUNE wide', '14 ai:HB_HIDENAGEKI wide', '14.1 ai:HB_HIDENAGEKI face', '15 ai:HB_MUSUKO7 wide', '15.1 ai:RE_FUDE wide', '16 ai:HB_MUSUKO7 left', '17 ai:HB_BODAI wide', '17.1 ai:HB_BODAI left', '18 ai:RE_HON left', '18.1 ai:HB_MUSUKO7 right', '19 ai:HB_HIDENAGEKI left', '20 ai:HB_KAO3 wide', '21 ai:HB_NOBU wide', '21.1 ai:HB_NOBU right', '22 ai:HB_NEGAI wide', '22.1 ai:HB_NEGAI right', '23 ai:HB_NARABI wide', '23.2 ai:HB_NARABI left', '23.3
+    ai:HB_NARABI right', '24 ai:RE_GUNGI wide', '25 ai:HB_NOBU right', '25.2 ai:HB_NOBU face', '26 ai:HB_HOUBI wide', '26.2 ai:HB_HOUBI left', '26.3 ai:HB_HOUBI right', '27 ai:HB_KAO2 left', '27.1 ai:RE_SHOMOTSU right', '28 ai:HB_NEGAI right', '28.1 ai:RE_SHOMOTSU wide', '29 ai:HB_KAO left', '29.1 ai:RE_FUMI wide', '29.2 ai:RE_FUMI left', '30 ai:HB_NOBU face', '31 ai:HB_ARIOKA left', '31.2 ai:HB_ARIOKA wide', '32 ai:HB_NOBU right', '32.2 ai:HB_SHOJU wide', '33 ai:HB_SHOJU face', '34 ai:HB_NOBU wide', '34.2 ai:HB_KAO face', '35 ai:HB_NARABI left', '35.1 ai:RE_FUMI right', '36 ai:HB_TOMERU wide', '36.1 ai:HB_TOMERU face', '37 ai:HB_TOMERU left', '37.2 ai:HB_TOMERU right', '38 ai:HB_OKURI wide', '38.1 ai:HB_KAKUSU2 wide', '39 ai:HB_KAKUSU2 left', '40 ai:RE_HON right', '40.2 ai:HB_SHOJU left', '41 ai:HB_FUTARI wide', '42 ai:HB_NOBU right', '42.1 ai:HB_KAKUSU2 right', '43 ai:HB_MUNE left', '44 ai:HB_TOMERU wide', '44.1 ai:HB_KAO3 right', '46 ai:HB_NARABI wide', '47 ai:HB_KANBE wide', '47.2 ai:HB_SAIKAI
+    wide', '48 ai:HB_ARIOKA wide', '48.1 ai:HB_ARIOKA left', '49 ai:HB_KANBE left', '50 ai:HB_SAIKAI face', '51 ai:HB_SAIKAI left', '52 ai:RE_HON wide', '52.1 ai:HB_KOYA wide', '53 ai:HB_KOYA left', '54 ai:RE_YOMU wide', '54.2 ai:HB_HIDENAGEKI right', '55 ai:RE_YOMU left', '55.1 ai:HB_MUNE right', '56 ai:HB_KOYA right', '57 ai:HB_KAGO wide', '57.1 ai:HB_KAO2 wide', '58 ai:HB_KAO right', '59 ai:HB_MIKI2 left', '59.1 ai:HB_TSUIHO wide', '59.2 ai:HB_TSUIHO right', '60 ai:HB_ANDO wide', '60.2 ai:HB_ANDO face', '61 ai:HB_YUKU wide', '62 ai:HB_YUKU left', '62.1 ai:RE_HON left', '62.2 ai:HB_ANDO left', '63 ai:HB_TENMON wide', '63.2 ai:HB_NIJO left', '64 ai:HB_TENMON left', '65 ai:HB_KAO3 wide', '66 ai:HB_TSUIHO right', '67 ai:HB_HOUBI wide', '67.2 ai:HB_KYUSAKU wide', '68 ai:HB_KYUSAKU face', '69 ai:HB_TENMON wide', '69.1 ai:HB_KAO3 face', '70 ai:HB_YUKU right', '70.2 ai:HB_ANDO right', '71 ai:HB_NEGAI wide', '72 ai:HB_BODAI right', '73 ai:HB_NIJO wide', '74 ai:HB_NIJO right', '74.1 ai:HB_HIKO
+    wide', '74.2 ai:HB_HIKO face', '75 ai:HB_IKKI wide', '75.2 ai:HB_KYUSAKU left', '75.4 ai:HB_IKKI left', '76 ai:HB_ANDO wide', '76.1 ai:HB_ITTETSU right', '77 ai:HB_BODAI wide', '77.1 ai:HB_MUNE right', '78 ai:RE_HON right', '78.1 ai:HB_YUKU wide', '79 ai:HB_JU wide', '80 ai:HB_JU left', '81 ai:HB_KAO3 right', '81.1 ai:HB_MINO wide', '82 ai:HB_MIZUZEME wide', '83 ai:RE_GUNGI left', '84 ai:RE_SOUDAN wide', '84.2 ai:HB_KANBE left', '85 ai:HB_KAESHI wide', '85.1 ai:HB_KAESHI left', '86 ai:HB_KAESHI right', '87 ai:HB_KAO left', '88 ai:HB_MINO wide', '88.1 ai:HB_BODAI left', '89 ai:HB_KITAGATA left', '89.1 ai:HB_IKKI left', '90 ai:HB_KITAGATA right', '91 ai:HB_BODAI right', '91.1 ai:HB_KAKUSU2 wide', '92 ai:HB_NEGAI right', '93 ai:HB_KAO2 face', '93.2 ai:HB_HANASU wide', '94 ai:HB_IKKI wide', '95 ai:HB_HANASU face', '96 ai:HB_ITTETSU wide', '96.1 ai:HB_ITTETSU left', '97 ai:HB_IRORI wide', '98 ai:HB_HANASU left', '98.2 ai:HB_IRORI right', '99 ai:HB_MINO left', '100 ai:RE_HIROMA wide', '101
+    ai:HB_KATSUIE2 wide', '101.1 ai:HB_KATSUIE2 face', '102 ai:HB_MINO right', '102.1 ai:RE_HON wide', '103 ai:HB_BODAI wide', '103.1 ai:RE_TARUI left', '104 ai:HB_BODAI left', '104.1 ai:HB_KATSUIE2 left', '105 ai:HB_KATSUIE2 right', '106 ai:HB_KAO right', '106.1 ai:HB_KATSUIE2 right', '107 ai:HB_KAKERU wide', '107.1 ai:HB_KAKERU left', '108 ai:HB_KAKERU right', '109 ai:RE_TARUI right', '110 ai:HB_NIGIRI wide', '110.1 ai:HB_TARUIYORU wide', '111 ai:RE_HON left', '111.1 ai:RE_YOMU right', '112 ai:HB_KAO2 left', '113 ai:HB_MUNE wide', '113.1 ai:RE_HON right', '114 ai:HB_TARUIYORU left', '114.2 ai:HB_KIN left', '115 ai:HB_MITSUYASU wide', '115.2 ai:HB_MITSUYASU right', '116 ai:HB_TASUKE wide', '116.2 ai:HB_TASUKE left', '117 ai:HB_TASUKE right', '118 ai:HB_MITSUYASU right', '118.1 ai:HB_MITSUYASU face', '119.2 ai:RE_SAWA wide', '120 ai:RE_OSAKA wide', '121 ai:HB_TASUKE wide', '122 ai:HB_MINO right', '122.1 ai:HB_TOSHI left', '123 ai:RE_NAGAI right', '123.1 ai:HB_MITSUYASU right', '124 ai:RE_SAWA
+    left', '124.1 ai:HB_YUBE2 wide', '125 ai:HB_IKKI right', '125.1 ai:HB_KIN right', '126 ai:RE_HIROMA left', '126.1 ai:HB_KIN wide', '127 ai:HB_UMI wide', '127.1 ai:RE_ENZA wide', '128 ai:HB_YOWAKU right', '128.2 ai:HB_YOWAKU wide', '129 ai:HB_YOWAKU right', '129.3 ai:HB_YOWAKU face', '129.5 ai:HB_YOWAKU right', '130 ai:HB_HIDENAGEKI wide', '131 ai:RE_HON wide', '131.1 ai:HB_YOWAKU wide', '132 ai:HB_KIN left', '133 ai:RE_ENZA wide', '133.1 ai:RE_HEYA wide', '134 ai:HB_TOSHI wide', '135 ai:HB_TOSHI face', '135.1 ai:HB_SHIGE left', '136 ai:RE_HEYA left', '136.1 ai:HB_KOYA wide', '137 ai:RE_HEYA right', '137.1 ai:HB_KARA wide', '138 ai:HB_KARA left', '139 ai:HB_TOSHI right', '139.1 ai:HB_UMI wide', '140 ai:HB_TOSHI wide', '141 ai:HB_YOWAKU right', '141.1 ai:HB_KIN face', '142 ai:HB_UMI left', '143 ai:HB_YUBE2 wide', '143.2 ai:HB_YUBE2 left', '144 ai:HB_TOSHI left', '144.1 ai:HB_YUBE2 right', '145 ai:HB_KARA right', '146 ai:HB_KARA wide', '147 ai:HB_KIN right', '147.1 ai:RE_YOMU wide', '148
+    ai:RE_FUSHIMI wide', '148.1 ai:RE_NANGU wide', '149 ai:HB_SHIGE wide', '150 ai:HB_INUYAMA left', '150.1 ai:HB_TEGAMI wide', '151 ai:HB_TEGAMI right', '151.1 ai:HB_TASUKE left', '152 ai:HB_INUYAMA right', '153 ai:RE_IEY58 wide', '153.1 ai:HB_TEGAMI left', '154 ai:RE_IEY58 right', '155 ai:HB_FUTARI wide', '156 ai:HB_FUTARI left', '157 ai:RE_NANGU wide', '157.1 ai:HB_SHIGE right', '158 ai:HB_YUKINAGA2 wide', '158.1 ai:HB_YUKINAGA2 left', '159 ai:HB_OI wide', '160 ai:HB_MITSU right', '160.2 ai:HB_FUTARI right', '161 ai:HB_OI face', '161.2 ai:HB_NIWA left', '162 ai:HB_MITSU wide', '163 ai:HB_MITSU left', '163.1 ai:HB_OI right', '164 ai:HB_NIWA wide', '164.1 ai:RE_GUNZEI left', '165 ai:RE_NANGU left', '166 ai:HB_NIWA right', '167 ai:RE_SEKI2 left', '168 ai:RE_SEKI2 wide', '169 ai:RE_IEY58 right', '169.1 ai:HB_SHIGE face', '170 ai:HB_KAKU right', '171 ai:HB_KAKU wide', '171.1 ai:HB_KYAKU wide', '172 ai:HB_KYAKU left', '172.1 ai:HB_KYAKU right', '173 ai:HB_KAKU left', '173.2 ai:HB_TOYO wide',
+  '174 ai:HB_KAKU face', '174.1 ai:HB_TOYO left', '175 ai:HB_KAKU left', '176 ai:HB_TOYO right', '176.1 ai:HB_MUSUKO7 left', '177 ai:HB_OI left', '178 ai:HB_TOYO wide', '178.1 ai:RE_FUDE right', '179 ai:HB_KAGO right', '180 ai:HB_KATSUIE2 left', '181 ai:HB_KAKU right', '182 ai:HB_MON wide', '183 ai:RE_NANGU right', '184 ai:HB_MON left', '184.1 ai:RE_YAKATA wide', '185 ai:RE_YAKATA left', '186 ai:HB_UMI right', '186.1 ai:RE_HIROMA right', '187 ai:HB_MON right', '188 ai:HB_FUSHIMI68 wide', '188.1 ai:HB_FUSHIMI68 left', '189 ai:RE_TERU wide', '190 ai:HB_OI left', '191 ai:HB_KIN face', '192 ai:HB_BODAI right', '192.1 ai:HB_YOWAKU face', '193 ai:RE_FUDE wide', '194 ai:RE_SAWA right', '194.1 ai:HB_YUBE2 left', '194.2 ai:HB_OI right', '195 ai:HB_IMA wide', '195.2 ai:HB_DOI2 wide', '196 ai:HB_DOI2 left', '197 ai:HB_IMAMON wide', '197.2 ai:HB_IMAMON right', '198 ai:HB_MON wide', '199 ai:HB_OI face', '200 ai:HB_IMA right', '201 ai:HB_KAGO left', '201.1 ai:RE_SEKI left']

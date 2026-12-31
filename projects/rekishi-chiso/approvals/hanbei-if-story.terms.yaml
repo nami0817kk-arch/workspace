@@ -1,0 +1,289 @@
+# 主要語の読みの控え（python -m chiso.cli terms。12-07）。yomi は辞典で確かめた読みをカタカナで、src はその辞典の名前。
+# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。
+# 人名は、姓と名の間に「・」を入れる（アツミ・カクノジョウ）。「・」以外の所で切れて読まれると reading-ok が止まる（12-23）。
+竹中半兵衛:
+  yomi: タケナカ・ハンベエ
+  src: コトバンク「竹中半兵衛」 https://kotobank.jp/word/竹中半兵衛-18676
+関ヶ原:
+  yomi: セキガハラ
+  src: コトバンク「関ヶ原」 https://kotobank.jp/word/関ヶ原-547080
+息子:
+  yomi: ムスコ
+  src: コトバンク「息子」 https://kotobank.jp/word/息子-140523
+土地:
+  yomi: トチ
+  src: コトバンク「土地」 https://kotobank.jp/word/土地-171657
+戦場:
+  yomi: センジョウ
+  src: コトバンク「戦場」 https://kotobank.jp/word/戦場-550209
+重門:
+  yomi: シゲカド
+  src: コトバンク「竹中重門」 https://kotobank.jp/word/竹中重門-18674
+黒田長政:
+  yomi: クロダ・ナガマサ
+  src: コトバンク「黒田長政」 https://kotobank.jp/word/黒田長政-16434
+長政:
+  yomi: ナガマサ
+  src: コトバンク「黒田長政」 https://kotobank.jp/word/黒田長政-16434
+半兵衛:
+  yomi: ハンベエ
+  src: コトバンク「竹中半兵衛」 https://kotobank.jp/word/竹中半兵衛-18676
+秀吉:
+  yomi: ヒデヨシ
+  src: コトバンク「豊臣秀吉」 https://kotobank.jp/word/豊臣秀吉-19047
+天下:
+  yomi: テンカ
+  src: コトバンク「天下」 https://kotobank.jp/word/天下-577513
+播磨:
+  yomi: ハリマ
+  src: コトバンク「播磨」 https://kotobank.jp/word/播磨-605397
+三木城:
+  yomi: ミキジョウ
+  src: コトバンク「三木城」 https://kotobank.jp/word/三木城-1421838
+竹中:
+  yomi: タケナカ
+  src: コトバンク「竹中」 https://kotobank.jp/word/竹中-319694
+本当:
+  yomi: ホントウ
+  src: コトバンク「本当」 https://kotobank.jp/word/本当-632406
+孔明:
+  yomi: コウメイ
+  src: コトバンク「孔明」 https://kotobank.jp/word/孔明-497579
+とき重門:
+  yomi: トキ・シゲカド
+  src: コトバンク「竹中重門」 「このとき重門は」が一続きに拾われたもの https://kotobank.jp/word/竹中重門-18674
+領地:
+  yomi: リョウチ
+  src: コトバンク「領地」 https://kotobank.jp/word/領地-659431
+江戸時代:
+  yomi: エドジダイ
+  src: コトバンク「江戸時代」 https://kotobank.jp/word/江戸時代-36918
+美濃:
+  yomi: ミノ
+  src: コトバンク「美濃」 https://kotobank.jp/word/美濃-639342
+武将:
+  yomi: ブショウ
+  src: コトバンク「武将」 https://kotobank.jp/word/武将-618247
+一人:
+  yomi: ヒトリ
+  src: コトバンク「一人」 https://kotobank.jp/word/一人-433437
+織田信長:
+  yomi: オダ・ノブナガ
+  src: コトバンク「織田信長」 https://kotobank.jp/word/織田信長-17785
+信長:
+  yomi: ノブナガ
+  src: コトバンク「織田信長」 https://kotobank.jp/word/織田信長-17785
+二人:
+  yomi: フタリ
+  src: コトバンク「二人」 https://kotobank.jp/word/二人-592512
+記録:
+  yomi: キロク
+  src: コトバンク「記録」 https://kotobank.jp/word/記録-53915
+小寺官兵衛:
+  yomi: コデラ・カンベエ
+  src: コトバンク「小寺孝高」 官兵衛は「黒田官兵衛」かんべえ https://kotobank.jp/word/小寺孝高-1319177
+黒田官兵衛:
+  yomi: クロダ・カンベエ
+  src: コトバンク「黒田官兵衛」 https://kotobank.jp/word/黒田官兵衛-190246
+味方:
+  yomi: ミカタ
+  src: コトバンク「味方」 https://kotobank.jp/word/味方-25248
+荒木村重:
+  yomi: アラキ・ムラシゲ
+  src: コトバンク「荒木村重」 https://kotobank.jp/word/荒木村重-27719
+有岡城:
+  yomi: アリオカジョウ
+  src: コトバンク「有岡城」 https://kotobank.jp/word/有岡城-179674
+官兵衛:
+  yomi: カンベエ
+  src: コトバンク「黒田官兵衛」 https://kotobank.jp/word/黒田官兵衛-190246
+黒田:
+  yomi: クロダ
+  src: コトバンク「黒田長政」 https://kotobank.jp/word/黒田長政-16434
+松寿丸:
+  yomi: ショウジュマル
+  src: コトバンク「黒田長政」に 幼名松寿（ふりがな無し）https://kotobank.jp/word/黒田長政-16434 。松＝しょう・寿＝じゅ の音読み。ふりがな付きの辞典は未確認
+半兵衛殿:
+  yomi: ハンベエドノ
+  src: コトバンク「竹中半兵衛」 殿＝どの https://kotobank.jp/word/竹中半兵衛-18676
+高野山:
+  yomi: コウヤサン
+  src: コトバンク「高野山」 https://kotobank.jp/word/高野山-63274
+新井白石:
+  yomi: アライ・ハクセキ
+  src: コトバンク「新井白石」 https://kotobank.jp/word/新井白石-14405
+白石:
+  yomi: ハクセキ
+  src: コトバンク「新井白石」 https://kotobank.jp/word/新井白石-14405
+安藤守就:
+  yomi: アンドウ・モリナリ
+  src: コトバンク「安藤守就」 https://kotobank.jp/word/安藤守就-1051830
+武田信玄:
+  yomi: タケダ・シンゲン
+  src: コトバンク「武田信玄」 https://kotobank.jp/word/武田信玄-18666
+最後:
+  yomi: サイゴ
+  src: コトバンク「最後」 https://kotobank.jp/word/最後-507492
+松野平介:
+  yomi: マツノ・ヘイスケ
+  src: 読みを書いた辞典は見つからず（要確認）
+竹中久作:
+  yomi: タケナカ・キュウサク
+  src: ウィキペディア「竹中重矩」通称 久作（ふりがな無し）https://ja.wikipedia.org/wiki/竹中重矩 。久作は きゅうさく の音読み（要確認）
+信忠:
+  yomi: ノブタダ
+  src: コトバンク「織田信忠」 https://kotobank.jp/word/織田信忠-40521
+二条:
+  yomi: ニジョウ
+  src: コトバンク「二条」 https://kotobank.jp/word/二条-591841
+竹中彦八郎:
+  yomi: タケナカ・ヒコハチロウ
+  src: ウィキペディア「竹中 彦八郎(たけなか ひこはちろう)」https://ja.wikipedia.org/wiki/竹中彦八郎
+久作:
+  yomi: キュウサク
+  src: 竹中久作と同じ（要確認）
+稲葉一鉄:
+  yomi: イナバ・イッテツ
+  src: コトバンク「稲葉一鉄」 https://kotobank.jp/word/稲葉一鉄-15441
+守就:
+  yomi: モリナリ
+  src: コトバンク「安藤守就」 https://kotobank.jp/word/安藤守就-1051830
+毛利:
+  yomi: モウリ
+  src: コトバンク「毛利」 https://kotobank.jp/word/毛利-645069
+蜂須賀正勝:
+  yomi: ハチスカ・マサカツ
+  src: コトバンク「蜂須賀正勝」 https://kotobank.jp/word/蜂須賀正勝-114797
+杉原家次:
+  yomi: スギハラ・イエツグ
+  src: コトバンク「杉原家次」 https://kotobank.jp/word/杉原家次-1083714
+山崎:
+  yomi: ヤマザキ
+  src: コトバンク「山崎」 https://kotobank.jp/word/山崎-144090
+明智光秀:
+  yomi: アケチ・ミツヒデ
+  src: コトバンク「明智光秀」 https://kotobank.jp/word/明智光秀-14506
+織田家:
+  yomi: オダケ
+  src: コトバンク「織田氏」（おだうじ）＋「家」（け）
+柴田勝家:
+  yomi: シバタ・カツイエ
+  src: コトバンク「柴田勝家」 https://kotobank.jp/word/柴田勝家-74720
+垂井:
+  yomi: タルイ
+  src: コトバンク「垂井」 https://kotobank.jp/word/垂井-563321
+勝家:
+  yomi: カツイエ
+  src: コトバンク「柴田勝家」 https://kotobank.jp/word/柴田勝家-74720
+賤ヶ岳:
+  yomi: シズガタケ
+  src: コトバンク「賤ヶ岳」 https://kotobank.jp/word/賤ヶ岳-73460
+大垣:
+  yomi: オオガキ
+  src: コトバンク「大垣」 https://kotobank.jp/word/大垣-449688
+藤川:
+  yomi: フジカワ
+  src: コトバンク「藤川」 https://kotobank.jp/word/藤川-124390
+山鹿素行:
+  yomi: ヤマガ・ソコウ
+  src: コトバンク「山鹿素行」 https://kotobank.jp/word/山鹿素行-144029
+大名:
+  yomi: ダイミョウ
+  src: コトバンク「大名」 https://kotobank.jp/word/大名-92048
+加藤光泰:
+  yomi: カトウ・ミツヤス
+  src: コトバンク「加藤光泰」 https://kotobank.jp/word/加藤光泰-45584
+光泰:
+  yomi: ミツヤス
+  src: コトバンク「加藤光泰」 https://kotobank.jp/word/加藤光泰-45584
+生駒親正:
+  yomi: イコマ・チカマサ
+  src: コトバンク「生駒親正」 https://kotobank.jp/word/生駒親正-1052786
+近江:
+  yomi: オウミ
+  src: コトバンク「近江」 https://kotobank.jp/word/近江-38867
+前野長康:
+  yomi: マエノ・ナガヤス
+  src: コトバンク「前野長康」 https://kotobank.jp/word/前野長康-1109220
+秀次:
+  yomi: ヒデツグ
+  src: コトバンク「豊臣秀次」 https://kotobank.jp/word/豊臣秀次-19045
+尾藤甚右衛門:
+  yomi: ビトウ・ジンエモン
+  src: 姓は コトバンク「尾藤知宣」びとう とものぶ https://kotobank.jp/word/尾藤知宣-1103546 。甚右衛門は ウィキペディア「尾藤知宣」の通称（ふりがな無し。じんえもん
+    の読みは要確認）
+朝鮮:
+  yomi: チョウセン
+  src: コトバンク「朝鮮」 https://kotobank.jp/word/朝鮮-97986
+秀長:
+  yomi: ヒデナガ
+  src: コトバンク「豊臣秀長」 https://kotobank.jp/word/豊臣秀長-19046
+千利休:
+  yomi: センノリキュウ
+  src: コトバンク「千利休」 https://kotobank.jp/word/千利休-18237
+宮部継潤:
+  yomi: ミヤベ・ケイジュン
+  src: コトバンク「宮部継潤」 https://kotobank.jp/word/宮部継潤-1113922
+石田三成:
+  yomi: イシダ・ミツナリ
+  src: コトバンク「石田三成」 https://kotobank.jp/word/石田三成-15258
+織田秀信:
+  yomi: オダ・ヒデノブ
+  src: コトバンク「織田秀信」 https://kotobank.jp/word/織田秀信-1063508
+江戸:
+  yomi: エド
+  src: コトバンク「江戸」 https://kotobank.jp/word/江戸-36887
+家康:
+  yomi: イエヤス
+  src: コトバンク「徳川家康」 https://kotobank.jp/word/徳川家康-19082
+加藤貞泰:
+  yomi: カトウ・サダヤス
+  src: コトバンク「加藤貞泰」 https://kotobank.jp/word/加藤貞泰-1065999
+山中:
+  yomi: ヤマナカ
+  src: コトバンク「山中村」 不破郡関ヶ原町山中村「やまなかむら」日本歴史地名大系 https://kotobank.jp/word/山中村-3021463
+藤下:
+  yomi: トウゲ
+  src: コトバンク「藤下村」 不破郡関ヶ原町藤下村「とうげむら」日本歴史地名大系。日本郵便の一覧も トウゲ（503-1542） https://kotobank.jp/word/藤下村-3060216
+小西行長:
+  yomi: コニシ・ユキナガ
+  src: コトバンク「小西行長」 https://kotobank.jp/word/小西行長-65676
+行長:
+  yomi: ユキナガ
+  src: コトバンク「小西行長」 https://kotobank.jp/word/小西行長-65676
+三成:
+  yomi: ミツナリ
+  src: コトバンク「石田三成」 https://kotobank.jp/word/石田三成-15258
+貞泰:
+  yomi: サダヤス
+  src: コトバンク「加藤貞泰」 https://kotobank.jp/word/加藤貞泰-1065999
+林羅山:
+  yomi: ハヤシ・ラザン
+  src: コトバンク「林羅山」 https://kotobank.jp/word/林羅山-14680
+羅山:
+  yomi: ラザン
+  src: コトバンク「林羅山」 https://kotobank.jp/word/林羅山-14680
+竹中重:
+  yomi: タケナカ・シゲ
+  src: コトバンク「竹中重固」 「竹中重固」たけなか‐しげかた が途中まで拾われたもの https://kotobank.jp/word/竹中重固-1088744
+黒田家:
+  yomi: クロダケ
+  src: コトバンク「黒田長政」 家＝け https://kotobank.jp/word/黒田長政-16434
+合戦:
+  yomi: カッセン
+  src: コトバンク「合戦」 https://kotobank.jp/word/合戦-464384
+最期:
+  yomi: サイゴ
+  src: コトバンク「最期」 https://kotobank.jp/word/最期-507494
+自分:
+  yomi: ジブン
+  src: コトバンク「自分」 https://kotobank.jp/word/自分-523303
+近く:
+  yomi: チカク
+  src: コトバンク「近く」 https://kotobank.jp/word/近く-565255
+犬山城:
+  yomi: イヌヤマジョウ
+  src: コトバンク「犬山城」 https://kotobank.jp/word/犬山城-31904
+軍師:
+  yomi: グンシ
+  src: コトバンク「軍師」（デジタル大辞泉） https://kotobank.jp/word/軍師
