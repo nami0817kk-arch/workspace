@@ -120,7 +120,7 @@ class Standing {
 
 /// 終わった1試合。
 class Played {
-  Played(this.round, this.foe, this.foeId, this.won, this.score, {required this.auto, this.mates, this.got = 0, this.tally});
+  Played(this.round, this.foe, this.foeId, this.won, this.score, {required this.auto, this.mates, this.got = 0, this.purse = 0, this.tally});
   Played.fromJson(Map<String, dynamic> j)
       : round = _say(j['round']),
         foe = _say(j['foe']),
@@ -130,6 +130,7 @@ class Played {
         auto = j['auto'] as bool,
         mates = j['mates'] as int?,
         got = _total(j['got']),
+        purse = _total(j['purse']),
         tally = j['tally'] == null ? null : MatchStats.from(j['tally'] as List);
   final Say round, foe;
   final int foeId;
@@ -138,6 +139,9 @@ class Played {
 
   /// この試合でもらった成長ポイント。
   final int got;
+
+  /// 勝って入った装備資金。
+  final int purse;
 
   /// 試合の数字。結果だけの試合では null。
   final MatchStats? tally;
@@ -148,7 +152,7 @@ class Played {
   /// 次へ進めるか。団体戦は、3試合のうち2つ取ればよい。
   bool get through => mates == null ? won : mates! + (won ? 1 : 0) >= 2;
 
-  Map<String, dynamic> toJson() => {'round': _pair(round), 'foe': _pair(foe), 'foeId': foeId, 'won': won, 'score': score, 'auto': auto, 'mates': ?mates, if (got > 0) 'got': got, 'tally': ?tally?.json};
+  Map<String, dynamic> toJson() => {'round': _pair(round), 'foe': _pair(foe), 'foeId': foeId, 'won': won, 'score': score, 'auto': auto, 'mates': ?mates, if (got > 0) 'got': got, if (purse > 0) 'purse': purse, 'tally': ?tally?.json};
 }
 
 Say _say(dynamic v) => Say((v as List)[0] as String, v[1] as String);
@@ -228,6 +232,9 @@ class Run {
     if (byeFor(event, seeded) && mainWins == 1) return t.points.first;
     return t.points[mainWins] + (!qualifying ? 0 : lucky ? last : through);
   }
+
+  /// 次の試合に勝つと入る装備資金。
+  int get purse => round < _qualifiers ? event.tier.prizes.first ~/ 4 : event.tier.purse(_depth);
 
   int get prize => missedMain ? event.tier.prizes.first ~/ 4 : event.tier.prizes[_depth];
 
@@ -409,6 +416,8 @@ class Season {
     yearBest = n['yearBest'] as int? ?? bestRank;
     aimRank = n['aimRank'] as int? ?? 0;
     money = of('money');
+    // 装備資金が無かった版の記録は、いまの残高と同じ額から始める
+    purse = n['purse'] as int? ?? money;
     wins = of('wins');
     losses = of('losses');
     titles = of('titles');
@@ -614,6 +623,7 @@ class Season {
           'yearBest': yearBest,
           'aimRank': aimRank,
           'money': money,
+        'purse': purse,
           'wins': wins,
           'losses': losses,
           'titles': titles,
@@ -1350,14 +1360,17 @@ class Season {
     return worn.isEmpty ? p : Player(p.name, p.style, p.abilities, nerve: p.nerve, tilt: [for (final f in Facet.values) p.tiltOf(f) + worn.fold(0, (a, g) => a + (g.facets.contains(f) ? gear[g]! * Gear.step : 0))]);
   }
 
+  /// 装備資金。試合に勝ったときだけ入り、装備だけに使う。生活費や遠征費では減らない。
+  int purse = 0;
+
   /// 次の段の値段。いちばん上まで持っていれば null。
   int? gearCost(Gear g) => (gear[g] ?? 0) >= Gear.most ? null : g.slot.costs[gear[g] ?? 0];
 
   /// 次の段を買って、すぐ使う。
   void buyGear(Gear g) {
     final cost = gearCost(g);
-    if (cost == null || cost > money) throw StateError('買えない');
-    money -= cost;
+    if (cost == null || cost > purse) throw StateError('買えない');
+    purse -= cost;
     gear[g] = (gear[g] ?? 0) + 1;
     equip(g);
   }
@@ -2142,6 +2155,7 @@ class Season {
         _bank(matchPoints(m, tier));
         courts[f.event.surface.index][m.winner == Side.me ? 0 : 1]++;
         if (m.winner == Side.foe) break;
+        purse += tier.purse(round);
         round++;
       }
       w += round - bye;
@@ -2413,12 +2427,13 @@ class Season {
     final r = run!, won = m.winner == Side.me, foe = m.opponent, title = r.event.title;
     _learn(m, r, auto: auto);
     _master(m);
-    final got = matchPoints(m, r.event.tier);
+    final got = matchPoints(m, r.event.tier), prizeFund = won ? r.purse : 0;
+    purse += prizeFund;
     _bank(got);
     runPoints += got;
     courts[r.event.surface.index][won ? 0 : 1]++;
     live = null;
-    final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null, got: got, tally: auto || m.tally.empty ? null : m.tally);
+    final match = Played(r.roundName(r.round), m.foe.name, foe.id, won, m.scoreText, auto: auto, mates: r.event.tier.team ? _matesWin(r) : null, got: got, purse: prizeFund, tally: auto || m.tally.empty ? null : m.tally);
     if (match.tally case final t?) {
       yearTally.merge(t);
       yearHands++;

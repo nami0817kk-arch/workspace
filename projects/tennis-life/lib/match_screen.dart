@@ -24,7 +24,10 @@ const _boardColor = Color(0xe6091e32);
 enum _Phase { loading, bench, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer, this.ritual});
+  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer, this.ritual, this.purse});
+
+  /// 勝つと入る装備資金。
+  final String? purse;
 
   /// サーブ前のしぐさ。3D の名前。
   final String? ritual;
@@ -317,7 +320,7 @@ class _MatchScreenState extends State<MatchScreen> {
             ? _court(context)
             : widget.cheer != null && !_cheered && _m.winner == Side.me
                 ? CheerView(widget.cheer!, onNext: () => setState(() => _cheered = true))
-                : _summary(context, _m));
+                : _summary(context, _m, widget.purse));
   }
 
   Widget _court(BuildContext context) {
@@ -890,7 +893,7 @@ class _Scoreboard extends StatelessWidget {
   }
 }
 
-Widget _summary(BuildContext context, TennisMatch m) {
+Widget _summary(BuildContext context, TennisMatch m, String? purse) {
   final won = m.winner == Side.me;
   Widget rate(String name, (int, int)? c) => c == null
       ? const SizedBox.shrink()
@@ -917,6 +920,7 @@ Widget _summary(BuildContext context, TennisMatch m) {
     ),
     bottom: [NextButton(tr('大会へ戻る', 'Back to the event'), () => Navigator.of(context).pop())],
     children: [
+      if (won && purse != null) Pair(tr('装備資金', 'Gear fund'), '+$purse', color: blueColor),
       if (!m.tally.empty) ...[
         Head(tr('試合の数字', 'Match numbers')),
         TallyTable(m.tally, '${m.hero.name}', '${m.foe.name}'),

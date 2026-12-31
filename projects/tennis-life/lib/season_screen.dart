@@ -1297,6 +1297,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             if (!s.junior) Cell(_usd(e.tier.prizes[min(i + 1, e.tier.prizes.length - 1)]), 72),
             Cell(word, 58, color: color, strong: true),
           ]),
+      if (!s.junior) Item(tr('装備資金も、1勝ごとに入る（1回戦 ${_usd(e.tier.purse(0))}〜決勝 ${_usd(e.tier.purse(n - 1))}）', 'Each win also adds to your gear fund (${_usd(e.tier.purse(0))} in round 1, ${_usd(e.tier.purse(n - 1))} in the final)')),
       Item(tr('成長ポイントは、1試合ごとに約$low〜$high。負けても入る', 'Each match also earns about $low to $high growth points, even if you lose')),
       if (picks.isNotEmpty) ...[
         Head(tr('この大会までの予定', 'On the way there'), tr('合間の大会は、予定で変えられる', 'change extra events in Plan')),
@@ -1358,6 +1359,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ]),
         if (Draw.of(s) != null) ...[const SizedBox(height: 8), Flat(tr('勝ち上がり表を見る', 'See the draw'), () => openDraw(context, s), key: const ValueKey('draw'))],
         for (final t in _aftermath(s)) Padding(padding: const EdgeInsets.only(top: 8), child: t),
+        if (r.played.fold(0, (a, p) => a + p.purse) case final sum when sum > 0) ...[
+          Head(tr('勝って入った装備資金', 'Gear fund from wins')),
+          Pair(tr('$wins勝ぶん（いま${_usd(s.purse)}）', '$wins ${wins == 1 ? 'win' : 'wins'} (now ${_usd(s.purse)})'), '+${_usd(sum)}', color: blueColor),
+        ],
         Head(tr('育つもと', 'Growth')),
         Pair(tr('もらった成長ポイント', 'Growth points earned'), '+${s.runPoints}', color: blueColor, onTap: () => openPoints(context, s)),
         if (s.runHints.isNotEmpty) Item(tr('コツが入った：${[for (final k in s.runHints) k.label].join('・')}', 'Insight gained: ${[for (final k in s.runHints) k.label].join(', ')}'), color: blueColor),
@@ -1508,7 +1513,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final m = s.newMatch()..onMove = () => widget.save(s), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
     // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
     final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
-    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
+    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, purse: s.junior ? null : _usd(s.run!.purse), ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {

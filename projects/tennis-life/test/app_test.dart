@@ -256,6 +256,7 @@ void main() {
         ..elder = Legend.of(old, after: After.coach, shot: heirlooms(old).first, kin: Kin.child)
         ..results = [(-1, 2000)]
         ..money = 50000
+        ..purse = 50000
         ..talk = null
         ..flaw = Ability.backhand
         ..exposure = 3
@@ -280,13 +281,12 @@ void main() {
         await tester.tapAt(const Offset(160, 5));
         await tester.pumpAndSettle();
       }
-      final before = s.money, cost = s.gearCost(Gear.hardShoes)!;
+      final before = s.purse, cost = s.gearCost(Gear.hardShoes)!;
       await press(key('gear_hardShoes'));
       await tester.pumpAndSettle();
       await press(key('gear_buy'));
       await tester.pumpAndSettle();
-      expect((s.money, s.gear[Gear.hardShoes]), (before - cost, 1));
-      s.money = before;
+      expect((s.purse, s.gear[Gear.hardShoes]), (before - cost, 1));
       await press(find.byType(NextButton));
       await press(key('tab_log'));
       expect(key('log_house'), findsOneWidget);

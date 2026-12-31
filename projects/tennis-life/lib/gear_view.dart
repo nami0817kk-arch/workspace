@@ -5,7 +5,7 @@ import 'game/season.dart';
 import 'l10n.dart';
 import 'ui.dart';
 
-/// 装備の画面。ラケット・ガット・シューズを賞金で買い、付け替える。服とラケットの色もここ。
+/// 装備の画面。ラケット・ガット・シューズを、試合に勝って入る装備資金で買い、付け替える。服とラケットの色もここ。
 class GearView extends StatelessWidget {
   const GearView(this.s, {super.key, required this.change, required this.onBack, required this.usd});
   final Season s;
@@ -21,9 +21,10 @@ class GearView extends StatelessWidget {
         key: const ValueKey('gear'),
         title: tr('装備', 'Gear'),
         onBack: onBack,
-        stick: Pair(tr('お金', 'Money'), usd(s.money)),
+        stick: Pair(tr('装備資金', 'Gear fund'), usd(s.purse)),
         bottom: [NextButton(tr('本拠地へ戻る', 'Back home'), onBack)],
         children: [
+          Item(tr('試合に勝つたびに入る。上の大会の、後の試合ほど多い', 'Grows with every match you win. Bigger events and later rounds pay more')),
           for (final slot in Slot.values) ...[
             Head('${slot.label}', slot == Slot.shoes ? tr('持っていれば、合うコートで履く', 'Worn on the matching surface') : tr('使えるのは1つ', 'Use one at a time')),
             for (final g in Gear.values)
@@ -52,7 +53,7 @@ class GearView extends StatelessWidget {
       tail: [
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           if (level > 0) Text(on ? tr('${Gear.gradeOf(level)}・使用中', '${Gear.gradeOf(level)}, in use') : '${Gear.gradeOf(level)}', style: thick(12, on ? blueColor : inkColor)),
-          Text(cost == null ? tr('最上段', 'Top grade') : level > 0 ? tr('次 ${usd(cost)}', 'Next ${usd(cost)}') : usd(cost), style: TextStyle(fontSize: 12, color: cost != null && cost <= s.money ? blueColor : subColor)),
+          Text(cost == null ? tr('最上段', 'Top grade') : level > 0 ? tr('次 ${usd(cost)}', 'Next ${usd(cost)}') : usd(cost), style: TextStyle(fontSize: 12, color: cost != null && cost <= s.purse ? blueColor : subColor)),
         ]),
         const Icon(Icons.chevron_right, size: 18, color: subColor),
       ],
@@ -81,12 +82,9 @@ class GearView extends StatelessWidget {
                 const SizedBox(height: 8),
               ],
               if (cost != null) ...[
-                if (cost > s.money)
-                  Text(tr('あと${usd(cost - s.money)}足りない', '${usd(cost - s.money)} short'), style: thick(12, subColor))
-                else if (s.tight(cost))
-                  Text(tr('買うと残り${usd(s.money - cost)}。次の遠征が心細くなる', 'Leaves ${usd(s.money - cost)}. The next trip will be tight'), style: thick(12, redColor)),
+                if (cost > s.purse) Text(tr('装備資金があと${usd(cost - s.purse)}足りない。試合に勝つと入る', '${usd(cost - s.purse)} short. Win matches to earn it'), style: thick(12, subColor)),
                 const SizedBox(height: 6),
-                NextButton(tr('${Gear.gradeOf(level + 1)}を${usd(cost)}で買う', 'Buy the ${Gear.gradeOf(level + 1).en.toLowerCase()} grade for ${usd(cost)}'), cost > s.money ? null : () => done(context, () => s.buyGear(g)), key: const ValueKey('gear_buy')),
+                NextButton(tr('${Gear.gradeOf(level + 1)}を${usd(cost)}で買う', 'Buy the ${Gear.gradeOf(level + 1).en.toLowerCase()} grade for ${usd(cost)}'), cost > s.purse ? null : () => done(context, () => s.buyGear(g)), key: const ValueKey('gear_buy')),
               ],
             ]);
   }

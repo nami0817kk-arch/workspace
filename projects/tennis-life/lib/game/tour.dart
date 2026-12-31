@@ -45,6 +45,9 @@ enum Tier {
   final int mainRank, qualifyingRank;
   final List<int> points, prizes;
 
+  /// 本戦で [wins] 勝している人が、次に勝つと入る装備資金。その1勝で増える賞金と同じ額。
+  int purse(int wins) => wins + 1 < prizes.length ? prizes[wins + 1] - prizes[wins] : 0;
+
   /// 予選を勝ち上がったときと、最後で負けたときの点。
   final (int, int) qualified;
 

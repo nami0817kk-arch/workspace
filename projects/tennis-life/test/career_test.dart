@@ -25,7 +25,7 @@ Season whole(int seed, Legend? elder) {
 /// 年末に、手持ちで買える装備を安い順に買う。
 void buyAll(Season s) {
   while (true) {
-    final can = [for (final g in const [Gear.rapid, Gear.spin, Gear.hardShoes, Gear.clayShoes, Gear.grassShoes]) if (s.gearCost(g) case final c? when !s.tight(c)) (c, g)]..sort((a, b) => a.$1 - b.$1);
+    final can = [for (final g in const [Gear.rapid, Gear.spin, Gear.hardShoes, Gear.clayShoes, Gear.grassShoes]) if (s.gearCost(g) case final c? when c <= s.purse) (c, g)]..sort((a, b) => a.$1 - b.$1);
     if (can.isEmpty) return;
     s.buyGear(can.first.$2);
   }
