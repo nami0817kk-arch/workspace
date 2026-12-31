@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/life.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 点を振る。上の札で分野を選び、能力ごとに ＋ − で決める。[budget] は振れる点、[done] には能力ごとに上げる数が届く。
 class SpendView extends StatefulWidget {

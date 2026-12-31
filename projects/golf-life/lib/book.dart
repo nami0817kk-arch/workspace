@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/life.dart';
 import 'game/notes.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 大会の前の、コースの1行。回ったことがあれば、押すと、そのコースの攻略帳が開く。
 class BookLine extends StatelessWidget {

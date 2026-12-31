@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -10,6 +10,7 @@ import 'shelf_screen.dart';
 import 'sound.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

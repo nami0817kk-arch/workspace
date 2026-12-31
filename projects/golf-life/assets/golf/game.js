@@ -380,6 +380,10 @@ function camera(dt) {
   }
   if (mode !== 'fly') camera.h = undefined; if (snap) { snap = false; dt = 9; }
   const m = max(SEA, height(p.x, -p.z)) + .8; if (p.y < m) p.y = m;
+  if (/aim|swing/.test(mode) && club !== PUTT) { // 砂つぼのふちや土手が、球と人をかくさない高さまで上がる
+    const y = b.y + .1, was = p.y; for (let i = 1; i < 21; i++) { const t = i / 21; p.y = max(p.y, min(b.y + 9, (height(lerp(p.x, b.x, t), lerp(-p.z, b.f, t)) + .2 - y * t) / (1 - t))); }
+    if (p.y > was) l.lerp(V(b.x, b.y, b.f), min(.9, (p.y - was) * .3));
+  }
   cp.lerp(p, 1 - Math.exp(-q * dt)); cl.lerp(l, 1 - Math.exp(-q * 1.3 * dt)); cam.position.copy(cp); cam.lookAt(cl);
   if (jolt > .01) { const j = jolt * .07; cam.position.x += sin(clock * 91) * j; cam.position.y += sin(clock * 117) * j; cam.rotation.z += sin(clock * 83) * j * .12; jolt *= .004 ** min(.05, dt); }
   spinKick *= .02 ** dt; const fov = (W < H ? 58 : 46) - spinKick * 5 - (camera.t = lerp(camera.t ?? 0, +!!tense, min(1, dt))) * 5; if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }

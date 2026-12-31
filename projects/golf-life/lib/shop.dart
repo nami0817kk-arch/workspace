@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/gear.dart';
 import 'game/life.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 物の1行。絵・名前・熟練度・説明。店と持ち物と、子にゆずる画面で使う。
 class GearLine extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import 'game/life.dart';
@@ -10,6 +10,7 @@ import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
 import 'waza.dart';
+import 'wrap.dart';
 
 /// 男子か女子かと、名前を決める。候補から選んでも、打ち込んでもよい。[parent] があれば、その子になる。名字は同じで、クラブを1本もらう。
 class NameScreen extends StatefulWidget {

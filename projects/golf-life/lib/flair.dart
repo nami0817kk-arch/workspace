@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/flair.dart';
 import 'game/life.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 持ち味の札。付けている2つと、めざしているもの。押すと、20個の一覧が開く。
 class FlairPanel extends StatelessWidget {

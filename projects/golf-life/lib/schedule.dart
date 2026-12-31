@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart' hide Step;
+import 'package:flutter/material.dart' hide Step, Text;
 
 import 'game/life.dart';
 import 'game/tour.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// プロの1年の12大会。押すと、打つ → 任せる → 休み と替わる。
 class PlanList extends StatelessWidget {

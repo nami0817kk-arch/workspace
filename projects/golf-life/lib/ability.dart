@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'flair.dart';
 import 'game/life.dart';
@@ -8,6 +8,7 @@ import 'shelf_screen.dart';
 import 'spend.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 「自分」の札。6つの分野と、36の能力。分野を押すと、試合で何が変わるかが出る。
 class AbilityView extends StatefulWidget {

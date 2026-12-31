@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/deal.dart';
 import 'game/gear.dart';
@@ -6,6 +6,7 @@ import 'game/life.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 契約の札。年の初めは来ている話、結んだあとは進み具合。どちらも無ければ何も出さない。
 class DealPanel extends StatelessWidget {

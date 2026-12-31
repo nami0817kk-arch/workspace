@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'game/life.dart';
 import 'match_screen.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 Widget _frame(BuildContext context, String name, String art, List<Widget> body) => PageFrame(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

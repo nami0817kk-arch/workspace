@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import 'book.dart';
 import 'game/life.dart';
@@ -6,6 +6,7 @@ import 'game/peer.dart';
 import 'game/tour.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'wrap.dart';
 
 /// 出た大会と成績。物語の無い大会は、優勝だけを並べる。
 List<Widget> careerRows(Life life) => [
