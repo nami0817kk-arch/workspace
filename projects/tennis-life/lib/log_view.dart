@@ -57,7 +57,7 @@ class LogView extends StatelessWidget {
         ],
         Head(tr('これまで', 'All time')),
         Pair(tr('勝敗', 'Record'), tr('${s.wins}勝${s.losses}敗', '${s.wins}-${s.losses}')),
-        Pair(tr('優勝', 'Titles'), tr('${s.titles}回（合間の大会 ${s.minorTitles}回）', '${s.titles} (${s.minorTitles} in extra events)')),
+        Pair(tr('優勝', 'Titles'), tr('${s.allTitles}回（うち合間の大会 ${s.minorTitles}回）', '${s.allTitles} (${s.minorTitles} in extra events)')),
         Pair(tr('最高順位', 'Best ranking'), tr('${s.bestRank}位', 'No. ${s.bestRank}')),
         Pair(tr('ノアとの対戦', 'Against Noa'), tr('${s.lifeRival.$1}勝${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
       ],

@@ -40,7 +40,7 @@ class DecideView extends StatelessWidget {
           (tr('順位', 'Ranking'), tr('${s.rank}位', 'No. ${s.rank}'), null),
           (tr('今年の最高', 'Best this year'), tr('${s.yearBest}位', 'No. ${s.yearBest}'), null),
           (tr('勝敗', 'Record'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}'), null),
-          (tr('優勝', 'Titles'), '${s.titles - s.since[2]}', null),
+          (tr('優勝', 'Titles'), tr('${s.yearTitles}回', '${s.yearTitles}'), null),
         ]),
         Pair(tr('来年の衰え', 'Next year'),
             tr('足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}', 'legs −${_fade(Ability.footwork)}, strokes −${_fade(Ability.serve)}')),
@@ -144,12 +144,13 @@ class _RetireViewState extends State<RetireView> {
         const SizedBox(height: 14),
         if (s.fame.nicks.isNotEmpty) _line(tr('呼び名', 'Known as'), [for (final d in s.fame.nicks) '${s.fame.wordsOf(s, d, d.nick!)}'].join(' → ')),
         _line(tr('勝敗', 'Record'), tr('${s.wins}勝 ${s.losses}敗', '${s.wins}-${s.losses}')),
+        _line(tr('優勝', 'Titles'), tr('${s.allTitles}回', '${s.allTitles}')),
         _line(tr('ノアとの対戦', 'Against Noa'), tr('${s.lifeRival.$1}勝 ${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
         if (s.love case final w?) _line(tr('大切な人', 'The one beside you'), [s.nameOf(w), ?s.kid?.name].join(tr('・', ' & '))),
         _line(tr('稼いだお金', 'Career earnings'), '\$${'${s.earned}'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',')}'),
         const SizedBox(height: 18),
         Text(tr('トロフィーの棚', 'Trophy shelf'), style: bold(18)),
-        if (shelf.isEmpty) Text(tr('大会の優勝はなかった。それでも、最後まで打ち切った。', 'No titles. But you hit every ball to the end.')),
+        if (shelf.isEmpty && s.minorTitles == 0) Text(tr('大会の優勝はなかった。それでも、最後まで打ち切った。', 'No titles. But you hit every ball to the end.')),
         for (final e in shelf.entries)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
@@ -160,6 +161,7 @@ class _RetireViewState extends State<RetireView> {
               if (e.value > 1) Text('×${e.value}', style: digits(18)),
             ]),
           ),
+        if (s.minorTitles > 0) Text(tr('合間の大会の優勝：${s.minorTitles}回', 'Titles in between: ${s.minorTitles}')),
         const SizedBox(height: 18),
         Text(tr('一生の年表', 'Your whole story'), style: bold(18)),
         if (s.timeline.any((t) => t.$1 < 0)) ...[

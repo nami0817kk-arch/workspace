@@ -255,7 +255,7 @@ class Book {
     return Book(
       put(nick, nick.nick!),
       put(nick, nick.sub!),
-      Say('最高位 世界${s.bestRank}位・優勝${s.titles}回・${s.events}大会', 'Best ranking No. ${s.bestRank} · ${s.titles} ${s.titles == 1 ? 'title' : 'titles'} · ${s.events} events'),
+      Say('最高位 世界${s.bestRank}位・優勝${s.allTitles}回・${s.events}大会', 'Best ranking No. ${s.bestRank} · ${s.allTitles} ${s.allTitles == 1 ? 'title' : 'titles'} · ${s.events} events'),
       put(nick, nick.shelf!),
       nick.art,
       [

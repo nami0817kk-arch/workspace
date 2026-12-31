@@ -82,7 +82,7 @@ class Legend {
       : me = s.me,
         age = s.age,
         best = s.bestRank,
-        titles = s.titles,
+        titles = s.allTitles,
         slams = s.slams,
         style = s.style,
         gift = _strongest(s),
