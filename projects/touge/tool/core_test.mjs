@@ -111,6 +111,12 @@ test('学校：評判が上がるほど部費で買える道具が増え、道�
   const a = sum(), t0 = C.outlook(s, m, 'flat', 'high').after, p0 = C.survey(s, 'pref', gen(5)).known.filter(Boolean).length; C.buy(s, ['wheel', 'bed', 'cam']); assert.equal(C.funds(s), 0); assert(Math.abs(sum() / a - 1.05) < .001); assert(C.outlook(s, m, 'flat', 'high').after < t0); assert.equal(C.survey(s, 'pref', gen(5)).known.filter(Boolean).length, p0 + 1);
   s.day = { d: 'rain' }; const w = C.dayRate(s, 'climb'), i = C.dayRate(s, 'tech'); s.tool.roller = 2; assert(w < 1 && C.dayRate(s, 'climb') === 1 && C.dayRate(s, 'tech') === i); s.day = null; s.tool = { wheel: 2, bed: 2, cam: 2, roller: 1 }; s.t = 14; assert.equal(C.funds(s), 1);
 });
+test('下見した区間は脚が減りにくい。テスト前は、テストのある月だけ。けがの人は走る話に出ない', () => {
+  const s = C.newGame('青木', 'read'), cost = (pre, how) => { const r = C.start(s, 'pref', C.lineup(s, 'pref'), gen(3), pre); return Q.cost(r, r.ace, how); }, n = p => p.walk.filter(Boolean).length, look = () => C.survey(s, 'pref', gen(5));
+  const p0 = look(); assert.equal(n(p0), 0); s.tool.cam = 2; assert.equal(n(look()), 2); assert.equal(n(C.survey(s, 'rec', gen(5))), 0); s.f.scout = 1; const p1 = look(); assert.equal(n(p1), 6); assert(Math.abs(cost(p1, 'rest') / cost(p0, 'rest') - .8) < .001); assert.equal(cost(p1, 'pull'), cost(p0, 'pull'));
+  for (let i = 1; i <= 40; i++) { const g = gen(i), x = C.newGame('青木', 'read', g); x.y = 2; for (let t = 0; t < 24; t += 2) { x.t = t; x.p = 0; C.deal(x, g); if ([4, 8, 1].includes(C.month(t))) assert(![x.road[t], x.road[t + 1], ...Object.values(x.fork).flat().map(l => l.d)].flat().includes('exam')); x.fork = {}; } }
+  const x = C.newGame('青木', 'read'); x.t = 7; C.by(x, 'ashida').hurt = 2; for (let i = 0; i < 300; i++) { const e = C.eventOf(x, gen(i + 1)); assert(![].concat(e?.need || []).includes('ashida'), e?.id); }
+});
 test('監督の得意分野で、有利不利が大きくない', () => { const l = Object.keys(C.SPEC).map(k => rate(run('smart', k), s => s.f.keep)); assert(Math.max(...l) - Math.min(...l) < .15, l.join()); });
 test('数字が壊れない。人数が足りなくても走れる', () => {
   for (const how of ['smart', 'rough']) for (let i = 1; i <= 200; i++) year(i, how, 'read', s => { for (const m of s.team) for (const v of [m.trust, m.mood, m.fatigue, m.hurt, ...Object.values(m.base)]) assert(Number.isFinite(v) && v >= 0 && v <= 100, m.id + ' ' + v); });

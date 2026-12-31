@@ -179,7 +179,7 @@
       const stopOf = c => { const a = C.land(s, c, way); return isRace(a.to - 1) ? 'race' : a.d; };
       const tip = () => {
         const u = C.forkAt(s); if (u != null && u % 2 === (s.p > 0 ? 1 : 0) && s.hand.some(c => s.fork[C.land(s, c).u])) return '道が分かれます。「山の道」は良い日も悪い日も多く、「川の道」は静かです。上の道を押すと、行くほうを選べます';
-        const d = ['drill', 'coach', 'camp', 'scout', 'bath', 'gift'].find(d => s.hand.some(c => stopOf(c) === d)), c = s.t && d && s.hand.find(c => stopOf(c) === d), near = s.team.find(m => C.work(m) !== 'rest' && soon(m, C.work(m)));
+        const d = ['drill', 'coach', 'camp', 'scout', 'bath', 'gift'].find(d => !(d === 'scout' && s.f.scout) && s.hand.some(c => stopOf(c) === d)), c = s.t && d && s.hand.find(c => stopOf(c) === d), near = s.team.find(m => C.work(m) !== 'rest' && soon(m, C.work(m)));
         return (c ? c.n + '日の札で、「' + C.DAY[d].name + '」に止まれます。' : '札の日数だけ進んで、全員でその練習をします。') + (near ? call(near.id) + 'さん、' + C.AB[C.work(near)] + 'がもうすぐ上がります' : c ? '' : '止まった日のことも起きます');
       };
       function draw() {
@@ -549,8 +549,8 @@
         });
         out.forEach(m => { const k = keys.reduce((a, x) => fit(m, x) > fit(m, a) ? x : a), b = button('', on === m.id ? 'sel' : '', () => tap(m.id)), t = el('span', '', call(m.id)); t.append(el('small', '', C.shown(m) > 45 ? tireWord(m) : ROLE[k] + ' ' + grade(fit(m, k)))); b.append(gr(m, 1), face(m.id), t); bench.append(b); });
         if (out.length) low.append(card('', el('span', 'soft', '控え（2人を続けて押すと入れ替わる）'), bench)); low.append(el('p', 'word', word())); if (on) { const m = C.by(s, on); low.append(button(call(on) + 'の選手データを見る', 'sub2', () => person(m, 0, { L: all, done() {} }))); }
-        { const h = pre.beats.map((b, i) => { const e = el('span', !pre.known[i] ? 'q' : C.GEAR[gear].ab.includes(b.ab) ? 'hit' : '', pre.known[i] ? C.ZONE[b.ab] : '？'); return e; }), c = el('div', 'sect'), n = el('p', 'soft', C.GEAR[gear].text), mk = g => pre.beats.forEach((b, i) => { if (pre.known[i]) h[i].className = C.GEAR[g].ab.includes(b.ab) ? 'hit' : ''; }); c.append(...h);
-          low.append(card('コースの下見　' + (pre.all ? '天気は' + (pre.env === 'rain' ? '雨' : '雨の心配なし') : D.env.includes('rain') ? '雨かもしれない' : '雨の心配なし'), c, seg(Object.entries(C.GEAR).map(([k, g]) => [k, g.name]), gear, '機材', k => { gear = k; n.textContent = C.GEAR[k].text; mk(k); }), n)); }
+        { const at = pre.beats.filter((b, i) => pre.walk?.[i]), walk = at.length > 5 ? '下見したので、引かない人の脚が減りにくい' : at.length ? '◎は下見した区間。引かない人の脚が減りにくい' : pre.all ? '' : '日程で「下見」に止まると、全部分かり、脚も減りにくい', h = pre.beats.map((b, i) => { const e = el('span', !pre.known[i] ? 'q' : C.GEAR[gear].ab.includes(b.ab) ? 'hit' : '', pre.known[i] ? C.ZONE[b.ab] : '？'); if (at.length < 6 && pre.walk?.[i]) e.append(el('i', '', '◎')); return e; }), c = el('div', 'sect'), n = el('p', 'soft', C.GEAR[gear].text), mk = g => pre.beats.forEach((b, i) => { if (pre.known[i]) h[i].className = C.GEAR[g].ab.includes(b.ab) ? 'hit' : ''; }); c.append(...h);
+          low.append(card('コースの下見　' + (pre.all ? '天気は' + (pre.env === 'rain' ? '雨' : '雨の心配なし') : D.env.includes('rain') ? '雨かもしれない' : '雨の心配なし'), c, seg(Object.entries(C.GEAR).map(([k, g]) => [k, g.name]), gear, '機材', k => { gear = k; n.textContent = C.GEAR[k].text; mk(k); }), n, walk && el('p', 'soft', walk))); }
         if (D.big) { const n = el('p', 'soft', C.Q.PLAN[plan].t); low.append(card('作戦　指示を出さない時の、森下の動かし方', seg(Object.entries(C.Q.PLAN).map(([k, x]) => [k, x.n]), plan, '作戦', k => { plan = k; n.textContent = C.Q.PLAN[k].t; }), n, el('p', 'soft', '走り出したら、監督の指示が先'))); }
         low.append(button('この' + keys.filter(k => line[k]).length + '人で走る', 'go', () => res(['line', { ...line }, gear, D.big ? plan : '']))); $('lineup').replaceChildren(st, low);
       }
