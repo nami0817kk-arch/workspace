@@ -663,7 +663,7 @@ class _Bench extends StatelessWidget {
         ...switch (m.coach) {
           Coach.mira => ['${_stand()}'],
           Coach.dante => [
-              m.foe[Ability.stamina] < m.foe.overall - 4
+              m.foe[Ability.stamina] < m.foe.mean - 4
                   ? tr('体力が無い。「粘る」で走らせれば、足が止まる', 'Poor stamina. Grind, and their legs will go')
                   : tr('体力はある。長引いても落ちない', 'Good stamina. Long matches won\'t break them'),
             ],

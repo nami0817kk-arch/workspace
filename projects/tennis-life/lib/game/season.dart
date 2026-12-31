@@ -152,7 +152,7 @@ List<String> _pair(Say s) => [s.ja, s.en];
 /// 出ている大会。
 class Run {
   Run(this.event, this.seed,
-      {required this.qualifying, this.rivalRound, this.coach = false, this.trainer = false, this.edge = 0, this.prep, this.guard, this.mine = false, this.seeded = false, this.lucky = false, int? round, List<Played>? played})
+      {required this.qualifying, this.rivalRound, this.coach = false, this.trainer = false, this.edge = 0, this.prep, this.focus, this.guard, this.mine = false, this.seeded = false, this.lucky = false, int? round, List<Played>? played})
       : played = played ?? [],
         round = round ?? (byeFor(event, seeded) ? 1 : 0);
   final Event event;
@@ -170,6 +170,9 @@ class Run {
 
   /// 対策練習で備えた組み立てと、その枠の数。
   final (Scheme, int)? prep;
+
+  /// この大会へ向けて伸ばした能力。
+  final Ability? focus;
   final Body? guard;
 
   /// この大会は全部自分で戦う。
@@ -564,6 +567,7 @@ class Season {
           trainer: r['trainer'] as bool,
           edge: (r['edge'] as num).toDouble(),
           prep: r['prep'] == null ? null : (Scheme.values.byName(r['prep'] as String), r['prepped'] as int),
+          focus: _by(Ability.values, r['focus']),
           guard: _by(Body.values, r['guard']),
           mine: r['mine'] as bool? ?? false,
           seeded: r['seeded'] as bool? ?? false,
@@ -753,6 +757,7 @@ class Season {
             'coach': r.coach,
             'trainer': r.trainer,
             'edge': r.edge,
+            'focus': r.focus?.name,
             if (r.prep case final p?) ...{'prep': p.$1.name, 'prepped': p.$2},
             'guard': r.guard?.name,
             'mine': r.mine,
@@ -1638,6 +1643,7 @@ class Season {
       qualifying: qualifying,
       rivalRound: rivalRound,
       prep: studied == 0 ? null : (studyOf(event), studied),
+      focus: work?.ability,
       mine: mine,
       seeded: seeded,
       coach: withCoach,
@@ -1678,6 +1684,9 @@ class Season {
     final r = Run(e, seed, qualifying: !inMain(e), rivalRound: rival, seeded: rank <= e.tier.seeds);
     return [for (final (i, p) in pathOf(r).indexed) if (i >= r.round) (i, p)];
   }
+
+  /// [preview] のうち、[a] を伸ばして行くと弱い所を突ける相手。
+  List<(int, Pro)> openTo(Ability a, Event e) => [for (final x in preview(e)) if (x.$2.on(e.surface, e.title, 0).softTo(a)) x];
 
   /// 対策練習で備える組み立て。選んでいなければ、当たりそうな相手に多いもの。後で当たる強い人ほど重く見る。
   Scheme? studyOn;
@@ -2348,6 +2357,7 @@ class Season {
       ready: ready,
       honed: honed,
       prep: r?.prep,
+      focus: r?.focus,
       foeArt: artOf(foe)?.$1,
       foeStage: artOf(foe)?.$2 ?? 0,
       foeRead: seenArts.contains(foe.id),

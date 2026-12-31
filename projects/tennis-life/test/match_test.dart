@@ -80,7 +80,7 @@ void main() {
     expect(loosely - still, greaterThan(.1));
     expect(auto, inInclusiveRange(loosely, even), reason: '結果だけの試合は、読む人と読まない人の間');
     final (above, _, hard, _) = rates(8);
-    expect(above, inInclusiveRange(.3, .52), reason: '格上には、読めても半分は負ける');
+    expect(above, inInclusiveRange(.24, .45), reason: '格上には、読めても半分は負ける。弱い所を突く練習をして五分に近づく');
     expect(hard, greaterThan(.02));
     expect(rates(-8).$3, lessThan(.9), reason: '格下でも、替えなければ落とすことがある');
   });

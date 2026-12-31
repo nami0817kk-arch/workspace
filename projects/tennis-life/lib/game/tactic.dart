@@ -126,7 +126,13 @@ Say cureOf(Habit h) => switch (h) {
     };
 
 /// その点を分けた理由。
-enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, go, ace, fault, none }
+extension Opening on Opponent {
+  /// 弱い所に通る組み立てと、それに使う能力。
+  Scheme get opening => Scheme.values[Facet.tested.indexOf(soft) ~/ 2];
+  bool softTo(Ability? a) => opening.uses.contains(a);
+}
+
+enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, focus, go, ace, fault, none }
 
 /// 1点を分けた理由を、ひとことで。[turn] で言い方が替わる。
 Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, required Scheme foe, Habit? habit, Skill? skill, int turn = 0}) {
@@ -199,6 +205,11 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
         Say('対策してきた。「${foe.label.ja}」の次の1球が見えていた', 'You prepared for this. You saw the next ball of their ${foe.label.en} coming'),
         const Say('練習で何度も見た形。体が先に動いた', 'You had seen this a hundred times in practice. Your body moved first'),
         Say('「${foe.label.ja}」への備えが効いた', 'Your prep for ${foe.label.en} paid off'),
+      ]),
+    Why.focus => of(const [
+        Say('伸ばしてきた力が、弱い所に刺さった', 'The work you put in found their weak spot'),
+        Say('狙いどおり。相手のいちばん嫌な球になった', 'As planned: the ball they hate most'),
+        Say('練習の狙いが、この相手に通っている', 'What you trained is getting through to them'),
       ]),
     Why.go => won ? const Say('勝負をかけた1本が決まった', 'You went for it, and it came off') : const Say('勝負をかけたが、取れなかった', 'You went for it, and it got away'),
     Why.ace => of(won

@@ -32,7 +32,15 @@ Work workOf(Season s, Practice p) => switch (p) {
       _ => Work.of(p.abilities.first),
     };
 
-/// 大きな大会の前だけ、相手に備えるか。[careful] が立てる。
+/// 当たりそうな相手の弱い所に、いちばん多く通る能力。後で当たる強い人ほど重く見る。
+Work? soft(Season s, Event? e) {
+  if (e == null || s.junior || s.flaw != null || s.advice(e).$1.ability == null) return null;
+  int v(Ability a) => s.openTo(a, e).fold(0, (n, x) => n + 2 + x.$1);
+  final best = Ability.values.reduce((a, b) => v(b) > v(a) ? b : a);
+  return v(best) == 0 ? null : Work.of(best);
+}
+
+/// 当たりそうな相手の弱い所を見て、伸ばす能力を選ぶか。[careful] が立てる。
 bool clever = false;
 
 /// オフを過ごす。[want] があれば、札に出ている限りそれを選ぶ。
@@ -67,8 +75,7 @@ int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Car
     } else {
       clever = false;
       final (p, e, f) = plan(s);
-      final tip = s.advice(e).$1, prep = clever && e != null && e.tier.index >= Tier.t1000.index && tip.ability != null && s.flaw == null;
-      aimed(s, p != null ? workOf(s, p) : prep ? Work.study : null, e, f);
+      aimed(s, p != null ? workOf(s, p) : clever ? soft(s, e) : null, e, f);
       s.autoSpend();
     }
     expect(s.money, greaterThanOrEqualTo(0));
@@ -90,7 +97,7 @@ Event? pickEvent(Season s) {
   return fit.firstOrNull;
 }
 
-/// 練習はコーチのすすめで、大きな大会の前だけ相手に備える。1年目は合間の大会を1つ多くして点をかせぐ。
+/// 当たりそうな相手の弱い所に通る能力を伸ばす。無ければコーチのすすめ。1年目は合間の大会を1つ多くして点をかせぐ。
 (Practice?, Event?, Effort) careful(Season s) {
   clever = true;
   return (null, pickEvent(s), paceOf(s));

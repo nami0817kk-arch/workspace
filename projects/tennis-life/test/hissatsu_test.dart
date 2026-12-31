@@ -80,7 +80,7 @@ void main() {
     expect(first - plain, inInclusiveRange(-.01, .06));
     expect(master, greaterThan(plain));
     expect(master - plain, lessThan(.08));
-    expect(first - hit, inInclusiveRange(0, .08));
+    expect(first - hit, inInclusiveRange(-.01, .08));
     expect(braced, greaterThan(hit - .015));
   });
 

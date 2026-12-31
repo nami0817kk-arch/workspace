@@ -103,16 +103,22 @@ Future<void> openPro(BuildContext context, Season s, Pro p, {List<Widget> more =
         if (!s.junior)
           Pair(tr('必殺技', 'Special'), art == null ? tr('持っていない', 'None') : s.seenArts.contains(p.id) ? '${art.$1.arts[art.$2]}' : tr('持っている（まだ見ていない）', 'Has one, not seen yet')),
         if (note case (final x, final n, final w)?) Item(tr('前は「${x.label}」がいちばん効いた（$n本中$w点）', 'Last time ${x.label} worked best ($w of $n)')),
+        Pair(tr('通る練習', 'What to work on'), [for (final a in o.opening.uses) '${a.label}'].join(_dot), color: blueColor),
         Head(tr('能力くらべ', 'Abilities compared'), tr('あなた／相手', 'you / them')),
         if (met == null)
           Item(tr('戦うと、数字が分かる', 'Play them to see the numbers'))
-        else
+        else ...[
+          Item(tr('総合', 'Overall'), strong: true, note: o.player.nerve >= .5 ? tr('相手は、能力の平均に場数の${o.player.nerve.round()}を足した力', 'Theirs adds ${o.player.nerve.round()} for big-match experience') : null, tail: [
+            Cell('${s.hero.overall.round()}', 34, strong: s.hero.overall >= o.player.overall),
+            Cell('${o.player.overall.round()}', 34, strong: o.player.overall > s.hero.overall),
+          ]),
           for (final a in Ability.values)
             if ((s.abilities[a.index], o.player[a]) case (final mine, final theirs))
               Item('${a.label}', tail: [
                 Cell('$mine', 34, strong: mine >= theirs, color: mine > theirs ? blueColor : null),
                 Cell('$theirs', 34, strong: theirs > mine, color: theirs > mine ? redColor : null),
               ]),
+        ],
       ];
     });
 

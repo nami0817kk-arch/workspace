@@ -142,7 +142,7 @@ enum Style {
 }
 
 class Player {
-  const Player(this.name, this.style, this.abilities, {this.tilt = const []});
+  const Player(this.name, this.style, this.abilities, {this.tilt = const [], this.nerve = 0});
   final Say name;
   final Style style;
 
@@ -154,8 +154,12 @@ class Player {
   int tiltOf(Facet f) => f.index < tilt.length ? tilt[f.index] : 0;
   int at(Facet f) => (abilities[f.of.index] + tiltOf(f)).clamp(1, 99);
 
+  /// 場数。能力の数字に出ない、上位の相手の強さ。[overall] に足す。
+  final double nerve;
+
   int operator [](Ability a) => abilities[a.index];
-  double get overall => abilities.reduce((a, b) => a + b) / abilities.length;
+  double get mean => abilities.reduce((a, b) => a + b) / abilities.length;
+  double get overall => mean + nerve;
 }
 
 /// 18歳までの育ち方で決まる、始めの能力。合計はどれも 488 にそろえてある。
@@ -214,8 +218,10 @@ class Opponent {
   /// 強い所と弱い所。何度当たっても同じ。
   ///
   /// どちらも、どれかの組み立てが試す所（[Facet.tested]）から、別々の組み立てのものを選ぶ。読めば必ず手が決まる。
-  Facet get soft => Facet.tested[_n % 5 * 2 + _n ~/ 5 % 2];
-  Facet get strong => Facet.tested[(_n % 5 + 1 + _n % 4) % 5 * 2 + _n ~/ 3 % 2];
+  Facet get soft => softOf(_n);
+  Facet get strong => strongOf(_n);
+  static Facet softOf(int n) => Facet.tested[n % 5 * 2 + n ~/ 5 % 2];
+  static Facet strongOf(int n) => Facet.tested[(n % 5 + 1 + n % 4) % 5 * 2 + n ~/ 3 % 2];
   int tiltOf(Facet f) => f == strong ? 6 : f == soft ? -6 : 0;
 
   /// 相手の特性。1つか2つ。何度当たっても同じ。
@@ -233,7 +239,7 @@ class Opponent {
       };
 
   /// サーブの速さ。0 ゆるい・1 ふつう・2 速い。
-  int get pace => switch (player[Ability.serve] - player.overall) { > 4 => 2, < -4 => 0, _ => 1 };
+  int get pace => switch (player[Ability.serve] - player.mean) { > 4 => 2, < -4 => 0, _ => 1 };
 }
 
 /// 打ち方。自分の [mine] と相手の [theirs] を比べて成功率が決まる。

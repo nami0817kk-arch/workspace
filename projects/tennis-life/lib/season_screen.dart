@@ -1544,6 +1544,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         else
           Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
         const SizedBox(height: 6),
+        if (foe.softTo(r.focus)) Text(tr('伸ばしてきた「${r.focus!.label}」が、弱い所に通る', 'Your ${r.focus!.label} work hits their weak spot'), style: bold(14, paleColor).copyWith(height: 1.6)),
         HabitLine(foe.habits, s.knownHabits),
         if (s.notes[foe.id] case final n?)
           Padding(padding: const EdgeInsets.only(top: 6), child: Text(noteText(foe, n), style: bold(14, const Color(0xffb7cbc3)).copyWith(height: 1.45))),

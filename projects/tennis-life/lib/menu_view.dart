@@ -92,6 +92,8 @@ class WorkView extends StatelessWidget {
   Widget build(BuildContext context) {
     final (tip, why) = s.advice(_main);
     final menu = s.menuFor(work, frames), gain = [for (final v in s.forecast(menu)) v.round()];
+    final e = _main, path = e == null ? const [] : s.preview(e), hits = {if (e != null) for (final a in Ability.values) a: s.openTo(a, e)};
+    final aimed = hits[work.ability] ?? const [];
     final after = s.loadAfter(menu, picks.isEmpty ? 0 : picks.length - 1);
     Widget row(Work w) {
       final able = s.canDo(w, _main), a = w.ability;
@@ -109,6 +111,7 @@ class WorkView extends StatelessWidget {
                 if (w == Work.study) _study(context);
               },
         tail: [
+          if (hits[a]?.length case final n? when n > 0) Text(tr('$n人に通る', 'hits $n'), style: thick(12, blueColor)),
           if (w == tip) Text(tr('すすめ', 'Tip'), style: thick(12, blueColor)),
           if (a != null && a == s.flaw) Text(tr('課題', 'Flaw'), style: thick(12, redColor)),
           if (a != null) Cell('${s.abilities[a.index]}', 30),
@@ -128,10 +131,14 @@ class WorkView extends StatelessWidget {
       children: [
         Head(tr('何を伸ばす？', 'What will you work on?'), tr('空いている週 ${frames ~/ 2}', 'free weeks: ${frames ~/ 2}')),
         Item(s.coach == Coach.alone ? tr('すすめは「${tip.label}」。$why', 'Suggested: ${tip.label}. $why') : tr('${s.nameOf(Who.coach)}のすすめは「${tip.label}」。$why', '${s.nameOf(Who.coach)} suggests: ${tip.label}. $why')),
+        if (e != null)
+          Item(tr('「◯人に通る」は、${e.title}で当たりそうな${path.length}人のうち、弱い所を突ける人数。その相手から、大会の間ずっと点が取りやすい',
+              '"hits" is how many of your ${path.length} likely opponents at the ${e.title} it hurts. Points come easier against them all event')),
         for (final a in Ability.values) row(Work.of(a)),
         Head(tr('ほかの過ごし方', 'Or instead')),
         for (final w in const [Work.special, Work.study, Work.rest, Work.home]) row(w),
-        if (notes.isNotEmpty) Head(tr('「${work.label}」を選ぶと', 'With ${work.label}')),
+        if (notes.isNotEmpty || aimed.isNotEmpty) Head(tr('「${work.label}」を選ぶと', 'With ${work.label}')),
+        if (aimed.isNotEmpty) Item(tr('弱い所を突ける：${[for (final (_, p) in aimed) p.name].join('・')}', 'Hits the weak spot of ${[for (final (_, p) in aimed) p.name].join(', ')}'), color: blueColor),
         for (final (t, ok) in notes) Item(t, color: ok ? blueColor : redColor),
         Item(tr('合間の大会を減らすと、空いている週が増える', 'Fewer extra events means more practice'), onTap: onPlan, tail: [Text(tr('予定へ', 'Plan'), style: thick(null, blueColor))]),
       ],

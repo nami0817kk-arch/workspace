@@ -97,6 +97,7 @@ class TennisMatch {
     this.ready = const {},
     this.honed = const {},
     this.prep,
+    this.focus,
     this.foeArt,
     this.foeStage = 0,
     this.foeRead = false,
@@ -231,6 +232,11 @@ class TennisMatch {
   final Map<Shot, int> honed;
 
   /// 対策練習で備えた組み立てと、その枠の数。
+  /// この大会へ向けて伸ばしてきた能力。相手の弱い所に通るなら、点が取りやすい。
+  final Ability? focus;
+  bool get hitsSoft => opponent.softTo(focus);
+  static const focusGain = .06;
+
   final (Scheme, int)? prep;
   double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .11 : .065;
   final Set<Shot> ready;
@@ -422,6 +428,7 @@ class TennisMatch {
       if (s.beats.contains(foePlan)) (Why.scheme, _gain, null) else if (foePlan.beats.contains(s)) (Why.scheme, -_gain, null),
       (Why.fit, fitOf(s), null),
       if (_prepped(foePlan) case final p when p > 0) (Why.prep, p, null),
+      if (hitsSoft) (Why.focus, focusGain, null),
       switch (my.aim) {
         Target.body => (Why.body, foePlan == Scheme.net || foePlan == Scheme.attack ? .012 : -.012, null),
         _ when cover == my.aim => (Why.covered, -.045, null),
@@ -440,8 +447,8 @@ class TennisMatch {
 
   static const _gain = .055;
 
-  /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分。
-  static const _weight = .52, _lift = .002;
+  /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分（狙いの練習 [focus] がたまたま当たる分は引いてある）。
+  static const _weight = .52, _lift = -.0035;
 
   /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
@@ -488,7 +495,7 @@ class TennisMatch {
   /// 条件の能力（[SpecialNeeds.needs]）が高いほど、必殺技は決まりやすい。
   double _tuned(Shot s) => s.needs.isEmpty ? 0 : (s.needs.fold<int>(0, (n, x) => n + hero.at(x.$1) - x.$2) / s.needs.length).clamp(-10, 20) * .002;
 
-  double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs]).clamp(-20, 20) * .003;
+  double _goGain(Shot s) => (suits(s) ? .18 : .14) + (hero[s.mine] - foe[s.theirs] - foe.nerve).clamp(-20, 20) * .003;
 
   /// 大事な1点の見込み。数字では見せない。
   Odds oddsOf({required bool go, bool special = false}) => Odds.of(_chance(go: go, special: special) * 100);
@@ -602,7 +609,7 @@ class TennisMatch {
     if (p.habit case final h? when known.add(h)) news.add(Say('癖を見抜いた：${h.label.ja}', 'Habit spotted: ${h.label.en}'));
     void tire(Side side, double by) => _fatigue[side] = (_fatigue[side]! + by).clamp(0, 100).toDouble();
     tire(Side.me, s.mine * tiring);
-    tire(Side.foe, s.theirs * (foe[Ability.stamina] < foe.overall - 4 ? 1.7 : 1));
+    tire(Side.foe, s.theirs * (foe[Ability.stamina] < foe.mean - 4 ? 1.7 : 1));
     if (++_points % 35 == 0) leaned.add(s);
     _seen++;
     _took += by;
@@ -684,7 +691,7 @@ class TennisMatch {
     final own = skills.fold(0, (a, k) => a + k.step) * .00005 +
         switch (hero.style) { Style.power => .0005, Style.grinder => -.0115, Style.net => .009, Style.allRound => .011 };
     while (winner == null) {
-      _point(_rng.nextDouble() < (_base() + _detail() + (fitOf(my.scheme) + _prepped(opponent.usual) * .25) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
+      _point(_rng.nextDouble() < (_base() + _detail() + (fitOf(my.scheme) + _prepped(opponent.usual) * .25 + (hitsSoft ? focusGain : 0)) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
     final shots = [for (final s in Shot.values) if (!s.signature) s.mine];
     for (var i = 0; i < 2; i++) {
@@ -697,7 +704,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0208;
+  static const _par = .0153;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
