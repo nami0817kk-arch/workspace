@@ -115,10 +115,16 @@ class WorkView extends StatelessWidget {
                 if (w == Work.study) _study(context);
               },
         tail: [
-          if (hits[a]?.length case final n? when n > 0) Text(tr('$n人に通る', 'hits $n'), style: thick(12, blueColor)),
-          if (w == tip) Text(tr('すすめ', 'Tip'), style: thick(12, blueColor)),
-          if (a != null && s.talentKnown(a) && s.talents[a.index].price < 1) Text('${s.talents[a.index].label}', style: thick(12, subColor)),
-          if (a != null && a == s.flaw) Text(tr('課題', 'Flaw'), style: thick(12, redColor)),
+          // 印が多いときは2段に折り返す
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 124),
+            child: Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+              if (hits[a]?.length case final n? when n > 0) Text(tr('$n人に通る', 'hits $n'), style: thick(12, blueColor)),
+              if (w == tip) Text(tr('すすめ', 'Tip'), style: thick(12, blueColor)),
+              if (a != null && s.talentKnown(a) && s.talents[a.index].price < 1) Text('${s.talents[a.index].label}', style: thick(12, subColor)),
+              if (a != null && a == s.flaw) Text(tr('課題', 'Flaw'), style: thick(12, redColor)),
+            ]),
+          ),
           if (a != null) Cell('${s.abilities[a.index]}', 30),
         ],
       );

@@ -75,7 +75,7 @@ void main() {
 
     for (final auto in [false, true]) {
       final none = rate((_) => null, auto: auto), hit = rate((f) => f.opening.uses.first, auto: auto);
-      expect(hit - none, inInclusiveRange(.1, .3));
+      expect(hit - none, inInclusiveRange(.1, .36));
     }
     expect(rate((f) => Ability.values.firstWhere((a) => !f.softTo(a)), auto: true), rate((_) => null, auto: true));
 

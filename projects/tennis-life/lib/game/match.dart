@@ -229,7 +229,7 @@ class TennisMatch {
   /// この大会へ向けて伸ばしてきた能力。相手の弱い所に通るなら、点が取りやすい。
   final Ability? focus;
   bool get hitsSoft => opponent.softTo(focus);
-  static const focusGain = .09;
+  static const focusGain = .08;
 
   final (Scheme, int)? prep;
   double _prepped(Scheme s) => prep?.$1 != s ? 0 : prep!.$2 > 1 ? .11 : .065;
@@ -472,7 +472,7 @@ class TennisMatch {
   static const skillRate = .0025, _skillPar = .0003;
 
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分（狙いの練習 [focus] がたまたま当たる分は引いてある）。
-  static const _weight = .52, _lift = -.0035;
+  static const _weight = .52, _lift = -.0043;
 
   /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
@@ -733,7 +733,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0153;
+  static const _par = .0145;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
