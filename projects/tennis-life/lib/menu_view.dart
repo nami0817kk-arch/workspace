@@ -234,7 +234,7 @@ class _RaiseViewState extends State<RaiseView> {
               ),
               const SizedBox(width: 8),
               Text('${s.abilities[a.index]}', style: digits(20)),
-              SizedBox(width: 34, child: Text('/${s.capOf(a)}', style: small)),
+              SizedBox(width: 34, child: Text('/${s.limitOf(a)}', style: small)),
               Icon(on ? Icons.remove : Icons.add, size: 18, color: subColor),
             ]),
           ),
@@ -297,7 +297,7 @@ class _RaiseViewState extends State<RaiseView> {
           Head(tr('長く戦うために', 'To play longer')),
           Item(tr('体の手入れ（${s.tended}／${Season.tendMost}）', 'Body care (${s.tended}/${Season.tendMost})'),
               strong: true,
-              note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}。1回で20%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}, serve and others −${_fade(Ability.serve)}. Each one eases it by 20%'),
+              note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}${_fade(Ability.serve) == '0.0' ? '' : '・サーブなど −${_fade(Ability.serve)}'}。1回で20%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}${_fade(Ability.serve) == '0.0' ? '' : ', serve and others −${_fade(Ability.serve)}'}. Each one eases it by 20%'),
               tail: [
                 SizedBox(
                     width: 136,

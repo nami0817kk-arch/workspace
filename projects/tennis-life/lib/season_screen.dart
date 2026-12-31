@@ -635,7 +635,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 14),
         Text(tr('何を目指すか', 'What are you aiming for?'), style: bold(18)),
         const SizedBox(height: 8),
-        for (final a in Aim.values) Tile(title: '${a.label}', note: '${a.note}', selected: a == _aim, onTap: () => setState(() => _aim = a)),
+        for (final a in Aim.values) Tile(title: '${a.label}', note: a == Aim.wall ? '${Season.wallLabel(s.nextWall)}' : '${a.note}', selected: a == _aim, onTap: () => setState(() => _aim = a)),
         const SizedBox(height: 14),
         Text(tr('誰と組むか', 'Who will be your coach?'), style: bold(18)),
         const SizedBox(height: 8),
