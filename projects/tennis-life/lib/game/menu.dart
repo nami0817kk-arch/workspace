@@ -15,7 +15,7 @@ enum Pts {
   final Say label;
 }
 
-/// 週の1枠（午前か午後）に置く練習。[base] は、できること・組み立て・型・人の反応がどの練習として数えられるか。
+/// 週の1枠（午前か午後）に置く練習。遊ぶ人は [Work] を1つ選ぶだけで、これはコーチが並べる。[base] は、できること・組み立て・型・人の反応がどの練習として数えられるか。
 /// **名前は保存に使うので変えない**
 enum Drill {
   bigServe(Say('全力サーブ', 'Full-power serves'), Practice.serve, 11, {Pts.power: 10, Pts.touch: 2}, hard: true),
@@ -62,40 +62,42 @@ enum Drill {
   bool trains(Ability a) => base.abilities.contains(a);
 }
 
-/// 同じ週の午前と午後で噛み合う組み合わせ。[boosts] が増える。**名前は保存に使うので変えない**
-enum Combo {
-  legsReturn(Drill.hill, Drill.fastReturn, [Pts.speed]),
-  filmMatch(Drill.film, Drill.sparring, [Pts.heart, Pts.touch]),
-  weightsServe(Drill.weights, Drill.bigServe, [Pts.power]),
-  weightsDrive(Drill.weights, Drill.drive, [Pts.power]),
-  coreSecond(Drill.core, Drill.second, [Pts.steady]),
-  runCross(Drill.long, Drill.cross, [Pts.body, Pts.steady]),
-  sliceVolley(Drill.slice, Drill.volley, [Pts.touch]),
-  targetWrong(Drill.target, Drill.wrongFoot, [Pts.touch]),
-  legsVolley(Drill.hill, Drill.volley, [Pts.speed]),
-  nerveStretch(Drill.tiebreak, Drill.stretch, [Pts.heart]);
+/// 毎回1つだけ選ぶ、練習の狙い。前の8つは能力（[Ability] と同じ並び）。中身の練習はコーチが組む（[Season.menuFor]）。
+enum Work {
+  serve,
+  returning,
+  forehand,
+  backhand,
+  net,
+  footwork,
+  stamina,
+  mental,
+  rest(Say('休む', 'Rest')),
 
-  const Combo(this.first, this.then, this.boosts);
-  final Drill first, then;
-  final List<Pts> boosts;
-  static const rate = 1.5;
+  /// 実家で母のごはんを食べて休む。
+  home(Say('実家で休む', 'Rest at your mother\'s')),
 
-  Say get label => Say('${first.label.ja} → ${then.label.ja}', '${first.label.en}, then ${then.label.en}');
-  static Combo? of(Drill am, Drill pm) => values.where((c) => c.first == am && c.then == pm).firstOrNull;
+  /// 次の大会で当たりそうな相手の組み立てに備える。
+  study(Say('次の相手に備える', 'Prepare for your next opponents')),
+
+  /// 選んだ必殺技の特訓。
+  special(Say('必殺技の特訓', 'Special training'));
+
+  const Work([this._label]);
+  final Say? _label;
+  Ability? get ability => index < Ability.values.length ? Ability.values[index] : null;
+  Say get label => _label ?? ability!.label;
+  static Work of(Ability a) => values[a.index];
 }
 
-/// [menu]（午前・午後の順）でたまるポイントと、噛み合った組み合わせ。同じ練習は3回目から半分。
-(List<double>, List<Combo>) yieldOf(List<Drill> menu) {
-  final got = List.filled(Pts.values.length, 0.0), seen = <Drill, int>{}, combos = <Combo>[];
-  for (final (i, d) in menu.indexed) {
-    final pair = i ~/ 2 * 2, combo = pair + 1 < menu.length ? Combo.of(menu[pair], menu[pair + 1]) : null;
-    if (combo != null && i.isOdd) combos.add(combo);
+/// [menu] でたまるポイント。同じ練習は3回目から半分。
+List<double> yieldOf(List<Drill> menu) {
+  final got = List.filled(Pts.values.length, 0.0), seen = <Drill, int>{};
+  for (final d in menu) {
     final times = seen[d] = (seen[d] ?? 0) + 1;
-    for (final MapEntry(key: p, value: n) in d.points.entries) {
-      got[p.index] += n * (combo != null && combo.boosts.contains(p) ? Combo.rate : 1) * (times > 2 && d != Drill.special ? .5 : 1);
-    }
+    d.points.forEach((p, n) => got[p.index] += n * (times > 2 && d != Drill.special ? .5 : 1));
   }
-  return (got, combos);
+  return got;
 }
 
 /// きつい練習が3枠続くところがあるか。

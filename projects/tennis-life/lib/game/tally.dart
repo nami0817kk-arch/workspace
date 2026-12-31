@@ -1,6 +1,6 @@
 import '../l10n.dart';
+import 'data.dart';
 import 'match.dart';
-import 'menu.dart';
 import 'rally.dart';
 
 /// 試合の数字。**並びは保存に使うので変えない（足すのは後ろへ）**
@@ -53,20 +53,20 @@ class MatchStats {
   int seconds(Side s) => at(s, Stat.serves) - at(s, Stat.firstIn);
   double secondWon(Side s) => _share(at(s, Stat.secondWon), seconds(s));
 
-  /// 数字から分かる弱い所と、効く練習。大きいものから2つまで。[matches] は合わせた試合の数。
-  List<(Say, Drill)> hints([int matches = 1]) {
+  /// 数字から分かる弱い所と、効く練習（伸ばす能力）。大きいものから2つまで。[matches] は合わせた試合の数。
+  List<(Say, Ability)> hints([int matches = 1]) {
     const me = Side.me, foe = Side.foe;
     double per(Side s, Stat k) => at(s, k) / matches;
-    final all = <(double, Say, Drill)>[
-      if (seconds(me) >= 8) ((.38 - secondWon(me)) * 8, const Say('2本目のサーブになると、点を取られている', 'You lose too many points behind your second serve'), Drill.second),
-      ((per(me, Stat.doubles) - 4) * .4, const Say('ダブルフォルトが多い', 'Too many double faults'), Drill.second),
-      ((firstIn(me) < .52 && at(me, Stat.serves) >= 20 ? .52 - firstIn(me) : 0) * 8, const Say('1本目のサーブが入っていない', 'Your first serve is not landing'), Drill.target),
-      ((per(foe, Stat.aces) - 6) * .2, const Say('相手のサーブに触れていない', 'You are not getting to their serve'), Drill.fastReturn),
-      ((per(me, Stat.errors) - per(foe, Stat.errors) - 5) * .15, const Say('自分のミスで点を渡している', 'You are handing over points with errors'), Drill.cross),
-      ((per(foe, Stat.long) - per(me, Stat.long) - 3) * .2, const Say('長い打ち合いで負けている', 'You are losing the long rallies'), Drill.long),
-      if (at(me, Stat.chances) >= 5) ((.3 - at(me, Stat.breaks) / at(me, Stat.chances)) * 4, const Say('ブレークの機会を生かせていない', 'You are not taking your break chances'), Drill.tiebreak),
+    final all = <(double, Say, Ability)>[
+      if (seconds(me) >= 8) ((.38 - secondWon(me)) * 8, const Say('2本目のサーブになると、点を取られている', 'You lose too many points behind your second serve'), Ability.serve),
+      ((per(me, Stat.doubles) - 4) * .4, const Say('ダブルフォルトが多い', 'Too many double faults'), Ability.serve),
+      ((firstIn(me) < .52 && at(me, Stat.serves) >= 20 ? .52 - firstIn(me) : 0) * 8, const Say('1本目のサーブが入っていない', 'Your first serve is not landing'), Ability.serve),
+      ((per(foe, Stat.aces) - 6) * .2, const Say('相手のサーブに触れていない', 'You are not getting to their serve'), Ability.returning),
+      ((per(me, Stat.errors) - per(foe, Stat.errors) - 5) * .15, const Say('自分のミスで点を渡している', 'You are handing over points with errors'), Ability.forehand),
+      ((per(foe, Stat.long) - per(me, Stat.long) - 3) * .2, const Say('長い打ち合いで負けている', 'You are losing the long rallies'), Ability.stamina),
+      if (at(me, Stat.chances) >= 5) ((.3 - at(me, Stat.breaks) / at(me, Stat.chances)) * 4, const Say('ブレークの機会を生かせていない', 'You are not taking your break chances'), Ability.mental),
     ]..sort((a, b) => b.$1.compareTo(a.$1));
-    final out = <(Say, Drill)>[];
+    final out = <(Say, Ability)>[];
     for (final (v, t, d) in all) {
       if (v > 0 && out.length < 2 && !out.any((o) => o.$2 == d)) out.add((t, d));
     }
