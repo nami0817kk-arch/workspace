@@ -333,6 +333,10 @@ test('アシスト：守る人がいるほどエースの脚が残り、1人あ�
   for (const ab of ['flat', 'climb']) { const left = [], each = []; for (let c = 0; c < 4; c++) { let e = 0, h = 0; for (let i = 1; i <= 30; i++) { const [s, r] = calm(i, by(ab)), l = Object.keys(r.men).filter(k => k !== r.ace).slice(0, c); Q.order(r, Object.keys(r.men), 'rest'); Q.order(r, l, 'guard'); go(s, r, 3); assert(Q.guards(r).length <= c); e += r.men[r.ace].legs; } for (let i = 1; i <= 30; i++) { const [, r] = calm(i, by(ab)), l = Object.keys(r.men).slice(0, c + 1); Q.order(r, l, 'pull'); h += Q.cost(r, l[0]); } left.push(e / 30); each.push(h / 30); }
     assert(left[1] > left[0] + 1 && left[2] > left[1] && left[3] > left[2], ab + ' ' + left); assert(each[1] >= each[2] && each[0] > each[2] && each[2] > each[3], ab + ' ' + each); }
 });
+test('隊列：うちが2人以上で集団にいる間は、登りでも、脚が残っていれば遅れない。限界をこえると脚が早く減る', () => {
+  for (let i = 1; i <= 60; i++) { const [s, r] = calm(i, by('climb')); let was = Q.inn(r); while (r.km < 30) { C.tick(s, r); if (was.length > 1) for (const k of was) assert(r.men[k].x >= 0 || !r.men[k].legs, i + k); was = Q.inn(r); } }
+  const [s, r] = calm(1, by('climb')), k = r.line.w1; go(s, r, 1); r.pace = 1; const a = Q.cost(r, k, 'rest'); r.pace = 6; assert(Q.limit(r, k) < Q.speed(r) && Q.cost(r, k, 'rest') > a);
+});
 test('引く人は、自分たちが作った速さでは遅れない。遅れるのは、脚が尽きた時と、ほかの学校が引いている時だけ', () => {
   let n = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i); let was = []; ride(s, r, 'pull', g, (s, r) => {
     for (const k of was) if (r.men[k].order === 'pull' && r.men[k].legs > 0 && r.men[k].x === -1) { n++; assert(Q.rivals(r).some(x => ['pull', 'chase'].includes(r.sch[x].act)), k + ' ' + r.km); }
