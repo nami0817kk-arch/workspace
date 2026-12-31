@@ -27,7 +27,7 @@ class FlairPanel extends StatelessWidget {
             Text(flairTexts[id]!.$2, style: small),
           ],
           if (life.flair.isEmpty) const Text(flairNone, style: small),
-          if (life.aim case final id?) Text(flairAim(life, flairOf(id)), style: bold(13, turf)),
+          if (life.aim case final id?) Items(flairAim(life, flairOf(id)), bold(13, turf)),
         ]),
       );
 }
