@@ -4,14 +4,15 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/gear.dart';
 import 'package:tennis_life/game/season.dart';
 
 import 'debut_test.dart' show debut;
 import 'season_test.dart' show Plan, winter, playYear, best, ways, careful, pickEvent;
 
 /// 引退するまで。[until] 歳の年末で、選べるならやめる。
-({Season s, List<int> hands}) live(int seed, Plan plan, {int until = 99, Care care = Care.guard, void Function(Season)? yearly, Off? off}) {
-  return _live(Season(heroes[seed % 4], coach: Coach.values[(seed ~/ 4) % 4], random: Random(seed))..trainer = Trainer.values[1 + seed % 2], seed, plan, until, care, yearly, off);
+({Season s, List<int> hands}) live(int seed, Plan plan, {int until = 99, Care care = Care.guard, void Function(Season)? yearly, Off? off, bool shop = true}) {
+  return _live(Season(heroes[seed % 4], coach: Coach.values[(seed ~/ 4) % 4], random: Random(seed))..trainer = Trainer.values[1 + seed % 2], seed, plan, until, care, yearly, off, shop);
 }
 
 /// 名前を決めて、プロになる所から。[elder] の次の人生。
@@ -21,11 +22,21 @@ Season whole(int seed, Legend? elder) {
   return _live(s, seed, careful, 99, Care.guard, null).s;
 }
 
-({Season s, List<int> hands}) _live(Season s, int seed, Plan plan, int until, Care care, void Function(Season)? yearly, [Off? off]) {
+/// 年末に、手持ちで買える装備を安い順に買う。
+void buyAll(Season s) {
+  while (true) {
+    final can = [for (final g in const [Gear.rapid, Gear.spin, Gear.hardShoes, Gear.clayShoes, Gear.grassShoes]) if (s.gearCost(g) case final c? when !s.tight(c)) (c, g)]..sort((a, b) => a.$1 - b.$1);
+    if (can.isEmpty) return;
+    s.buyGear(can.first.$2);
+  }
+}
+
+({Season s, List<int> hands}) _live(Season s, int seed, Plan plan, int until, Care care, void Function(Season)? yearly, [Off? off, bool shop = true]) {
   final hands = <int>[];
   while (true) {
     hands.add(playYear(s, plan, best, care: care));
     yearly?.call(s);
+    if (shop) buyAll(s);
     s.toShow = 0;
     if (s.choosing) s.choose(seed % 4 == 0 ? null : heartFolk[seed % 3]);
     if (s.talk case final t?) s.reply(t.replies.first);

@@ -4,7 +4,6 @@ import 'cast.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
-import 'people_view.dart';
 import 'stage.dart';
 import 'ui.dart';
 import 'year_view.dart';
@@ -55,7 +54,7 @@ class HouseView extends StatefulWidget {
   State<HouseView> createState() => _HouseViewState();
 }
 
-enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip, closet }
+enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip }
 
 class _HouseViewState extends State<HouseView> {
   /// 来たときに決める。家具を替えても、この間は同じ一瞬のまま。
@@ -101,7 +100,6 @@ class _HouseViewState extends State<HouseView> {
       _Mode.cars => _placeScene(s, 'garage', car: _car),
       _Mode.museum => _placeScene(s, _hall.name, titles: s.trophies.length, look: s.museum != _hall),
       _Mode.elder => _placeScene(s, s.elder!.museum!.name, titles: s.elder!.cups.length, look: true, time: 'dusk', alone: true),
-      _Mode.closet => ritualScene(s.ritual ?? Ritual.bounce, s.groundSurface, s.ground, s.month, look: '${s.shirt.name}${s.frame.name}'),
       _Mode.trip => {'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': 'fore', 'noa': false},
       _ => houseScene(s, _life, house: _look, set: [...s.set]..[_spot.index] = goods ? _try : s.set[_spot.index], look: switch (_mode) { _Mode.goods => _spot.name, _Mode.keeps || _Mode.learn => 'keep', _ => '' }),
     };
@@ -110,7 +108,7 @@ class _HouseViewState extends State<HouseView> {
         _mode == _Mode.trip ? Push(art('impact', alignment: const Alignment(0, -.6))) : Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
         if (_mode == _Mode.keeps) IgnorePointer(child: _shelf()),
-        IgnorePointer(child: _mode == _Mode.learn || _mode == _Mode.trip || _mode == _Mode.closet ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
+        IgnorePointer(child: _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf20c1012), .3, .62) : sink(const Color(0xf20c1012), .56, .84)),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _mode == _Mode.live ? _next : null,
@@ -120,10 +118,10 @@ class _HouseViewState extends State<HouseView> {
       top: Row(children: [
         RoundBack(_mode == _Mode.live ? widget.onBack : () => _to(_Mode.live)),
         const SizedBox(width: 10),
-        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.closet => tr('クローゼット', 'Closet'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
+        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
         Text(widget.usd(s.money), style: digits(24, Colors.white)),
       ]),
-      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip(), _Mode.closet => _closet() },
+      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip() },
     );
   }
 
@@ -137,7 +135,6 @@ class _HouseViewState extends State<HouseView> {
     // 家の中の行き先
     final doors = [
       (tr('家具', 'Furniture'), _Mode.goods),
-      (tr('服', 'Closet'), _Mode.closet),
       (tr('家', 'Homes'), _Mode.houses),
       (tr('車', 'Cars'), _Mode.cars),
       (tr('思い出', 'Keepsakes'), _Mode.keeps),
@@ -280,25 +277,6 @@ class _HouseViewState extends State<HouseView> {
             : tr('この部屋に置いてある', 'In your room now'))
       else
         ..._buy(g.cost, tr('${widget.usd(g.cost)}で買う', 'Buy for ${widget.usd(g.cost)}'), () => widget.change(() => s.place(_spot, _try))),
-    ];
-  }
-
-  /// 服とラケット。無料で、いつでも替えられる。成し遂げたことで増える。
-  List<Widget> _closet() {
-    final s = _s;
-    return [
-      if (s.ritual == null) ...[
-        _note(tr('サーブ前のしぐさを1つ選ぶ（一生変わらない）', 'Pick your pre-serve ritual (for life)')),
-        const SizedBox(height: 6),
-        _row([for (final r in Ritual.values) _chip('${r.label}', null, false, () => widget.change(() => s.ritual = r))]),
-      ],
-      Text(tr('服', 'Shirt'), style: bold(15, Colors.white)),
-      const SizedBox(height: 4),
-      _row([for (final t in Shirt.values) _chip('${t.label}', '${t.how}', t == s.shirt, t.openTo(s) ? () => widget.change(() => s.shirt = t) : null, width: 122, color: t.color)]),
-      Text(tr('ラケット', 'Racket'), style: bold(15, Colors.white)),
-      const SizedBox(height: 4),
-      _row([for (final f in Frame.values) _chip('${f.label}', '${f.how}', f == s.frame, f.openTo(s) ? () => widget.change(() => s.frame = f) : null, width: 122, color: f.color)]),
-      Text(tr('無料で替えられる。成し遂げたことで増える', 'Always free to change. What you achieve adds more'), style: bold(14, Colors.white)),
     ];
   }
 

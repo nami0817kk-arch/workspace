@@ -4,6 +4,7 @@ import '../l10n.dart';
 import 'data.dart';
 import 'fame.dart';
 import 'heart.dart';
+import 'gear.dart';
 import 'house.dart';
 import 'junior.dart';
 import 'legacy.dart';
@@ -480,6 +481,8 @@ class Season {
     ritual = _by(Ritual.values, j['ritual']);
     shirt = _by(Shirt.values, j['shirt']) ?? shirt;
     frame = _by(Frame.values, j['frame']) ?? frame;
+    gear = {for (final e in (j['gear'] as Map? ?? const {}).entries) Gear.values.byName(e.key as String): e.value as int};
+    using = {for (final n in j['using'] as List? ?? const []) Gear.values.byName(n as String).slot: Gear.values.byName(n)};
     townSeen = j['townSeen'] as String? ?? '';
     house = _by(House.values, j['house']) ?? House.room;
     houses = {House.room, for (final n in j['houses'] as List? ?? const []) House.values.byName(n as String)};
@@ -670,6 +673,8 @@ class Season {
         'ritual': ritual?.name,
         'shirt': shirt.name,
         'frame': frame.name,
+        'gear': {for (final e in gear.entries) e.key.name: e.value},
+        'using': [for (final g in using.values) g.name],
         'townSeen': townSeen,
         'house': house.name,
         'houses': [for (final h in houses) h.name],
@@ -1327,6 +1332,40 @@ class Season {
     return null;
   }
   Player get hero => Player(me.family, style, abilities, tilt: tilt);
+
+  // ---- 装備 ----
+
+  /// 持っている装備と、その段（1〜3）。
+  Map<Gear, int> gear = {};
+
+  /// 使っているラケットとガット。シューズは、大会のコートのものを自動で履く。
+  Map<Slot, Gear> using = {};
+
+  /// [on] のコートで身に付ける装備。
+  List<Gear> gearOn(Surface on) => [for (final g in gear.keys) if (g.on == null ? using[g.slot] == g : g.on == on) g];
+
+  /// 装備の分を足した選手。試合の間だけ使う。
+  Player _geared(Player p, Surface on) {
+    final worn = gearOn(on);
+    return worn.isEmpty ? p : Player(p.name, p.style, p.abilities, nerve: p.nerve, tilt: [for (final f in Facet.values) p.tiltOf(f) + worn.fold(0, (a, g) => a + (g.facets.contains(f) ? gear[g]! * Gear.step : 0))]);
+  }
+
+  /// 次の段の値段。いちばん上まで持っていれば null。
+  int? gearCost(Gear g) => (gear[g] ?? 0) >= Gear.most ? null : g.slot.costs[gear[g] ?? 0];
+
+  /// 次の段を買って、すぐ使う。
+  void buyGear(Gear g) {
+    final cost = gearCost(g);
+    if (cost == null || cost > money) throw StateError('買えない');
+    money -= cost;
+    gear[g] = (gear[g] ?? 0) + 1;
+    equip(g);
+  }
+
+  void equip(Gear g) {
+    if (!gear.containsKey(g)) throw StateError('持っていない');
+    if (g.on == null) using[g.slot] = g;
+  }
 
   /// 大会に出るときの順位。長く休んだあとは、前の順位でも出られる。
   int get entryRank => protectedLeft > 0 ? min(rank, protectedRank) : rank;
@@ -2254,7 +2293,7 @@ class Season {
               abilities[a.index] - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
           ], tilt: tilt);
     return TennisMatch(
-      mine,
+      _geared(mine, foe.surface),
       foe,
       random: random ?? _rng,
       fatigue: _matchFatigue,
@@ -2780,7 +2819,7 @@ class Season {
     return p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
   }
 
-  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, stages: stages, foeArt: artOf(sendoffFoe)?.$1, foeStage: artOf(sendoffFoe)?.$2 ?? 0, foeRead: seenArts.contains(sendoffFoe.id), signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id]);
+  TennisMatch sendoffMatch() => TennisMatch(_geared(hero, groundSurface), sendoffFoe, random: _rng, form: 1, stages: stages, foeArt: artOf(sendoffFoe)?.$1, foeStage: artOf(sendoffFoe)?.$2 ?? 0, foeRead: seenArts.contains(sendoffFoe.id), signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id]);
 
   /// 引退試合の結果。勝敗の数や順位には入れない。
   void endSendoff(TennisMatch m) {
