@@ -84,8 +84,8 @@ class WorkView extends StatelessWidget {
         Work.study => _main == null ? tr('出る大会を決めると選べる', 'Choose an event first') : tr('「${s.studyOf(_main!).label}」に備える。当たると勝ちやすい', 'Prepare for ${s.studyOf(_main!).label}. Easier wins if they play it'),
         Work.special => s.feat == null || !s.canFeat(s.feat!)
             ? tr('能力の画面の「必殺技」で、覚える技を選ぶと始められる', 'Pick a special on the Raise screen first')
-            : tr('「${s.feat!.arts[s.stageOf(s.feat!)]}」 ${s.featDone}/${s.featNeed(s.feat!)}枠', '${s.feat!.arts[s.stageOf(s.feat!)]}: ${s.featDone}/${s.featNeed(s.feat!)} sessions'),
-        _ => [for (final f in Facet.inside(w.ability!)) '${f.label}${tr('', ' ')}${s.facet(f)}'].join(tr('・', ' · ')),
+            : tr('「${s.feat!.arts[s.stageOf(s.feat!)]}」 の進み ${s.featDone}/${s.featNeed(s.feat!)}', '${s.feat!.arts[s.stageOf(s.feat!)]}: ${s.featDone}/${s.featNeed(s.feat!)} done'),
+        _ => [for (final f in Facet.inside(w.ability!)) whole('${f.label} ${s.facet(f)}')].join(tr('・', ' · ')),
       };
 
   @override
@@ -126,14 +126,14 @@ class WorkView extends StatelessWidget {
         NextButton(tr('「${work.label}」で行く', 'Confirm: ${work.label}'), onDone),
       ],
       children: [
-        Head(tr('何を伸ばす？', 'What will you work on?'), tr('$frames枠', '$frames sessions')),
+        Head(tr('何を伸ばす？', 'What will you work on?'), tr('空いている週 ${frames ~/ 2}', 'free weeks: ${frames ~/ 2}')),
         Item(s.coach == Coach.alone ? tr('すすめは「${tip.label}」。$why', 'Suggested: ${tip.label}. $why') : tr('${s.nameOf(Who.coach)}のすすめは「${tip.label}」。$why', '${s.nameOf(Who.coach)} suggests: ${tip.label}. $why')),
         for (final a in Ability.values) row(Work.of(a)),
         Head(tr('ほかの過ごし方', 'Or instead')),
         for (final w in const [Work.special, Work.study, Work.rest, Work.home]) row(w),
         if (notes.isNotEmpty) Head(tr('「${work.label}」を選ぶと', 'With ${work.label}')),
         for (final (t, ok) in notes) Item(t, color: ok ? blueColor : redColor),
-        Item(tr('合間の大会を減らすと、練習の枠が増える', 'Fewer extra events means more practice'), onTap: onPlan, tail: [Text(tr('予定へ', 'Plan'), style: thick(null, blueColor))]),
+        Item(tr('合間の大会を減らすと、空いている週が増える', 'Fewer extra events means more practice'), onTap: onPlan, tail: [Text(tr('予定へ', 'Plan'), style: thick(null, blueColor))]),
       ],
     );
   }
@@ -194,7 +194,7 @@ class _RaiseViewState extends State<RaiseView> {
   String _fade(Ability a) => s.fadeOf(a, s.age + 1, s.tended).toStringAsFixed(1);
 
   Widget _up(Facet f, String key) => SizedBox(
-        width: 128,
+        width: 136,
         child: Flat(
             s.capped(f)
                 ? tr('上限', 'Max')
@@ -225,8 +225,8 @@ class _RaiseViewState extends State<RaiseView> {
                   Text.rich(
                       TextSpan(children: [
                         for (final (i, f) in Facet.inside(a).indexed) ...[
-                          TextSpan(text: '${i > 0 ? tr('・', ' · ') : ''}${f.label} '),
-                          TextSpan(text: '${s.facet(f)}', style: TextStyle(fontWeight: FontWeight.w700, color: s.canRaise(f) ? blueColor : inkColor)),
+                          TextSpan(text: '${i > 0 ? tr('・', ' · ') : ''}${whole('${f.label} ')}'),
+                          TextSpan(text: whole('${s.facet(f)}'), style: TextStyle(fontWeight: FontWeight.w700, color: s.canRaise(f) ? blueColor : inkColor)),
                         ],
                       ]),
                       style: small),
@@ -300,7 +300,7 @@ class _RaiseViewState extends State<RaiseView> {
               note: tr('年末の衰え：足と体力 −${_fade(Ability.footwork)}・サーブなど −${_fade(Ability.serve)}。1回で20%軽くなる', 'Year-end decline: feet and stamina −${_fade(Ability.footwork)}, serve and others −${_fade(Ability.serve)}. Each one eases it by 20%'),
               tail: [
                 SizedBox(
-                    width: 128,
+                    width: 136,
                     child: Flat(
                         s.tended == Season.tendMost ? tr('今年は十分', 'Done this year') : costLine(s.tendCost),
                         s.canTend
@@ -317,7 +317,7 @@ class _RaiseViewState extends State<RaiseView> {
                 note: s.pupil == 0 ? tr('年に1度。強さは変わらない', 'Once a year. It does not change your strength') : s.pupilAt == s.year ? '${lessonsGiven[min(s.pupil, lessonsGiven.length) - 1].$1}' : tr('教え子のトマ・${s.pupil}回教えた', 'Your student Toma, taught ${s.pupil} time(s)'),
                 tail: [
                   SizedBox(
-                      width: 128,
+                      width: 136,
                       child: Flat(s.pupilAt == s.year ? tr('また来年', 'Next year') : costLine(Season.teachCost), s.canTeach ? () => widget.change(s.teach) : null, key: const ValueKey('teach'))),
                 ]),
         ],
@@ -359,7 +359,7 @@ class ArtsView extends StatelessWidget {
             Text.rich(TextSpan(text: '${f.label} ', children: [TextSpan(text: '${s.facet(f)}/$n', style: thick(null, s.facet(f) >= n ? blueColor : redColor))]), style: const TextStyle(fontSize: 12)),
         ]),
       ),
-      if (read) Text(tr('ノアに見切られている。決めるか、特訓2枠で磨き直す', 'Noa can read this one. Land it anyway, or rework it with 2 sessions'), style: thick(12, redColor)),
+      if (read) Text(tr('ノアに見切られている。決めるか、特訓で磨き直す', 'Noa can read this one. Land it anyway, or rework it in training'), style: thick(12, redColor)),
       if (has && stage < 2)
         Text(
             s.primed.contains(x)
@@ -380,7 +380,7 @@ class ArtsView extends StatelessWidget {
           if (feat)
             Flat(tr('特訓をやめる', 'Stop training'), () => change(() => s.aimFeat(null)))
           else if (!s.junior && (!has || read) && s.canFeat(x))
-            Flat(read ? tr('特訓2枠で磨き直す', 'Rework it (2 sessions)') : tr('特訓する（練習に4枠）', 'Train it (4 sessions)'), () => change(() => s.aimFeat(x)), key: ValueKey('feat_${x.name}')),
+            Flat(read ? tr('特訓で磨き直す', 'Rework it') : tr('この技を特訓する', 'Train this one'), () => change(() => s.aimFeat(x)), key: ValueKey('feat_${x.name}')),
         ])
           IntrinsicWidth(child: b),
       ]),
@@ -399,7 +399,7 @@ class ArtsView extends StatelessWidget {
           Text(
               s.junior
                   ? tr('必殺技の特訓は、18歳から。', 'You can train specials from age 18.')
-                  : tr('試合に持っていけるのは3つ。1試合に1回、大事な1点で出す。特訓を選ぶと、練習の枠に置けるようになる。', 'Take up to three into a match, one use per match on a big point. Pick one to train and it appears among your practice sessions.'),
+                  : tr('試合に持っていけるのは3つ。1試合に1回、大事な1点で出す。覚えたい技を選ぶと、練習で「必殺技の特訓」ができる。', 'Take up to three into a match, one use per match on a big point. Pick one to learn, then choose Special training in practice.'),
               style: const TextStyle(fontSize: 12, color: subColor, height: 1.4)),
           Head(tr('覚えている技', 'Learned'), tr('段と、試合で決めた回数', 'stage and times landed')),
           if (s.signatures.isEmpty) Item(tr('まだ無い', 'None yet')),

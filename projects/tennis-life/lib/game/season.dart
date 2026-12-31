@@ -64,6 +64,9 @@ enum Practice {
   /// その組み立てを覚える練習。
   static Practice teaching(Scheme s) => values.lastWhere((p) => p.scheme == s);
 
+  /// 練習の画面で選ぶときの名前。
+  Say get aim => abilities.firstOrNull?.label ?? label;
+
   /// 重ねると、試合で使えるようになる組み立て。
   Scheme? get scheme => switch (this) {
         serve || forehand => Scheme.attack,
@@ -77,8 +80,12 @@ enum Practice {
 
 /// 直前の練習の中身。見せたら消す。保存しない。
 class Lesson {
-  Lesson(this.practice, this.ability, this.day, this.word);
+  Lesson(this.practice, this.ability, this.day, this.word, [this.work]);
   final Practice practice;
+
+  /// 画面で選んだ狙い。
+  final Work? work;
+  Say get label => work?.label ?? practice.label;
 
   /// 中心に鍛えた能力。備える練習では無い。
   final Ability? ability;
@@ -1591,7 +1598,7 @@ class Season {
     }
     _lay(weeksAt(slot, practice: practice, picks: [...trips, ?goal], last: event != null ? Week.event : resting || junior ? Week.rest : Week.work), drills);
     if (work?.ability case final a?) worked = a;
-    _train(practice, effort, drills, work?.ability);
+    _train(practice, effort, drills, work);
     lesson?.weeks = laid[now]!;
     _pay(living + staff);
 
@@ -1677,13 +1684,14 @@ class Season {
   /// 最後の1年の秋、まだノアとの最後の対戦をしていない。順位の届く大会で、最初の試合に必ず当たる。
   bool get _lastMeeting => farewell && noaPlays && slot >= 6 && !firsts.contains(First.lastRival);
 
-  void _train(Practice p, Effort effort, List<Drill> menu, [Ability? on]) {
+  void _train(Practice p, Effort effort, List<Drill> menu, [Work? work]) {
+    final on = work?.ability;
     // 狙った能力が、いちばん伸びる
     final day = _dayOf(p), worked = p == Practice.flaw ? [flaw!] : p.abilities.contains(on) ? [on!, ...p.abilities.where((a) => a != on)] : p.abilities;
     if (day == Day.through) {
-      moments.add(Photo(Snap.through, age, slot, null, Say('噛み合わなかった「${p.label.ja}」が、急に音を変えた日。', 'The day it finally clicked: ${p.label.en}.'), base: ground));
+      moments.add(Photo(Snap.through, age, slot, null, Say('噛み合わなかった「${(work?.label ?? p.label).ja}」が、急に音を変えた日。', 'The day it finally clicked: ${(work?.label ?? p.label).en}.'), base: ground));
     }
-    final l = lesson = p == Practice.rest ? null : Lesson(p, worked.firstOrNull, day, wordOf(coach, day, p, now, worked.firstOrNull));
+    final l = lesson = p == Practice.rest ? null : Lesson(p, worked.firstOrNull, day, wordOf(coach, day, p, now, worked.firstOrNull), work);
     gains = [];
     final raw = forecast(menu);
     final got = [for (final v in raw) (v * const [1.0, 1.3, .7, 1.5][day.index]).round()];
@@ -1942,7 +1950,7 @@ class Season {
   (Work, Say) advice(Event? e) {
     if (load.index >= Load.heavy.index) return (form <= -.8 ? Work.home : Work.rest, const Say('体が重い。まず疲れを抜く', 'Heavy legs. Clear the fatigue first'));
     if (flaw case final a?) return (Work.of(a), Say('課題「${flawOf(a).ja}」を直す', 'Fix your flaw: ${flawOf(a).en}'));
-    if (canDo(Work.special, e)) return (Work.special, Say('「${feat!.arts[stageOf(feat!)].ja}」まで、あと${featNeed(feat!) - featDone}枠', '${featNeed(feat!) - featDone} sessions from ${feat!.arts[stageOf(feat!)].en}'));
+    if (canDo(Work.special, e)) return (Work.special, Say('「${feat!.arts[stageOf(feat!)].ja}」の特訓が $featDone/${featNeed(feat!)} まで進んでいる', '${feat!.arts[stageOf(feat!)].en}: training $featDone/${featNeed(feat!)}'));
     if (wanted case (final foe, final how)) return (Work.of(Practice.teaching(how).abilities.first), Say('前に負けた「${foe.label.ja}」に勝てる手を覚える', 'Learn the answer to the ${foe.label.en} that beat you'));
     if (close case (final p, final what) when p.abilities.isNotEmpty) return (Work.of(p.abilities.first), Say('もうすぐ「${what.ja}」を覚える', 'Close to learning ${what.en}'));
     final likes = _likes;
@@ -1954,7 +1962,7 @@ class Season {
       }
       if (v < low) (best, low) = (a, v);
     }
-    return (Work.of(best), const Say('いま、いちばん伸ばしやすい', 'The easiest to improve right now'));
+    return (Work.of(best), const Say('いま一番伸ばしやすい', 'The easiest to improve right now'));
   }
 
   /// [w] を狙う、コーチの組み方。半分まではその能力の練習、残りはそこで使うポイントが多く入る練習。重くなる前に休みを入れる。
@@ -2463,7 +2471,7 @@ class Season {
         // 青い札は2枚まで。3枚目が付くと、一番古い1枚が外れる
         final blue = knacks.where((x) => x.good).toList();
         if (blue.length > 2) knacks.remove(blue.first);
-        news.add(Say('特性「${k.label.ja}」が付いた。${k.note.ja.split('。').first}。', 'New trait: ${k.label.en}. ${k.note.en.split('. ').first}.'));
+        news.add(Say('${k.good ? '良い' : '悪い'}特性「${k.label.ja}」が付いた。${k.note.ja.split('。').first}。', '${k.good ? 'New trait' : 'New weakness'}: ${k.label.en}. ${k.note.en.split('. ').first}.'));
       } else if (lose && knacks.remove(k)) {
         news.add(Say('特性「${k.label.ja}」が消えた。', 'Trait gone: ${k.label.en}.'));
       }

@@ -142,6 +142,9 @@ Widget? pictureOf(Map<String, Object> scene) {
       return pair(_away[snap] ?? (snap == 'town' ? 'city_${scene['surface']}' : _venueArt(venue!, scene['surface'])), who == 'star' ? 'foe_allRound' : seen(who));
     case 'photo':
       final snap = '${scene['snap']}', by = seen(who.split('_').first);
+      // 何も起きなかった年は「始まり・朝・終わり」の3枚になる。同じ絵を並べない
+      if (snap == 'morning' && !kidLook) return art('run', alignment: const Alignment(0, -.7));
+      if (snap == 'last') return Stack(fit: StackFit.expand, children: [_place(_venueArt(venue!, scene['surface']), soft: true, eve: true), const Figure.hero('calm')]);
       return with_(
           _venueArt(venue!, scene['surface']),
           switch (snap) {

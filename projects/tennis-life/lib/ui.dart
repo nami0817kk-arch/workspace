@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -570,14 +572,18 @@ class Pair extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: _lineOn(context)))),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Flexible(child: Text(name)),
+        // 長いほうに幅を多く渡す。短いほうにも4分の1は残す
+        Flexible(flex: max(name.length, value.length ~/ 3) + 1, child: Text(name)),
         const SizedBox(width: 10),
-        Flexible(child: Text(value, textAlign: TextAlign.end, style: thick(null, color))),
+        Flexible(flex: max(value.length, name.length ~/ 3) + 1, child: Text(value, textAlign: TextAlign.end, style: thick(null, color))),
       ]),
     );
     return onTap == null ? row : Semantics(button: true, child: InkWell(onTap: onTap, child: row));
   }
 }
+
+/// 途中で折り返さない字の並び（U+2060 を挟む）。英語は空白だけを替える。
+String whole(String t) => english ? t.replaceAll(' ', '\u00a0') : t.replaceAll(' ', '\u00a0').split('').join('\u2060');
 
 /// 細い枠のボタン。
 class Flat extends StatelessWidget {

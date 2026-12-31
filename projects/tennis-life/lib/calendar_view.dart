@@ -418,7 +418,7 @@ class _CalendarViewState extends State<CalendarView> {
     return Item('${e.title}',
         key: ValueKey('side${e.title.ja}'),
         strong: true,
-        note: [tr('${f.at + 1}週目', 'Week ${f.at + 1}'), '${e.tier.label}', '${e.surface.label}', '\$${Season.sideCost(e)}', tr('優勝${e.tier.points.last}点', 'win ${e.tier.points.last}')].join(tr('・', ' · ')),
+        note: [tr('${f.at + 1}週目', 'Week ${f.at + 1}'), '${e.tier.label}', '${e.surface.label}', '\$${Season.sideCost(e)}', whole(tr('優勝${e.tier.points.last}点', 'win ${e.tier.points.last}'))].join(tr('・', ' · ')),
         onTap: set,
         tail: [
           Text(word, style: TextStyle(color: color)),
@@ -463,7 +463,11 @@ class _CalendarViewState extends State<CalendarView> {
     final weeks = _weeks(), goal = widget.picks.lastOrNull, offers = _offers;
     int count(bool Function(_Slot) f) => weeks.where(f).length;
     // 去年の点が消える回
-    final fading = [for (final (at, p) in s.results) if (at >= s.now - calendar.length && at <= s.now - calendar.length + 2 && p > 0) (at, p)]..sort((a, b) => a.$1 - b.$1);
+    final from = s.now - calendar.length;
+    final fading = [
+      for (var at = from; at <= from + 2; at++)
+        if ([for (final (x, p) in s.results) if (x == at) p].fold(0, (a, b) => a + b) case final sum when sum > 0) (at, sum),
+    ];
     return board(
       key: ValueKey('calendar${s.now}'),
       title: tr('予定', 'Plan'),
@@ -478,8 +482,8 @@ class _CalendarViewState extends State<CalendarView> {
             Item('${goal.event.title}', strong: true, note: [tr('${goal.at + 1}週目', 'Week ${goal.at + 1}'), '${goal.event.tier.label}', '${goal.event.surface.label}', if (s.lastTime(goal.event) case final was?) tr('去年は${was.result}', 'last year: ${was.result}')].join(tr('・', ' · ')), tail: [
               if (oddsWord(s.oddsOf(goal.event, goal.event.tier.main.first)) case (final word, final color)) Text(word, style: thick(null, color)),
             ]),
-          Head(tr('合間の大会', 'Extra events'), tr('練習できる枠 ${s.framesFor(goal?.event, widget.picks)}', '${s.framesFor(goal?.event, widget.picks)} practice sessions')),
-          Builder(builder: (context) => Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('結果だけで進む。入れるほど点とお金が増え、練習の枠が2つずつ減る。', 'Played for you. Each adds points and money and takes away two practice sessions.'), style: smallOn(context)))),
+          Head(tr('合間の大会', 'Extra events'), tr('空いている週 ${s.framesFor(goal?.event, widget.picks) ~/ 2}', 'free weeks: ${s.framesFor(goal?.event, widget.picks) ~/ 2}')),
+          Builder(builder: (context) => Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('結果だけで進む。点とお金が増え、その週は練習できない。', 'Played for you. Each adds points and money, but you cannot train that week.'), style: smallOn(context)))),
           if (offers.isEmpty) Item(tr('この時期に、出られる合間の大会は無い', 'No extra events fit this time')),
           for (final f in offers) _offer(f, goal),
           Head(tr('この回の週', 'These weeks'), tr('押すと、ほかの大会も選べる', 'tap for more events')),

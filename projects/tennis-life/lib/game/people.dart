@@ -238,7 +238,7 @@ enum First {
   meet(
       Say('知らない子', 'A kid you had never seen'),
       Say('隣のコートから、聞いたことのない球の音がした。先月、遠くから越してきた子だという。名前は{f}。次の相手だった。', 'From the next court comes a sound you have never heard a ball make. A kid who moved here from far away last month, they say. The name is {f}. Your next opponent.'),
-      Say('{e}に、転校生の新星', 'New kid in town turns heads at the {e}')),
+      Say('{e}に転校生の新星', 'New kid in town turns heads at the {e}')),
   cup(
       Say('初めてのトロフィー', 'Your first trophy'),
       Say('{e}で優勝した。片手で持てる小さなカップを、帰り道のあいだ、ずっと両手で抱えていた。', 'You won the {e}. The cup fits in one hand. You held it with both, all the way home.'),

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/game/tactic.dart';
 
 Season _new([int seed = 5]) => Season(heroes[3], random: Random(seed))
   ..talk = null
@@ -11,6 +12,15 @@ Season _new([int seed = 5]) => Season(heroes[3], random: Random(seed))
 Season _back(Season s) => Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
 
 void main() {
+  test('試合の画面が言う「覚える練習」は、練習の画面で選べて、その組み立てを覚える', () {
+    final s = _new();
+    for (final c in Scheme.values) {
+      final p = Practice.teaching(c), w = Work.of(p.abilities.first);
+      expect(p.aim.ja, w.label.ja);
+      expect(s.themeFor(w).scheme, c, reason: c.name);
+    }
+  });
+
   test('ポイントを振ると能力が1つ上がり、足りないとき・偏りすぎ・天井では上げられない', () {
     final s = _new();
     expect(s.canRaise(Facet.forePower), isFalse);

@@ -57,7 +57,7 @@ class _LessonViewState extends State<LessonView> {
       Day.grasp => tr('つかんだ！', 'It clicked!'),
       Day.through => tr('壁を越えた！', 'Breakthrough!'),
       Day.off => tr('噛み合わない日', 'Not your day'),
-      Day.plain => '${l.practice.label}',
+      Day.plain => '${l.label}',
     };
     return Stack(children: [
       poster(
