@@ -231,7 +231,7 @@ const heirCourses = [
 ];
 
 /// コースごとの、ものをいう力（[placeNames] と同じ並び）。
-const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow, Power.spin, Power.pow, Power.tight, Power.pow, Power.tight, Power.spin, Power.tight, Power.spin, Power.tight, Power.pow, Power.pow];
+const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow, Power.spin, Power.pow, Power.tight, Power.pow, Power.tight, Power.spin, Power.tight, Power.spin, Power.tight, Power.pow, Power.pow, Power.pow, Power.spin, Power.tight];
 
 /// 作戦（[Power] の番号）ごとの、1日の打数のばらつき。
 const _swing = [2.4, 1.6, 1.9];

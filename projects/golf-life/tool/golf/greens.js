@@ -1,4 +1,4 @@
-// 起伏の点検。60ホール×旗3つ×空もようで、旗のまわりが急すぎないか、球が必ず止まるか、すすめどおりに打てば入るか、2打目から旗が丘に隠れないかを見る
+// 起伏の点検。全部のホール×旗3つ×空もようで、旗のまわりが急すぎないか、球が必ず止まるか、すすめどおりに打てば入るか、2打目から旗が丘に隠れないかを見る
 // node tool/golf/greens.js   （1分ほど。だめな所があれば、その行を出して失敗で終わる）
 const fs = require('fs'), path = require('path');
 new Function(fs.readFileSync(path.join(__dirname, '../../assets/golf/phys.js'), 'utf8') + `;

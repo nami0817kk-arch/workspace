@@ -30,6 +30,10 @@ const CASTLE = { ...COURSE, edge: 10, rise: 9, pine: .25, peaks: .6, hill: '#7f9
 const ICE = { ...COURSE, edge: 16, rise: 9, pine: 1, peaks: 1.9, hill: '#dcebf6', trees: 45, grass: '#dbe8f1', fringe: '#9fb6ab', mow: ['#86a878', '#719766'], fir: 1.2, tint: 1.3, oak: ['#cfe2e8', '#bcd4dc', '#e2eff5', '#b0cad4'], bush: ['bush0'], ash: '#cfd8dc' };
 const CANYON = { ...COURSE, edge: 24, rise: 13, pine: .7, peaks: .25, hill: '#c08a68', trees: 70, grass: '#a9643c', fringe: '#8c7a3e', mow: ['#8aa24e', '#6f8a40'], ash: '#e9b98a', bush: ['reed', 'bush0', 'reed'] };
 const DESERT = { ...COURSE, edge: 7, rise: 8, dune: 1.3, palm: true, pine: 0, peaks: .2, hill: '#dcb98c', trees: 55, grass: '#d8b06a', fringe: '#9a9048', mow: ['#8fae52', '#76964a'], ash: '#f4e3bd', bush: ['reed', 'reed', 'bush1'] };
+// ここから3つは、難しいコース。close は木を植える、道の真ん中からの近さ。lift は土地の高さ（海からの崖）、gust は風の強さの倍率
+const CLIFF = { ...COURSE, edge: -6, lift: 13, gust: 1.4, rise: 4, pine: .75, peaks: .3, hill: '#6d8796', trees: 70, grass: '#6f7a45', fringe: '#6f7d42', mow: ['#7d9f52', '#688a43'], deco: { n: 1000, kinds: ['bloom1', 'reed'], high: 1 }, bush: ['bush0', 'reed'] };
+const MARSH = { ...COURSE, edge: 5, rise: 3, pine: .25, peaks: .45, hill: '#86a193', trees: 90, grass: '#71803f', fringe: '#6c8a3f', mow: ['#86a850', '#6d9140'], deco: { n: 1500, kinds: ['reed', 'reed', 'bloom2'], high: 1.3 }, bush: ['reed', 'bush1', 'reed'] };
+const ONI = { ...COURSE, close: 18, edge: 28, rise: 15, pine: .9, peaks: .8, hill: '#66736f', trees: 330, grass: '#56623c', fringe: '#5f7040', mow: ['#7a9a50', '#648443'], ash: '#a39c92', bush: ['bush0', 'reed'] };
 const HOLES = [
   { look: TOWN, par: 3, land: [-80, 80, -35, 165], road: [[0, 70], [4, 78]], w: 22, tee: 5, aim: [4, 92], tilt: [.022, .026],
     green: { x: 4, f: 92, rx: 14, rf: 11 }, lakes: [], sands: [{ x: -14, f: 86, rx: 5, rf: 6 }, { x: 22, f: 97, rx: 4, rf: 7 }], pins: [[1, 95], [9, 90], [0, 89]] },
@@ -174,6 +178,28 @@ const HOLES = [
     green: { x: 6, f: 168, rx: 17, rf: 13 }, lakes: [{ x: -22, f: 146, rx: 26, rf: 24 }], sands: [{ x: 30, f: 164, rx: 6, rf: 10 }, { x: 8, f: 190, rx: 11, rf: 5 }], pins: [[1, 171], [13, 167], [4, 163]] },
   { look: DESERT, par: 5, land: [-130, 130, -40, 605], road: [[0, 58], [14, 145], [20, 232], [-2, 312], [-24, 390], [-12, 456]], w: 36, tee: 10, aim: [19, 214], tilt: [.026, .032],
     green: { x: 0, f: 504, rx: 17, rf: 14 }, lakes: [{ x: 20, f: 406, rx: 24, rf: 28 }], sands: [{ x: 50, f: 234, rx: 6, rf: 12 }, { x: -11, f: 238, rx: 6, rf: 12 }, { x: 23, f: 500, rx: 5, rf: 9 }, { x: -23, f: 508, rx: 5, rf: 9 }], pins: [[-4, 508], [7, 502], [-3, 499]] },
+  // ここから9つは、難しいホール。実際の長さで書いてあり、あとから伸ばさない。name は紹介で出る呼び名、apron は水ぎわのグリーンのまわりの広さ（ふつうは2）、hard はふつうのホールより何打むずかしいか（ほかの選手の打数に足す。node tool/golf/hard.js で測る）
+  // 断崖。海を越えて打つ
+  { look: CLIFF, name: '入り江越え', hard: .6, apron: 1.6, par: 4, land: [-140, 110, -40, 480], road: [[6, 62], [22, 140], [24, 215], [4, 290], [-28, 345]], w: 30, tee: 32, aim: [20, 235], tilt: [.028, .03], high: 12,
+    green: { x: -52, f: 380, rx: 15, rf: 12 }, lakes: [], coves: [{ x: -64, f: 215, rx: 62, rf: 116 }, { x: -112, f: 392, rx: 34, rf: 44 }], sands: [{ x: 47, f: 228, rx: 6, rf: 11 }, { x: -31, f: 372, rx: 5, rf: 7 }, { x: -50, f: 401, rx: 10, rf: 4 }], pins: [[-56, 383], [-46, 378], [-54, 374]] },
+  { look: CLIFF, name: '海ごえの崖', hard: .15, apron: 1.5, par: 3, land: [-115, 115, -40, 290], road: [[0, 172], [2, 182]], w: 22, tee: 32, aim: [2, 196], tilt: [-.03, .032], high: 12,
+    green: { x: 2, f: 197, rx: 12, rf: 9 }, lakes: [], coves: [{ x: 0, f: 104, rx: 180, rf: 64 }, { x: 40, f: 206, rx: 26, rf: 40 }, { x: -46, f: 212, rx: 24, rf: 30 }, { x: -6, f: 234, rx: 70, rf: 22 }], sands: [{ x: -17, f: 194, rx: 5, rf: 8 }], pins: [[-3, 199], [7, 196], [0, 193]] },
+  { look: CLIFF, name: '二つの裂け目', hard: .75, par: 5, land: [-125, 135, -40, 670], road: [[0, 60], [-12, 150], [-8, 235], [10, 330], [16, 410], [4, 460], [-8, 530]], w: 32, tee: 32, aim: [-9, 215], tilt: [.028, .032], high: 12,
+    green: { x: -10, f: 572, rx: 16, rf: 13 }, lakes: [], coves: [{ x: 0, f: 288, rx: 240, rf: 16 }, { x: 0, f: 498, rx: 240, rf: 17 }, { x: 88, f: 392, rx: 40, rf: 60 }], sands: [{ x: 16, f: 226, rx: 6, rf: 11 }, { x: -14, f: 404, rx: 6, rf: 11 }, { x: 12, f: 568, rx: 5, rf: 8 }, { x: -33, f: 576, rx: 5, rf: 8 }], pins: [[-14, 576], [-4, 570], [-12, 566]] },
+  // 湿原。短い芝が、水に切られた島になっている
+  { look: MARSH, name: '飛び石', hard: .5, par: 4, land: [-125, 125, -40, 480], road: [[2, 175], [6, 215], [4, 262], [-6, 356]], w: 34, tee: 12, aim: [5, 222], tilt: [-.026, .03],
+    green: { x: -10, f: 386, rx: 14, rf: 11 }, lakes: [{ x: 0, f: 118, rx: 260, rf: 40 }, { x: 0, f: 318, rx: 260, rf: 32 }, { x: -72, f: 218, rx: 42, rf: 62 }, { x: 82, f: 218, rx: 42, rf: 62 }, { x: 22, f: 388, rx: 14, rf: 26 }], sands: [{ x: -31, f: 382, rx: 5, rf: 8 }], pins: [[-14, 389], [-4, 385], [-12, 381]] },
+  { look: MARSH, name: '浮き島', hard: .3, par: 3, land: [-120, 120, -40, 280], road: [[0, 158], [0, 164]], w: 14, tee: 12, aim: [0, 172], tilt: [.024, .028],
+    green: { x: 0, f: 172, rx: 14, rf: 11.5 }, lakes: [{ x: 0, f: 145, rx: 92, rf: 84 }], sands: [], pins: [[-4, 174], [5, 172], [-1, 168]] },
+  { look: MARSH, name: '水の階段', hard: .2, par: 5, land: [-130, 130, -40, 665], road: [[0, 165], [14, 235], [10, 288], [-10, 362], [-16, 436], [-4, 530]], w: 34, tee: 12, aim: [13, 228], tilt: [.026, .032],
+    green: { x: 0, f: 566, rx: 16, rf: 13 }, lakes: [{ x: 0, f: 126, rx: 260, rf: 30 }, { x: 0, f: 326, rx: 260, rf: 24 }, { x: 0, f: 487, rx: 260, rf: 32 }, { x: -64, f: 232, rx: 36, rf: 52 }, { x: 66, f: 404, rx: 42, rf: 46 }], sands: [{ x: 42, f: 240, rx: 5, rf: 11 }, { x: 22, f: 562, rx: 5, rf: 8 }, { x: -23, f: 570, rx: 5, rf: 8 }], pins: [[-4, 570], [6, 564], [-2, 561]] },
+  // 鬼岩の谷。せまい道と、岩の上のグリーン
+  { look: ONI, name: '針の穴', hard: .55, par: 4, land: [-125, 115, -40, 575], road: [[0, 60], [6, 150], [2, 235], [-18, 330], [-32, 425]], w: 21, tee: 22, aim: [2, 240], tilt: [.028, .032], high: 7,
+    green: { x: -38, f: 468, rx: 13, rf: 11 }, lakes: [], sands: [{ x: -16, f: 256, rx: 5, rf: 13 }, { x: 19, f: 240, rx: 5, rf: 13 }, { x: -19, f: 461, rx: 5, rf: 8 }, { x: -57, f: 470, rx: 5, rf: 8 }], pins: [[-42, 471], [-33, 467], [-40, 463]] },
+  { look: ONI, name: '鬼の口', hard: .2, par: 3, land: [-110, 110, -40, 320], road: [[0, 178], [0, 186]], w: 12, tee: 24, aim: [0, 218], tilt: [-.03, .032], high: 8,
+    green: { x: 0, f: 218, rx: 12.5, rf: 10 }, lakes: [], sands: [{ x: 0, f: 200, rx: 17, rf: 6 }, { x: -20, f: 218, rx: 6, rf: 9 }, { x: 20, f: 219, rx: 6, rf: 9 }, { x: 0, f: 235, rx: 13, rf: 4 }], pins: [[-4, 220], [5, 217], [-1, 214]] },
+  { look: ONI, name: '竜の背', hard: .25, par: 5, land: [-140, 150, -40, 705], road: [[0, 58], [-26, 140], [-30, 226], [12, 318], [48, 395], [38, 475], [4, 555]], w: 23, tee: 18, aim: [-29, 218], tilt: [-.028, .034], high: 7,
+    green: { x: -12, f: 602, rx: 13, rf: 11 }, lakes: [{ x: 28, f: 206, rx: 30, rf: 66 }, { x: -14, f: 404, rx: 38, rf: 58 }], sands: [{ x: -52, f: 238, rx: 5, rf: 12 }, { x: 70, f: 404, rx: 5, rf: 12 }, { x: 8, f: 595, rx: 5, rf: 8 }, { x: -32, f: 605, rx: 5, rf: 8 }], pins: [[-16, 605], [-7, 601], [-14, 597]] },
 ];
 // 図より長くするホール（番号: 倍率）。グリーンの45ヤード手前から先は形を変えずに前へずらし、その手前だけを伸ばす
 const LONG = { 0: 1.42, 1: 1.5, 2: 1.45, 3: 1.18, 5: 1.23, 6: 1.13, 8: 1.19, 9: 1.5, 10: 1.7, 11: 1.62, 12: 1.5, 13: 1.33, 14: 1.48, 15: 1.2, 17: 1.23, 18: 1.08, 20: 1.16, 21: 1.08, 23: 1.15, 24: 1.17, 26: 1.19,
@@ -185,7 +211,7 @@ const stretch = (h, k) => {
 };
 for (const [i, k] of Object.entries(LONG)) HOLES[i] = stretch(HOLES[i], k);
 // パー3とパー4は、さらに1割ほど長く（パー3は約180ヤード、パー4は約420ヤード。短いと、グリーンを狙う1打が150ヤードで済み、半分がバーディになった）。父との最初の3ホールだけは、そのまま
-HOLES.forEach((h, i) => { if (h.par < 5 && i > 2) HOLES[i] = stretch(h, h.par > 3 ? 1.13 : 1.1); });
+HOLES.forEach((h, i) => { if (h.par < 5 && i > 2 && !h.name) HOLES[i] = stretch(h, h.par > 3 ? 1.13 : 1.1); });
 // 女子の大会は、前のティーから。同じホールを、手前だけ縮める（k は長さの割合）
 const FULL = [...HOLES], setTees = (k = 1) => { HUMPS.length = 0; FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k)); };
 let HOLE, WAVE, HILLS, APRON, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
@@ -232,9 +258,9 @@ const HUMPS = [], hillOf = i => HUMPS[i] ??= (() => {
 })();
 function height(x, f) {
   const [up, k, at, skew] = HILLS; let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045) + up * (.5 + .5 * sin(f * k + at + x * skew)) * LAKES.reduce((m, l) => m * smooth(1, 2, rad(l, x, f)), smooth(10, 150, hypot(x - GREEN.x, f - GREEN.f)));
-  h += HOLE.look.rise * smooth(38, 92, abs(x - roadX(f)));
+  h += (HOLE.look.lift ?? 0) + HOLE.look.rise * smooth(38, 92, abs(x - roadX(f)));
   if (HOLE.look.dune) h += HOLE.look.dune * sin(x * .11 + f * .05) * cos(f * .083 - x * .03) * smooth(10, 34, abs(x - roadX(f)));
-  h += (HOLE.tee - h) * (1 - smooth(9, 74, hypot(x * 1.1, f)));
+  h += (HOLE.tee - h) * (1 - smooth(...HOLE.look.lift ? [5, 24] : [9, 74], hypot(x * 1.1, f)));
   for (const l of LAKES) if (!l.run) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
   const g = rad(GREEN, x, f);
   if (g < APRON) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + lay(HOLE, WAVE, dx, df), 1 - smooth(1.08, APRON, g)); }
@@ -256,7 +282,7 @@ const plant = () => {
   const r = rngOf(4), out = [];
   for (let i = 0; i < 5200 * (HOLE.k ?? 1) && out.length < HOLE.look.trees * (HOLE.k ?? 1); i++) {
     const x = lerp(LAND.x0 + 14, LAND.x1 - 14, r()), f = lerp(LAND.f0 + 14, LAND.f1 - 14, r()), d = roadD(x, f), s = .8 + r() * .6, pine = r() < HOLE.look.pine;
-    if (d < 27 || nearTee(x, f) < 23 || height(x, f) < .4 || rad(GREEN, x, f) < 2.1 || LAKES.some(l => rad(l, x, f) < 1.25) || SANDS.some(b => rad(b, x, f) < 1.7)) continue;
+    if (d < (HOLE.look.close ?? 27) || nearTee(x, f) < (HOLE.look.close ?? 23) || height(x, f) < .4 || rad(GREEN, x, f) < 2.1 || LAKES.some(l => rad(l, x, f) < 1.25) || SANDS.some(b => rad(b, x, f) < 1.7)) continue;
     if (r() > (d < 62 ? .85 : .35) || out.some(t => hypot(t.x - x, t.f - f) < 4.4)) continue;
     out.push({ x, f, s, pine, y: height(x, f), a: r() * 6, c: r() });
   }
@@ -268,7 +294,7 @@ function setHole(i) {
   HOLE = HOLES[i]; WAVE = waveOf(i); const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
   ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = [...HOLE.lakes, ...HOLE.coves ?? []]; // coves は海の入り江
   SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
-  APRON = 2 + (HOLE.high ?? 0) * .17; if (LAKES.some(l => hypot(l.x - GREEN.x, l.f - GREEN.f) < max(l.rx, l.rf) + max(GREEN.rx, GREEN.rf) * APRON)) APRON = 2; // 高い所のグリーンは、坂を長くして崖にしない。池が近ければ、池を埋めないよう短いまま
+  APRON = 2 + (HOLE.high ?? 0) * .17; if (LAKES.some(l => hypot(l.x - GREEN.x, l.f - GREEN.f) < max(l.rx, l.rf) + max(GREEN.rx, GREEN.rf) * APRON)) APRON = HOLE.apron ?? 2; // 高い所のグリーンは、坂を長くして崖にしない。池が近ければ、池を埋めないよう短いまま
   road = smoothRoad();
   roadXs = Array.from({ length: LAND.f1 - LAND.f0 + 2 }, (_, k) => { let b = road[0]; for (const p of road) if (abs(p[1] - k - LAND.f0) < abs(b[1] - k - LAND.f0)) b = p; return b[0]; }); HILLS = hillOf(i);
   TREES = plant(); treeAt = new Map();
@@ -294,7 +320,7 @@ const TURF = { green: [.3, .74, .34], fair: [.3, .86, .4], rough: [.2, .5, .25],
 const WEATHER = { noon: {}, dawn: { fair: 1.35, green: 1.25, keep: .88 }, dusk: { fair: .72, green: .8, keep: 1.04 }, rain: { fair: 2, green: 1.4, keep: .68 }, wind: { blow: 1.7, least: .55 }, snow: { fair: .8, green: .78, keep: 1.04 } };
 let KEEP = 1, WET = 1, BLOW = 1, LEAST = 0;
 function setWeather(k) { const w = WEATHER[k]; FRICTION.fair = 6.5 * (w.fair ?? 1); FRICTION.green = 1.75 * (w.green ?? 1); KEEP = w.keep ?? 1; WET = min(1, KEEP); /* ぬれた芝は、球がすべって回転が効きにくい */ BLOW = w.blow ?? 1; LEAST = w.least ?? 0; }
-const newWind = top => { const a = Math.random() * 6.3, w = lerp(LEAST, 1, Math.random()) * top * BLOW; return [sin(a) * w, cos(a) * w]; };
+const newWind = top => { const a = Math.random() * 6.3, w = lerp(LEAST, 1, Math.random()) * top * BLOW * (HOLE?.look.gust ?? 1); return [sin(a) * w, cos(a) * w]; };
 /* 球の沈み。0 は上に浮いている、1 は埋まっている。b.sink に持ち、飛ぶ力・輪の広さ・回転・絵・札が、みな同じ値を使う */
 const LIE = { // 浮いているとき → 埋まっているとき。far 飛ぶ力、out 短いクラブで砂から出すとき、tight 輪の合う間、bite 回転、luck 飛ぶ力のぶれ
   rough: { far: [.97, .6], tight: [.9, .58], bite: [.68, .15], luck: [.02, .13] },
@@ -435,6 +461,8 @@ function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A
   return shot(b, a + off * (.5 + Math.random() * .5) + bell() * w * WILD[0], club, p * Q.k * (1 + bell() * w * WILD[1]) * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) * (A.curve ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind);
 }
 const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
+// 難しいホールでは、水ぎわを狙わない。まわり8か所のうち、水の数
+const wetBy = (x, f, r) => { let n = 0; for (let k = 0; k < 8; k++) n += height(x + sin(k * PI / 4) * r, f + cos(k * PI / 4) * r) < SEA; return n; };
 // 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
 function plan(b, tee, pin, wind, A) {
   const lie = tee ? 'tee' : surf(b.x, b.f), d = hypot(pin[0] - b.x, pin[1] - b.f), dir = atan2(pin[0] - b.x, pin[1] - b.f); let best = { score: 1e9 };
@@ -456,7 +484,7 @@ function plan(b, tee, pin, wind, A) {
     for (let i = 0; i < 4; i++) {
       let club = PUTT - 1; while (club > first && full(club) < dist) club--;
       const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, gearOf(A, club).back ?? 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
-      const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0);
+      const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: HOLE.name ? 230 : 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0) + (HOLE.name && g2 !== 'water' ? wetBy(s.x, s.f, g2 === 'green' ? 4 : max(5, D * .075)) * 9 : 0);
       if (score < best.score) best = { score, club, a, dir: a, p };
       const x = s.x - b.x, f = s.f - b.f; dist = clamp(dist + (D - (x * sin(to) + f * cos(to))) * .8, 3, 400); a -= (x * cos(to) - f * sin(to)) / max(D, 5) * .8;
     }
@@ -473,7 +501,7 @@ function aiShot(b, tee, pin, wind, A, sd) {
 }
 /* ---------- 順位 ---------- */
 // 打数は、どれもパーとの差をホール順に並べたもの。ほかの選手の s は、1ホールの平均
-const playField = (rivals, holes) => rivals.map(r => holes.map(h => clamp(round(r.s + (Math.random() + Math.random() + Math.random() - 1.5) * 1.5), HOLES[h].par > 4 ? -2 : -1, 3)));
+const playField = (rivals, holes) => rivals.map(r => holes.map(h => clamp(round(r.s + (HOLES[h].hard ?? 0) + (Math.random() + Math.random() + Math.random() - 1.5) * 1.5), HOLES[h].par > 4 ? -2 : -1, 3)));
 const total = a => a.reduce((x, y) => x + y, 0);
 // 良い順に並べる。同じ打数なら、うしろのホールが良い人が上。i は 0 が自分、1 が相手、2からほかの選手
 // base は、この3ホールに入る前までの、パーとの差（同じ並び）

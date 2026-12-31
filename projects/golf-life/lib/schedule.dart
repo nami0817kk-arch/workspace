@@ -36,6 +36,7 @@ class PlanList extends StatelessWidget {
               Wrap(spacing: 8, children: [
                 if (now) Text(scheduleNext, style: bold(12, turf)),
                 if (c.kind.major) Text(majorTag, style: bold(12, gold)),
+                if (hardCourses.contains(c.course)) Text(hardTag, style: bold(12, clay)),
                 if (suits[c.course] == life.style) Text(planFits, style: bold(12, turf)),
                 if (life.loadOf(c.kind) > 1) Text(loadTwice, style: bold(12, clay)),
               ]),
