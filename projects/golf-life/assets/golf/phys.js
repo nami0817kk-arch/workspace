@@ -530,13 +530,24 @@ function scrub(s, most, cost) {
   const x = s.vx + s.w * s.hd[0], f = s.vf + s.w * s.hd[1], v = hypot(x, f) || 1, J = min(most, v * 2 / 7);
   s.vx -= x / v * J; s.vf -= f / v * J; s.w = max(0, s.w - cost * J * max(0, (x * s.hd[0] + f * s.hd[1]) / v));
 }
-// 1こま進める。起きたことを返す（bounce・skip・water・tree・pin・lip・cup・stop）
+// 滝と氷の壁（props.js の岩の面と同じ形）。gap は面から手前への距離（負なら岩の中。氷の面はでこぼこで、平均4ヤードほど手前に出ている）、n は手前への向き。壁の幅と高さの外なら null
+const cliffTurn = ([x, f]) => atan2(-x + roadX(f) * .5, 170) * .9;
+function cliffAt(x, y, f) {
+  const c = HOLE.fall ?? HOLE.ice; if (!c) return null; const [cx, cf, high, wide] = c, t = cliffTurn(c), X = x - cx, Z = cf - f, e = (X * cos(t) - Z * sin(t)) / (wide * 3.5), Y = (y - SEA) / high;
+  return abs(e) > 1 || Y > 1.1 * (1 - .55 * e * e) ? null : { gap: X * sin(t) + Z * cos(t) + Y * 9 - e * e * 16 - (HOLE.fall ? 0 : 4), n: [sin(t), -cos(t)] };
+}
+// 壁に当たった球は、手前へはね返る
+function hitCliff(s) {
+  const c = cliffAt(s.x, s.y, s.f); if (!c || c.gap > 0 || c.gap < -8) return; const { gap, n: [x, f] } = c, v = s.vx * x + s.vf * f; s.x -= gap * x; s.f -= gap * f; if (v < 0) { s.vx -= 1.3 * v * x; s.vf -= 1.3 * v * f; s.w *= .3; } return v < -3;
+}
+// 1こま進める。起きたことを返す（bounce・skip・water・tree・wall・pin・lip・cup・stop）
 function advance(s, dt, pin) {
   s.t += dt;
   const dPin = hypot(s.x - pin[0], s.f - pin[1]);
   if (s.air) {
     const { vx, vf, vy } = s; air(s, dt, s.y - height(s.x, s.f));
     s.x += (vx + s.vx) / 2 * dt; s.y += (vy + s.vy) / 2 * dt; s.f += (vf + s.vf) / 2 * dt;
+    if (hitCliff(s)) return 'wall';
     if (!s.hitTree && !s.over && s.t > .25 && inTree(s.x, s.y, s.f)) { s.hitTree = true; s.vx *= -.12; s.vf *= -.12; s.vy = min(0, s.vy * .2); s.w = 0; return 'tree'; }
     if (dPin < .16 && s.y < height(s.x, s.f) + 2.6 && !s.hitPin) { s.hitPin = true; s.vx *= -.12; s.vf *= -.12; s.w = 0; return 'pin'; }
     const h = height(s.x, s.f);
@@ -563,7 +574,7 @@ function advance(s, dt, pin) {
   if (s.w > .5) scrub(s, TURF[g]?.[2] * WET * G * dt || 0, 1.6);
   const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
   if (w > 0) { s.vx *= nw / w; s.vf *= nw / w; }
-  s.x += s.vx * dt; s.f += s.vf * dt; s.y = height(s.x, s.f);
+  s.x += s.vx * dt; s.f += s.vf * dt; hitCliff(s); s.y = height(s.x, s.f);
   if (s.t > 30) return 'stop';
 }
 // 離した間合いのずれ（ミリ秒）から、当たりの良さ。tight は、芝や砂で狭くなる割合

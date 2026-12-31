@@ -45,8 +45,9 @@ function paintGround() {
 const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; return t; };
 function buildGround() {
   const geo = new T.PlaneGeometry(LW, LF, round(LW * .75), round(LF * .75)), p = geo.attributes.position; geo.rotateX(-PI / 2);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f) - (SANDS.some(s => rad(s, x, f) < 1) || rad(GREEN, x, f) < 1 ? .8 : 0), -f); }
-  geo.computeVertexNormals(); for (const s of SANDS) buildBowl(s); buildBowl(GREEN);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f), -f); }
+  geo.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), f = -p.getZ(i); if (SANDS.some(s => rad(s, x, f) < 1) || rad(GREEN, x, f) < 1) p.setY(i, p.getY(i) - .8); } // 細かい皿の下は沈める。光の向きを決めたあとに沈めないと、すぐ外の芝に三角の影が出る
+  for (const s of SANDS) buildBowl(s); buildBowl(GREEN);
   readLand(ground, kinds); const mesh = new T.Mesh(geo, groundMat); mesh.userData.keep = true; mesh.receiveShadow = true; hole.add(mesh);
 }
 
@@ -153,7 +154,7 @@ function drawTail() {
 // 会心の輪。打った所の地面を、光が走る
 const light = stops => { const [c, g] = paper(128, 128), k = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [a, o] of stops) k.addColorStop(a, `rgba(255,255,255,${o})`); g.fillStyle = k; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); };
 const wave = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: light([[0, 0], [.55, .04], [.86, .35], [.93, 1], [.96, .5], [1, 0]]), transparent: true, depthWrite: false, fog: false }));
-const halo = new T.Sprite(new T.SpriteMaterial({ map: light([[0, 1], [.12, .8], [.35, .22], [1, 0]]), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); halo.visible = false; scene.add(halo); // halo は、会心の球がまとう光
+const halo = new T.Sprite(new T.SpriteMaterial({ map: light([[0, 1], [.12, .8], [.35, .22], [1, 0]]), transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, fog: false })); halo.visible = false; scene.add(halo); // halo は、会心の球がまとう光
 wave.visible = false; wave.t = 1; scene.add(wave);
 function shock(x, f, color) { wave.t = 0; wave.material.color.set(color); wave.position.set(x, height(x, f) + .06, -f); }
 function moveWave(dt) { wave.t += dt / .5; wave.visible = wave.t < 1; if (!wave.visible) return; const k = 1 - (1 - wave.t) ** 3; wave.scale.setScalar(.2 + k * 3.4); wave.material.opacity = (1 - wave.t) * .9; }
