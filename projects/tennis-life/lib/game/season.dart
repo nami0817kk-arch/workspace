@@ -1945,13 +1945,15 @@ class Season {
   }
 
   /// 育つ速さの、いちばん大きな調整つまみ。
-  static const drillRate = 1.45, matchRate = .18, tireRate = .16;
+  static const drillRate = 1.9, matchRate = .18, tireRate = .16;
 
   double tireOf(List<Drill> menu) => menu.fold(0, (n, d) => n + d.tire * tireRate);
 
   /// その組み方で [a] を伸ばす量。出来（[Day]）で上下する前のもの。
   double forecast(List<Drill> menu, Ability a) =>
       menu.fold(0, (n, d) => n + d.gain) *
+      // 大会を減らして練習ばかり積んでも、3枠目からは身につきにくい
+      (menu.length <= 2 ? 1 : (2 + (menu.length - 2) * .3) / menu.length) *
       drillRate *
       (_focus.contains(a) ? 1.15 : 1) *
       (tooTired ? .7 : 1) *
