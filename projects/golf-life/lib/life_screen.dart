@@ -146,7 +146,7 @@ class _LifeScreenState extends State<LifeScreen> {
                 child: Semantics(
                   selected: i == _tab,
                   child: InkWell(
-                    onTap: () => setState(() => _tab = i),
+                    onTap: () => _open(tab: i),
                     child: Container(
                       height: 52,
                       alignment: Alignment.center,
@@ -332,7 +332,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final (won, lost) = life.duel(foe);
     final tiny = MediaQuery.sizeOf(context).height < 600;
     final slim = _short && (life.talks.isNotEmpty || life.guide != null); // 案内があるあいだは札を1行にして、次の大会を隠さない
-    return _page('home', height: _short ? .2 : .26, over: GestureDetector(onTap: () => setState(() => _tab = 1), child: Hexagon(life, size: _short ? 118 : 148)), [
+    return _page('home', height: _short ? .2 : .26, over: GestureDetector(onTap: () => _open(tab: 1), child: Hexagon(life, size: _short ? 118 : 148)), [
       Panel(
         onTap: () => setState(() => _tab = 3),
         padding: const EdgeInsets.fromLTRB(14, 7, 10, 8),
@@ -377,7 +377,7 @@ class _LifeScreenState extends State<LifeScreen> {
         if ((a != Act.waza || life.offers.isNotEmpty && life.opens(Guide.waza)) && (a != Act.meet || life.asks.isNotEmpty))
           Panel(
             padding: const EdgeInsets.fromLTRB(14, 7, 8, 8),
-            onTap: a == Act.rest ? () => _do(life.rest) : a == Act.meet ? () => _do(life.meet) : () => setState(() => _pick = a),
+            onTap: a == Act.rest ? () => _do(life.rest) : a == Act.meet ? () => _do(life.meet) : () => _open(pick: a),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -392,21 +392,28 @@ class _LifeScreenState extends State<LifeScreen> {
     ]);
   }
 
+  /// 下の札か、月の過ごし方を開く。案内を押さずに自分で開いた人にも、その案内は済みにする。
+  void _open({int? tab, Act? pick}) {
+    final g = switch ((tab, pick)) { (1, _) => Guide.flair, (2, _) => Guide.shop, (_, Act.train) => Guide.points, (_, Act.waza) => Guide.waza, _ => null };
+    setState(() {
+      _tab = tab ?? _tab;
+      _pick = pick ?? _pick;
+      if (g != null && life.opens(g)) life.guided.add(g);
+    });
+    if (g != null) Save.update(life);
+  }
+
   /// 開いたばかりのものへの案内。押すと、その場所が開く。
   Widget _guide(Guide g) => Panel(
         selected: true,
         padding: const EdgeInsets.fromLTRB(14, 7, 8, 8),
         onTap: () {
-          setState(() {
-            life.guided.add(g);
-            switch (g) {
-              case Guide.points: _pick = Act.train;
-              case Guide.waza: _pick = Act.waza;
-              case Guide.shop: _tab = 2;
-              case Guide.flair: _tab = 1;
-            }
-          });
-          Save.update(life);
+          switch (g) {
+            case Guide.points: _open(pick: Act.train);
+            case Guide.waza: _open(pick: Act.waza);
+            case Guide.shop: _open(tab: 2);
+            case Guide.flair: _open(tab: 1);
+          }
         },
         child: Row(children: [
           Expanded(
