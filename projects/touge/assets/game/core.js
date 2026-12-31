@@ -391,9 +391,9 @@
   const link = (s, line) => { const l = beside(line); return l.reduce((a, [x, y]) => a + bond(s, x, y), 0) / (l.length || 1); };
   /* 大会。US=自分の学校。どれも race.js の決まりで走る。小さな3つは3区間の短い形（C.led＝区間の並び） */
   const US = 'うち';
-  const RISE = { rec: 8, pref: 4, nat: 10.5, last: 11, rookie: 6, winter: 3, spring: 6 }, CHUP = 1.6, NEED = 10, DUO = 45, SIX = 6, MID = 62; // NEED=学校の強さと、場面の力の数字の差 DUO=息が合うと呼ぶ仲 SIX=主役の学校の数 MID=race.js の中での、6校の力の平均
+  const RISE = { rec: 8, pref: 4, nat: 10.5, last: 11, rookie: 6, winter: 3, spring: 6 }, CHUP = 2.8, NEED = 10, DUO = 45, SIX = 6, MID = 62; // NEED=学校の強さと、場面の力の数字の差 DUO=息が合うと呼ぶ仲 SIX=主役の学校の数 MID=race.js の中での、6校の力の平均
   /* 大会の前に決まっている、天気と6つの区間。known=下見で分かっている区間（日程で「下見」に止まっていれば、全部と天気） */
-  const rise = (s, id) => s.y < 2 ? 0 : RISE[id] * (s.ch ? 1 : .5) + s.ch * CHUP; // 2年目からの、ほかの学校の強さの足し
+  const rise = (s, id) => s.y < 2 ? 0 : RISE[id] + s.ch * CHUP; // 2年目からの、ほかの学校の強さの足し
   function survey(s, id, rng) {
     const C = course(s, id), env = pickOf(rng, C.env), beats = []; for (const at of C.led) { const l = R.BEATS.filter(b => b.at.includes(at) && !beats.includes(b) && b.ab !== C.skip && (!b.env || b.env === env) && (!b.end || b.end === C.end)), like = C.like && rng() < .7 ? l.filter(b => C.like.includes(b.ab)) : []; beats.push(pickOf(rng, like.length ? like : l)); }
     const power = C.foes.map(([name, p], i) => ({ name: (id !== 'nat' && s.ord?.[i]) || name, p: p + rise(s, id) + (rng() + rng() + rng() - 1.5) * 4 })), top = power.reduce((a, f) => f.p > a.p ? f : a), home = power.find(f => f.name === C.foe.school); if (home) [top.p, home.p] = [home.p, top.p]; // 部の大会は、相手のエースがいる学校がいちばん強い
