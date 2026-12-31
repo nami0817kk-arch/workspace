@@ -329,9 +329,15 @@ test('アシスト：守る人がいるほどエースの脚が残り、1人あ�
 });
 test('引く人は、自分たちが作った速さでは遅れない。遅れるのは、脚が尽きた時と、ほかの学校が引いている時だけ', () => {
   let n = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i); let was = []; ride(s, r, 'pull', g, (s, r) => {
-    for (const k of was) if (r.men[k].legs > 0 && r.men[k].x === -1) { n++; assert(Q.rivals(r).some(x => ['pull', 'chase'].includes(r.sch[x].act)), k + ' ' + r.km); }
+    for (const k of was) if (r.men[k].order === 'pull' && r.men[k].legs > 0 && r.men[k].x === -1) { n++; assert(Q.rivals(r).some(x => ['pull', 'chase'].includes(r.sch[x].act)), k + ' ' + r.km); }
     was = Object.keys(r.men).filter(k => r.men[k].order === 'pull' && r.men[k].x === 0);
   }); } assert(n > 5, n);
+});
+test('指示と逆のことが起きない：仲間が前へ出たら引くのをやめ、エースも置いていかない。効き目の無い指示は出せない', () => {
+  const [s, r] = calm(1, b => b.ab === 'flat'), l = Object.keys(r.men).filter(k => k !== r.ace); go(s, r, 2); Q.order(r, l.slice(0, 2), 'pull'); Q.order(r, [l[2]], 'go'); go(s, r, .5);
+  assert(r.men[l[2]].x > 0 && l.slice(0, 2).every(k => r.men[k].order !== 'pull')); assert(r.feed.some(e => /逃がすために/.test(e.t))); Q.order(r, [l[0]], 'pull'); go(s, r, .5); assert.equal(r.men[l[0]].order, 'pull'); // もう一度出せば、引く
+  const [s2, r2] = calm(2, b => b.ab === 'flat'); go(s2, r2, 2); Q.order(r2, l.slice(0, 2), 'pull'); r2.men[r2.ace].x = -8; go(s2, r2, .5); assert(l.slice(0, 2).every(k => r2.men[k].order !== 'pull'));
+  r2.men[l[3]].x = -9; r2.men[l[3]].order = 'rest'; Q.order(r2, [l[3]], 'go'); assert.equal(r2.men[l[3]].order, 'rest'); assert(Q.cant(r2, l[3], 'go') && Q.cant(r2, r2.ace, 'guard')); r2.men[r2.ace].x = 9; assert(Q.cant(r2, l[0], 'guard')); assert.equal(Q.cant(r2, l[0], 'pull'), '');
 });
 test('相手の守り：引くほど1人ずつ減って、いなくなると知らせる', () => {
   const f = how => { let men = 0, bare = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i), q = Object.values(r.sch); assert(q.every(x => x.men === 3)); const log = ride(s, r, how, g); for (const e of log) if (/守る人がいない/.test(e.t)) { bare++; assert.equal(r.sch[e.who].men, 0); } men += q.reduce((a, x) => a + x.men, 0) / q.length; } return [men / 60, bare / 60]; }, v = f('wise'); assert(v[0] < 2.9 && v[1] > .1, v.join()); const men = how => { let n = 0; for (let i = 1; i <= 30; i++) { const [s, r] = calm(i, by('flat')), l = Object.keys(r.men).filter(k => k !== r.ace).slice(0, 4); Q.order(r, Object.keys(r.men), 'rest'); Q.order(r, l, how); go(s, r, 25); n += Object.values(r.sch).reduce((a, q) => a + q.men, 0); } return n / 30; }, a = men('rest'), b = men('pull'); assert(b < a - 1, a + ' ' + b);
