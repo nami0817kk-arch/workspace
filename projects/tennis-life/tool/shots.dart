@@ -112,7 +112,7 @@ void main() {
       await shot('L7_start', null);
       await press(find.byType(NextButton));
       await snap('L8_child');
-      final heir = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('湊', 'Minato'), likes: Surface.clay, spurt: 13), childOf(Spark.racket, Hand.right, Surface.clay), elder: first, random: Random(4));
+      final heir = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('湊', 'Minato'), likes: Surface.clay, spurt: 13), Rolled.draw(Random(2)), elder: first, random: Random(4));
       await shot('L9_heir', heir, height: 874);
       await shot('Lb_cover', heir, cover: true, width: 320, height: 568);
       hall = [first, Legend.of(Season.child(heir.me, heir.hero, elder: first, random: Random(1)), after: After.away, shot: first.shot)];
@@ -160,7 +160,7 @@ void main() {
 
       // プロになる直前
       const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), likes: Surface.clay, spurt: 13);
-      Season kid() => Season.eve(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
+      Season kid() => Season.eve(me, Rolled.draw(Random(2)), random: Random(4))..talk = null;
       await shot('k0_cover', kid(), cover: true);
       await shot('k5_meet', kid());
       final grown = kid();

@@ -204,8 +204,8 @@ void main() {
 
   test('受け継ぐもの：道ごとに始まり方が変わる', () {
     final old = _live(Season(heroes.first, random: Random(8)), 8, careful, 99, Care.guard, null).s;
-    Season next(After a) => Season.eve(old.me, childOf(Spark.racket, Hand.right, Surface.clay), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
-    final plain = Season.eve(old.me, childOf(Spark.racket, Hand.right, Surface.clay), random: Random(1));
+    Season next(After a) => Season.eve(old.me, Rolled.draw(Random(3)), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
+    final plain = Season.eve(old.me, Rolled.draw(Random(3)), random: Random(1));
     int gifts(Season s) => s.talents.map((t) => t.index).reduce((a, b) => a + b);
     for (final a in After.values) {
       final s = next(a);

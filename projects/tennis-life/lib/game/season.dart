@@ -302,10 +302,10 @@ class Season {
     talents = _bornWith(hero.style);
   }
 
-  /// [Season.eve] の土台。[child] は [childOf] で決まる。
+  /// [Season.eve] の土台。[made] は、くじで決まった才能と決め技。
   ///
   /// [elder] は前の主人公。決め技を1つと、離れた人でなければ伸びやすさを1段受け継ぐ。
-  Season.child(this.me, Player child, {this.elder, Random? random})
+  Season.child(this.me, Player child, {this.elder, Rolled? made, Random? random})
       : _rng = random ?? Random(),
         coach = Coach.alone,
         goal = Goal.top300,
@@ -318,9 +318,9 @@ class Season {
     for (final s in Scheme.values) {
       craft[s] = Scheme.first(child.style).contains(s) ? schemeAt : 0;
     }
-    signatures = [Shot.specialOf(child.style)];
+    signatures = [made?.shot ?? Shot.specialOf(child.style)];
     roster = Roster(_rng.nextInt(1 << 30), born);
-    talents = _bornWith(child.style);
+    talents = made == null ? _bornWith(child.style) : [...made.talents];
     results = [];
     fatigue = 5;
     if (elder case final e?) {
@@ -333,20 +333,16 @@ class Season {
       }
       timeline.add((now, Say('{elder}から「${e.shot.label.ja}」を受け継いだ', 'Inherited from {elder}: ${e.shot.label.en}')));
       news = [
-        const Say('町のクラブには、まだグスト先生がいた。{elder}のことも、よく覚えていた。', 'Old Coach Gust was still at the town club. He remembered {elder} very well.'),
         Say('受け継いだ決め技：「${e.shot.label.ja}」', 'Inherited signature shot: ${e.shot.label.en}'),
       ];
     }
   }
 
-  /// 18歳の冬、プロになる直前から始める。次に [turnPro]。子どもの頃は、もう起きたこととして持つ。
-  factory Season.eve(Me me, Player child, {Legend? elder, Random? random}) {
-    final s = Season.child(me, child, elder: elder, random: random).._ready();
-    final to = const {Style.power: 0, Style.grinder: 1, Style.net: 2}[child.style];
-    if (to != null) s.tilt = [for (var i = 0; i < 24; i++) i % 3 == to ? 2 : -1];
-    for (final a in ([...Ability.values]..sort((a, b) => s.abilities[b.index] - s.abilities[a.index])).take(4)) {
-      s.skills[s._taught(a)] = 1;
-    }
+  /// プロになる直前から始める。次に [turnPro]。能力・才能・スキル・決め技は、くじ（[Rolled]）のとおり。
+  factory Season.eve(Me me, Rolled made, {Legend? elder, Random? random}) {
+    final s = Season.child(me, made.player, elder: elder, made: made, random: random).._ready();
+    s.tilt = [...made.player.tilt];
+    s.skills = {...made.skills};
     s.insight.fillRange(0, s.insight.length, insightNeeded);
     // 離れた人の子は、自分で1つ多く覚えている
     for (final x in Scheme.values.where((x) => !s.knows(x)).take(elder?.after == After.away ? 2 : 1).toList()) {
@@ -354,9 +350,7 @@ class Season {
     }
     s.met[Roster.rivalId] = (2, 4);
     s.firsts.add(First.meet);
-    const event = Say('全国ジュニア', 'National Juniors');
-    final text = fill(First.meet.text, event, Roster.rivalName);
-    s.cards.add(Chapter(First.meet.title, Say('12歳の夏。${text.ja}', 'The summer you were twelve. ${text.en}'), fill(First.meet.headline, event, Roster.rivalName, 12)));
+    s.news = [...s.news, const Say('同い年のノアも、今年プロになる。ジュニアでの対戦は2勝4敗。', 'Noa, who is your age, turns pro this year too. You are 2-4 against him as juniors.')];
     s.timeline.add((-6 * calendar.length, First.meet.title));
     return s;
   }
@@ -3051,15 +3045,16 @@ class Season {
     // 18歳でそろえる前に、ためた分も能力にする
     autoSpend();
     stock = 0;
-    final sum = abilities.reduce((a, b) => a + b), mean = sum / abilities.length;
+    // くじで決まった選手は、始めからそろっている。前の版の記録だけをそろえる
+    final sum = abilities.reduce((a, b) => a + b), mean = sum / abilities.length, old = sum != Rolled.total;
     // 遊び方の良し悪しは、18歳で±12（全部の能力の合計）まで残る
-    final goal8 = (488 + ((sum - _expected) * .25).clamp(-12, 12)).round();
+    final goal8 = (Rolled.total + ((sum - _expected) * .25).clamp(-12, 12)).round();
     final big = me.tall - (me.woman ? 171 : 183);
-    for (final a in Ability.values) {
+    for (final a in old ? Ability.values : const <Ability>[]) {
       final reachy = a == Ability.serve ? big / 4 : a == Ability.footwork ? -big / 4 : 0;
       abilities[a.index] = (goal8 / 8 + ((abilities[a.index] - mean) * .9).clamp(-13, 13) + reachy).round();
     }
-    for (var i = 0, rest = goal8 - abilities.reduce((a, b) => a + b); rest != 0; i++, rest -= rest.sign) {
+    for (var i = 0, rest = !old ? 0 : goal8 - abilities.reduce((a, b) => a + b); rest != 0; i++, rest -= rest.sign) {
       abilities[i % 8] += rest.sign;
     }
     year = 0;
