@@ -1,4 +1,4 @@
-// 店の物と持ち味を、1つずつ付けた試合の設定を作る。dart run tool/golf/items.dart > build/items.json のあと、node tool/golf/items.js
+// 店の物・持ち味・特性を、1つずつ付けた試合の設定を作る。dart run tool/golf/items.dart > build/items.json のあと、node tool/golf/items.js
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -32,6 +32,9 @@ void main() {
     // 持ち味は、能力が34のとき半分、52で全部。能力そのものの差が混じらないよう、比べる相手も同じ能力にする
     for (final skill in flairAt) ...{
       '$skill なし': cups((_) {}, skill),
+      for (final t in traits)
+        if (t.awakeTouch > 0 || t.awake.any((m) => m.isNotEmpty))
+          for (final awake in [false, true]) '$skill 特性${t.id} ${awake ? 2 : 1}': cups((l) => l..trait = t..xp = awake ? Life.wakeAt : 0..gauge = t.id == 'stage' ? (awake ? 2 : 1) : 0, skill),
       for (final f in flairs) '$skill 味${f.id} ${flairAt.indexOf(skill) + 1}': cups((l) => l.flair = [f.id], skill),
     },
   }));

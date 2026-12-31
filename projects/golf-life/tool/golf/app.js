@@ -1,6 +1,6 @@
 // 立体の試合を、アプリと同じ順（裏で用意 → 試合 → 次へ）で最後まで回す。画面なしの Chrome か Edge を使い、CI でも回る。
 // node tool/golf/app.js [回数] [種] [何番目/いくつに分けて] [設定の json]   設定は cups.dart の出力（省けば、下の CASES）。分け方の後ろに ! を付けると、1度も描かない
-// 時計はにせもので、絵は描かないので、1大会が数秒。でたらめな操作（続けて押す・指を取り消す・クラブを替える）を混ぜ、止まったら落とす。
+// 時計はにせもので、絵は描かないので、1大会が数秒。でたらめな操作（続けて押す・指を取り消す・クラブを替える）を混ぜ、止まったら落とす。途中で抜けて開き直し、同じ打数・旗・風から続くかも見る。
 const fs = require('fs'), os = require('os'), http = require('http'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const root = path.join(__dirname, '../../assets/golf'), [times = 1, seed = 1, part = '0/1', file] = process.argv.slice(2), given = file ? fs.readFileSync(file, 'utf8') : 'null';
 
@@ -11,6 +11,7 @@ function before() {
   let now = 1000, id = 0, due = new Map(), frames = new Map(); const real = setTimeout.bind(window);
   performance.now = () => now; window.setTimeout = (f, ms = 0) => { due.set(++id, [now + ms, f]); return id; }; window.clearTimeout = i => due.delete(i);
   window.requestAnimationFrame = f => { frames.set(++id, f); return id; }; window.cancelAnimationFrame = i => frames.delete(i);
+  window.wipe = () => due.clear();
   window.realBeat = () => new Promise(r => real(r)); // 本物の1拍（絵や声の読み込みを進める）
   window.goOn = ms => { now += ms; for (const [i, [at, f]] of [...due]) if (at <= now && due.delete(i)) f(); const all = [...frames.values()]; frames.clear(); for (const f of all) f(now); };
 }
@@ -35,12 +36,22 @@ async function after(times, seed, part, given) {
     msgs.length = 0; says = []; limit = ''; cup.on = false; $('card').hidden = true; const from = { i: c.card.length }; let bad = '', idle = 0, last = '', n = 0, moved = false; run(false);
     if (warm) { golf.prep(copy(c)); for (let i = 0; i < pick([0, 3, 60]); i++) { goOn(16); await realBeat(); } }
     golf.play(c); const t0 = clock;
+    let left = 0;
     const key = () => [mode, shots, turn, cup.i, drill?.length, $('card').hidden, !!reel].join();
     const swipe = (type, x, y, id = 1, first = true) => cv.dispatchEvent(new PointerEvent(type, { pointerId: id, isPrimary: first, clientX: x, clientY: y, buttons: 1, bubbles: true }));
     while (!bad && ++n < 60000 && !msgs.some(m => m.kind === 'done' || m.kind === 'quit')) {
       goOn(mode === 'fly' ? 45 : 60); if (n % 20 === 0) await realBeat(); if (clock > t0) moved = true;
       const k = key(); idle = k === last ? idle + 1 : 0; last = k;
       if (errs.length) bad = errs[0]; else if (limit) bad = limit; else if (idle > 1500) bad = '止まった'; else if (b && ![b.x, b.f, b.y].every(Number.isFinite)) bad = '球の場所が数でない'; else if (shots > PAR + 5) bad = '打数が上限を越えた';
+      const kept = msgs.findLast(m => m.kind === 'shot')?.mid;
+      if (!bad && kept?.i === cup.i && mode !== 'title' && !cfg.drill && rnd() < .004) { // 抜けて、開き直す
+        left++; const was = JSON.stringify([kept.pin, kept.wind, kept.turn, kept.P.map(p => p.shots), !!kept.fly]), h = msgs.findLast(m => m.kind === 'hole');
+        wipe(); run(false); reel = null; next.out = false; cup.on = false;
+        const again = { ...copy(plan0), me: copy(c.me), quiet: true, best: {}, bottom: 34, ...(h ? { card: h.card, field: h.field, marks: h.marks, gauge: h.gauge, day: h.day } : { gauge: 0, day: [0, 0, 0], marks: {} }), mid: copy(kept) };
+        golf.play(again); for (let i = 0; i < 40 && cfg.mid !== null; i++) { goOn(16); await realBeat(); }
+        const now = JSON.stringify([pin, wind, turn, P.map((p, i) => i === turn ? shots : p.shots), mode === 'fly']); if (now !== was) bad = `開き直すと変わった ${was} → ${now}`;
+        idle = 0; last = ''; continue;
+      }
       if (wild && rnd() < .25) { // でたらめな操作
         const [x, y] = [rnd() * W, rnd() * H]; pick([() => swipe('pointerdown', x, y), () => swipe('pointermove', x, y), () => swipe('pointerup', x, y), () => swipe('pointercancel', x, y), () => swipe('pointerdown', x, y, 2, false), () => swipe('pointerup', x, y, 2, false), ...['prev', 'next', 'ult', 'cad', 'calm', 'mute', 'spin'].map(i => () => { const e = $(i); if (!e.hidden && !e.disabled && !$('bar').hidden) e.click(); }), ...['go', 'quit'].map(i => () => $(i) && i !== 'quit' && !$('card').hidden && ($(i).click(), $(i)?.click()))])();
       }
@@ -50,12 +61,12 @@ async function after(times, seed, part, given) {
         const o = aiShot(b, teeing(), pin, wind, A(), pick([40, 90, 200])), dy = min(H * .24, 200); club = o.club; base = o.a; const now = performance.now(); swipe('pointerdown', 200, 300); if (drag) { drag.x = 200; drag.y = 300 + 14 + max(.1, o.p) * dy; drag.t0 = now - LOOP * HIT + (rnd() - .5) * 260; swipe('pointerup', 200, drag.y); }
       }
     }
-    if (!bad && !msgs.some(m => m.kind === 'done' || m.kind === 'quit')) bad = '終わらない'; if (!bad && !moved && from.i < 3) bad = '絵が動かない';
+    if (!bad && !msgs.some(m => m.kind === 'done' || m.kind === 'quit')) bad = '終わらない'; if (!bad && !moved && from.i < 3) bad = '絵が動かない'; if (!bad && !msgs.some(m => m.kind === 'start')) bad = 'start が届かない';
     const holes = msgs.filter(m => m.kind === 'hole'), end = msgs.find(m => m.kind === 'done');
     if (!bad && end) { const h = holes.at(-1), all = h ? h.card.length : from.i; if (holes.length !== all - from.i || all < 3) bad = `ホールの数が合わない（${from.i}→${all}、届いたのは${holes.length}）`; if (h && c.cut == null && h.sum[0] === h.sum[1] && end.champ < 2) bad = '並んだまま終わった'; if (!(end.place > 0)) bad = '順位が無い'; }
-    if (!bad && c.balls && msgs.filter(m => m.kind === 'ball').length !== c.balls) bad = '練習の球の数が合わない';
+    if (!bad && c.balls && msgs.findLast(m => m.kind === 'ball')?.marks.length !== c.balls) bad = '練習の球の数が合わない';
     for (let i = 0; i < 60; i++) goOn(60); // 残った時計を流す
-    const one = { name, t, warm, wild, ok: !bad, bad, n, state: bad ? { key: last, holes: c.holes, hole: HOLES.indexOf(HOLE), club, lie: lie(), b, drag: !!drag, says: says.slice(-6) } : undefined, ms: Date.now() - began }; out.push(one); errs.length = 0; gl.render = () => { }; /* 描くのは、はじめの1試合だけ */ await fetch('/one', { method: 'POST', body: JSON.stringify(one) });
+    const one = { name, t, warm, wild, ok: !bad, bad, n, left, state: bad ? { key: last, holes: c.holes, hole: HOLES.indexOf(HOLE), club, lie: lie(), b, drag: !!drag, says: says.slice(-6) } : undefined, ms: Date.now() - began }; out.push(one); errs.length = 0; gl.render = () => { }; /* 描くのは、はじめの1試合だけ */ await fetch('/one', { method: 'POST', body: JSON.stringify(one) });
   }
   return out;
 }
