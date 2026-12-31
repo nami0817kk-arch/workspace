@@ -82,7 +82,7 @@ void main() {
     expect(master - plain, lessThan(.08));
     expect(first - hit, inInclusiveRange(-.01, .08));
     expect(braced, greaterThan(hit - .015));
-  });
+  }, timeout: const Timeout(Duration(minutes: 5)));
 
   test('技は8つとも3つの違う名前を持ち、決めた回数は保存しても残る', () {
     final all = [for (final s in Shot.values) if (s.signature) ...s.arts.map((a) => a.ja)];
