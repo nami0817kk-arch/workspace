@@ -327,6 +327,12 @@ test('アシスト：守る人がいるほどエースの脚が残り、1人あ�
   for (const ab of ['flat', 'climb']) { const left = [], each = []; for (let c = 0; c < 4; c++) { let e = 0, h = 0; for (let i = 1; i <= 30; i++) { const [s, r] = calm(i, by(ab)), l = Object.keys(r.men).filter(k => k !== r.ace).slice(0, c); Q.order(r, Object.keys(r.men), 'rest'); Q.order(r, l, 'guard'); go(s, r, 3); assert(Q.guards(r).length <= c); e += r.men[r.ace].legs; } for (let i = 1; i <= 30; i++) { const [, r] = calm(i, by(ab)), l = Object.keys(r.men).slice(0, c + 1); Q.order(r, l, 'pull'); h += Q.cost(r, l[0]); } left.push(e / 30); each.push(h / 30); }
     assert(left[1] > left[0] + 1 && left[2] > left[1] && left[3] > left[2], ab + ' ' + left); assert(each[1] >= each[2] && each[0] > each[2] && each[2] > each[3], ab + ' ' + each); }
 });
+test('引く人は、自分たちが作った速さでは遅れない。遅れるのは、脚が尽きた時と、ほかの学校が引いている時だけ', () => {
+  let n = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i); let was = []; ride(s, r, 'pull', g, (s, r) => {
+    for (const k of was) if (r.men[k].legs > 0 && r.men[k].x === -1) { n++; assert(Q.rivals(r).some(x => ['pull', 'chase'].includes(r.sch[x].act)), k + ' ' + r.km); }
+    was = Object.keys(r.men).filter(k => r.men[k].order === 'pull' && r.men[k].x === 0);
+  }); } assert(n > 5, n);
+});
 test('相手の守り：引くほど1人ずつ減って、いなくなると知らせる', () => {
   const f = how => { let men = 0, bare = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i), q = Object.values(r.sch); assert(q.every(x => x.men === 3)); const log = ride(s, r, how, g); for (const e of log) if (/守る人がいない/.test(e.t)) { bare++; assert.equal(r.sch[e.who].men, 0); } men += q.reduce((a, x) => a + x.men, 0) / q.length; } return [men / 60, bare / 60]; }, v = f('wise'); assert(v[0] < 2.9 && v[1] > .1, v.join()); const men = how => { let n = 0; for (let i = 1; i <= 30; i++) { const [s, r] = calm(i, by('flat')), l = Object.keys(r.men).filter(k => k !== r.ace).slice(0, 4); Q.order(r, Object.keys(r.men), 'rest'); Q.order(r, l, how); go(s, r, 25); n += Object.values(r.sch).reduce((a, q) => a + q.men, 0); } return n / 30; }, a = men('rest'), b = men('pull'); assert(b < a - 1, a + ' ' + b);
 });
