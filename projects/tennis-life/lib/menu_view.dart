@@ -200,7 +200,7 @@ class _RaiseViewState extends State<RaiseView> {
                 ? tr('上限', 'Max')
                 : s.lopsided(f)
                     ? tr('ほかを先に', 'Others first')
-                    : tr('+1（${costLine(s.costToRaise(f))}）', '+1 (${costLine(s.costToRaise(f))})'),
+                    : tr('+1  ${costLine(s.costToRaise(f))}', '+1 (${costLine(s.costToRaise(f))})'),
             s.canRaise(f) ? () => _raise(f) : null,
             key: ValueKey('$key${f.name}')),
       );
