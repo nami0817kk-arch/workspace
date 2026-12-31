@@ -287,7 +287,7 @@ test('年度の変わり目：人数・学年・重なり・残すものと消�
   });
 });
 test('新入生集め：12月に1年1度。呼べる人数を守り、同じ走りの先輩と行くと来やすく、すごい子ほど来にくい', () => {
-  const s = C.newGame('青木', 'climb', gen(3)); C.scouts(s, gen(4)); assert.equal(s.cand.length, 5); assert(C.calls(s) >= 2 && C.calls(s) <= 3);
+  const s = C.newGame('青木', 'climb', gen(3)); C.scouts(s, gen(4)); assert.equal(s.cand.length, 5); assert(C.calls(s) >= 2 && C.calls(s) <= 3); for (const k in T.TYPE) { const l = T.TYPE[k].see; assert(l.length === 3 && l.every(g => g.length === 3) && new Set(l.flat()).size === 9, k); }
   const c = { ...s.cand[0], type: s.team[0].aim, q: 0 }, o = s.team.find(m => m.aim !== s.team[0].aim); assert(C.comes(s, c, s.team[0]) > C.comes(s, c, { ...s.team[0], aim: o.aim })); assert(C.comes(s, { ...c, q: 2 }, s.team[0]) < C.comes(s, c, s.team[0])); C.invite(s, [[0, s.team[0].id]], gen(5)); assert.equal(s.sent, s.y); assert.equal(s.asked.length, 1);
 });
 test('章：目標に届くと進み、届かなければ同じ目標のまま。部員は終わりにならない', () => {
