@@ -39,56 +39,57 @@ timeline:
 - {label: "1549年"}
 - {label: "十九歳"}
 shots:
-  C1: {kind: film, film: ep-utsuke, cut: 94, text_y: 0.8}
-  C2: {kind: film, film: ep-utsuke, cut: 22, text_y: 0.8}
-  C3: {kind: film, film: ep-utsuke, cut: 23, text_y: 0.8}
-  C4: {kind: film, film: ep-utsuke, cut: 95, text_y: 0.8}
-  C5: {kind: film, film: ep-utsuke, cut: 97, text_y: 0.8}
-  C6: {kind: film, film: ep-utsuke, cut: 98, text_y: 0.8}
-  C7: {kind: film, film: ep-utsuke, cut: 101, text_y: 0.8}
-  C8: {kind: film, film: ep-utsuke, cut: 103, text_y: 0.8}
-  C9: {kind: film, film: ep-utsuke, cut: 106, text_y: 0.8}
-  C10: {kind: film, film: ep-utsuke, cut: 110, text_y: 0.8}
-  C11: {kind: film, film: ep-utsuke, cut: 114, text_y: 0.8}
-  C12: {kind: film, film: ep-utsuke, cut: 164, text_y: 0.8}
+  C1: {kind: film, film: ep-utsuke, cut: 21, text_y: 0.8}
+  C2: {kind: film, film: ep-utsuke, cut: 94, text_y: 0.8}
+  C3: {kind: film, film: ep-utsuke, cut: 22, text_y: 0.8}
+  C4: {kind: film, film: ep-utsuke, cut: 23, text_y: 0.8}
+  C5: {kind: film, film: ep-utsuke, cut: 95, text_y: 0.8}
+  C6: {kind: film, film: ep-utsuke, cut: 97, text_y: 0.8}
+  C7: {kind: film, film: ep-utsuke, cut: 98, text_y: 0.8}
+  C8: {kind: film, film: ep-utsuke, cut: 101, text_y: 0.8}
+  C9: {kind: film, film: ep-utsuke, cut: 103, text_y: 0.8}
+  C10: {kind: film, film: ep-utsuke, cut: 106, text_y: 0.8}
+  C11: {kind: film, film: ep-utsuke, cut: 110, text_y: 0.8}
+  C12: {kind: film, film: ep-utsuke, cut: 114, text_y: 0.8}
+  C13: {kind: film, film: ep-utsuke, cut: 164, text_y: 0.8}
 lines:
   # fact: ntA-12, ntB-01
-- 語り: "町で、大うつけ、と笑われた、十六歳の信長は、《村を守る決まり》を出していた。"
-  shot: C1
+- 語り: "町で、大うつけ、と笑われた、十六歳の信長は、｜《村を守る決まり》を出していた。"
+  shots: [C1, C2]
   tone: 強調
   pause: 0.12
   # fact: ntA-12
 - 語り: "町の中で、立ったまま、餅を食べる。｜人の肩に、ぶら下がって、歩く。"
-  shots: [C2, C3]
+  shots: [C3, C4]
   tone: しみじみ
   pause: 0.12
   # fact: ntB-01
 - 語り: "ところが、1549年、十一月。熱田の、八つの村に、決まりが出る。"
-  shot: C4
+  shot: C5
   tone: 重い
   pause: 0.12
   # fact: ntB-01
 - 語り: "お宮の中では、敵でも、味方でも、取り調べない。｜女性や、子どもも。預かった荷物も。"
-  shots: [C5, C6]
+  shots: [C6, C7]
   tone: しみじみ
   pause: 0.12
   # fact: ntB-01
 - 語り: "最後の名前は、《藤原信長》。年のはっきりした、信長の文書で、いちばん古い。"
-  shot: C7
+  shot: C8
   tone: 強調
   pause: 0.12
   # fact: ntB-01
 - 語り: "決まり文句が、多い。一人で考えたとは、言えない。｜それでも、村を守る名として、信長の名が、要った。"
-  shots: [C8, C9]
+  shots: [C9, C10]
   tone: 重い
   pause: 0.12
   # fact: ntB-05
 - 語り: "十九歳では、蔵の品が無くなったときの、償いまで、決めている。｜もとのお金の、二倍だ。"
-  shots: [C10, C11]
+  shots: [C11, C12]
   tone: しみじみ
   pause: 0.12
   # fact: ntA-20
 - 語り: "では、大うつけの姿は、わざとだったのか。"
-  shot: C12
+  shot: C13
   tone: 疑問
   pause: 0.12

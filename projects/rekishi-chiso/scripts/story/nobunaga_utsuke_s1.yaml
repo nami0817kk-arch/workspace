@@ -39,12 +39,12 @@ timeline:
 - {label: "途中の道"}
 - {label: "ふだん"}
 shots:
-  C1: {kind: film, film: ep-utsuke, cut: 193, text_y: 0.8}
+  C1: {kind: film, film: ep-utsuke, cut: 193, x: 0.2, text_y: 0.8}
   C2: {kind: film, film: ep-utsuke, cut: 189, text_y: 0.8}
   C3: {kind: film, film: ep-utsuke, cut: 190, text_y: 0.8}
   C4: {kind: film, film: ep-utsuke, cut: 192, text_y: 0.8}
-  C5: {kind: film, film: ep-utsuke, cut: 194, text_y: 0.8}
-  C6: {kind: film, film: ep-utsuke, cut: 195, text_y: 0.8}
+  C5: {kind: film, film: ep-utsuke, cut: 194, x: 0.2, text_y: 0.8}
+  C6: {kind: film, film: ep-utsuke, cut: 195, x: 0.2, text_y: 0.8}
   C7: {kind: film, film: ep-utsuke, cut: 49, text_y: 0.8}
   C8: {kind: film, film: ep-utsuke, cut: 196, text_y: 0.8}
   C9: {kind: film, film: ep-utsuke, cut: 36, text_y: 0.8}
