@@ -44,7 +44,7 @@ async function after(times, seed, part, given) {
       const k = key(); idle = k === last ? idle + 1 : 0; last = k;
       if (errs.length) bad = errs[0]; else if (limit) bad = limit; else if (idle > 1500) bad = '止まった'; else if (b && ![b.x, b.f, b.y].every(Number.isFinite)) bad = '球の場所が数でない'; else if (shots > PAR + 5) bad = '打数が上限を越えた';
       const kept = msgs.findLast(m => m.kind === 'shot')?.mid;
-      if (!bad && kept?.i === cup.i && mode !== 'title' && !cfg.drill && rnd() < .004) { // 抜けて、開き直す
+      if (!bad && kept?.i === cup.i && mode !== 'title' && !cfg.drill && left < 3 && rnd() < .004) { // 抜けて、開き直す
         left++; const was = JSON.stringify([kept.pin, kept.wind, kept.turn, kept.P.map(p => p.shots), !!kept.fly]), h = msgs.findLast(m => m.kind === 'hole');
         wipe(); run(false); reel = null; next.out = false; cup.on = false;
         const again = { ...copy(plan0), me: copy(c.me), quiet: true, best: {}, bottom: 34, ...(h ? { card: h.card, field: h.field, marks: h.marks, gauge: h.gauge, day: h.day } : { gauge: 0, day: [0, 0, 0], marks: {} }), mid: copy(kept) };
