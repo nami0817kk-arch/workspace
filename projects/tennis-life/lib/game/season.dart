@@ -1904,6 +1904,14 @@ class Season {
     return out;
   }
 
+  /// いちばん安く上げられる能力と、足りない成長ポイント。
+  (Say, int)? get nearest {
+    final open = [for (final f in Facet.values) if (!capped(f) && !lopsided(f)) f];
+    if (open.isEmpty) return null;
+    final f = open.reduce((a, b) => costToRaise(b) < costToRaise(a) ? b : a);
+    return (f.label, max(0, costToRaise(f) - stock));
+  }
+
   /// いま覚えられる・磨けるスキル。すすめる順。
   List<Skill> get skillTips => [for (final k in Skill.values) if (canLearn(k)) k]..sort((a, b) => _value(a).compareTo(_value(b)));
 
@@ -2043,10 +2051,12 @@ class Season {
     }
     var feats = w == Work.special ? featNeed(nextFeat!) - (nextFeat == feat ? featDone : 0) : 0;
     final own = [for (final d in Drill.values) if (!d.chosen && d.trains(on)) d];
-    double load(Drill d) => (seen[d] ?? 0) * 6.0 + d.tire;
+    double cost(Drill d) => (seen[d] ?? 0) * 6.0 + d.tire;
     while (out.length < frames) {
-      final can = [if (feats > 0) Drill.special else ...own].where((d) => !(d.hard && hard > 1) && body + d.tire * tireRate < 27);
-      final d = can.isEmpty ? Drill.off : can.reduce((a, b) => load(b) < load(a) ? b : a);
+      // 体が重くないうちは、前の半分で選んだ練習をする（選んだのに休みだけの回を作らない）
+      final top = load.index < Load.heavy.index && out.length * 2 < frames ? 44 : 27;
+      final can = [if (feats > 0) Drill.special else ...own].where((d) => !(d.hard && hard > 1) && body + d.tire * tireRate < top);
+      final d = can.isEmpty ? Drill.off : can.reduce((a, b) => cost(b) < cost(a) ? b : a);
       if (d == Drill.special) feats--;
       add(d);
     }

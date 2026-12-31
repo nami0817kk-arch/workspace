@@ -1066,7 +1066,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             2,
             tr('育てる', 'Grow'),
             up == 0 && s.skillTips.isEmpty
-                ? tr('成長ポイント ${s.stock}。いま使えるものは無い', '${s.stock} growth points. Nothing to spend on yet')
+                ? switch (s.nearest) { (final what, final left) => tr('成長ポイント ${s.stock}・あと$left で「$what」', '${s.stock} growth points, $left more for $what'), null => tr('成長ポイント ${s.stock}', '${s.stock} growth points') }
                 : tr('成長ポイント ${s.stock}・${[if (s.skillTips.firstOrNull case final k?) k.label, for (final f in tips) whole('${f.label}')].take(3).join('・')}', '${s.stock} growth points: ${[if (s.skillTips.firstOrNull case final k?) k.label, for (final f in tips) f.label].take(3).join(', ')}'),
             _goRaise),
         Head(tr('能力', 'Abilities'), tr('今年の伸び', 'gain this year')),

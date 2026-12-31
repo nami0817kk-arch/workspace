@@ -122,6 +122,10 @@ void main() {
         expect(menu.length, 8);
         expect(tooHard(menu), isFalse);
         expect(menu.every((d) => d.trains(a) || d.base == Practice.rest), isTrue);
+        // 体が重くないのに、選んだ練習が1つも入らない回を作らない
+        for (final n in [2, 4, 8]) {
+          if (s.fatigue < 40) expect(s.menuFor(Work.of(a), n).where((d) => d.trains(a)).length, greaterThanOrEqualTo(1), reason: '$a ${s.fatigue}');
+        }
         if (s.fatigue < 15) expect(menu.where((d) => d.trains(a)).length, greaterThanOrEqualTo(6), reason: '$a');
         if (s.fatigue > 45) expect(menu.where((d) => d.base == Practice.rest).length, greaterThan(1));
         expect(s.themeFor(Work.of(a)) == Practice.flaw, a == s.flaw);

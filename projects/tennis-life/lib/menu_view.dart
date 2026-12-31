@@ -27,6 +27,14 @@ class Stock extends StatelessWidget {
   Widget build(BuildContext context) => Pair(tr('成長ポイント', 'Growth points'), '${s.stock}', onTap: () => openPoints(context, s));
 }
 
+/// ポイントが足りないとき、いちばん近い使い道まであといくつか。
+String _short(Season s) {
+  final near = s.nearest;
+  return near == null
+      ? tr('上げられるものは、もう無い', 'Nothing left to raise')
+      : tr('あと${near.$2}で「${near.$1}」。試合でたまる', '${near.$2} more for ${near.$1}. Matches earn them');
+}
+
 /// 段を、塗った星と白い星で。
 String starsOf(int step) => '★' * step + '☆' * (Skill.most - step);
 
@@ -127,9 +135,10 @@ class WorkView extends StatelessWidget {
               (
                 '${f.label} ${s.facet(f)}',
                 each / s.costToRaise(f) >= .95 ? tr('+${(each / s.costToRaise(f)).round()}前後', 'about +${(each / s.costToRaise(f)).round()}') : tr('+1の ${(each / s.costToRaise(f) * 100).round()}%', '${(each / s.costToRaise(f) * 100).round()}% of +1'),
-                each / s.costToRaise(f) >= .95 ? null : tr('${s.filled(f)}% たまっている', '${s.filled(f)}% filled'),
+                each / s.costToRaise(f) >= .95 || s.filled(f) == 0 ? null : tr('${s.filled(f)}% たまっている', '${s.filled(f)}% filled'),
               )
           ]),
+        if (on == null && work.ability != null) Item(tr('体が重いので、この回は休みだけになり、能力は伸びない', 'Your body is too heavy. This will all be rest, with no gains'), color: redColor),
         Pair(tr('大会の前の体', 'Body before the event'), '${s.load.label} → ${after.label}', color: after.index >= Load.heavy.index ? redColor : null),
         NextButton(tr('「${work.label}」で行く', 'Confirm: ${work.label}'), onDone),
       ],
@@ -243,7 +252,7 @@ class _RaiseViewState extends State<RaiseView> {
               ),
               const SizedBox(width: 8),
               Text('${s.abilities[a.index]}', style: digits(20)),
-              SizedBox(width: 60, child: Text(s.talentKnown(a) && s.talents[a.index] != Talent.normal ? '${s.talents[a.index].label}' : '', textAlign: TextAlign.end, style: small)),
+              SizedBox(width: 72, child: Text(s.talentKnown(a) && s.talents[a.index] != Talent.normal ? '${s.talents[a.index].label}' : '', textAlign: TextAlign.end, style: small)),
               Icon(on ? Icons.remove : Icons.add, size: 18, color: subColor),
             ]),
           ),
@@ -280,7 +289,7 @@ class _RaiseViewState extends State<RaiseView> {
     final tips = s.tips;
     return [
       Head(tr('おすすめ', 'Suggested'), tips.isEmpty ? '' : tr('先に上げるとよい順', 'best first')),
-      if (tips.isEmpty) Item(tr('いまの成長ポイントで上げられるものは無い。試合でたまる', 'Nothing to raise yet. Matches earn growth points')),
+      if (tips.isEmpty) Item(_short(s)),
       for (final f in tips) Item('${f.label}${tr('　', '  ')}${s.facet(f)}', strong: true, note: _why(f), tail: [_up(f, 'tip_')]),
       if (s.tending) ...[
         Head(tr('長く戦うために', 'To play longer')),
@@ -370,7 +379,7 @@ class _RaiseViewState extends State<RaiseView> {
                 ? tr('もう、これ以上は無い', 'There is nothing beyond this')
                 : can
                     ? tr('特訓すると「${s.featGoal(x)}」に進化する', 'Training evolves it into ${s.featGoal(x)}')
-                    : tr('あと$left回、試合で決めると、次の技の特訓へ', 'Land it $left more time(s) in matches to train the next form')
+                    : tr('試合であと$left回決めると進化の特訓', 'Land it $left more time(s) in matches to train the next form')
             : s.meets(x)
                 ? tr('練習で「必殺技の特訓」を選ぶと覚えられる', 'Choose Special training in practice to learn it')
                 : tr('スキル「${root.label}」${starsOf(s.stepOf(root))} を★3にすると特訓できる', 'Take ${root.label} ${starsOf(s.stepOf(root))} to three stars to train it');
