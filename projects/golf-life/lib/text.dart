@@ -1214,7 +1214,7 @@ String wakeHow(String how) => '$how大会が2回あると、目覚める';
 const counterTexts = ['氷室は、その飛距離に備えて、間合いをみがいてきた', '氷室は、その正確さに備えて、寄せをみがいてきた', '氷室は、その寄せに備えて、飛距離を伸ばしてきた'];
 
 /// 引退した人の呼び名。前半は戦績、後半はいちばん伸ばした力で決まる。
-const titleHeads = ['無敵の', '有終の', '大輪の', '早咲きの', '名高い', 'しぶとい', '銀色の', '無冠の'];
+const titleHeads = ['無敵の', '最後に勝った', '遅咲きの', '早咲きの', '名高い', 'しぶとい', '銀色の', '無冠の'];
 const titlesHeading = 'これまでの呼び名';
 String titlesCount(int n) => '$n / ${titleHeads.length * styleTexts.length}';
 String titleOf(Life l) {
