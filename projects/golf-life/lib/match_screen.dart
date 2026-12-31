@@ -12,9 +12,44 @@ import 'text.dart';
 import 'theme.dart';
 import 'wrap.dart';
 
+/// 立体の試合のページ1つ。1試合ごとに作って閉じる（使い回すと、前の試合の時計や音が残る）。
+class _Stage {
+  _Stage([this.prep]) {
+    final params = WebViewPlatform.instance is WebKitWebViewPlatform
+        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true, mediaTypesRequiringUserAction: const {})
+        : const PlatformWebViewControllerCreationParams();
+    web = WebViewController.fromPlatformCreationParams(params)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xff8fc4d8))
+      ..addJavaScriptChannel('Golf', onMessageReceived: (m) {
+        final j = jsonDecode(m.message) as Map<String, dynamic>;
+        if (j['kind'] == 'ready') {
+          ready = true;
+          if (hear == null && prep != null) web.runJavaScript('golf.prep($prep)');
+        }
+        hear?.call(j);
+      })
+      ..setNavigationDelegate(NavigationDelegate(onWebResourceError: (e) {
+        // 裏にいる間に片付けられることがある
+        if (e.errorType == WebResourceErrorType.webContentProcessTerminated) fell?.call();
+      }))
+      ..loadFlutterAsset('assets/golf/index.html');
+  }
+
+  /// 先に作っておくコースの設定。
+  final String? prep;
+  late final WebViewController web;
+  bool ready = false;
+  void Function(Map<String, dynamic>)? hear;
+  VoidCallback? fell;
+
+  void close() {
+    hear = fell = null;
+    web.loadRequest(Uri.parse('about:blank')); // 音と時計を止める
+  }
+}
+
 /// 立体の試合（assets/golf/index.html）を映し、ホールごとの打数を受け取る。
-///
-/// 1試合ごとに作って閉じる。使い回すと、前の試合の時計や音が残る。
 class MatchScreen extends StatefulWidget {
   const MatchScreen(this.life, {super.key, this.drill, this.lesson = false});
   final Life life;
@@ -25,12 +60,32 @@ class MatchScreen extends StatefulWidget {
   /// 月の練習の3球か。出来は [Life.tried] に入る。
   final bool lesson;
 
+  static _Stage? _warm;
+
+  /// 大会の前の画面を見ているあいだに、ページを開いてコースまで作っておく。
+  static void warm(Life life) {
+    if (_warm != null || WebViewPlatform.instance == null) return;
+    _warm = _Stage(jsonEncode(life.match()))..fell = () => _warm = null;
+  }
+
+  /// 使わなかったものを片付ける。
+  static void cool() {
+    _warm?.close();
+    _warm = null;
+  }
+
+  static _Stage? _take() {
+    final s = _warm;
+    _warm = null;
+    return s;
+  }
+
   @override
   State<MatchScreen> createState() => _MatchScreenState();
 }
 
 class _MatchScreenState extends State<MatchScreen> {
-  WebViewController? _web;
+  _Stage? _stage;
   bool _ready = false, _failed = false, _over = false;
   Timer? _limit;
 
@@ -38,29 +93,27 @@ class _MatchScreenState extends State<MatchScreen> {
   void initState() {
     super.initState();
     HomeTune.inMatch(true);
-    _load();
+    _load(widget.drill == null ? MatchScreen._take() : null);
   }
 
-  void _load() {
+  void _load([_Stage? warm]) {
     _ready = _failed = false;
     if (WebViewPlatform.instance == null) {
       _failed = true;
       return;
     }
     _limit?.cancel();
-    _limit = Timer(const Duration(seconds: 20), () => setState(() => _failed = true));
-    final params = WebViewPlatform.instance is WebKitWebViewPlatform
-        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true, mediaTypesRequiringUserAction: const {})
-        : const PlatformWebViewControllerCreationParams();
-    _web = WebViewController.fromPlatformCreationParams(params)
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xff8fc4d8))
-      ..addJavaScriptChannel('Golf', onMessageReceived: (m) => _hear(jsonDecode(m.message) as Map<String, dynamic>))
-      ..setNavigationDelegate(NavigationDelegate(onWebResourceError: (e) {
-        // 裏にいる間に片付けられることがある。読み直すと、終えたホールの次から始まる
-        if (e.errorType == WebResourceErrorType.webContentProcessTerminated && mounted) setState(_load);
-      }))
-      ..loadFlutterAsset('assets/golf/index.html');
+    // 先に開いておいたページが裏で止められていたら、早めに開き直す
+    _limit = Timer(Duration(seconds: warm == null ? 20 : 8), () => setState(warm == null ? () => _failed = true : _load));
+    _stage?.close();
+    final stage = _stage = warm ?? _Stage();
+    stage
+      ..hear = _hear
+      ..fell = () {
+        // 読み直すと、終えたホールの次から始まる
+        if (mounted) setState(_load);
+      };
+    if (stage.ready) WidgetsBinding.instance.addPostFrameCallback((_) => _hear(const {'kind': 'ready'}));
   }
 
   void _hear(Map<String, dynamic> m) {
@@ -71,7 +124,7 @@ class _MatchScreenState extends State<MatchScreen> {
     switch (m['kind']) {
       case 'ready':
         _limit?.cancel();
-        _web!.runJavaScript('golf.play(${jsonEncode({...widget.lesson ? life.lessonMatch() : widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        _stage!.web.runJavaScript('golf.play(${jsonEncode({...widget.lesson ? life.lessonMatch() : widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
@@ -101,7 +154,7 @@ class _MatchScreenState extends State<MatchScreen> {
   void dispose() {
     HomeTune.inMatch(false);
     _limit?.cancel();
-    _web?.loadRequest(Uri.parse('about:blank')); // 音と時計を止める
+    _stage?.close();
     super.dispose();
   }
 
@@ -114,7 +167,7 @@ class _MatchScreenState extends State<MatchScreen> {
           ),
           Expanded(
             child: Stack(fit: StackFit.expand, children: [
-              if (_web case final web?) WebViewWidget(key: ObjectKey(web), controller: web),
+              if (_stage case final stage?) WebViewWidget(key: ObjectKey(stage), controller: stage.web),
               if (!_ready)
                 ColoredBox(
                   color: paper,

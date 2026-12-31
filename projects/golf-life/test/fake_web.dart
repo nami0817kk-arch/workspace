@@ -18,7 +18,11 @@ class FakeWeb extends WebViewPlatform {
   List<int> day = [0, 5, 0];
   /// 月の練習の、3球の出来。
   List<int> marks = [2, 2, 2];
-  final plays = <Map<String, dynamic>>[];
+  final plays = <Map<String, dynamic>>[], preps = <Map<String, dynamic>>[];
+
+  /// 開いたページの数。[asleep] なら、裏で止められたつもりで ready を返さない。
+  int pages = 0;
+  bool asleep = false;
 
   @override
   PlatformWebViewController createPlatformWebViewController(PlatformWebViewControllerCreationParams p) => _Controller(p, this);
@@ -37,11 +41,15 @@ class _Controller extends PlatformWebViewController {
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams p) async => channel = p;
   @override
-  Future<void> loadFlutterAsset(String key) async => tell({'kind': 'ready'});
+  Future<void> loadFlutterAsset(String key) async {
+    web.pages++;
+    if (!web.asleep) tell({'kind': 'ready'});
+  }
   @override
   Future<void> loadRequest(LoadRequestParams params) async {}
   @override
   Future<void> runJavaScript(String js) async {
+    if (js.startsWith('golf.prep(')) return web.preps.add(jsonDecode(js.substring('golf.prep('.length, js.length - 1)) as Map<String, dynamic>);
     final cfg = jsonDecode(js.substring('golf.play('.length, js.length - 1)) as Map<String, dynamic>;
     web.plays.add(cfg);
     if (cfg['balls'] != null) {

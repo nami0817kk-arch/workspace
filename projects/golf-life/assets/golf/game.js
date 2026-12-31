@@ -29,26 +29,36 @@ const reach = i => i === PUTT ? clamp((dPin() + max(0, climb(b, pin))) * 1.8, 4,
 const placeFlag = () => { flag.position.set(pin[0], height(...pin), -pin[1]); cupAt.value.set(pin[0], -pin[1]); paintFlag(max(0, HOLES.indexOf(HOLE)) % 3 + (cfg.start ? 16 : 1)); };
 const swap = t => { Object.assign(P[turn], { b, shots }); turn = t; ({ b, shots } = P[t]); };
 
+let made = null, built = false, sky = 'noon', fansFor = null; // fansFor：見物の人の絵を先に作ったときの空もよう。 made：開く前に作っておいたホールの印（prep）。built：コースが1つでもあるか
 function setUp(i) { // 旗と風と球を置く
-  buildHole(i); pin = PINS[(Math.random() * PINS.length) | 0]; wind = newWind(cfg.wind ?? 5);
+  const k = [i, gate, sky, tees].join(); if (made !== k) buildHole(i); made = null; if (!built && cup.on) run(true); built = true; pin = PINS[(Math.random() * PINS.length) | 0]; wind = newWind(cfg.wind ?? 5);
   P = [0, 1].map(() => ({ b: { x: 0, f: 0, y: height(0, 0) }, shots: 0, done: false })); turn = 0; ({ b, shots } = P[0]); snap = true; s = null;
 }
-setUp(0); placeFlag();
+if (window.Golf) setHole(0); else { setUp(0); placeFlag(); } // アプリでは、使わない1番ホールを作らない
 const cp = V(1.2, height(0, 0) + 3.2, -7), cl = V(-10, 2, 160);
 
 let sill = 104, raise = 0; // sill：画面の下の、札（無ければ案内）が並ぶ高さ。raise：球が札に隠れないように、景色を持ち上げた量
+const setSky = c => { sky = c.sky ?? 'noon'; setWeather(sky); setMood(sky); };
+// 大会の前の画面を見ているあいだに、アプリが呼ぶ。最初に打つホールと人を先に作っておき、play ではそれを使う
+function prep(c) {
+  if (cup.on) return; const i = c.holes[c.card.length]; if (i === undefined) return;
+  setTees(c.tees); LEAN = c.lean ?? 1; setSky(c); gate = c.rivals?.length ? (c.crowd ?? 0) + (c.card.length > 1) : 0;
+  setUp(i); placeFlag(); made = [i, gate, sky, tees].join(); tick(performance.now()); // 1こま描いて、絵の用意まで済ませる
+  Promise.all([c.me, c.foe].map(p => fetchBody(p.body ?? 'boy'))).then(() => { if (!cup.on) { shootFans(); fansFor = sky; } });
+}
 function play(c) {
   cfg = c; setTees(c.tees); LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; setFlow(c.flow ?? 0); breathed = !!c.breath; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); { const h = cfg.me.ult || cfg.caddie ? 164 : 104; st.setProperty('--hint', h + 'px'); sill = (c.bottom ?? 0) + max(h, 154); }
   if (c.quiet !== undefined) { quiet = c.quiet; drawMute(); } for (const n of ['crowd', ...players.map(bodyOf)]) grab('voice_' + n);
-  setWeather(c.sky ?? 'noon'); setMood(c.sky ?? 'noon'); said.clear(); tense = null;
+  setSky(c); said.clear(); tense = null;
   cup = { i: c.card.length, order: [...c.holes], sum: [...c.start ?? [0, 0]], base: c.start ? [...c.start, ...c.rivals.map(r => r.start)] : [], card: c.card, on: true, field: c.field?.length ? c.field : playField(c.rivals ?? [], c.holes), open: [] };
   c.card.forEach((h, i) => { if (i >= 3) cup.order.push(extra(i)); cup.sum = cup.sum.map((v, p) => v + h[p] - HOLES[cup.order[i]].par); });
-  run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
+  if (built && !made) run(true); if (made || !built || players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
   Promise.all(players.map(p => fetchBody(p.body ?? 'boy'))).then(() => { if (cfg === c) begin(); });
 }
 const bodyOf = p => ({ papa: 'boy', mama: 'girl' })[p.body] ?? p.body ?? 'boy'; // 声の名前。親になっても、声は前の主人公のまま
 function begin() {
-  shootFaces(); shootFans(); drill = null; if (cfg.drill) return startDrill(); const v = ended(); if (v) return cupEnd(v);
+  if ($('app').getBoundingClientRect().width !== W) size(); // 開く前に作ったページは、ここで画面の大きさになる
+  shootFaces(); if (fansFor !== sky) shootFans(); fansFor = null; gl.setClearColor('#8fc4d8', 1); gl.clear(); /* 顔を写したこまを残さない */ drill = null; if (cfg.drill) return startDrill(); const v = ended(); if (v) { if (!built) setUp(cup.order[0]); run(true); return cupEnd(v); }
   if (cup.i >= 3) cup.order.push(extra(cup.i)); startHole();
 }
 // 大会では、1日の最後の3ホール（16〜18番）を打つ。親子の3ホールだけは1番から
@@ -532,10 +542,10 @@ function snd(k, a, c) {
   } catch { }
 }
 
-function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(fine, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); post.size(round(W * DPR), round(H * DPR)); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
+function size() { const r = $('app').getBoundingClientRect(); W = r.width || 390; H = r.height || 780; /* 開く前は、大きさが0 */ DPR = min(fine, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); post.size(round(W * DPR), round(H * DPR)); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe($('app')); size();
-placeFlag(); hud(); drawMap(b, pin);
+if (built) { placeFlag(); hud(); drawMap(b, pin); }
 function drawMute() { const e = $('mute'); e.setAttribute('aria-label', quiet ? '音なし' : '音あり'); e.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="#fff"/><path d="${quiet ? 'm17 9 5 6m0-6-5 6' : 'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'}"/></svg>`; }
 $('mute').onclick = () => { quiet = !quiet; try { localStorage.setItem('quiet', quiet ? 1 : ''); } catch { } drawMute(); snd('tap'); tell('quiet', { on: quiet }); }; drawMute();
-gl.compile(scene, cam); window.golf = { play };
-if (window.Golf) { $('card').innerHTML = ''; tell('ready'); } else { cfg.card = []; play(cfg); } // アプリの外（ブラウザ）では、そのまま始めて試せる
+if (built) gl.compile(scene, cam); window.golf = { play, prep };
+Promise.all(pics).then(() => { if (window.Golf) { $('card').innerHTML = ''; tell('ready'); } else { cfg.card = []; play(cfg); } }); // 絵がそろってから（そろう前にコースを作ると、木の影が四角く焼ける）。アプリの外（ブラウザ）では、そのまま始めて試せる

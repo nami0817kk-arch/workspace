@@ -371,11 +371,12 @@ for (const [i, k] of Object.entries(LONG)) HOLES[i] = stretch(HOLES[i], k);
 // パー3とパー4は、さらに1割ほど長く（パー3は約180ヤード、パー4は約420ヤード。短いと、グリーンを狙う1打が150ヤードで済み、半分がバーディになった）。父との最初の3ホールだけは、そのまま
 HOLES.forEach((h, i) => { if (h.par < 5 && i > 2 && !h.name) HOLES[i] = stretch(h, h.par > 3 ? 1.13 : 1.1); });
 // 女子の大会は、前のティーから。同じホールを、手前だけ縮める（k は長さの割合）
-const FULL = [...HOLES], setTees = (k = 1) => { HUMPS.length = 0; FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k)); };
+let tees = 1; const FULL = [...HOLES], setTees = (k = 1) => { if (k === tees) return; tees = k; HUMPS.length = 0; FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k)); };
 let HOLE, WAVE, HILLS, APRON, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
 
 const wob = (o, a) => 1 + .08 * sin(3 * a + o.x) + .05 * sin(5 * a + o.f);
 const rad = (o, x, f) => { const u = (x - o.x) / o.rx, v = (f - o.f) / o.rf; return hypot(u, v) / wob(o, atan2(v, u)); }; // 1がふち
+const by = (o, x, f, k) => abs(x - o.x) < o.rx * k * 1.13 && abs(f - o.f) < o.rf * k * 1.13; // rad が k より小さい見込みがあるか。遠い所で重い計算をしないため（wob は1.13まで）
 const smoothRoad = () => { // 折れ線をなめらかに
   const q = [], g = i => ROAD[clamp(i, 0, ROAD.length - 1)];
   for (let i = 0; i < ROAD.length - 1; i++) for (let k = 0; k < 12; k++) {
@@ -415,17 +416,17 @@ const HUMPS = [], hillOf = i => HUMPS[i] ??= (() => {
   return best;
 })();
 function height(x, f) {
-  const [up, k, at, skew] = HILLS; let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045) + up * (.5 + .5 * sin(f * k + at + x * skew)) * LAKES.reduce((m, l) => m * smooth(1, 2, rad(l, x, f)), smooth(10, 150, hypot(x - GREEN.x, f - GREEN.f)));
+  const [up, k, at, skew] = HILLS; let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045) + up * (.5 + .5 * sin(f * k + at + x * skew)) * LAKES.reduce((m, l) => by(l, x, f, 2) ? m * smooth(1, 2, rad(l, x, f)) : m, smooth(10, 150, hypot(x - GREEN.x, f - GREEN.f)));
   h += (HOLE.look.lift ?? 0) + HOLE.look.rise * smooth(38, 92, abs(x - roadX(f)));
   if (HOLE.look.dune) h += HOLE.look.dune * sin(x * .11 + f * .05) * cos(f * .083 - x * .03) * smooth(10, 34, abs(x - roadX(f)));
   h += (HOLE.tee - h) * (1 - smooth(...HOLE.look.lift ? [5, 24] : [9, 74], hypot(x * 1.1, f)));
-  for (const l of LAKES) if (!l.run) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
-  const g = rad(GREEN, x, f);
+  for (const l of LAKES) if (!l.run && by(l, x, f, 1.16)) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
+  const g = by(GREEN, x, f, APRON) ? rad(GREEN, x, f) : APRON;
   if (g < APRON) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + lay(HOLE, WAVE, dx, df), 1 - smooth(1.08, APRON, g)); }
-  for (const s of SANDS) { const r = rad(s, x, f); if (r < 1) h -= (s.d ?? 1.25) * (1 - r ** 4); }
+  for (const s of SANDS) if (by(s, x, f, 1)) { const r = rad(s, x, f); if (r < 1) h -= (s.d ?? 1.25) * (1 - r ** 4); }
   const e = min(x - LAND.x0, LAND.x1 - x, f - LAND.f0, LAND.f1 - f); // 海のコースは、ふちが海へ落ちる。ほかは丘で囲む
   if (e <= 34) h = lerp(HOLE.look.edge, h, smooth(0, 34, e + 3 * sin(x * .09) + 3 * sin(f * .08)));
-  for (const l of LAKES) if (l.run) h = lerp(h, -5, 1 - smooth(.6, 1.75, rad(l, x, f))); // 川は、土地のふちの外まで流れる
+  for (const l of LAKES) if (l.run && by(l, x, f, 1.75)) h = lerp(h, -5, 1 - smooth(.6, 1.75, rad(l, x, f))); // 川は、土地のふちの外まで流れる
   return h;
 }
 const slope = (x, f) => [(height(x + .2, f) - height(x - .2, f)) / .4, (height(x, f + .2) - height(x, f - .2)) / .4];
