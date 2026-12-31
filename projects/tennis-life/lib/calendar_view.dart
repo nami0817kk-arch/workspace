@@ -418,7 +418,7 @@ class _CalendarViewState extends State<CalendarView> {
     return Item('${e.title}',
         key: ValueKey('side${e.title.ja}'),
         strong: true,
-        note: [tr('${f.at + 1}週目', 'Week ${f.at + 1}'), '${e.tier.label}', '${e.surface.label}', '\$${Season.sideCost(e)}', whole(tr('優勝${e.tier.points.last}点', 'win ${e.tier.points.last}'))].join(tr('・', ' · ')),
+        note: [tr('${f.at + 1}週目', 'Week ${f.at + 1}'), '${e.tier.label}', '${e.surface.label}', '\$${Season.sideCost(e)}', if (!e.tier.label.ja.contains('${e.tier.points.last}')) whole(tr('優勝${e.tier.points.last}点', 'win ${e.tier.points.last}'))].join(tr('・', ' · ')),
         onTap: set,
         tail: [
           Text(word, style: TextStyle(color: color)),

@@ -226,7 +226,7 @@ enum First {
   slamWin(
       Say('4大大会での初勝利', 'First grand slam win'),
       Say('{e}で{f}に勝った。電話の向こうで、家族が泣いていた。', 'You beat {f} at the {e}. On the phone, your family was crying.'),
-      Say('{e}で大金星', 'A giant-killing at the {e}')),
+      Say('{e}で大\u2060金\u2060星', 'A giant-killing at the {e}')),
   comeback(
       Say('大けがからの復帰', 'Back from injury'),
       Say('何か月も、ボールの音だけを思い出していた。{e}で、もう一度コートに立つ。', 'For months you could only remember the sound of the ball. At the {e}, you step on court again.'),

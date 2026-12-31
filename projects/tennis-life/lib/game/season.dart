@@ -402,6 +402,7 @@ class Season {
     mastery = {for (final e in (j['mastery'] as Map? ?? const {}).entries) Shot.values.byName(e.key as String): e.value as int};
     seenArts = {..._ints(j['seenArts'] ?? const [])};
     streak = {for (final e in (j['streak'] as Map? ?? const {}).entries) e.key as String: e.value as int};
+    if (j['runPoints'] case final p?) runPoints = _ints(p);
     talents = [for (final i in _ints(j['talents'])) Talent.values[i]];
     signatures = [for (final n in j['signatures'] as List) Shot.values.byName(n as String)];
     // 段を持たない前の保存は、決めた回数から
@@ -614,6 +615,7 @@ class Season {
         'strained': strained,
         'knacks': [for (final k in knacks) k.name],
         'streak': streak,
+        'runPoints': runPoints,
         'mastery': {for (final e in mastery.entries) e.key.name: e.value},
         'seenArts': [...seenArts],
         'world': roster.seed,
@@ -1263,9 +1265,13 @@ class Season {
   int aimRank = 0;
   Say get goalLabel => switch (mission) {
         null => goal.label,
-        Aim.wall => aimRank == 1 ? const Say('世界1位になる', 'Become world No. 1') : Say('世界$aimRank位に入る', 'Break into the top $aimRank'),
+        Aim.wall => wallLabel(aimRank),
         final m => m.label,
       };
+  static Say wallLabel(int rank) => rank == 1 ? const Say('世界1位になる', 'Become world No. 1') : Say('世界$rank位に入る', 'Break into the top $rank');
+
+  /// いまの順位から、次に越える順位。
+  int get nextWall => Wall.next(rank)?.rank ?? switch (rank) { > 50 => 50, > 20 => 20, > 10 => 10, > 5 => 5, _ => 1 };
 
   // 年末に決めた、来年のこと
   Aim? aim;
@@ -1402,6 +1408,8 @@ class Season {
   bool talentKnown(Ability a) => insight[a.index] >= insightNeeded;
 
   /// 才能ごとの、伸びの天井。
+  /// 画面に出す上限。経験で才能の天井を越えた分は、いまの値まで。
+  int limitOf(Ability a) => max(capOf(a), abilities[a.index]);
   int capOf(Ability a) => switch (talents[a.index]) { Talent.gift => 94, Talent.quick => 88, Talent.normal => 82, Talent.slow => 76 };
 
   /// 次にできるようになること。もう無ければ null。
@@ -2470,7 +2478,13 @@ class Season {
       if (gain && knacks.add(k)) {
         // 青い札は2枚まで。3枚目が付くと、一番古い1枚が外れる
         final blue = knacks.where((x) => x.good).toList();
-        if (blue.length > 2) knacks.remove(blue.first);
+        // 数え直さないと、次の試合ですぐ戻って、付くと外れるを毎試合くり返す
+        if (blue.length > 2) {
+          knacks.remove(blue.first);
+          for (final key in blue.first.counts) {
+            streak[key] = 0;
+          }
+        }
         news.add(Say('${k.good ? '良い' : '悪い'}特性「${k.label.ja}」が付いた。${k.note.ja.split('。').first}。', '${k.good ? 'New trait' : 'New weakness'}: ${k.label.en}. ${k.note.en.split('. ').first}.'));
       } else if (lose && knacks.remove(k)) {
         news.add(Say('特性「${k.label.ja}」が消えた。', 'Trait gone: ${k.label.en}.'));
@@ -2998,7 +3012,7 @@ class Season {
     nextTrainer = null;
     mission = aim;
     aim = nextCoach = null;
-    aimRank = Wall.next(rank)?.rank ?? switch (rank) { > 50 => 50, > 20 => 20, > 10 => 10, > 5 => 5, _ => 1 };
+    aimRank = nextWall;
     goalMet = hurt = decided = false;
     since = _sums;
     _newLedger();

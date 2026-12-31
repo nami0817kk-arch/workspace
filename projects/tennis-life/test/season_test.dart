@@ -205,6 +205,8 @@ void main() {
     year(Coach.dante);
     expect((s.coach, s.coachYears, s.staff), (Coach.dante, 0, Coach.dante.salary + Trainer.halvard.salary));
     expect(Season.fromJson(s.toJson()).trainer, Trainer.halvard);
+    s.runPoints[2] = 7;
+    expect(Season.fromJson(s.toJson()).runPoints, s.runPoints, reason: '結果の画面で閉じても、もらったポイントが残る');
     // 前の版では、トレーナーは初めからいた
     expect(Season.fromJson(s.toJson()..remove('trainer')).trainer, Trainer.otto);
   });

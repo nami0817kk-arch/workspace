@@ -607,7 +607,7 @@ class Flat extends StatelessWidget {
           onTap: onTap,
           child: Container(
             constraints: BoxConstraints(minHeight: height),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.all(4),
             alignment: Alignment.center,
             child: Text(label, textAlign: TextAlign.center, style: thick(12.5, onTap == null ? (dark ? dimText : const Color(0xff8b9293)) : dark ? Colors.white : inkColor)),
           ),

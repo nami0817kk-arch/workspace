@@ -98,6 +98,18 @@ enum Knack {
   final Say label, note;
   final bool good;
 
+  /// もとになる続きぐあいの名前（`Season.streak`）。コートの特性は1つだけなので、3つまとめて。
+  List<String> get counts => switch (this) {
+        tiebreak => const ['tb'],
+        comeback => const ['back'],
+        clay || grass || hard => const ['clay', 'grass', 'hard'],
+        finals => const ['cup'],
+        fastStart || slowStart => const ['first'],
+        closer || fade => const ['decider'],
+        stageFright => const ['slam'],
+        tight => const ['lead'],
+      };
+
   /// 相手が持ちうるもの。良い4つと悪い4つ。
   static const forFoes = [tiebreak, slowStart, comeback, fade, closer, tight, fastStart, stageFright];
 }
