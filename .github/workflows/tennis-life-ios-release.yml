@@ -34,8 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [career, rest]
-    timeout-minutes: 30
+        part: [career, off, rest]
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: projects/tennis-life
@@ -55,10 +55,10 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          if [ "$PART" = career ]; then
-            flutter test test/career_test.dart
+          if [ "$PART" != rest ]; then
+            flutter test "test/${PART}_test.dart"
           else
-            flutter test $(ls test/*_test.dart | grep -v '/career_test.dart$')
+            flutter test $(ls test/*_test.dart | grep -v -e '/career_test.dart$' -e '/off_test.dart$')
           fi
 
   build:

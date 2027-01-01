@@ -44,12 +44,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [career, rest]
+        part: [career, off, rest]
     defaults:
       run:
         working-directory: projects/tennis-life
     # ハングしたジョブが既定の6時間走り続けるのを防ぐ
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -76,15 +76,15 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           if [ -z "$TARGET" ]; then
-            if [ "$PART" = career ]; then
-              flutter test test/career_test.dart
+            if [ "$PART" != rest ]; then
+              flutter test "test/${PART}_test.dart"
             else
-              flutter test $(ls test/*_test.dart | grep -v '/career_test.dart$')
+              flutter test $(ls test/*_test.dart | grep -v -e '/career_test.dart$' -e '/off_test.dart$')
             fi
             exit $?
           fi
-          # 対象を絞ったときは、片方だけで回す
-          if [ "$PART" = career ]; then exit 0; fi
+          # 対象を絞ったときは、1つだけで回す
+          if [ "$PART" != rest ]; then exit 0; fi
           # 素直な test/ 配下のパスだけ通す。
           case "$TARGET" in
             test|test/|test/*) ;;
