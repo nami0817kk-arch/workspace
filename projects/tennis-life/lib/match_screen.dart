@@ -25,7 +25,10 @@ const _boardColor = Color(0xe6091e32);
 enum _Phase { loading, bench, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer, this.ritual});
+  const MatchScreen(this.match, {super.key, required this.onFinished, this.ranks, this.venue = const {}, this.cheer, this.ritual});
+
+  /// 自分と相手の世界の順位。
+  final (int, int?)? ranks;
 
   /// サーブ前のしぐさ。3D の名前。
   final String? ritual;
@@ -356,7 +359,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 alignment: Alignment.topLeft,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 380),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_Scoreboard(_m), const SizedBox(height: 8), _soundButton()]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_Scoreboard(_m, widget.ranks), const SizedBox(height: 8), _soundButton()]),
                 ),
               ),
             ),
@@ -844,7 +847,8 @@ class _Bench extends StatelessWidget {
 }
 
 class _Scoreboard extends StatelessWidget {
-  const _Scoreboard(this.m);
+  const _Scoreboard(this.m, this.ranks);
+  final (int, int?)? ranks;
   final TennisMatch m;
 
   @override
@@ -852,6 +856,7 @@ class _Scoreboard extends StatelessWidget {
     final points = m.pointText.split('-');
     final games = [...m.sets, if (m.winner == null) (m.myGames, m.foeGames)];
     TableRow row(Side side, Say name) {
+      final rank = side == Side.me ? ranks?.$1 : ranks?.$2;
       int of((int, int) s) => side == Side.me ? s.$1 : s.$2;
       Widget cell(String t) => Text(t, textAlign: TextAlign.center, style: digits(20, Colors.white));
       return TableRow(children: [
@@ -866,7 +871,16 @@ class _Scoreboard extends StatelessWidget {
                       child: const Align(alignment: Alignment.centerLeft, child: CircleAvatar(radius: 4, backgroundColor: Color(0xffe4f531))))
                   : null,
             ),
-            Expanded(child: Text('$name', maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(14, Colors.white))),
+            Expanded(
+              child: Text.rich(
+                  TextSpan(children: [
+                    if (rank != null) TextSpan(text: tr('$rank位 ', 'No.$rank '), style: const TextStyle(fontSize: 11, color: _softColor)),
+                    TextSpan(text: '$name'),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: bold(14, Colors.white)),
+            ),
           ]),
         ),
         for (var i = 0; i < 3; i++)

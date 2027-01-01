@@ -9,12 +9,9 @@ import 'ui.dart';
 
 /// 記録の画面。今年のポイントの出入り・能力の変化・大会・コートごとの勝敗。
 class LogView extends StatelessWidget {
-  const LogView(this.s, {super.key, required this.onBack, required this.onAbility, required this.onWorld, required this.onHouse, required this.onTown});
+  const LogView(this.s, {super.key, required this.onBack, required this.onAbility, required this.onWorld});
   final Season s;
-  final VoidCallback onBack, onWorld, onTown;
-
-  /// 17歳までは家が無い。
-  final VoidCallback? onHouse;
+  final VoidCallback onBack, onWorld;
   final void Function(Ability) onAbility;
 
   @override
@@ -27,8 +24,6 @@ class LogView extends StatelessWidget {
       bottom: [NextButton(tr('本拠地へ戻る', 'Back home'), onBack)],
       children: [
         _door('log_world', tr('世界の選手', 'World players'), tr('順位・戦い方・弱い所・対戦成績', 'Ranking, game plans, weak spots, head-to-head'), false, onWorld),
-        if (onHouse case final go?) _door('log_house', tr('家へ', 'Go home'), tr('家具・車・思い出の棚・本と旅', 'Furniture, cars, keepsakes, books and trips'), s.lifeAt != s.now, go),
-        _door('log_town', tr('町', 'Town'), tr('育った町を歩く', 'Walk around your home town'), s.townSeen != townOf(s).mark, onTown),
         Head(tr('育ち方', 'Growth'), tr('今年', 'this year')),
         Pair(tr('練習で上がった数', 'Raised in practice'), '+${s.flow[2]}'),
         Pair(tr('もらった成長ポイント', 'Growth points earned'), '${s.flow[0]}'),
