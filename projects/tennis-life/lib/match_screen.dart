@@ -899,7 +899,7 @@ List<Widget> _worth(TennisMatch m) {
     Head(tr('何が効いたか', 'What made the difference'), tr('点に直した分', 'in points')),
     for (final (p, name, note) in [
       (Part.ability, tr('能力', 'Abilities'), tr('総合 ${m.hero.overall.round()} 対 ${m.foe.overall.round()}', 'Overall ${m.hero.overall.round()} vs ${m.foe.overall.round()}')),
-      (Part.skill, tr('スキル', 'Skills'), lit.isEmpty ? tr('出る場面が無かった', 'None came into play') : tr('「${lit.first.label}」が${m.lit[lit.first]}点で出た', '${lit.first.label}: in play on ${m.lit[lit.first]} points')),
+      (Part.skill, tr('スキル', 'Skills'), lit.isEmpty ? m.worth[Part.skill.index].abs() < .05 ? tr('出る場面が無かった', 'None came into play') : tr('得意な場面で効いた', 'Helped in your kind of moments') : tr('「${lit.first.label}」が${m.lit[lit.first]}点で出た', '${lit.first.label}: in play on ${m.lit[lit.first]} points')),
       (Part.art, tr('必殺技と決め技', 'Specials'), m.shown == null ? tr('必殺技は出していない', 'No special used') : tr('「${m.shown!.arts[m.stageOf(m.shown!)]}」を決めた', 'Landed ${m.shown!.arts[m.stageOf(m.shown!)]}')),
       (Part.tactic, tr('作戦', 'Tactics'), [for (final e in plans.take(2)) '${e.key} ${signed(e.value)}'].join(tr('・', ' · '))),
       (Part.body, tr('体・調子・コート', 'Body, form, court'), null),
@@ -948,7 +948,8 @@ Widget _summary(BuildContext context, TennisMatch m) {
       child: Stack(children: [
         Positioned.fill(child: Align(alignment: Alignment.centerRight, child: FractionallySizedBox(widthFactor: .42, heightFactor: 1, child: fadeLeft(art(won ? 'fist' : 'slump', alignment: const Alignment(0, -.6)))))),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          // 右は顔の絵
+          padding: const EdgeInsets.fromLTRB(14, 8, 124, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(won ? tr('勝利', 'Victory') : tr('敗戦', 'Defeat'), style: thick(14, won ? paleColor : warnColor)),
             FittedBox(fit: BoxFit.scaleDown, child: Text(m.scoreText, style: digits(27, Colors.white))),
