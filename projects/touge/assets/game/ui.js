@@ -672,7 +672,7 @@
       const e = r.feed[run.shown], k = e.who, p = land.ab === 'climb' ? 'up' : 'low'; draw();
       if (e.k === 'spell') { await spelled(k, K.SPELL[e.id], call(k) + 'の必殺「' + K.SPELL[e.id].n + '」！　' + (e.t ? dotted(e.t) : '')); continue; }
       if (e.k === 'play') { if (roomy(e.id)) await cutin(k, PLAY[e.id], dotted(e.t.replace(/^[^　]*！　/, '')), { p, mate: e.mate }); else { const b = el('b', '', e.t); $('pop').replaceChildren(b); setTimeout(() => b.remove(), 2600); Snd.se('good'); } tell(dotted(e.t), k); continue; }
-      const many = e.k === 'back' ? grouped('back', k) : /隊列から離れた/.test(e.t) ? grouped('gone', k) : ''; if (many) { Snd.se(e.k === 'back' ? 'good' : 'bad'); tell(many, k); continue; }
+      const many = e.k === 'back' ? grouped('back', k) : /隊列から離れた/.test(e.t) ? grouped('gone', k) : ''; if (many) { Snd.se(e.k === 'back' ? 'good' : 'bad'); tell(many, run.grp.w[0]); continue; }
       if (e.k === 'us' && e.hit && roomy('send')) await cutin(k, '飛び出した！', call(k) + T.RIDE[k].go, { p: 'low' }); if (e.k === 'back' && roomy('back')) await cutin(k, '追いついた！', call(k) + (K.BACK[k] || K.BACK.any)); if (e.k === 'spent' && roomy('spent')) await cutin(k, 'あとは、頼む', call(k) + 'は、脚を使い切るまで走った。', { p: 'tired' });
       if (e.k === 'foe' && e.hit && k === race.foe.school && race.foe.pic && roomy('foe')) await cutin(race.foe.key, '仕掛けてきた！', dotted(e.t), { pic: race.foe.pic, color: dot(k) });
       Snd.se(['back', 'got', 'us'].includes(e.k) ? 'good' : ['bad', 'foe'].includes(e.k) ? 'bad' : 'tap'); tell(dotted(e.t), r.men[k] ? k : 'mori', e.k === 'read' ? 6 : 4);
