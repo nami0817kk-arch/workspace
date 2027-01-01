@@ -380,6 +380,7 @@ class Season {
     if (j['flow'] case final List f) flow = f.first is int ? _ints(f) : [_total(f[0]) + _total(f[1]), _total(f[2]), 0];
     if (j['courts'] case final List all) courts = [for (final v in all) _ints(v)];
     if (j['yearTally'] case final List v) yearTally = MatchStats.from(v);
+    if (j['recent'] case final List v) recent = [for (final e in v) ((e[0] as List).cast<int>(), MatchStats.from(e[1] as List))];
     yearHands = j['yearHands'] as int? ?? 0;
     worked = _by(Ability.values, j['worked']);
     feat = _by(Shot.values, j['feat']);
@@ -592,6 +593,7 @@ class Season {
         'flow': flow,
         'courts': courts,
         'yearTally': yearTally.json,
+        'recent': [for (final (a, t) in recent) [a, t.json]],
         'yearHands': yearHands,
         'worked': worked?.name,
         'feat': feat?.name,
@@ -1714,6 +1716,9 @@ class Season {
   /// 今年、自分で戦った試合の数字を合わせたものと、その数。
   MatchStats yearTally = MatchStats();
   int yearHands = 0;
+
+  /// 自分で戦った前の3試合の、そのときの能力と試合の数字。答え合わせで、伸びた分をくらべる。
+  List<(List<int>, MatchStats)> recent = [];
   static List<List<int>> _noCourts() => [for (final _ in Surface.values) [0, 0]];
   void _newLedger() {
     yearFrom = [...abilities];
@@ -2443,6 +2448,8 @@ class Season {
     if (match.tally case final t?) {
       yearTally.merge(t);
       yearHands++;
+      recent.add(([...m.hero.abilities], t));
+      if (recent.length > 3) recent.removeAt(0);
     }
     r.played.add(match);
     known[foe.id] = {...knownHabits, ...m.known};

@@ -1503,7 +1503,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final m = s.newMatch()..onMove = () => widget.save(s), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
     // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
     final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
-    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, ranks: s.junior ? null : (s.rank, s.rankOfPro(s.opponent.id)), venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
+    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, ranks: s.junior ? null : (s.rank, s.rankOfPro(s.opponent.id)), past: [...s.recent], venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {

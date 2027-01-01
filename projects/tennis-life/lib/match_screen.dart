@@ -4,7 +4,6 @@ import 'dart:math' show max;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'game/ball.dart';
 import 'game/data.dart';
 import 'game/match.dart';
 import 'game/rally.dart';
@@ -25,10 +24,13 @@ const _boardColor = Color(0xe6091e32);
 enum _Phase { loading, bench, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.match, {super.key, required this.onFinished, this.ranks, this.venue = const {}, this.cheer, this.ritual});
+  const MatchScreen(this.match, {super.key, required this.onFinished, this.ranks, this.past = const [], this.venue = const {}, this.cheer, this.ritual});
 
   /// 自分と相手の世界の順位。
   final (int, int?)? ranks;
+
+  /// 前に自分で戦った試合（古い順）。答え合わせで、能力ごとの数字をくらべる。
+  final List<(List<int>, MatchStats)> past;
 
   /// サーブ前のしぐさ。3D の名前。
   final String? ritual;
@@ -137,7 +139,7 @@ class _MatchScreenState extends State<MatchScreen> {
     _m.moment != null ? _lead(_m.moment!) : _run();
   }
 
-  /// 手を替えた直後と、2ゲームに1度は、1点をサーブから決着まで見せる。残りは決めた1球だけを手早く見せる。
+  /// どの点も、サーブから決着まで見せる。手を替えた直後と10点に1点はふつうの速さ、残りは早回し。
   /// どちらも、球が落ちた瞬間に得点が動く。
   Future<void> _run() async {
     final turn = ++_turn;
@@ -146,28 +148,20 @@ class _MatchScreenState extends State<MatchScreen> {
     while (_m.winner == null && !_m.bench) {
       final p = _m.drawPoint();
       if (p == null) break;
-      final live = _stage.ready.value, show = live && _quick >= 9;
-      _quick = show ? 0 : _quick + 1;
+      final slow = _quick >= 9;
+      _quick = slow ? 0 : _quick + 1;
       setState(() => _point = p);
-      if (show) {
+      if (_stage.ready.value) {
         final fault = p.strokes.first.serve && p.strokes.length > 1 && p.strokes[1].serve ? 1 : 0, serving = p.server == Side.me;
         await _stage.point({
           'server': p.server.name,
           'ad': p.advantage,
+          'fast': !slow,
           'strokes': [for (final s in p.strokes) s.json],
           'aim': const {Target.fore: 1, Target.back: -1, Target.body: 0}[_m.my.aim]!,
           if (_m.my.scheme == Scheme.net) 'rush': fault + (serving ? 2 : 3),
           if (_m.foePlan == Scheme.net) 'foeRush': fault + (serving ? 3 : 2),
           if (_m.foePlan == Scheme.grind) 'deep': 1.6,
-        });
-      } else if (live) {
-        final s = p.strokes;
-        await _stage.brief({
-          'server': p.server.name,
-          'ad': p.advantage,
-          'stroke': s.last.json,
-          'double': s.last.serve && s.length > 1,
-          'net': (s.last.mine ? _m.my.scheme : _m.foePlan) == Scheme.net && !s.last.serve && s.last.ball?.kind != Kind.lob,
         });
       } else {
         final c = Completer<void>();
@@ -321,7 +315,7 @@ class _MatchScreenState extends State<MatchScreen> {
             ? _court(context)
             : widget.cheer != null && !_cheered && _m.winner == Side.me
                 ? CheerView(widget.cheer!, onNext: () => setState(() => _cheered = true))
-                : _summary(context, _m));
+                : _summary(context, _m, widget.past));
   }
 
   Widget _court(BuildContext context) {
@@ -943,10 +937,49 @@ List<Widget> _worth(TennisMatch m) {
   ];
 }
 
+/// 能力ごとの働き。伸ばした分・相手のぶつかる能力・その所で取った割合・点に直した分。
+List<Widget> _deeds(TennisMatch m, List<(List<int>, MatchStats)> past) {
+  const me = Side.me;
+  final before = MatchStats();
+  for (final (_, t) in past) {
+    before.merge(t);
+  }
+  return [
+    Head(tr('能力ごとの働き', 'What each ability did'), tr('右は点に直した分', 'right: in points')),
+    for (final a in Ability.values)
+      () {
+        final (name, rate) = switch (a) {
+          Ability.serve => (tr('サーブの点', 'on serve'), (MatchStats t) => t.at(me, Stat.serves) == 0 ? null : t.served(me)),
+          Ability.returning => (tr('受ける点', 'on return'), (MatchStats t) => t.at(Side.foe, Stat.serves) == 0 ? null : t.returned(me)),
+          Ability.mental => (tr('ブレークの機会', 'break chances'), (MatchStats t) => t.at(me, Stat.chances) == 0 ? null : t.at(me, Stat.breaks) / t.at(me, Stat.chances)),
+          _ => () {
+              final (n, k) = switch (a) {
+                Ability.forehand => (tr('フォアの勝負', 'forehand points'), Stat.onFore),
+                Ability.backhand => (tr('バックの勝負', 'backhand points'), Stat.onBack),
+                Ability.net => (tr('ネットの勝負', 'net points'), Stat.onNet),
+                Ability.footwork => (tr('走り合い', 'running points'), Stat.onLegs),
+                _ => (tr('長い打ち合い', 'long rallies'), Stat.long),
+              };
+              return (n, (MatchStats t) => t.at(me, k) + t.at(Side.foe, k) == 0 ? null : t.wonOn(me, k));
+            }(),
+        };
+        String percent(double? v) => v == null ? '-' : '${(v * 100).round()}%';
+        final foe = TennisMatch.facing(a), up = past.isEmpty ? 0 : m.hero[a] - past.first.$1[a.index], was = rate(before), v = m.abilityWorth[a] ?? 0;
+        return Item(
+          '${a.label} ${m.hero[a]}${up == 0 ? '' : ' (${up > 0 ? '+' : '−'}${up.abs()})'}',
+          key: ValueKey('deed_${a.name}'),
+          note: tr('相手の${foe.label}${m.foe[foe]}・$name ${percent(rate(m.tally))}${was == null ? '' : '（前は${percent(was)}）'}', 'vs ${foe.label} ${m.foe[foe]} · $name ${percent(rate(m.tally))}${was == null ? '' : ' (was ${percent(was)})'}'),
+          tail: [Cell(signed(v), 46, strong: true, color: v >= .05 ? blueColor : v <= -.05 ? redColor : null)],
+        );
+      }(),
+    if (past.isNotEmpty) Item(tr('（ ）は、自分で戦った前の${past.length}試合とのちがい', 'Brackets compare with your last ${past.length} ${past.length == 1 ? 'match' : 'matches'}')),
+  ];
+}
+
 /// 小数1桁の、符号付きの数。
 String signed(double v) => v.abs() < .05 ? '0.0' : '${v > 0 ? '+' : '−'}${v.abs().toStringAsFixed(1)}';
 
-Widget _summary(BuildContext context, TennisMatch m) {
+Widget _summary(BuildContext context, TennisMatch m, List<(List<int>, MatchStats)> past) {
   final won = m.winner == Side.me;
   Widget rate(String name, (int, int)? c) => c == null
       ? const SizedBox.shrink()
@@ -975,6 +1008,7 @@ Widget _summary(BuildContext context, TennisMatch m) {
     bottom: [NextButton(tr('大会へ戻る', 'Back to the event'), () => Navigator.of(context).pop())],
     children: [
       if (m.worth.any((v) => v != 0)) ..._worth(m),
+      if (m.abilityWorth.isNotEmpty) ..._deeds(m, past),
       if (!m.tally.empty) ...[
         Head(tr('試合の数字', 'Match numbers')),
         TallyTable(m.tally, '${m.hero.name}', '${m.foe.name}'),

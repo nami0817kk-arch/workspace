@@ -160,9 +160,6 @@ class Stage {
   /// ふつうの1点を、サーブから決着まで見せる。
   Future<void> point(Map<String, Object> p) => _play('point(${jsonEncode(p)})', 'done');
 
-  /// 決めた1球だけを手早く見せる。
-  Future<void> brief(Map<String, Object> p) => _play('brief(${jsonEncode(p)})', 'done');
-
   /// 勝負どころを、選ぶ直前まで見せる。
   Future<void> moment(Map<String, Object> m) => _play('moment(${jsonEncode(m)})', 'ask');
 

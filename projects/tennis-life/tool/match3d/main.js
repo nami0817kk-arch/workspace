@@ -221,7 +221,7 @@ const verdictOf = (s, double) => call(s.end === 'into' ? s.serve ? words.ace : w
 async function charge(s, p, live) { if (!s.art) return; gathering = p; power.start(s.art, s.level ?? 0); scale = .02; gate = null; const done = new Promise(go => { gate = go; }); post(p === H ? 'artMe' : 'artFoe'); await done; gate = null; if (!live()) return; gathering = null; release(s); }
 function release(s) { const k = ARTS[s.art]; power.start(s.art, s.level ?? 0); flash(); jolt = .4; power.burst(ball.m.visible ? ball.m.position : H.pos.clone().setY(1), cam.position); ball.cue = { ...k, shot: s.art, level: s.level ?? 0 }; sound.boom(); $('three').style.filter = s.art === 'deepBreath' ? 'grayscale(1) contrast(1.15)' : ''; }
 
-function begin(v, kind) { power.clear(); gathering = null; gate = null; ball.cue = ball.art = null; $('three').style.filter = ''; $('count').className = ''; if (kind !== 'brief') $('ball').className = $('verdict').className = ''; unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (bare) { bare = false; H.root.visible = R.root.visible = true; Object.assign($('three').style, { filter: '', transform: '' }); } if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; rate = 1; ways = {}; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v, kind) { power.clear(); gathering = null; gate = null; ball.cue = ball.art = null; $('three').style.filter = ''; $('count').className = ''; if (kind !== 'fast') $('ball').className = $('verdict').className = ''; unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (bare) { bare = false; H.root.visible = R.root.visible = true; Object.assign($('three').style, { filter: '', transform: '' }); } if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; rate = 1; ways = {}; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']), SERVES = new Set(['bigServe', 'spinServe', 'serveVolley', 'untouchable', 'deepBreath']);
@@ -299,7 +299,7 @@ async function exchange(strokes, { ad, live, from = null, key = -1, act, net, so
     const p = s.mine ? H : R, q = s.mine ? R : H, end = i === strokes.length - 1, ours = key >= 0 && i >= key; let tgt, thru;
     if (s.text) say(s.text); const twenty = s.art === 'twentyBalls' ? i : strokes.slice(0, i).findIndex(x => x.art === 'twentyBalls');
     if (i === key) { const a = await act(); if (!live()) return t; ({ tgt, thru } = a); }
-    else { if (s.serve && !(i === 0 && c)) { if (habit && i === 0 && p === H) { await settle(habit, live, 1.6); if (!live()) return t; scale = PACE; } c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; if (s.art) { if (c) ball.hold(c); if (p === R) { view = 'foeArt'; snap = true; } await charge(s, p, live); if (!live()) return t; view = 'rally'; snap = true; scale = PACE; } else if (power.on && twenty < 0) { power.fade(); $('three').style.filter = ''; } }
+    else { if (s.serve && !(i === 0 && c)) { if (habit && i === 0 && p === H) { await settle(habit, live, 1.6); if (!live()) return t; scale = PACE; } c = await serveUp(p, ad, live, ways.lead); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; if (s.art) { if (c) ball.hold(c); if (p === R) { view = 'foeArt'; snap = true; } await charge(s, p, live); if (!live()) return t; view = 'rally'; snap = true; scale = PACE; } else if (power.on && twenty < 0) { power.fade(); $('three').style.filter = ''; } }
     speed(s); if (twenty >= 0) { const n = $('count'); n.className = ''; void n.offsetWidth; n.textContent = Math.min(20, 4 + (i - twenty) * 4 - (i === strokes.length - 1 ? 4 : 0)); n.className = 'on'; scale = PACE * (1.1 + (i - twenty) * .16); if (!s.art && s.mine) { power.start('twentyBalls', strokes[twenty].level ?? 0); ball.cue = { ...ARTS.twentyBalls, shot: 'twentyBalls', level: strokes[twenty].level ?? 0 }; } }
     if (s.end !== 'on') { await last1(s, c, live, { tgt, thru, soft: soft && i === key, plain, fault: !end, box: -court1(p, ad), double: end && i > 0 && strokes[i - 1].serve }); if (!live() || end) return t; c = null; if (key >= 0) view = 'rally'; scale = PACE; continue; }
     let to = goals[i] ? goals[i].clone() : undefined; const up = q === H ? ways.rush !== undefined && i >= ways.rush : ways.foeRush !== undefined && i >= ways.foeRush; if (up && !s.serve && !tgt) { to ??= V(-sign(q.pos.x) * rand(.7, 1.5), 0, 0); to.y = rand(.95, 1.25); to.z = q === H ? -4.4 : 4.4; }
@@ -553,13 +553,6 @@ const stage = window.stage = {
   art(shot, level) { sound.art(shot, level); },
   // 必殺技の名前の絵が終わった
   go() { gate?.(); },
-  // 決めた1球だけを手早く見せる。立っている所から続ける
-  async brief({ server, ad, stroke: s, double = false, net = false }) {
-    const p = s.mine ? H : R, q = s.mine ? R : H, z = p === H ? -1 : 1, was = [H.pos.clone(), R.pos.clone()], live = begin('idle', 'brief'); rate = 1.5; now = target = null; let c;
-    if (s.serve) { place(H === p ? footing(H, 'serve', tossAt(H, ad)) : V(-court1(p, ad) * 3.2, 0, -12.8), R === p ? footing(R, 'serve', tossAt(R, ad)) : V(-court1(p, ad) * 3.2, 0, 12.8)); c = await serveUp(p, ad, live, .95); }
-    else { place(...was.map(v => V(Math.max(-4, Math.min(4, v.x)), 0, v.z))); const k = s.kind === 'back' || s.kind === 'slice' ? 'back' : s.kind === 'volley' ? null : 'fore'; c = V(Math.max(-3.4, Math.min(3.4, p.pos.x + rand(-1.6, 1.6))), rand(.8, 1.2), z * (net || s.kind === 'volley' ? 4.4 : 12)); if (Math.abs(p.pos.z - c.z) > 4) { p.pos.set(c.x * .8, 0, c.z + z * .6); } const when = T + .55, from = V(-c.x * .5, .9, -z * 9); strike(p, k ?? kindFor(p, c), c, when); ball.fly(T, from, V(from.x + (c.x - from.x) * .7, .035, from.z + (c.z - from.z) * .7), T + .38, c, when, clear(from, c, .8), .4, Math.abs(c.z) < 5); await until(when); }
-    if (!live()) return; pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; speed(s); await last1(s, c, live, { plain: true, box: -court1(p, ad), double }); if (live()) post('done');
-  },
   sound(on) { sound.silence(!on); if (on && running && !still) sound.start(); },
   stop() { token++; waits = []; running = false; sound.ambience(false); clearCuts(); },
 
@@ -570,12 +563,13 @@ const stage = window.stage = {
   },
 
   // ふつうの1点。サーブから決着まで、寄らずに見せて done を返す
-  async point({ server, ad, strokes, aim = 0, rush, foeRush, deep = 0 }) {
+  // fast は早回し（合図も短く、前の点の判定を残したまま次のサーブへ）
+  async point({ server, ad, strokes, aim = 0, rush, foeRush, deep = 0, fast = false }) {
     const goals = {};
     // aim は相手のどちら側へ集めるか（相手から見て利き手側が +1）
     if (aim) strokes.forEach((s, i) => { if (s.mine && !s.serve && s.end === 'on' && Math.random() < .8) goals[i] = V(aim * rand(1.9, 3.1), rand(.7, 1.3), 11.8 + deep); });
-    const live = begin('idle'), p = server === 'me' ? H : R, spot = footing(p, 'serve', tossAt(p, ad)), other = V(-court1(p, ad) * 3.2, 0, p === H ? 12.8 : -12.8);
-    rate = 1.25; ways = { rush, foeRush, deep };
+    const live = begin('idle', fast && 'fast'), p = server === 'me' ? H : R, spot = footing(p, 'serve', tossAt(p, ad)), other = V(-court1(p, ad) * 3.2, 0, p === H ? 12.8 : -12.8);
+    rate = fast ? 2.1 : 1.25; ways = { rush, foeRush, deep, lead: fast ? 1.1 : undefined };
     now = target = null; place(p === H ? spot : other, p === H ? other : spot); await exchange(strokes, { ad, live, plain: true, goals }); if (live()) { const w = strokes.at(-1), won = w.mine === (w.end === 'into'); H.mood = won ? 'joy' : 'regret'; R.mood = won ? 'regret' : 'joy'; post('done'); }
   },
 
