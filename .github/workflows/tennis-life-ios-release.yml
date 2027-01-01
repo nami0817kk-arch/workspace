@@ -29,7 +29,40 @@ permissions:
   contents: read
 
 jobs:
+  # Mac 1台で順に回すと60分の上限を超えた(2027-01-01)。tennis-life-ci.yml と同じ分け方で先に回す
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [career, rest]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/tennis-life
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run tests
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          if [ "$PART" = career ]; then
+            flutter test test/career_test.dart
+          else
+            flutter test $(ls test/*_test.dart | grep -v '/career_test.dart$')
+          fi
+
   build:
+    needs: test
     # Apple のツールチェーンは macOS でしか動かないため、ここだけ macOS ランナー。
     # このリポジトリは 2026-09-08 から public なので、macOS ランナーも無料枠で動く
     # （非公開だった頃は分単位で消費していた。その前提で書かれた注記を訂正）。
@@ -55,9 +88,6 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Run tests
-        run: flutter test
 
       - name: Verify signing secrets are present
         env:

@@ -92,6 +92,9 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tester.pump();
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
+    } else if (s.fame.dub != null) {
+      // 1年目で異名が付く選手もいる
+      await tap(t('その名で歩き出す', 'Walk on with that name'));
     } else if (s.rules.isNotEmpty) {
       await tap(t('わかった', 'Got it'));
     } else if (s.tv != null) {
@@ -126,7 +129,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         }
         await tap(find.byType(NextButton));
       } else {
-        await tap(matches < 3 ? t('試合をする', 'Play the match') : t('この試合は結果だけ見る', 'Just show the result'));
+        // 必殺技を1度は見るまで、自分で戦う
+        await tap(matches < 3 || arts == 0 ? t('試合をする', 'Play the match') : t('この試合は結果だけ見る', 'Just show the result'));
       }
     } else if (s.story != null) {
       await tap(find.text('${s.slot.isEven ? s.story!.yes : s.story!.no}'));
