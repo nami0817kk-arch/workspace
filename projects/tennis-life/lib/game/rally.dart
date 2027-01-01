@@ -146,14 +146,16 @@ List<Stroke> _hitting(Shot shot, bool won, Random rng) {
   }
 }
 
-/// ふつうの1点。[winner] は、決めて終わる（true）か、負けた側のミスで終わる（false）か。無ければくじ。必ずサーブから始まる。[length] が大きいほど長く続く。[miss] は1本目のサーブを外す割合。文は出さない。
-List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, int length = 1, double miss = .15, bool? winner}) {
+/// ふつうの1点。[winner] は、決めて終わる（true）か、負けた側のミスで終わる（false）か。無ければくじ。必ずサーブから始まる。[length] が大きいほど長く続く。[second] は1本目のサーブを外した点、[heavy] は受けた側の返球がミスになる点。文は出さない。
+List<Stroke> pointOf(bool won, bool server, Random rng, {bool ace = false, bool fault = false, bool heavy = false, int length = 1, bool second = false, bool? winner}) {
   const none = Say('', '');
   Stroke serve([End end = End.on]) => Stroke(none, mine: server, end: end, serve: true);
   End out() => rng.nextBool() ? End.net : End.long;
-  if (ace) return [serve(End.into)];
+  if (ace) return [if (second) serve(out()), serve(End.into)];
   if (fault) return [serve(out()), serve(out())];
-  final list = [if (rng.nextDouble() < miss) serve(out()), serve()];
+  final list = [if (second) serve(out()), serve()];
+  // サーブの強さだけで、返球がミスになる
+  if (heavy) return list..add(Stroke(none, mine: !server, end: out()));
   // 決めた側が打つか、負けた側が外すか。その人の番で終わるまで続ける
   final coin = rng.nextBool(), clean = winner ?? coin, last = clean ? won : !won, extra = min(3, rng.nextInt(2) + length ~/ 2);
   var turn = !server;

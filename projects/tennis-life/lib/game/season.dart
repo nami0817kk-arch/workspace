@@ -380,6 +380,7 @@ class Season {
     if (j['flow'] case final List f) flow = f.first is int ? _ints(f) : [_total(f[0]) + _total(f[1]), _total(f[2]), 0];
     if (j['courts'] case final List all) courts = [for (final v in all) _ints(v)];
     if (j['yearTally'] case final List v) yearTally = MatchStats.from(v);
+    if (j['recent'] case final List v) recent = [for (final e in v) ((e[0] as List).cast<int>(), MatchStats.from(e[1] as List))];
     yearHands = j['yearHands'] as int? ?? 0;
     worked = _by(Ability.values, j['worked']);
     feat = _by(Shot.values, j['feat']);
@@ -592,6 +593,7 @@ class Season {
         'flow': flow,
         'courts': courts,
         'yearTally': yearTally.json,
+        'recent': [for (final (a, t) in recent) [a, t.json]],
         'yearHands': yearHands,
         'worked': worked?.name,
         'feat': feat?.name,
@@ -1517,8 +1519,8 @@ class Season {
 
   /// 練習をして、大会へ向かう。[event] が null なら練習相手の仕事をして稼ぐ。
   /// [sides] は合間に出る大会。無ければコーチの案どおり。
-  /// [work] を渡すと、中身はコーチが組む。[menu] は、大会の無い週の午前と午後（[framesFor]）に置く練習。どちらも無ければ [practice] だけで埋める。
-  void plan(Practice practice, Event? event, {Work? work, List<Drill>? menu, Effort effort = Effort.normal, List<Fair>? sides, bool withCoach = false, bool withTrainer = false, bool mine = false}) {
+  /// [work] を渡すと、中身はコーチが組む。[rests] は、自分で休みにした週（この回の何週目か。0から）。[menu] は、大会の無い週の午前と午後（[framesFor]）に置く練習。どちらも無ければ [practice] だけで埋める。
+  void plan(Practice practice, Event? event, {Work? work, List<Drill>? menu, Effort effort = Effort.normal, List<Fair>? sides, Set<int> rests = const {}, bool withCoach = false, bool withTrainer = false, bool mine = false}) {
     if (run != null || finished || story != null) throw StateError('今は予定を決められない');
     if (needsCare) throw StateError('違和感をどうするか決めていない');
     final resting = out > 0 || care == Care.rest;
@@ -1533,7 +1535,11 @@ class Season {
     final trips = goal == null || practice == Practice.rest && menu == null && work == null ? const <Fair>[] : sides ?? draft(slot, main: event, effort: effort).where((f) => f != goal).toList();
     if (trips.length > mostSides(slot) || trips.any((f) => f.end > goal!.at || !sideOpen(f.event) || trips.any((o) => o != f && f.clashes(o)))) throw StateError('組めない予定');
     final frames = framesFor(event, [...trips, ?goal]);
-    if (work != null) menu = menuFor(work, frames);
+    if (work != null) {
+      // どの週も休みにしたら、完全休養と同じ
+      if (freeWeeks(event, [...trips, ?goal]).every(rests.contains) && frames > 0) work = Work.rest;
+      menu = menuWith(work, event, [...trips, ?goal], rests);
+    }
     final drills = menu ?? menuOf(practice, frames);
     if (drills.length != frames || !canStudy && drills.contains(Drill.study) || drills.contains(Drill.special) && nextFeat == null) throw StateError('組めない練習');
     if (menu != null) {
@@ -1714,6 +1720,9 @@ class Season {
   /// 今年、自分で戦った試合の数字を合わせたものと、その数。
   MatchStats yearTally = MatchStats();
   int yearHands = 0;
+
+  /// 自分で戦った前の3試合の、そのときの能力と試合の数字。答え合わせで、伸びた分をくらべる。
+  List<(List<int>, MatchStats)> recent = [];
   static List<List<int>> _noCourts() => [for (final _ in Surface.values) [0, 0]];
   void _newLedger() {
     yearFrom = [...abilities];
@@ -1922,6 +1931,20 @@ class Season {
     final close = m.sets.length > 2, tight = m.sets.any((s) => s.$1 + s.$2 >= 12), gap = m.foe.overall - hero.overall;
     final double sum = (6 + tier.index * (junior ? .3 : .6) + (gap * .5).clamp(-4, 8) + (close ? 4 : 0) + (tight ? 2 : 0) + (m.winner == Side.me ? 2 : 0)).clamp(5, 30);
     return (sum * matchRate * (junior ? .75 : 1)).round();
+  }
+
+  /// この回で、練習か休みに使える週（何週目か。0から）。
+  List<int> freeWeeks(Event? event, List<Fair> picks) =>
+      [for (final (i, w) in weeksAt(slot, picks: picks, last: event != null ? Week.event : Week.work).indexed) if (w == Week.rest || w == Week.train) i];
+
+  /// [rests] の週を休みにして、残りの週で [w] を狙う組み方。
+  // shortcut: 休みの週で体が軽くなる分は、残りの練習のきつさに入れない。休みの週が多い組み方がきつすぎると言われたら直す
+  List<Drill> menuWith(Work w, Event? event, List<Fair> picks, Set<int> rests) {
+    final free = freeWeeks(event, picks), off = free.where(rests.contains).length;
+    if (junior || off == 0) return menuFor(w, framesFor(event, picks));
+    final core = menuFor(w, 2 * (free.length - off));
+    var i = 0;
+    return [for (final k in free) ...rests.contains(k) ? const [Drill.off, Drill.off] : core.sublist(i, i += 2)];
   }
 
   /// 大会 [event]（無ければ仕事か休み）までに、練習を置ける枠の数。1週に午前と午後の2つ。
@@ -2443,6 +2466,8 @@ class Season {
     if (match.tally case final t?) {
       yearTally.merge(t);
       yearHands++;
+      recent.add(([...m.hero.abilities], t));
+      if (recent.length > 3) recent.removeAt(0);
     }
     r.played.add(match);
     known[foe.id] = {...knownHabits, ...m.known};

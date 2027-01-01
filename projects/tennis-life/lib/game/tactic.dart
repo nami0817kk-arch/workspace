@@ -126,7 +126,7 @@ Say skilled(Skill k, int turn) => switch (turn % 3) {
       _ => Say('ここで「${k.label.ja}」が出た', 'And there it was: ${k.label.en}'),
     };
 
-enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, focus, go, ace, fault, none }
+enum Why { scheme, aim, body, covered, open, habit, serve, ret, legs, fit, skill, prep, focus, go, ace, fault, none, heavy }
 
 /// その文が、決めた球（true）と、負けた側のミス（false）のどちらを言っているか。どちらでもよければ null。
 /// 映す打ち合いと文を食い違わせないために使う。
@@ -259,6 +259,17 @@ Say reasonOf(Why why, bool won, {required bool serving, required Tactic my, requ
         ? const [Say('サービスエース', 'Ace'), Say('サーブだけで取った', 'Won on the serve alone')]
         : const [Say('サービスエースを取られた', 'They serve an ace'), Say('サーブに、触れなかった', 'You couldn\'t touch the serve')]),
     Why.fault => won ? const Say('相手のダブルフォルト', 'They double-fault') : const Say('ダブルフォルト', 'Double fault'),
+    Why.heavy => of(won
+        ? const [
+            Say('サーブの速さに、相手が振り遅れた', 'The pace of your serve rushed them'),
+            Say('サーブに押されて、相手の返球がミスになった', 'Your serve forced the error'),
+            Say('サーブが食い込み、相手の面がぶれた', 'Your serve jammed them and the racket twisted'),
+          ]
+        : const [
+            Say('速いサーブに、差し込まれた', 'Their serve jammed you'),
+            Say('サーブの重さを、受けきれなかった', 'Their serve was too heavy to handle'),
+            Say('サーブに押されて、返球がミスになった', 'Their serve forced your error'),
+          ]),
     Why.none => won
         ? const [Say('相手の球が、わずかに外れた', 'Their shot just missed'), Say('打ち合いを制した', 'You won the rally'), Say('ライン際に決まった', 'It caught the line')][turn % 3]
         : of(_doing(foe)),

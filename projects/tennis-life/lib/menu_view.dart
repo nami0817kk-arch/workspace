@@ -42,21 +42,21 @@ String starsOf(int step) => '★' * step + '☆' * (Skill.most - step);
 
 /// 練習の画面。何を伸ばすかを1つ選ぶだけ。中身の練習はコーチが組む。
 class WorkView extends StatelessWidget {
-  const WorkView(this.s, {super.key, required this.work, required this.picks, required this.frames, required this.notes, required this.onWork, required this.change, required this.onPlan, required this.onDone, required this.onBack});
+  const WorkView(this.s, {super.key, required this.work, required this.picks, required this.menuOf, required this.notes, required this.onWork, required this.change, required this.onDone, required this.onBack});
   final Season s;
   final Work work;
 
   /// この回の予定。最後の1つが、自分で戦う大会。
   final List<Fair> picks;
 
-  /// 練習を置ける枠の数（1週に2つ）。
-  final int frames;
+  /// この回の、その練習の中身（1週に2つ）。
+  final List<Drill> Function(Work) menuOf;
 
   /// 選んだ練習の知らせ。true なら良い知らせ。
   final List<(String, bool)> notes;
   final void Function(Work) onWork;
   final void Function(VoidCallback) change;
-  final VoidCallback onPlan, onDone, onBack;
+  final VoidCallback onDone, onBack;
 
   Event? get _main => picks.lastOrNull?.event;
 
@@ -95,7 +95,7 @@ class WorkView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (tip, why) = s.advice(_main);
-    final menu = s.menuFor(work, frames), on = s.subjectOf(work) is Ability && menu.any((d) => d.trains(s.subjectOf(work)!)) ? s.subjectOf(work) : null;
+    final menu = menuOf(work), on = s.subjectOf(work) is Ability && menu.any((d) => d.trains(s.subjectOf(work)!)) ? s.subjectOf(work) : null;
     // 3つに分けた1つぶん。日によって、この半分にも倍にもなる
     final each = on == null ? 0.0 : s.forecast(menu, on) / 3;
     final e = _main, path = e == null ? const [] : s.preview(e), hits = {if (e != null) for (final a in Ability.values) a: s.openTo(a, e)};
@@ -151,7 +151,7 @@ class WorkView extends StatelessWidget {
         NextButton(tr('「${work.label}」で行く', 'Confirm: ${work.label}'), onDone),
       ],
       children: [
-        Head(tr('何を伸ばす？', 'What will you work on?'), tr('空いている週 ${frames ~/ 2}', 'free weeks: ${frames ~/ 2}')),
+        Head(tr('何を伸ばす？', 'What will you work on?'), tr('空いている週 ${menu.length ~/ 2}', 'free weeks: ${menu.length ~/ 2}')),
         Item(s.coach == Coach.alone ? tr('すすめは「${tip.label}」。$why', 'Suggested: ${tip.label}. $why') : tr('${s.nameOf(Who.coach)}のすすめは「${tip.label}」。$why', '${s.nameOf(Who.coach)} suggests: ${tip.label}. $why')),
         if (e != null)
           Item(tr('「◯人に通る」は、${e.title}で当たりそうな${path.length}人のうち、弱い所を突ける人数。その相手から、大会の間ずっと点が取りやすい',
@@ -165,7 +165,6 @@ class WorkView extends StatelessWidget {
         if (on != null && !s.junior)
           Item(tr('ときどき、スキルをひらめく：${[for (final k in Skill.of(on)) '${k.label}${s.stepOf(k) > 0 ? '（覚えた）' : ''}'].join('・')}', 'You may pick up a skill: ${[for (final k in Skill.of(on)) '${k.label}${s.stepOf(k) > 0 ? ' (known)' : ''}'].join(', ')}')),
         for (final (t, ok) in notes) Item(t, color: ok ? blueColor : redColor),
-        Item(tr('合間の大会を減らすと、空いている週が増える', 'Fewer extra events means more practice'), onTap: onPlan, tail: [Text(tr('予定へ', 'Plan'), style: thick(null, blueColor))]),
       ],
     );
   }

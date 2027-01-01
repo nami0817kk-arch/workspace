@@ -54,6 +54,29 @@ void main() {
     expect(full.$2, greaterThan(none.$2 + .5));
   });
 
+  test('伸ばした能力は、その場面の数字に出る。ほかの場面の数字は下がらない', () {
+    MatchStats play(Ability a, int up) {
+      final h = heroes[3], t = MatchStats(), me = Player(h.name, h.style, [for (final (i, v) in h.abilities.indexed) v + (i == a.index ? up : 0)]);
+      for (var i = 0; i < 150; i++) {
+        final m = TennisMatch(me, Opponent(heroes[i % 4], Surface.hard, const Say('', ''), const Say('', ''), id: i % 40), random: Random(i));
+        playBy(m, (m) => best(m).copy(serve: 1));
+        t.merge(m.tally);
+      }
+      return t;
+    }
+
+    const s = Side.me;
+    final plain = play(Ability.serve, 0), serve = play(Ability.serve, 30), back = play(Ability.returning, 30), fore = play(Ability.forehand, 30);
+    expect(serve.at(s, Stat.aces), greaterThan(plain.at(s, Stat.aces) * 1.7));
+    expect(serve.at(s, Stat.doubles), lessThan(plain.at(s, Stat.doubles)));
+    expect(serve.served(s), greaterThan(plain.served(s) + .03));
+    expect(serve.returned(s), closeTo(plain.returned(s), .03));
+    expect(back.returned(s), greaterThan(plain.returned(s) + .025));
+    expect(back.at(Side.foe, Stat.aces), lessThan(plain.at(Side.foe, Stat.aces) * .6));
+    expect(fore.wonOn(s, Stat.onFore), greaterThan(plain.wonOn(s, Stat.onFore) + .05));
+    expect(fore.wonOn(s, Stat.onBack), closeTo(plain.wonOn(s, Stat.onBack), .04));
+  });
+
   test('2本目のサーブで取る割合は、実際のテニスに近い', () {
     final t = MatchStats();
     for (var i = 0; i < 400; i++) {

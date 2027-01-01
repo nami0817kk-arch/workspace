@@ -33,7 +33,7 @@ enum Odds {
 
 /// 1点。勝敗は引いた時点で決まっていて、見せ終わってから [TennisMatch.settle] で得点に入れる。
 class Point {
-  const Point(this.server, this.advantage, this.won, this.why, this.text, this.strokes, {this.habit, this.key = false, this.went = false, this.special = false});
+  const Point(this.server, this.advantage, this.won, this.why, this.text, this.strokes, {this.on, this.habit, this.key = false, this.went = false, this.special = false});
   final Side server;
   final bool advantage, won;
   final Why why;
@@ -41,6 +41,9 @@ class Point {
   /// 何がこの点を分けたか。
   final Say text;
   final List<Stroke> strokes;
+
+  /// 打ち合いを分けた能力（フォア・バック・ネット・足・スタミナ）。サーブで終わった点は null。
+  final Ability? on;
 
   /// 突いた癖。
   final Habit? habit;
@@ -358,6 +361,9 @@ class TennisMatch {
   /// スキルごとの、出た点の数と、この試合で決めた必殺技。
   final Map<Skill, int> lit = {};
 
+  /// 能力ごとの分。サーブは相手のリターンと、リターンは相手のサーブと比べる。
+  final Map<Ability, double> abilityWorth = {};
+
   /// 作戦の中身ごとの分。
   final Map<Say, double> plans = {};
   Shot? shown;
@@ -368,7 +374,7 @@ class TennisMatch {
     double of(bool skill) => parts.where((e) => (e.$1 == Why.skill) == skill).fold(0.0, (a, e) => a + e.$2) * _weight;
     double here(Player x) => (x.style.on(surface) + (trait?.on(x.style) ?? 0)) * .3;
     final v = {
-      Part.ability: (hero.overall - foe.overall) * perLevel + _detail(),
+      Part.ability: _power(hero, Side.me) - _power(foe, Side.foe) + _detail(),
       Part.skill: of(true) + _scenes,
       Part.art: artsOf(signatures, stages, skills) + max(surge.sign, 0) * .1 + (p.went ? _goGain(moment!.shot!) : 0) + (p.special ? 1 - _chance(go: true) : 0),
       Part.tactic: of(false) + _lift,
@@ -376,6 +382,9 @@ class TennisMatch {
       Part.foe: -opponent.polish * perLevel - foeKnacks.fold(0.0, (v, k) => v + _knack(k, Side.foe)) + min(surge.sign, 0) * .1 - (foeArtNow ? (foeRead ? .04 : .09) : 0),
     };
     v.forEach((k, x) => worth[k.index] += x);
+    for (final a in Ability.values) {
+      abilityWorth[a] = (abilityWorth[a] ?? 0) + (server == Side.me ? _serving : _returning)[a.index] * (hero[a] - foe[facing(a)]) * perLevel;
+    }
     for (final (why, x, _) in parts) {
       final name = switch (why) {
         Why.scheme => const Say('組み立ての読み', 'Game plan'),
@@ -523,6 +532,24 @@ class TennisMatch {
   /// 能力の総合1つ分の、1点の取りやすさ。
   static const perLevel = .0058;
 
+  /// 1点の中で、どの能力がどれだけものを言うか（[Ability] の順。足すと1）。自分のサーブの点と、受ける点。
+  /// 8つを同じだけ伸ばしたときの効き目は、どちらの点でも [perLevel] になる。
+  /// サーブとリターンは半分の点でしか効かないので、ほかの倍ほど。1試合で均すと8つがほぼ並び、どの型も損をしない。
+  static const _serving = [.28, 0.0, .13, .12, .1, .12, .12, .13], _returning = [0.0, .28, .13, .12, .1, .12, .12, .13];
+
+  /// いまの1点での、[p] の力。
+  double _power(Player p, Side s) {
+    final use = server == s ? _serving : _returning;
+    var v = p.nerve;
+    for (final (i, a) in p.abilities.indexed) {
+      v += a * use[i];
+    }
+    return v * perLevel;
+  }
+
+  /// 自分のその能力とぶつかる、相手の能力。
+  static Ability facing(Ability a) => switch (a) { Ability.serve => Ability.returning, Ability.returning => Ability.serve, _ => a };
+
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分（狙いの練習 [focus] がたまたま当たる分は引いてある）。
   static const _weight = .52, _lift = -.0043;
 
@@ -575,7 +602,7 @@ class TennisMatch {
 
   /// 作戦を抜きにした、1点を取る割合。
   double _base() {
-    double strength(Player p, Side s) => p.overall + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
+    double strength(Player p, Side s) => _power(p, s) / perLevel + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
     return .5 +
         (strength(hero, Side.me) - strength(foe, Side.foe) - opponent.polish + form * .8 + edge * .25 - min(exposure, 4) * .7) * perLevel +
@@ -603,29 +630,69 @@ class TennisMatch {
       moment = Moment(title, _shotNow(), foe: foeArt != null && !foeShown && _rng.nextDouble() < .5);
       return null;
     }
-    final serving = server == Side.me, won = _rng.nextDouble() < _chance(), r = _rng.nextDouble();
-    // サーブだけで決まる点は、結果のあとで割りふる
-    final ace = won == serving && r < aceRate(serving ? Side.me : Side.foe);
-    final fault = won != serving && r < faultRate(serving ? Side.me : Side.foe);
-    final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : _cause(won);
+    // サーブ → 返球 → 打ち合い、の順に決める。全部を通した割合は [_chance] と同じになる
+    final serving = server == Side.me, o = _opening(server), second = _rng.nextDouble() < o.miss, r = _rng.nextDouble();
+    final through = second ? o.second : o.first, ace = r < through * (second ? o.ace * .2 : o.ace), heavy = !ace && r < through;
+    final fault = second && !heavy && !ace && r < through + o.fault;
+    final rally = second ? o.rallySecond : o.rallyFirst;
+    final held = ace || heavy || !fault && _rng.nextDouble() < rally, won = held == serving;
+    final on = ace || heavy || fault ? null : _decider(won, serving ? rally : 1 - rally);
+    final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : heavy ? (Why.heavy, 0.0, null) : _cause(won);
     final text = _textOf(cause, won);
     return Point(server, advantage, won, cause.$1, text,
-        _dress(pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving), winner: endingOf(text, won)), lob: text.ja.contains(RegExp('頭の上')), short: text.ja.contains(RegExp('短く触|前に落とし|ゆるく落とし|軽く落とされ'))),
-        habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
+        _dress(pointOf(won, serving, _rng, ace: ace, fault: fault, heavy: heavy, second: second, length: my.scheme.length + foePlan.length, winner: endingOf(text, won)),
+            on: on, lob: text.ja.contains(RegExp('頭の上')), short: text.ja.contains(RegExp('短く触|前に落とし|ゆるく落とし|軽く落とされ'))),
+        on: on, habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
   }
 
-  /// サーブで取った点が、エースになる割合。サーブの速さ・コース・背と、受ける側の反応・返す力の差で変わる。
-  double aceRate(Side s) {
+  /// サーブの側から見た、1点の始まり方。[first]・[second] はサーブだけで取る割合（エースと、返球のミス）、残りが打ち合い。
+  /// サーブの能力が上がると、上がった分はサーブだけで取る点になる。
+  ({double miss, double first, double second, double ace, double fault, double rallyFirst, double rallySecond}) _opening(Side s) {
+    final c = _chance(), p = s == Side.me ? c : 1 - c, speed = s == Side.me ? my.serve : opponent.pace;
+    final miss = (const [.27, .38, .47][speed] - ((s == Side.me ? arm : foeArm).v(Facet.servePlace) - 64) * .002).clamp(.18, .55), gap = .2 * 4 * p * (1 - p), p1 = p + gap * miss, p2 = p - gap * (1 - miss);
+    final court = switch (surface) { Surface.grass => .04, Surface.hard => 0.0, Surface.clay => -.05 };
+    final free = .27 + const [-.05, 0.0, .05][speed] + court + _serveEdge(s) * _serving[0] * perLevel * 2.3;
+    final first = min(free * 1.25, p1 * .75).clamp(.03, .7), second = min(free * .45, p2 * .6).clamp(.01, .5);
+    final fault = min(faultRate(s), (1 - p2) * .6);
+    return (miss: miss, first: first, second: second, ace: aceRate(s), fault: fault, rallyFirst: (p1 - first) / (1 - first), rallySecond: ((p2 - second) / (1 - second - fault)).clamp(0, 1));
+  }
+
+  /// 打ち合いを分けた能力。作戦でよく使う所ほど多い。その所で取る割合は、[rally] にその能力の差の分だけを足したもので、
+  /// ほかの能力を伸ばしても下がらない。
+  Ability _decider(bool won, double rally) {
+    final plan = my.scheme;
+    final use = {
+      Ability.forehand: .36,
+      Ability.backhand: .3,
+      Ability.net: plan == Scheme.net ? .3 : .06,
+      Ability.footwork: .14,
+      Ability.stamina: plan == Scheme.grind || foePlan == Scheme.grind ? .2 : .07,
+    };
+    final all = use.values.fold(0.0, (a, b) => a + b);
+    final shift = {for (final a in use.keys) a: _serving[a.index] * (hero[a] - foe[a]) * perLevel / (use[a]! / all * .72)};
+    final mean = use.entries.fold(0.0, (v, e) => v + e.value / all * shift[e.key]!);
+    use.updateAll((a, w) {
+      final p = (rally + shift[a]! - mean).clamp(.04, .96);
+      return w * (won ? p : 1 - p);
+    });
+    var x = _rng.nextDouble() * use.values.fold(0.0, (a, b) => a + b);
+    for (final MapEntry(:key, :value) in use.entries) {
+      if ((x -= value) < 0) return key;
+    }
+    return Ability.forehand;
+  }
+
+  /// サーブの速さ・コース・背と、受ける側の反応・返す力の差。
+  double _serveEdge(Side s) {
     final (by, to) = s == Side.me ? (arm, foeArm) : (foeArm, arm);
-    final edge = (by.v(Facet.servePace) * 2 + by.v(Facet.servePlace)) / 3 + (by.tall - 183) * .3 - (to.v(Facet.returnReact) + to.v(Facet.returnBlock)) / 2;
-    return ((s == Side.me ? const [.05, .11, .2][my.serve] : const [.05, .1, .18][opponent.pace]) * exp(edge / 14)).clamp(.01, .5);
+    return (by.v(Facet.servePace) * 2 + by.v(Facet.servePlace)) / 3 + (by.tall - 183) * .3 - (to.v(Facet.returnReact) + to.v(Facet.returnBlock)) / 2;
   }
 
-  /// 落とした点が、ダブルフォルトになる割合。2本目の確かさで減る。
-  double faultRate(Side s) => (s == Side.me ? const [.03, .07, .13][my.serve] : const [.05, .06, .1][opponent.pace]) * exp((66 - (s == Side.me ? arm : foeArm).v(Facet.serveSecond)) / 20).clamp(.3, 1.6);
+  /// サーブだけで取った点のうち、エースの割合。
+  double aceRate(Side s) => (const [.24, .36, .46][s == Side.me ? my.serve : opponent.pace] * exp(_serveEdge(s) / 28)).clamp(.05, .75);
 
-  /// 1本目のサーブを外す割合。攻めるほど外れ、取られた点ほど2本目になっている。勝ち負けは先に決まっていて、変わらない。
-  static double _missRate(int serve, bool held) => const [.24, .37, .47][serve] + (held ? -.03 : .06);
+  /// 2本目も外して、ダブルフォルトになる割合。2本目の確かさで減る。
+  double faultRate(Side s) => const [.06, .09, .13][s == Side.me ? my.serve : opponent.pace] * exp((66 - (s == Side.me ? arm : foeArm).v(Facet.serveSecond)) / 20).clamp(.3, 2.2);
 
   /// 大事な1点を決める。[go] なら決め技で勝負をかける。
   Point drawKey({required bool go, bool special = false}) {
@@ -647,7 +714,7 @@ class TennisMatch {
 
   /// 1打ずつに、速さと回転を持たせる。[key] は選んだ打ち方、[lob]・[short] は最後の1球が高い球・短い球か。
   /// 試合の計算とは別の乱数なので、勝ち負けには触らない。
-  List<Stroke> _dress(List<Stroke> list, {Shot? key, bool lob = false, bool short = false}) {
+  List<Stroke> _dress(List<Stroke> list, {Shot? key, Ability? on, bool lob = false, bool short = false}) {
     final rng = Random(_points * 7919 + opponent.id * 31 + 5), chosen = key == null ? -1 : list.indexWhere((s) => s.mine && !(s.serve && !serveShots.contains(key)));
     Stroke one(int i, Stroke s) {
       final by = s.mine ? arm : foeArm, plan = s.mine ? my.scheme : foePlan, picked = i == chosen, last = i == list.length - 1;
@@ -659,6 +726,8 @@ class TennisMatch {
               ? switch (key!) { Shot.drop || Shot.fingertip => Kind.drop, Shot.lob => Kind.lob, Shot.backLine || Shot.backFlash => Kind.back, _ => key.mine == Ability.backhand ? Kind.back : Kind.fore }
               : last && lob ? Kind.lob
               : last && short ? Kind.drop
+              : last && s.mine && on == Ability.net ? Kind.volley
+              : last && s.mine && (on == Ability.forehand || on == Ability.backhand) ? (on == Ability.forehand ? Kind.fore : Kind.back)
               : plan == Scheme.net && i >= 3 ? Kind.volley
               : rng.nextDouble() < (s.mine ? .55 : switch (my.aim) { Target.fore => .85, Target.back => .15, _ => .5 }) ? Kind.fore
               : plan == Scheme.mix && rng.nextBool() ? Kind.slice : Kind.back;
@@ -735,10 +804,10 @@ class TennisMatch {
       _hurt[foePlan] = (_hurt[foePlan] ?? 0) + 1;
       final a = switch (p.why) {
         Why.fault || Why.serve => Ability.serve,
-        Why.ret || Why.ace => Ability.returning,
+        Why.ret || Why.ace || Why.heavy => Ability.returning,
         Why.covered || Why.go => Ability.mental,
         Why.legs => Ability.stamina,
-        _ => s.uses[_points % 2],
+        _ => p.on ?? s.uses[_points % 2],
       };
       _lostOn[a] = (_lostOn[a] ?? 0) + 1;
     }
@@ -838,7 +907,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0145;
+  static const _par = .0115;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {

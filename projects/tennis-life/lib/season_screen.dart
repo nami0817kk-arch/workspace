@@ -100,9 +100,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 試合の画面が前に出ている間は、後ろの3Dを渡しておく。
   bool _playing = false;
 
-  /// 選んだ練習の狙い。null ならコーチのすすめ。[_set] は、この回の練習を決めたか。
+  /// 選んだ練習の狙い。null ならコーチのすすめ。[_rests] は、自分で休みにした週。
   Work? _work;
-  bool _set = false;
+  final _rests = <int>{};
 
   /// 能力アップで始めから開く能力。[_raising] は大会の結果からの続き。
   Ability? _raise;
@@ -110,41 +110,21 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   void _unplan() {
     _work = null;
-    _set = false;
+    _rests.clear();
     _custom = null;
   }
 
   /// 大会 [e] に向かうときの、練習の狙い。
   Work _workFor(Season s, Event? e) => switch (_work) { final w? when s.canDo(w, e) => w, _ => s.advice(e).$1 };
 
-  /// 自分で組み直した予定。null ならコーチの案。[_from] は、予定の画面から戻る所。
+  /// 自分で組み直した予定。null ならコーチの案。
   List<Fair>? _custom;
-  _Place _from = _Place.home;
 
-  /// いまの回の予定。最後の1つが、自分で戦う大会。[main] を渡すと、それを軸にした予定。
-  List<Fair> _picks(Season s, {Event? main}) {
-    if (s.junior || s.finished) return const [];
-    final mine = _custom, all = mine != null && (main == null || mine.lastOrNull?.event == main) ? mine : s.draft(s.slot, main: main);
-    return all;
-  }
+  /// いまの回の予定。最後の1つが、自分で戦う大会。空なら、大会に出ずに働く。
+  List<Fair> _picks(Season s) => s.junior || s.finished ? const [] : _custom ?? s.draft(s.slot);
 
   /// 選べる大会。予定で別の大会を軸にしたら、それも並べる。
   List<Event> _choices(Season s) => switch (_custom?.lastOrNull?.event) { final e? when !s.stops.contains(e) => [e, ...s.stops], _ => s.stops };
-
-  void _openEvents(Season s) {
-    final all = _choices(s), mine = _custom, main = mine != null ? mine.lastOrNull?.event : s.junior ? all.first : s.advised(s.slot);
-    // 予定を空にしたら、大会に出ない1枚から
-    _poster = main != null ? all.indexOf(main) : mine != null ? all.length : 0;
-    _place = _Place.events;
-  }
-
-  void _openPlan(_Place from) => setState(() {
-        _from = from;
-        _place = _Place.calendar;
-      });
-
-  /// 見ている大会。最後の1枚は、出ずに仕事をする。
-  int _poster = 0;
 
   /// 大会を決めたあと、その週まで進む場面を見せるか。
   bool _passing = false;
@@ -247,10 +227,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.talk case final t?) return TalkView(s, key: ValueKey(t.id), onDone: (r) => _do(() => s.reply(r)));
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
-    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s,
-          picks: _picks(s),
-          onPick: (p) => setState(() => _custom = p),
-          onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s,
+    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s, picks: _picks(s), onBack: () => _go(_Place.home)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s,
           onBack: () => _go(_Place.home),
           onAbility: _goRaise,
           onWorld: () => _go(_Place.world)),
@@ -907,14 +884,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _homeView(Season s) {
     final wall = s.wall, picks = _picks(s), main = picks.lastOrNull;
     final work = _workFor(s, main?.event), tips = s.tips;
-    final up = Facet.values.where(s.canRaise).length, first = s.junior ? s.stops.first : main?.event;
-    void events() => setState(() => _openEvents(s));
-    Widget step(int i, String title, String note, VoidCallback go) {
-      final now = i == (_set ? 1 : 0), done = i == 0 && _set;
-      return Item(title, key: ValueKey('step$i'), strong: true, note: note, now: now, onTap: go, tail: [
-        Text(done ? tr('済み', 'Done') : now ? tr('いまここ', 'Now') : i == 2 ? tr('いつでも', 'Any time') : tr('このあと', 'Next'), style: thick(12, done ? dimText : now ? sunColor : dimText)),
-      ]);
-    }
+    final up = Facet.values.where(s.canRaise).length, first = main?.event;
+    void events() => _go(_Place.events);
+    Widget step(int i, String title, String note, VoidCallback go) => Item(title, key: ValueKey('step$i'), strong: true, note: note, now: i == 0, onTap: go, tail: [
+          Text(i == 0 ? tr('いまここ', 'Now') : tr('いつでも', 'Any time'), style: thick(12, i == 0 ? sunColor : dimText)),
+        ]);
 
     return board(
       key: ValueKey('home${s.now}'),
@@ -960,11 +934,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ]),
       ),
       bottom: [
-        _set ? NextButton(tr('大会を選ぶ', 'Choose an event'), events) : NextButton(tr('練習を決める', 'Set your practice'), () => _go(_Place.practice)),
+        NextButton(tr('予定を決める', 'Set your plan'), events),
         const SizedBox(height: 8),
         Row(spacing: 6, children: [
           Expanded(child: Flat(tr('育てる', 'Grow'), _goRaise, key: const ValueKey('tab_raise'))),
-          Expanded(child: Flat(tr('予定', 'Plan'), () => _openPlan(_Place.home), key: const ValueKey('tab_plan'))),
+          Expanded(child: Flat(tr('1年', 'Year'), () => _go(_Place.calendar), key: const ValueKey('tab_plan'))),
           Expanded(child: Flat(tr('記録', 'Records'), () => _go(_Place.log), key: const ValueKey('tab_log'))),
           Expanded(child: Flat(tr('装備', 'Gear'), () => _go(_Place.gear), key: const ValueKey('tab_gear'))),
         ]),
@@ -977,18 +951,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
           (tr('今年', 'This year'), tr('${s.wins - s.since[0]}勝${s.losses - s.since[1]}敗', '${s.wins - s.since[0]}-${s.losses - s.since[1]}'), null, () => _go(_Place.log)),
         ]),
         Head(tr('今月やること', 'This month')),
-        step(0, tr('練習', 'Practice'), _set ? tr('決めた：${work.label}', 'Set: ${work.label}') : tr('すすめ：${work.label}', 'Suggested: ${work.label}'), () => _go(_Place.practice)),
         step(
-            1,
-            tr('大会', 'Event'),
-            first == null
-                ? tr('今回は大会に出ない', 'No event this time')
-                : s.junior
-                    ? tr('${s.stops.length}つから選ぶ：${[for (final e in s.stops) e.title].join('・')}', 'Pick one: ${[for (final e in s.stops) e.title].join(', ')}')
-                    : tr('${first.title}（${main!.at + 1}週目・${first.surface.label}）${whole('見込み ${_odds(s, first).$1}')}', '${first.title} (week ${main.at + 1}, ${first.surface.label}), outlook: ${_odds(s, first).$1}'),
+            0,
+            tr('予定', 'Plan'),
+            '${tr('練習：${work.label}', 'Practice: ${work.label}')}$_dot${first == null ? tr('大会には出ない', 'No event this time') : tr('${first.title}（${main!.at + 1}週目）${whole('見込み ${_odds(s, first).$1}')}', '${first.title} (week ${main.at + 1}), outlook: ${_odds(s, first).$1}')}',
             events),
         step(
-            2,
+            1,
             tr('育てる', 'Grow'),
             up == 0 && s.skillTips.isEmpty
                 ? switch (s.nearest) { (final what, final left) => tr('成長ポイント ${s.stock}・あと$left で「$what」', '${s.stock} growth points, $left more for $what'), null => tr('成長ポイント ${s.stock}', '${s.stock} growth points') }
@@ -1096,17 +1065,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
       s,
       work: work,
       picks: picks,
-      frames: s.framesFor(main, picks),
+      menuOf: (w) => s.menuWith(w, main, picks, _rests),
       notes: _notes(s, s.themeFor(work)),
       onWork: (w) => setState(() => _work = w),
       change: _do,
-      onPlan: () => _openPlan(_Place.practice),
       onDone: () => setState(() {
         _work = work;
-        _set = true;
-        _place = _Place.home;
+        _place = _Place.events;
       }),
-      onBack: () => _go(_Place.home),
+      onBack: () => _go(_Place.events),
     );
   }
 
@@ -1158,57 +1125,64 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   // ---- 大会選び ----
 
+  /// 予定の画面。週ごとの過ごし方・伸ばすこと・自分で戦う大会を、1画面で決める。始めからコーチの案が入っている。
   Widget _eventView(Season s) {
-    final all = _choices(s), e = _poster < all.length ? all[_poster] : null;
+    final picks = _picks(s), e = picks.lastOrNull?.event, all = _choices(s), work = _workFor(s, e), menu = s.menuWith(work, e, picks, _rests);
     final enter = e == null || s.canEnter(e), coach = e != null && _withCoach && s.coachCan(e), trainer = e != null && _withTrainer && s.trainerCan(e);
-    final pays = e == null || s.canPay(e, coach: coach, trainer: trainer);
+    final pays = e == null || s.canPay(e, coach: coach, trainer: trainer), after = s.loadAfter(menu, max(0, picks.length - 1));
     return board(
       key: ValueKey('events${s.now}'),
-      title: tr('大会を選ぶ', 'Choose an event'),
+      title: tr('予定を決める', 'Set your plan'),
       onBack: () => _go(_Place.home),
       bottom: [
+        Pair(tr('大会の前の体', 'Body before the event'), '${s.load.label} → ${after.label}', color: after.index >= Load.heavy.index ? redColor : null),
         NextButton(
           !enter
-                  ? s.grounded > 0 ? tr('今は出られない', 'Not this time') : tr('まだ出られない', 'Not eligible yet')
-                  : !pays
-                      ? tr('お金が足りない', 'Not enough money')
-                      : e == null
-                          ? s.schooled ? tr('机に向かって次の月へ', 'Study and move on') : s.junior ? tr('1日休んで次の月へ', 'Take a day off and move on') : tr('仕事をして次の月へ', 'Work and move on')
-                          : tr('${e.title}に出る', 'Enter the ${e.title}'),
+              ? tr('まだ出られない', 'Not eligible yet')
+              : !pays
+                  ? tr('お金が足りない', 'Not enough money')
+                  : tr('この予定で進む', 'Go with this plan'),
           !enter || !pays
-                  ? null
-                  : () => _do(() {
-                        final sides = [if (e != null) for (final f in _picks(s, main: e)) if (f.event != e) f];
-                        s.plan(Practice.rest, e, work: _workFor(s, e), sides: s.junior || e == null ? null : sides, withCoach: coach, withTrainer: trainer, mine: _mine);
-                        _place = _Place.home;
-                        _unplan();
-                        _passing = e != null && !s.junior && !MediaQuery.disableAnimationsOf(context);
-                        _withCoach = _withTrainer = false;
-                      }),
+              ? null
+              : () => _do(() {
+                    s.plan(Practice.rest, e, work: work, sides: e == null ? null : picks.sublist(0, picks.length - 1), rests: {..._rests}, withCoach: coach, withTrainer: trainer, mine: _mine);
+                    _place = _Place.home;
+                    _unplan();
+                    _passing = e != null && !MediaQuery.disableAnimationsOf(context);
+                    _withCoach = _withTrainer = false;
+                  }),
         ),
       ],
       children: [
-        const SizedBox(height: 10),
-        for (final (i, x) in all.indexed) _eventCard(s, i, x),
-        _jobCard(s, all.length),
+        Head(tr('週ごとの予定', 'Week by week'), tr('押すと変えられる', 'tap to change')),
+        WeekPlan(s, picks: picks, work: work, rests: _rests, onPick: (p) => setState(() => _custom = p), onRest: (i) => setState(() => _rests.remove(i) || _rests.add(i))),
+        Head(tr('練習で伸ばすこと', 'What to work on')),
+        Item('${work.label}', key: const ValueKey('to_work'), strong: true, note: _work == null ? '${s.advice(e).$2}' : null, onTap: () => _go(_Place.practice), tail: [
+          if (_work == null) Text(tr('すすめ', 'Tip'), style: thick(12, blueColor)),
+          Text(tr('変える', 'Change'), style: thick(null, blueColor)),
+        ]),
+        Head(tr('自分で戦う大会', 'The event you play')),
+        const SizedBox(height: 8),
+        for (final (i, x) in all.indexed) _eventCard(s, i, x, x == e),
+        _jobCard(s, all.length, e == null),
         if (e != null) ..._eventMore(s, e),
       ],
     );
   }
 
   /// 縦に並ぶ1枚。左に小さい絵。選ぶと金の枠。
-  Widget _card(int i, String image, List<Widget> children) => Padding(
+  Widget _card(int i, String image, List<Widget> children, {required bool on, required VoidCallback onTap}) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Semantics(
           button: true,
-          selected: i == _poster,
+          selected: on,
           child: Material(
             color: Colors.white,
-            shape: RoundedRectangleBorder(side: BorderSide(color: i == _poster ? sunColor : lineColor, width: i == _poster ? 2.5 : 1)),
+            shape: RoundedRectangleBorder(side: BorderSide(color: on ? sunColor : lineColor, width: on ? 2.5 : 1)),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               key: ValueKey('event$i'),
-              onTap: () => setState(() => _poster = i),
+              onTap: onTap,
               child: Row(children: [
                 SizedBox(width: 72, height: 92, child: art(image)),
                 Expanded(
@@ -1223,7 +1197,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ),
       );
 
-  Widget _eventCard(Season s, int i, Event e) {
+  Widget _eventCard(Season s, int i, Event e, bool on) {
     final (word, color) = _odds(s, e);
     final was = s.log.where((l) => l.title.ja == e.title.ja).lastOrNull, open = s.canEnter(e);
     const small = TextStyle(fontSize: 11.5, color: subColor, height: 1.4);
@@ -1236,27 +1210,20 @@ class _SeasonScreenState extends State<SeasonScreen> {
       Text(['${e.tier.label}', '${e.surface.label}', if (e.tier != Tier.finals) tr('${1 << e.tier.main.length}人', '${1 << e.tier.main.length} players'), if (open && !s.inMain(e) && !s.junior) tr('予選から', 'via qualifying')].join(_dot), style: small),
       Text([if (!s.junior) tr('費用 ${_usd(s.costOf(e))}', 'cost ${_usd(s.costOf(e))}'), tr('優勝 ${e.tier.points.last}点', 'win: ${e.tier.points.last} pts'), was == null ? tr('初出場', 'first time') : tr('前回 ${was.result}', 'last time: ${was.result}')].join(_dot), style: small),
       for (final w in s.reasonsFor(e)) Text('$w', style: const TextStyle(fontSize: 12.5, height: 1.4)),
-    ]);
+    ], on: on, onTap: () => setState(() => on ? null : _custom = s.draft(s.slot, main: e)));
   }
 
-  Widget _jobCard(Season s, int i) {
-    const small = TextStyle(fontSize: 11.5, color: subColor, height: 1.4);
-    return _card(i, s.junior ? 'shoe' : 'cal_home', [
-      Text(s.junior ? (s.schooled ? tr('机に向かう日', 'Study day') : tr('ラケットを持たない日', 'A day without a racket')) : tr('練習相手の仕事', 'Work as a hitting partner'), style: thick(14)),
-      Text(tr('大会に出ない・試合の疲れがたまらない', 'Skip the events · no match fatigue'), style: small),
-      if (!s.junior) ...[
+  Widget _jobCard(Season s, int i, bool on) => _card(i, 'cal_home', [
+        Text(tr('練習相手の仕事', 'Work as a hitting partner'), style: thick(14)),
+        Text(tr('大会に出ない・試合の疲れがたまらない', 'Skip the events · no match fatigue'), style: const TextStyle(fontSize: 11.5, color: subColor, height: 1.4)),
         Text(tr('仕事で +${_usd(Season.jobPay)}', 'You earn +${_usd(Season.jobPay)}'), style: const TextStyle(fontSize: 12.5, height: 1.4)),
-        Text(tr('生活費${s.staff > 0 ? 'と給料' : ''} ${_usd(Season.living + s.staff)} は、どちらでもかかる', 'Living costs${s.staff > 0 ? ' and salary' : ''} of ${_usd(Season.living + s.staff)} apply either way'), style: small),
-      ] else
-        Text(s.schooled ? tr('たまった宿題が片づき、母の顔がほっとする', 'The homework gets done and Mom looks relieved') : tr('洗濯をして、家に手紙を書く', 'You do the laundry and write home'), style: const TextStyle(fontSize: 12.5, height: 1.4)),
-    ]);
-  }
+        Text(tr('生活費${s.staff > 0 ? 'と給料' : ''} ${_usd(Season.living + s.staff)} は、どちらでもかかる', 'Living costs${s.staff > 0 ? ' and salary' : ''} of ${_usd(Season.living + s.staff)} apply either way'), style: const TextStyle(fontSize: 11.5, color: subColor, height: 1.4)),
+      ], on: on, onTap: () => setState(() => _custom = const []));
 
   /// 選んだ大会の、くわしいこと。
   List<Widget> _eventMore(Season s, Event e) {
     final fit = s.junior ? 0 : s.style.on(e.surface), n = e.tier.main.length;
     final (low, high) = s.matchGuess(e.tier);
-    final picks = s.junior || !s.canEnter(e) ? const <Fair>[] : _picks(s, main: e);
     String round(int i) => e.tier == Tier.finals && i < Run.groupGames
         ? tr('総当たり${i + 1}試合目', 'Group match ${i + 1}')
         : switch (n - i) { 1 => tr('決勝', 'Final'), 2 => tr('準決勝', 'Semifinal'), 3 => tr('準々決勝', 'Quarterfinal'), _ => tr('${i + 1}回戦', 'Round ${i + 1}') };
@@ -1287,15 +1254,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
             Cell(word, 58, color: color, strong: true),
           ]),
       Item(tr('成長ポイントは、1試合ごとに約$low〜$high。負けても入る', 'Each match also earns about $low to $high growth points, even if you lose')),
-      if (picks.isNotEmpty) ...[
-        Head(tr('この大会までの予定', 'On the way there'), tr('合間の大会は、予定で変えられる', 'change extra events in Plan')),
-        for (final f in picks) Item('${f.event.title}', strong: f == picks.last, tail: [Text('${dateOf(dayOf(startOf(s.slot) + f.at))}${tr('〜', '')}', style: const TextStyle(fontSize: 12, color: subColor))]),
-        const SizedBox(height: 6),
-        Flat(tr('予定を変える', 'Change the plan'), () {
-          _custom = picks;
-          _openPlan(_Place.events);
-        }),
-      ],
       if (s.canEnter(e)) ...[
         Head(tr('この大会でのこと', 'For this event')),
         if (s.coachCan(e)) _option('with_coach', tr('${s.coach.label}を連れて行く', 'Bring ${s.coach.label}'), tr('相手ごとに癖を1つ見抜く$_dot+${_usd(Season.travelWith)}', 'Spots one habit of every opponent$_dot+${_usd(Season.travelWith)}'), _withCoach, (v) => _withCoach = v),
@@ -1503,7 +1461,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final m = s.newMatch()..onMove = () => widget.save(s), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
     // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
     final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
-    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, ranks: s.junior ? null : (s.rank, s.rankOfPro(s.opponent.id)), venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
+    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, ranks: s.junior ? null : (s.rank, s.rankOfPro(s.opponent.id)), past: [...s.recent], venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {

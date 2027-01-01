@@ -104,8 +104,6 @@ void main() {
     await tap(find.text('話を終える'));
     // 本拠地から大会まで。どの画面でも 3D は映らない
     await tap(find.byType(NextButton));
-    await tap(find.byType(NextButton));
-    await tap(find.byType(NextButton));
     await tap(find.byKey(const ValueKey('event1')));
     await tap(find.byKey(const ValueKey('event0')));
     expect(calls.where((c) => c.startsWith('stage.scene')), isEmpty);

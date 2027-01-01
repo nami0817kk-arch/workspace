@@ -5,9 +5,10 @@ import 'ball.dart';
 import 'data.dart';
 import 'match.dart';
 import 'rally.dart';
+import 'tactic.dart';
 
 /// 試合の数字。**並びは保存に使うので変えない（足すのは後ろへ）**
-enum Stat { points, serves, firstIn, firstWon, secondWon, aces, doubles, winners, errors, chances, breaks, long, topServe, firstKmh, firsts, foreKmh, foreRpm, fores, backKmh, backRpm, backs }
+enum Stat { points, serves, firstIn, firstWon, secondWon, aces, doubles, winners, errors, chances, breaks, long, topServe, firstKmh, firsts, foreKmh, foreRpm, fores, backKmh, backRpm, backs, onFore, onBack, onNet, onLegs, heavy }
 
 /// 自分と相手の [Stat]。映している打ち合い（[Point.strokes]）から数えるだけで、試合の進み方には触らない。
 class MatchStats {
@@ -51,6 +52,10 @@ class MatchStats {
     }
     final by = last.mine ? Side.me : Side.foe;
     _add(by, switch (last.end) { End.into => last.serve ? Stat.aces : Stat.winners, _ => last.serve ? Stat.doubles : Stat.errors });
+    if (p.why == Why.heavy) _add(to, Stat.heavy);
+    // 打ち合いを分けた所。取った側に1つ入れる
+    final on = switch (p.on) { Ability.forehand => Stat.onFore, Ability.backhand => Stat.onBack, Ability.net => Stat.onNet, Ability.footwork || Ability.stamina => Stat.onLegs, _ => null };
+    if (on != null) _add(to, on);
     if (s.length >= longFrom) _add(to, Stat.long);
     if (chance) {
       _add(p.server.other, Stat.chances);
@@ -73,6 +78,10 @@ class MatchStats {
   double firstIn(Side s) => _share(at(s, Stat.firstIn), at(s, Stat.serves));
   double firstWon(Side s) => _share(at(s, Stat.firstWon), at(s, Stat.firstIn));
   int seconds(Side s) => at(s, Stat.serves) - at(s, Stat.firstIn);
+  /// サーブの点・受ける点・その所での打ち合いを、取った割合。
+  double served(Side s) => _share(at(s, Stat.firstWon) + at(s, Stat.secondWon), at(s, Stat.serves));
+  double returned(Side s) => at(s.other, Stat.serves) == 0 ? 0 : 1 - served(s.other);
+  double wonOn(Side s, Stat k) => _share(at(s, k), at(s, k) + at(s.other, k));
   double secondWon(Side s) => _share(at(s, Stat.secondWon), seconds(s));
 
   /// 数字から分かる弱い所と、効く練習（伸ばす能力）。大きいものから2つまで。[matches] は合わせた試合の数。
