@@ -58,7 +58,7 @@ function play(c) {
 const bodyOf = p => ({ papa: 'boy', mama: 'girl' })[p.body] ?? p.body ?? 'boy'; // 声の名前。親になっても、声は前の主人公のまま
 function begin() {
   if ($('app').getBoundingClientRect().width !== W) size(); // 開く前に作ったページは、ここで画面の大きさになる
-  shootFaces(); if (fansFor !== sky) shootFans(); fansFor = null; gl.setClearColor('#8fc4d8', 1); gl.clear(); /* 顔を写したこまを残さない */ drill = null; if (cfg.drill) return startDrill(); const v = ended(); if (v) { if (!built) setUp(cup.order[0]); born = true; run(true); return cupEnd(v); }
+  shootFaces(); if (fansFor !== sky) shootFans(); fansFor = null; gl.setClearColor('#8fc4d8', 1); gl.clear(); /* 顔を写したこまを残さない */ drill = null; if (cfg.range) return startRange(); if (cfg.drill) return startDrill(); const v = ended(); if (v) { if (!built) setUp(cup.order[0]); born = true; run(true); return cupEnd(v); }
   if (cup.i >= 3) cup.order.push(extra(cup.i)); startHole();
 }
 // 大会では、1日の最後の3ホール（16〜18番）を打つ。親子の3ホールだけは1番から
@@ -104,32 +104,22 @@ function runReel(dt) {
 }
 
 /* ---------- 練習場 ---------- */
-// 5球の、旗までの残りの合計。cfg.drill があるときだけ動く。cfg.balls があれば、その数だけ打って、出来（marks）をアプリへ返す（月の練習）
-let marks = []; const balls = () => cfg.balls ?? 5, NAMES = { near: '旗に寄せる', out: '脱出', putt: 'パット', tee: '1打目' }, MARKS = ['しっぱい', 'まずまず', '上手い！', 'お見事！']; const MISS = 25; // 池に入れたとき・大きく外したときの、1球の残り
+// 5球の、旗までの残りの合計。cfg.drill があるときだけ動く。月の練習は range.js
+const NAMES = { near: '旗に寄せる', out: '脱出' }, MISS = 25; // 池に入れたとき・大きく外したときの、1球の残り
 function startDrill() {
   $('card').hidden = false; $('card').innerHTML = '<p>練習場を用意しています</p>'; tell('making');
-  later(40, () => { born = true; const open = HOLES.flatMap((h, i) => h.par > 3 ? [i] : []); cup.order = [open[floor(Math.random() * open.length)]]; setUp(cup.order[0]); drill = []; marks = []; $('card').hidden = true; playTune(TUNES[floor(cup.order[0] / 3)]); say(NAMES[cfg.drill], balls() + '球'); nextBall(); });
+  later(40, () => { born = true; const open = HOLES.flatMap((h, i) => h.par > 3 ? [i] : []); cup.order = [open[floor(Math.random() * open.length)]]; setUp(cup.order[0]); drill = []; $('card').hidden = true; playTune(TUNES[floor(cup.order[0] / 3)]); say(NAMES[cfg.drill], '5球'); nextBall(); });
 }
 function nextBall() {
-  pin = PINS[floor(Math.random() * PINS.length)]; wind = newWind(cfg.wind ?? 5); placeFlag(); b = drillSpot(cfg.drill, drill.length, pin, cfg.me); shots = cfg.drill === 'tee' ? 0 : 1; P = [{ b, shots, done: false }, { b, shots: 0, done: true }]; turn = 0; snap = true; ready(); if (!drill.length) hint('画面を下へ引いて、輪が重なったら離す');
+  pin = PINS[floor(Math.random() * PINS.length)]; wind = newWind(cfg.wind ?? 5); placeFlag(); b = drillSpot(cfg.drill, drill.length, pin, cfg.me); shots = 1; P = [{ b, shots, done: false }, { b, shots: 0, done: true }]; turn = 0; snap = true; ready(); if (!drill.length) hint('画面を下へ引いて、輪が重なったら離す');
 }
 function drillNext() {
-  if (cfg.balls) return lessonNext();
+  if (cfg.range) return rangeNext();
   drill.push(b.in ? 0 : shots > 2 ? MISS : min(MISS, round(dPin() * 10) / 10)); if (drill.length < 5) return nextBall();
   const sum = round(total(drill) * 10) / 10, was = cfg.best?.drill, top = was == null || sum < was; if (top) { cfg.best = { ...cfg.best, drill: sum }; tell('drill', { sum }); }
   playTune(top ? 'win' : 'lose', true); if (top) snd('cheer');
   card(`<h1${top ? ' class="win"' : ''}>合計 ${sum.toFixed(1)}ヤード</h1><p>${top ? was == null ? '最初の記録' : `自己ベスト！（前は${was.toFixed(1)}）` : `自己ベストは${was.toFixed(1)}ヤード`}</p><table><tbody>${drill.map((d, i) => `<tr><th>${i + 1}球目<td>${d ? d.toFixed(1) + 'ヤード' : '直接、入った'}</tr>`).join('')}</tbody></table><button class="go" id="go">もう1回</button><button class="go sub" id="quit">おわる</button>`, startDrill);
   $('quit').onclick = () => { snd('tap'); run(false); whoosh(0); if (AC) stopTune(); tell('quit'); };
-}
-
-// 打った瞬間に、止まる所まで計算した出来。飛んでいる間に抜けても、その1球は打ったことになる
-function willBe() { const t = JSON.parse(JSON.stringify(s)), e = settle(t, pin); return markOf(cfg.drill, e === 'cup' ? 0 : dPin(t), surf(t.x, t.f), e === 'water' || e === 'ob', hypot(t.x, t.f), CLUBS[0].d * farK(cfg.me, 0, 'tee')); }
-// 月の練習。1球ごとにアプリへ返すので、途中でやめても、そこまでの分は残る
-function lessonNext() {
-  const sunk = b.in, wet = shots > (cfg.drill === 'tee' ? 1 : 2), m = markOf(cfg.drill, sunk ? 0 : dPin(), surf(b.x, b.f), wet, hypot(b.x, b.f), CLUBS[0].d * farK(cfg.me, 0, 'tee')), plus = n => round(n * cfg.unit);
-  drill.push(m); marks.push(m); tell('ball', { marks }); if (m > 1) snd('clap'); say(MARKS[m], `点が＋${plus(total(marks)) - plus(total(marks) - m)}`, m > 1 ? 'gold' : '');
-  later(1300, () => { if (marks.length < balls()) return nextBall(); if (total(marks) > 5) snd('cheer');
-    card(`<h1${total(marks) > 5 ? ' class="win"' : ''}>点が＋${plus(total(marks))}</h1><table><tbody>${marks.map((m, i) => `<tr><th>${i + 1}球目<td>${MARKS[m]}<td>＋${plus(total(marks.slice(0, i + 1))) - plus(total(marks.slice(0, i)))}</tr>`).join('')}</tbody></table><button class="go" id="go">点を振る</button>`, () => { run(false); whoosh(0); if (AC) stopTune(); tell('quit'); }); });
 }
 
 function ready() {
@@ -205,7 +195,7 @@ function strike() {
   $('data').hidden = putt; if (!putt) $('data').innerHTML = `<tr><td>球の速さ<td>${round(s.v0 * 3.29)}<td>km/h</tr><tr><td>角度<td>${round(s.th / deg)}<td>度</tr><tr><td>回転<td>${round(s.w / BALL * 9.55 / 10) * 10}<td>/分</tr><tr><td>高さ<td id="top">0<td>ヤード</tr>`;
   if (!putt && L !== 'tee' && L !== 'sand') mark(divot, b.x + sin(sw.a) * .25, b.f + cos(sw.a) * .25);
   if (!putt && L !== 'tee') { const k = b.sink ?? 0; burst(b.x, b.y, b.f, L === 'sand' ? '#f7e6b4' : '#5aa53f', round((L === 'sand' ? 26 : 12) + k * 34), 2.6 + k * 1.6, .05, 1 + k * .6); if (L === 'sand') burst(b.x, b.y, b.f, '#e2cb92', 30, 1.8, .035, 1.5); }
-  if (cfg.balls) tell('ball', { marks: [...marks, willBe()] }); else keep({ s, sw, from, club });
+  if (cfg.range) rangeShot(); else keep({ s, sw, from, club });
   if (on) say(who(on.name + '！'), '', 'ult'); else if (lost) say('不発', '輪を、大きく外した'); else if (!turn && (!putt || !q)) say(QUALITY[q].name, '', q ? '' : 'gold');
 }
 // 1打足す。上限（パー＋5）は越えない。表示の打数も、すぐに直す
@@ -357,10 +347,10 @@ function hud() {
   $('no').textContent = cup.i < 3 ? noOf(cup.i) : '延'; $('lie').textContent = `パー${PAR}${cfg.skyText ? '・' + cfg.skyText[0] : ''}`;
   $('score').innerHTML = ['あなた', cfg.foe.name].map((n, i) => `<tr${i === turn ? ' class="on"' : ''}><td><i style="background:${[cfg.me, cfg.foe][i].shirt}"></i>${n}<td>${over0(cup.sum[i])}<td>${P[i].done ? '終了' : (i === turn ? shots : P[i].shots) + '打'}</tr>`).join('');
   if (cup.field?.length && (cup.i || cfg.start)) { const r = board(); $('score').innerHTML += `<tr><td colspan="3">${placeOf(r, 0)}位・${gap(r)}</tr>`; }
-  { const f = cfg.me.flow ?? 0; if (!drill && FLOW[f]) $('score').innerHTML += `<tr><td colspan="3" class="${f > 0 ? 'up' : 'down'}">${FLOW[f]}</tr>`; $('calm').hidden = drill || breathed || f > -2 || mode !== 'aim' || !!turn; }
+  { const f = cfg.me.flow ?? 0; if (!drill && FLOW[f]) $('score').innerHTML += `<tr><td colspan="3" class="${f > 0 ? 'up' : 'down'}">${FLOW[f]}</tr>`; $('calm').hidden = !!drill || breathed || f > -2 || mode !== 'aim' || !!turn; }
   $('wind').innerHTML = `<svg width="64" height="64" viewBox="-32 -32 64 64"><circle r="30" fill="#143726c9" stroke="#ffffffd9" stroke-width="2"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a})" d="M0-27V-${a % 90 ? 24 : 21}" stroke="#ffffff80" stroke-width="2"/>`).join('')}<path transform="rotate(${(atan2(...wind) - base) * 180 / PI})" d="M0-19 11 1 4-1V17H-4V-1L-11 1Z" fill="${w > 6 ? '#ff8a5c' : w > 3 ? '#ffcf33' : '#c9f2d2'}" stroke="#143726" stroke-width="1.5" stroke-linejoin="round"/></svg>風 ${w.toFixed(1)}m`;
   $('wind').style.visibility = $('map').style.visibility = club === PUTT ? 'hidden' : '';
-  if (drill) { $('no').textContent = min(balls(), drill.length + 1); $('lie').textContent = `${balls()}球の${min(balls(), drill.length + 1)}球目`; $('score').innerHTML = cfg.balls ? `<tr><td>${NAMES[cfg.drill]}<td>＋${round(total(marks) * cfg.unit)}点</tr>` : `<tr><td>ここまでの合計<td>${total(drill).toFixed(1)}</tr>${cfg.best?.drill == null ? '' : `<tr><td>自己ベスト<td>${cfg.best.drill.toFixed(1)}</tr>`}`; }
+  if (drill && cfg.range) rangeHud(); else if (drill) { const n = min(5, drill.length + 1); $('no').textContent = n; $('lie').textContent = `5球の${n}球目`; $('score').innerHTML = `<tr><td>ここまでの合計<td>${total(drill).toFixed(1)}</tr>${cfg.best?.drill == null ? '' : `<tr><td>自己ベスト<td>${cfg.best.drill.toFixed(1)}</tr>`}`; }
   lieUI(); if (!turn && mode === 'aim') ultUI(); $('bar').hidden = mode !== 'aim' || !!turn; $('spin').hidden = club === PUTT;
   $('club').innerHTML = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">${HEADS[groupOf(club)]}</svg><b>${CLUBS[club].name}</b><span>${club === PUTT ? '引く長さで強さが決まる' : `着地まで${round(reach(club))}ヤード`}</span>`;
   for (const [id, k] of [['prev', -1], ['next', 1]]) { let i = club + k; while (CLUBS[i] && !can(i)) i += k; $(id).disabled = !CLUBS[i]; $(id).onclick = () => { snd('tap'); club = i; hud(); }; }

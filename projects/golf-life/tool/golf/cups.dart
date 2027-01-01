@@ -8,6 +8,8 @@ import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/game/tour.dart';
 
+import 'range.dart';
+
 /// 店での買い方。練習道具と、いま使っている物より高いクラブを、安い順に買う。余ったお金でコーチを呼ぶ。
 void shop(Life l) {
   for (final g in [...gears]..sort((a, b) => a.price - b.price)) {
@@ -32,19 +34,19 @@ void main(List<String> args) {
       while (l.step != Step.end) {
         switch (l.step) {
           case Step.month:
-            // 得意にしたい分野と、ほかの分野を交互に練習する。疲れが2つたまったら休み、3か月に1度は技をみがくか、出かける
+            // 得意にしたい分野と、ほかの分野を交互に練習する。疲れが2つたまったら3球でやめ、いっぱいなら任せる。6か月に1度は出かける
             turn++;
             shop(l);
-            if (l.tired > 1) {
-              l.rest();
-            } else if (turn % 6 == 0 && l.offers.isNotEmpty) {
-              l.learn(l.offers[rng.nextInt(l.offers.length)]);
+            final a = turn.isEven ? const [[Area.far], [Area.straight, Area.putt], [Area.short]][k][turn ~/ 2 % (k == 1 ? 2 : 1)] : Area.values[turn ~/ 2 % 6];
+            l.spend(l.suggest(l.pts, a));
+            if (l.spent) {
+              l.entrust(a);
             } else if (turn % 6 == 3 && l.asks.isNotEmpty) {
               l.meet();
             } else {
-              // 点は、得意にしたい分野と、おまかせに、半分ずつ
-              final all = l.pts + l.dose, mine = l.suggest(all ~/ 2, turn.isEven ? const [[Area.far], [Area.straight, Area.putt], [Area.short]][k][turn ~/ 2 % (k == 1 ? 2 : 1)] : Area.values[turn ~/ 2 % 6]);
-              l.train(l.suggest(all, null, mine));
+              // 技は、5か月に1度ほどひらめく
+              final left = [for (final w in wazas) if ((l.waza[w] ?? 0) < 2) w];
+              practiceAs(l, rng, who, a, more: l.tired > 1 ? 0 : 2, art: turn % 5 == 0 && left.isNotEmpty ? left[rng.nextInt(left.length)] : null);
             }
           case Step.daily:
             l

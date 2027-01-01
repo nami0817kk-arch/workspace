@@ -22,11 +22,11 @@ Future<void> go(WidgetTester tester, [int plan = 0]) async {
   await tap(tester, find.text(Save.read()!.cut == null ? goLast : goCutHoles));
 }
 
-/// 大会の外の画面を、1つ進める。物語の無い大会には、出ない。月は [area] を練習し、疲れたら休む。
+/// 大会の外の画面を、1つ進める。物語の無い大会には、出ない。月は [area] の練習を任せる。
 void pass(Life l, [Area area = Area.far]) {
   switch (l.step) {
     case Step.month:
-      l.tired < Life.tiredMax ? l.train(l.suggest(l.pts + l.dose, area)) : l.rest();
+      l.entrust(area);
     case Step.tale:
       l.leaveTale();
     case Step.home:
@@ -131,27 +131,19 @@ void walk(Size size, bool female) {
             expect(Save.read()!.deal, at.talks.last);
           }
           // 選ぶものは、流さなくても見えている
-          for (final a in [actTexts[0].$1, if (at.offers.isNotEmpty && at.opens(Guide.waza)) actTexts[1].$1, actTexts[2].$1, if (at.asks.isNotEmpty) actMeet(at)]) {
+          for (final a in [actTexts[0].$1, actTexts[1].$1, if (at.asks.isNotEmpty) actMeet(at)]) {
             expect(tester.getRect(find.text(a)).bottom, lessThan(size.height));
           }
-          if (at.tired >= Life.tiredMax) {
-            await tap(tester, find.text(actTexts[2].$1));
-          } else if (months % 4 == 0 && at.asks.isNotEmpty) {
+          if (months % 4 == 0 && at.asks.isNotEmpty) {
             await tap(tester, find.text(actMeet(at)));
-          } else if (months % 4 == 3 && at.offers.isNotEmpty && at.opens(Guide.waza)) {
-            await tap(tester, find.text(actTexts[1].$1));
-            for (final w in at.offers) {
-              expect(tester.getRect(find.text(wazaTexts[w]!.$1)).bottom, lessThan(size.height));
-            }
-            await tap(tester, find.text(wazaTexts[at.offers.first]!.$1));
           } else {
-            await tap(tester, find.text(actTexts[0].$1));
-            if (months % 5 == 1) await tap(tester, find.text(lessonHit(at.lesson)));
-            await tap(tester, find.text(areaTexts[months % 6]));
-            await tap(tester, find.text(months.isEven ? spendAuto : spendAll));
-            await tap(tester, find.byType(FilledButton));
+            final self = months % 3 > 0;
+            await tap(tester, find.text(actTexts[self ? 0 : 1].$1));
+            if (!self) await tap(tester, find.text(areaTexts[months % 6]));
+            expect(find.text(practiceDone), findsOneWidget);
+            await tap(tester, find.text(continueLabel).last);
             // 任せる大会がすぐ続くと、もう次の月にいる
-            expect(Save.read()!.did, Save.read()!.digest.isEmpty && Save.read()!.age == at.age && Save.read()!.leg == at.leg ? Act.train : anything);
+            expect(Save.read()!.did, Save.read()!.digest.isEmpty && Save.read()!.age == at.age && Save.read()!.leg == at.leg ? (self ? Act.train : Act.trust) : anything);
           }
         case Step.daily:
           expect(at.told, isNull);

@@ -75,6 +75,12 @@ button:focus-visible{outline:4px solid var(--sun)}
 #card tbody tr+tr>*{border-top:1px solid #ece4cd}#card tbody th{text-align:left;white-space:nowrap}#card .me{background:#fff0c2}#card .mem{font-size:14px;color:#5b6a60}
 #card .sub{background:#e6efdb;color:#24352b;box-shadow:none;margin-top:0}
 .go{background:linear-gradient(#4c8d57,#2f6439);color:#fff;font-size:20px;margin-top:4px}
+#card .row{display:flex;align-items:center;gap:10px;font-size:15px}.row small{font-weight:600;font-size:13.5px;color:#5b6a60}.tire{display:inline-flex;gap:5px;flex:none}#card .row{white-space:nowrap}.tire i{width:13px;height:13px;border-radius:50%;background:#e4dcc4}.tire i.on{background:#d8582f}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.places button{min-height:56px;padding:6px 4px;border-radius:14px;background:#f1eddd;color:var(--ink);box-shadow:none;line-height:1.3}.places b{display:block;font-size:16px}.places span{display:block;font-size:12.5px;font-weight:600;color:#56655b}.places .on{background:#dff0cf;box-shadow:inset 0 0 0 2px var(--red)}
+#card .balls{display:flex;gap:7px;justify-content:center}.balls i{width:22px;height:22px;border-radius:50%;background:#c9c2ad}.balls .m1{background:#9fc08c}.balls .m2{background:#4c8d57}.balls .m3{background:#e0a21c}.balls .m0{background:#d8582f}.balls .ex{box-shadow:0 0 0 2px #fffdf7,0 0 0 4px #e0a21c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{background:#f6f1e0;border-radius:14px;padding:9px 11px}.two .pot{background:#fff0c2}.two small{font-size:13px;font-weight:700;color:#56655b}.got span{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:600}.got b{color:#2f6439;white-space:nowrap}.pot .got b{color:#9a5c00}
+#card .mid{text-align:center}.go.hotgo{background:linear-gradient(#f0a53a,#d9701c);color:#2c1500}
+@media(max-height:620px){#card:has(.places){padding:14px 14px 12px;gap:8px}#card:has(.places) h1{font-size:28px}#card:has(.places) .go{min-height:48px;margin-top:0}.places button{min-height:48px}}
 </style></head><body>
 <div id="app">
 <canvas id="gl" aria-label="海辺のゴルフコース"></canvas><canvas id="over"></canvas>
@@ -102,4 +108,5 @@ button:focus-visible{outline:4px solid var(--sun)}
 <script src="sound.js"></script>
 <script src="tune.js"></script>
 <script src="game.js"></script>
+<script src="range.js"></script>
 </body></html>

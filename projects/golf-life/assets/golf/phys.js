@@ -745,10 +745,8 @@ function verdict(me, foe, field, base) {
   if (first > 1 || a !== z) return { place: first ? max(2, 1 + r.filter(o => o.sum < a).length) : 1, champ: first }; // 同じ打数は、同じ順位
   const d = total(me.slice(3)) - total(foe.slice(3)); return d ? { place: d < 0 ? 1 : 2, champ: +(d > 0) } : null;
 }
-// 練習場で、i 球目を置く所（パー4と5だけ。パー3は短い芝が足りない）。near は短い芝（1球ごとに遠く）、out は深い芝と砂を交互に、putt はグリーンの 3・6・10ヤード、tee は打ち出す所
+// 練習場で、i 球目を置く所（パー4と5だけ。パー3は短い芝が足りない）。near は短い芝（1球ごとに遠く）、out は深い芝と砂を交互に
 function drillSpot(kind, i, pin, A) {
-  if (kind === 'tee') return { x: 0, f: 0, y: height(0, 0) };
-  if (kind === 'putt') { for (let n = 0; ; n++) { const a = Math.random() * 2 * PI, d = [3, 6, 10][i] * (n > 200 ? .6 : 1), x = pin[0] + sin(a) * d, f = pin[1] + cos(a) * d; if (n > 400 || surf(x, f) === 'green') return { x, f, y: height(x, f) }; } }
   const far = CLUBS[3].d * farK(A, 3, 'fair') * (.34 + .15 * i), sand = kind === 'out' && i % 2, sink = kind === 'near' ? 0 : [.45, .4, .75, .95, 1][i]; let best = null, gap = 1e9;
   for (let n = 0; n < 4000; n++) {
     const z = SANDS[n % SANDS.length], [u, w] = [Math.random(), Math.random()], [x, f] = sand ? [z.x + (u * 2 - 1) * z.rx, z.f + (w * 2 - 1) * z.rf] : [lerp(LAND.x0 + 16, LAND.x1 - 16, u), lerp(LAND.f0 + 16, LAND.f1 - 16, w)], g = surf(x, f), d = hypot(x - pin[0], f - pin[1]);
@@ -760,6 +758,4 @@ function drillSpot(kind, i, pin, A) {
   }
   return best;
 }
-// 練習の1球の出来（0〜3）。d は旗までの残り、run は進んだ距離、g は止まった所、wet は池
-const markOf = (kind, d, g, wet, run, full) => wet ? 0 : kind === 'tee' ? g === 'fair' || g === 'green' ? run > full * .93 ? 3 : 2 : g === 'rough' ? 1 : 0 : ({ near: [3, 8, 18], out: [2, 5, 11], putt: [0, .8, 1.8] })[kind].filter(v => d <= v).length;
 const plain = { gear: [{}, {}, {}, {}, {}], pow: 1, tight: 1, spin: 1 };

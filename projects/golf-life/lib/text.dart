@@ -70,7 +70,7 @@ const traitTexts = {
   'ride': ('調子に乗る', '優勝した大会のあと、点が多く入る', '優勝した', '止まらない波', '優勝した大会のあと、点がとても多く入る'),
   'craft': ('道具の友だち', 'クラブの熟練度が、早く上がる', '会心が4回出た', '道具の声', 'クラブの熟練度が、2倍の早さで上がる'),
   'shop': ('顔がきく', '店の物が、2割安い', '5位までに入った', 'みんなの人気者', '店の物が、3割5分安い'),
-  'tank': ('鉄の体', '疲れたまま練習しても、点が少し減るだけで、けがをしない。1年に出られる大会も1つ増える', '5位までに入った', '止まらない体', '疲れたまま練習しても、点が少し減るだけで、けがをしない。1年に出られる大会も2つ増える'),
+  'tank': ('鉄の体', 'もう1球を続けても、疲れにくく、集中が切れにくい。1年に出られる大会も1つ増える', '5位までに入った', '止まらない体', 'もう1球を続けても、疲れにくく、集中が切れにくい。1年に出られる大会も2つ増える'),
 };
 /// 日々の過ごし方で決まる、選手の型。飛距離・間合い・回転・どれでもない。
 const styleTexts = ['飛ばし屋', '乱れない人', '寄せの職人', '何でも打つ人'];
@@ -97,7 +97,7 @@ const partTexts = [
   '勝負強さ', '立て直し', '追い上げ', '逃げ切り', '体力', 'けがへの強さ',
 ];
 const talentMarks = ['△', '○', '◎'];
-const talentHow = '◎○△は、生まれつきの向き。◎ほど、少ない点で上がる。押すと、何が変わるかが出る';
+const talentHow = '◎○△は、生まれつきの向き。◎ほど、早く伸びる。押すと、何が変わるかが出る';
 const talentFull = '上限';
 
 int _pc(double v) => (v * 100).round();
@@ -156,12 +156,14 @@ String effectGrew(Life l, Part p) {
 }
 
 /// 点を振る画面。
-const spendTitle = '点を振る', spendAuto = 'この分野に\nおまかせ', spendAll = '全部おまかせ', spendDone = 'これで決める', spendKeep = '点を残して、決める', spendHow = '高くなるほど、要る点が増える';
+const spendTitle = '点を振る', spendAuto = 'この分野に\nおまかせ', spendAll = '全部おまかせ', spendDone = 'これで決める', spendKeep = '点を残して、決める';
 String ptsText(int n) => '$n点';
 String ptsLeft(int n) => 'あと$n点';
 String ptsHave(int n) => 'まだ振っていない点が、$n点ある';
 String costText(int n) => '$n点で＋1';
 const cupPtsHeading = 'この大会で入った点';
+const practiceDone = '今月の練習', practiceSlow = '能力1つ分には、あと少し。続きは、次の練習で伸びる';
+List<String> grewFrom(Life l, List<int> had) => [for (final p in Part.values) if (l.at(p) > had[p.index]) '${partTexts[p.index]} ${Life.scoreAt(had[p.index])}→${l.partScore(p)}'];
 List<String> partsGrew(Life l) => [for (final p in Part.values) if (l.upOf(p) > 0) '${partTexts[p.index]}+${l.upOf(p)}'];
 const grewHeading = '伸びた能力';
 String grewRest(int n) => 'ほかに$nつの能力も、伸びた';
@@ -203,8 +205,7 @@ const wazaTexts = {
   'last': ('大詰め', '最後のホールで、輪が合いやすい', '最後のホールで、輪がとても合いやすい'),
 };
 const wazaKinds = ['遠くへ', '寄せ', 'パット', '心'];
-const trainTitle = 'どの技をみがく？', trainText = '1つ選ぶ。2回選ぶと、極まって強くなる';
-const wazaNew = '新しい技', wazaMore = '極める', wazaOne = '覚えた', wazaTwo = '極めた';
+const wazaOne = '覚えた', wazaTwo = '極めた';
 const kitTitle = '持ち物', kitClubs = 'クラブ', kitUlt = '必殺技', kitArts = '技';
 const carryTitle = '持っていく技', carryText = '3つまで。押すと、入れたり外したりできる。';
 const carryOpen = '入れ替える', carryDone = 'これで行く';
@@ -214,22 +215,20 @@ String wazaLearned(String name, bool two) => '「$name」を、${two ? '極め�
 // ホーム
 const tabTexts = ['ホーム', '自分', '店', '予定', 'あゆみ'];
 const nextCupHeading = '次の大会', cupMark = ' 大会', goHome = '家に帰る', needNext = '次に要る';
-String trainHow(int n) => '練習すると、$n点入る。好きな能力に振ろう';
 String cupIn(int month) => '$month月';
 String monthAsk(int month) => '$month月は、何をする？';
-const lessonTitle = '何を伸ばす？';
+const trustTitle = '何を伸ばす？', trustHow = '打たずに、月を進める。伸びは、自分で打つより小さい';
 /// 過ごし方の名前と、説明。[Act] と同じ並び。
-const actTexts = [('練習する', '点が入る。3球打てば、もっと入る'), ('技をみがく', '試合で使える技が増える'), ('休む', '疲れが2つ抜け、けがも治る'), ('出かける', '')];
-const tiredHeading = '疲れ', tiredFull = '疲れがいっぱい。このまま練習すると、けがをする';
-const actCosts = ['疲れ＋1', '疲れない', '疲れ−2', '疲れない'];
-const pushHurts = 'けがをする';
+const actTexts = [('練習場で打つ', '打った球のとおりに、能力が伸びる'), ('練習を任せる', '伸ばす分野だけ選ぶ'), ('出かける', '')];
+const rangeGo = '練習の続き', rangeLeft = '打った球は、残っている';
+const tiredHeading = '疲れ', tiredFull = '疲れがいっぱい。3球でやめるか、任せると抜ける';
+const actCosts = ['', '疲れ−2', '疲れない'];
 String actMeet(Life l) => '${actTexts.last.$1}：${dailies[l.asks.first].$3.title}';
 const actMeetNote = '選んだことで、伸びるものが決まる';
 /// 前の月にしたこと。
 String didText(Life l) => switch (l.did!) {
-      Act.train => '日が暮れるまで、練習した',
-      Act.waza => wazaLearned(wazaTexts[l.fresh]!.$1, l.waza[l.fresh] == 2),
-      Act.rest => 'ゆっくり休んで、疲れが抜けた',
+      Act.train => l.fresh == null ? '練習場で、球を打った' : wazaLearned(wazaTexts[l.fresh]!.$1, l.waza[l.fresh] == 2),
+      Act.trust => '決まった練習を、こなした',
       Act.meet => '出かけて、手ごたえをつかんだ',
     };
 String careFaded(int yards) => '年を取った分、1打目が約$yardsヤード短い';
@@ -314,10 +313,9 @@ String gearFeat(Gear g, List<num?> f) => [
     ].join('・');
 String gearOwners(List<String> names) => '前の持ち主　${names.join('、')}';
 const careTitle = '体のケア', careNote = '疲れが1つ抜ける。月は進まない。1年に1度だけ', careDone = '今年は、もう受けた', careFresh = '疲れていない';
-// 練習で打つ3球
-String lessonHit(String kind) => '3球打って、点を増やす（${lessonTexts[kind]}）';
-const lessonTexts = {'near': '旗に寄せる', 'putt': 'パット', 'out': '深い芝と砂', 'tee': '1打目'};
-String lessonGot(int n) => n > 0 ? '3球の練習で、点が$n増えた' : '3球の練習は、うまくいかなかった';
+// 伸ばせる量
+const capHeading = '伸ばせる量', capHow = '体が育つ・年を重ねる・勝つ・特性が目覚めると、広がる。高い能力ほど、多く使う', capFull = 'いっぱい', rangeLabel = '月の練習';
+String capLeft(int n) => n > 0 ? 'あと$n' : capFull;
 
 // 持ち味
 const flairTitle = '持ち味', flairOpen = '選ぶ', flairNone = 'まだ無い。3つの能力がそろうと、身につく';
@@ -498,10 +496,10 @@ const sideNote = '話の中で進む。自分では打たない';
 
 /// 12の大会の月と、大会の前にホームで過ごす月（何番目か → 月）。男子と女子。
 const _cupMonths = [[4, 4, 5, 5, 6, 7, 8, 9, 10, 10, 11, 12], [3, 4, 5, 6, 7, 8, 8, 9, 10, 10, 11, 11]];
-const _homeMonths = [{0: [2, 3], 3: [5], 4: [6], 6: [8], 7: [9], 10: [11]}, {0: [1, 2], 3: [6], 4: [7], 7: [9]}];
+const _homeMonths = [{0: [3], 3: [5], 6: [8], 10: [11]}, {0: [2], 3: [6], 4: [7], 7: [9]}];
 int legMonth(Life l, int leg) => _cupMonths[l.female ? 1 : 0][leg];
 
-/// 次の大会までの、ホームで過ごす月。プロの年は、男子が7つ、女子が5つ。
+/// 次の大会までの、ホームで過ごす月。プロの年は、4つ。
 List<int> monthsOf(Life l) {
   if (l.tour) return _homeMonths[l.female ? 1 : 0][l.leg] ?? const [];
   if (l.year == 0) return const [];
@@ -611,9 +609,8 @@ String duelLabel(int won, int lost) => won + lost == 0 ? '初めて戦う' : '$w
 const goCup = '大会へ';
 /// 開いたばかりのものの案内。題と、何をするものか。[Guide] と同じ並び。
 const guideTexts = [
-  ('まず、練習で点を取る', '点は、自分で能力に振る。迷ったら「おまかせ」でいい'),
+  ('まず、練習場で打つ', '打った球のとおりに、能力が伸びる。3球のあとは、もう1球か、やめるか'),
   ('店が開いた', 'クラブや練習道具が買える。使うほど、手になじんで強くなる'),
-  ('技をみがけるようになった', '3つから1つ選ぶ。大会へは、3つまで持っていける'),
   ('持ち味をめざそう', '3つの能力がそろうと、自分だけの強みになる'),
 ];
 

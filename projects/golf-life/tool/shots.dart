@@ -22,6 +22,7 @@ import 'package:golf_life/spend.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
 import 'package:golf_life/waza.dart';
+import 'golf/range.dart';
 
 void main() {
   final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1', small = Platform.environment['SMALL'] == '1';
@@ -59,12 +60,11 @@ void main() {
     final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
     spent
       ..step = Step.month
-      ..offers = ['low', 'sand', 'read']
       ..asks = [40];
     spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('month_tired', LifeScreen(spent));
-    await shot('train_tired', LifeScreen(spent, pick: Act.train));
+    await shot('trust_tired', LifeScreen(spent, pick: Act.trust));
     spent
       ..cash = 940
       ..pts = 260
@@ -82,7 +82,7 @@ void main() {
       ..tired = 0
       ..flair = ['escape', 'last']
       ..aim = 'wind'
-      ..tried = [3, 1, 2]
+      ..range = {'hole': 3, 'place': 'near', 'marks': [2], 'sure': {'wedge': 3}, 'pot': <String, num>{}, 'hits': <String, int>{}, 'arts': <String>[], 'over': false}
       ..skills.setAll(0, [for (final p in Part.values) 30 + p.index % 5 * 3])
       ..feats.addAll({'d1': [31, 4, 287], 'i1': [44, 6, .4], 'p3': [9, 1, 11.2]})
       ..nicks['i1'] = 'いかずち'
@@ -97,7 +97,8 @@ void main() {
       ..gifts = [traits[14], traits[24], traits[34]]
       ..xp.addAll({traits[14].id: 2, traits[34].id: 1});
     await shot('own_ability', LifeScreen(own, tab: 1));
-    await shot('own_train', LifeScreen(own, pick: Act.train));
+    await shot('own_range', LifeScreen(own));
+    own.range = null;
     own.talks = [(maker: 1, gear: 'i1', goal: 'play', need: 2, fee: 60, bonus: 150), (maker: 3, gear: 'p1', goal: 'top', need: 2, fee: 480, bonus: 1120)];
     await shot('own_talks', LifeScreen(own));
     await shot('own_deal', DealScreen(own));
@@ -123,7 +124,7 @@ void main() {
     far.depart();
     await shot('world_month', LifeScreen(far));
     while (far.step == Step.month) {
-      far.rest();
+      far.entrust(Area.far);
     }
     await shot('world_home', LifeScreen(far));
     await shot('new_career', LifeScreen(own, tab: 4));
@@ -139,10 +140,9 @@ void main() {
     final second = Life.fromJson(first.toJson())
       ..year = 7
       ..results.add([1, 0, 3, 1, 6, 0])
-      ..guided.add(Guide.points)
-      ..offers = ['low', 'sand', 'read'];
+      ..guided.add(Guide.points);
     await shot('new_guide2', LifeScreen(second));
-    spent.train();
+    spent.hurt = true;
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
@@ -156,8 +156,7 @@ void main() {
         final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}${l.step == Step.month ? l.slot : ''}';
         await shot(name, LifeScreen(l));
         if (l.step == Step.month && l.slot == 0) {
-          await shot('${name}_train', LifeScreen(l, pick: Act.train));
-          await shot('${name}_learn', LifeScreen(l, pick: Act.waza));
+          await shot('${name}_trust', LifeScreen(l, pick: Act.trust));
           if (l.age == 17 || l.age == 28) {
             for (final t in [1, 2, 3, 4]) {
               await shot('${name}_tab$t', LifeScreen(l, tab: t));
@@ -180,14 +179,11 @@ void main() {
       switch (l.step) {
         case Step.month:
           turn++;
-          if (l.tired > 1) {
-            l.rest();
-          } else if (turn % 4 == 0 && l.offers.isNotEmpty) {
-            l.learn(l.offers.first);
-          } else if (turn % 4 == 2 && l.asks.isNotEmpty) {
+          if (turn % 4 == 2 && l.asks.isNotEmpty) {
             l.meet();
           } else {
-            l.train(l.suggest(l.pts + l.dose, Area.values[turn % 6]));
+            l.spend(l.suggest(l.pts));
+            practiceAs(l, Random(turn), 'usual', Area.values[turn % 6], more: l.tired > 1 ? 0 : 2, art: turn % 4 == 0 ? wazas[turn ~/ 4 % wazas.length] : null);
           }
         case Step.daily:
           l.answer(turn % 3);

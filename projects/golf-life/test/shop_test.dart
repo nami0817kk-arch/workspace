@@ -63,6 +63,7 @@ void main() {
   test('点は、足りる分だけ振れる。高くなるほど、要る点が増える。伸びしろ・道具・コーチで安くなる', () {
     final l = born()
       ..pts = 100
+      ..wide = 999
       ..cash = 9999;
     l.talents.fillRange(0, 36, 1);
     l.skills.fillRange(0, 36, 14);
