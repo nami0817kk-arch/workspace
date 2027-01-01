@@ -22,7 +22,6 @@ import 'package:golf_life/spend.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
 import 'package:golf_life/waza.dart';
-import 'golf/range.dart';
 
 void main() {
   final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1', small = Platform.environment['SMALL'] == '1';
@@ -60,11 +59,11 @@ void main() {
     final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
     spent
       ..step = Step.month
-      ..guest = Guest.father;
+      ..guest = Guest.father
+      ..help = Area.putt;
     spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('month_tired', LifeScreen(spent));
-    await shot('trust_tired', LifeScreen(spent, pick: Act.trust));
     spent
       ..cash = 940
       ..pts = 260
@@ -75,6 +74,7 @@ void main() {
       await shot('shop_$s', Scaffold(body: PageFrame(child: ShopView(spent, shelf: s, changed: () {}))));
     }
     await shot('spend', SpendScreen(spent));
+    await shot('arts', SpendScreen(spent, area: null));
     await shot('home_points', LifeScreen(spent));
     await shot('waza', KitScreen(spent));
     // 持ち味・相棒・契約・3球の練習
@@ -82,7 +82,6 @@ void main() {
       ..tired = 0
       ..flair = ['escape', 'last']
       ..aim = 'wind'
-      ..range = {'hole': 3, 'place': 'near', 'marks': [2], 'sure': {'wedge': 3}, 'pot': <String, num>{}, 'hits': <String, int>{}, 'arts': <String>[], 'over': false}
       ..skills.setAll(0, [for (final p in Part.values) 30 + p.index % 5 * 3])
       ..feats.addAll({'d1': [31, 4, 287], 'i1': [44, 6, .4], 'p3': [9, 1, 11.2]})
       ..nicks['i1'] = 'いかずち'
@@ -97,8 +96,6 @@ void main() {
       ..gifts = [traits[14], traits[24], traits[34]]
       ..xp.addAll({traits[14].id: 2, traits[34].id: 1});
     await shot('own_ability', LifeScreen(own, tab: 1));
-    await shot('own_range', LifeScreen(own));
-    own.range = null;
     own.talks = [(maker: 1, gear: 'i1', goal: 'play', need: 2, fee: 60, bonus: 150), (maker: 3, gear: 'p1', goal: 'top', need: 2, fee: 480, bonus: 1120)];
     await shot('own_talks', LifeScreen(own));
     await shot('own_deal', DealScreen(own));
@@ -124,7 +121,7 @@ void main() {
     far.depart();
     await shot('world_month', LifeScreen(far));
     while (far.step == Step.month) {
-      far.entrust(Area.far);
+      far.setOut();
     }
     await shot('world_home', LifeScreen(far));
     await shot('new_career', LifeScreen(own, tab: 4));
@@ -135,6 +132,7 @@ void main() {
       ..year = 6
       ..step = Step.month
       ..guest = Guest.kid
+      ..help = Area.far
       ..results.add([12, 11, 2, 1, 0, 0]);
     await shot('new_guide', LifeScreen(first));
     final second = Life.fromJson(first.toJson())
@@ -155,10 +153,10 @@ void main() {
       final show = !l.tour || l.isStory || l.age == 28 || (l.step == Step.tale && l.past);
       Future<void> now() async {
         if (!show) return;
-        final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}${l.step == Step.month ? l.slot : ''}';
+        final name = '${l.age}${l.isStory ? '' : '_o${l.leg}'}_${l.step.name}';
         await shot(name, LifeScreen(l));
-        if (l.step == Step.month && l.slot == 0) {
-          await shot('${name}_trust', LifeScreen(l, pick: Act.trust));
+        if (l.step == Step.month) {
+          await shot('${name}_spend', SpendScreen(l, area: Area.values[l.age % 6]));
           if (l.age == 17 || l.age == 28) {
             for (final t in [1, 2, 3, 4]) {
               await shot('${name}_tab$t', LifeScreen(l, tab: t));
@@ -181,11 +179,10 @@ void main() {
       switch (l.step) {
         case Step.month:
           turn++;
-          l.joined = turn.isEven && l.guest != null;
-          {
-            l.spend(l.suggest(l.pts));
-            practiceAs(l, Random(turn), 'usual', Area.values[turn % 6], more: l.tired > 1 ? 0 : 2, art: turn % 4 == 0 ? wazas[turn ~/ 4 % wazas.length] : null);
-          }
+          if (turn % 3 == 0) l.spend(List.filled(36, 0), {wazas[turn ~/ 3 % wazas.length]: 1});
+          l
+            ..spend(l.suggest(l.pts))
+            ..setOut();
         case Step.tale:
           l.leaveTale();
         case Step.home when l.year == 0:
@@ -236,9 +233,9 @@ void main() {
         ..old = 30
         ..step = Step.month
         ..guest = g;
-      if (g.index.isOdd) k.bonds[k.bondOf(g)] = [3, 2, 1];
-      if (g == Guest.amano) await shot('guest_home', LifeScreen(k));
-      await shot('guest_${g.name}', LifeScreen(k, pick: Act.meet));
+      k.help = g.area ?? Area.field;
+      if (g.index.isOdd) k.visits[k.visitOf(g)] = 3;
+      await shot('guest_${g.name}', LifeScreen(k));
     }
     Save.update(kid);
     Save.records

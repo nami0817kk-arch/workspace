@@ -10,7 +10,7 @@ import 'game/flair.dart';
 import 'game/gear.dart';
 import 'game/notes.dart';
 import 'game/peer.dart';
-import 'game/life.dart' show Act, Area, Guest, Guide, Life, Part, Power, crowd, missedCut, rivalFoe, route, toolCut, years, Trait, kinPairs, kinParts;
+import 'game/life.dart' show Area, Guest, Guide, Life, Part, Power, crowd, missedCut, rivalFoe, route, toolCut, years, Trait, kinPairs, kinParts;
 import 'game/tour.dart';
 
 const appTitle = 'ゴルフ人生';
@@ -70,45 +70,7 @@ const traitTexts = {
   'ride': ('調子に乗る', '優勝した大会のあと、点が多く入る', '優勝した', '止まらない波', '優勝した大会のあと、点がとても多く入る'),
   'craft': ('道具の友だち', 'クラブの熟練度が、早く上がる', '会心が4回出た', '道具の声', 'クラブの熟練度が、2倍の早さで上がる'),
   'shop': ('顔がきく', '店の物が、2割安い', '5位までに入った', 'みんなの人気者', '店の物が、3割5分安い'),
-  'tank': ('鉄の体', 'もう1球を続けても、疲れにくく、集中が切れにくい。1年に出られる大会も1つ増える', '5位までに入った', '止まらない体', 'もう1球を続けても、疲れにくく、集中が切れにくい。1年に出られる大会も2つ増える'),
-};
-/// 特性の、練習での顔。伸びやすい打ち方（「〜が伸びる」とつながる言葉）と、「もう1球」の決まり。中身は range.js の R_TRAIT。
-const traitDrills = {
-  'spring': ('ドライバー', 'ドライバーのもう1球は、疲れない'),
-  'swing': ('ドライバーとウッド', '増え方が大きい。輪は合いにくい'),
-  'ruler': ('まっすぐ打つ長いクラブ', '長いクラブは、輪が合いやすい'),
-  'hawk': ('60ヤードより遠い球', '60ヤードより遠いと、輪が合いやすい'),
-  'sky': ('高く上げた球', '高く上げると、増え方が大きい'),
-  'bend': ('左右に曲げた球', '曲げると、増え方が大きい'),
-  'calm': ('パット', 'パットは、輪が合いやすい'),
-  'thread': ('ウェッジの球', 'ウェッジで外しても、半分残る'),
-  'finger': ('35ヤードより近い球', '35ヤードより近いと、輪が合いやすい'),
-  'nail': ('6ヤードまでのパット', 'パットのもう1球が、近くから始まる'),
-  'bell': ('6ヤードより長いパット', '長いパットは、増え方が大きい'),
-  'voice': ('のぼりくだりのパット', 'パットで外しても、半分残る'),
-  'green': ('パット', 'パットのもう1球は、疲れない'),
-  'hill': ('坂から打つ球', '坂で外しても、半分残る'),
-  'mud': ('深い芝と砂', '深い芝と砂は、輪が合いやすい'),
-  'wild': ('芝・砂・坂の球', '芝・砂・坂は、増え方が大きい'),
-  'wrist': ('砂と、35ヤードより近い球', '深い芝と砂のもう1球は、疲れない'),
-  'rain': ('雨・雪・朝・夕方の球', 'その空の月は、もう1球で疲れない'),
-  'wind': ('低い球と、風の月の球', '低く打つと、増え方が大きい'),
-  'trip': ('場所を替えた、最初の球', '場所を替えると、増え方が大きい'),
-  'stage': ('はじめの「もう1球」', 'はじめのもう1球は、輪が合いやすい'),
-  'grudge': ('まずまずか外した、次の球', '月に1度、外しても何も消えず続く'),
-  'chase': ('3球でつまずいた月のもう1球', '3球でつまずくと、増え方が大きい'),
-  'lead': ('3球とも決めた月のもう1球', '3球とも決めると、外しても半分残る'),
-  'bounce': ('前より上手く打てた球', 'まずまずか外した次は、輪が合いやすい'),
-  'ride': ('上手くいった、次の球', '増え方がとても大きい。輪は合いにくい'),
-  'battle': ('1打目とパット', '1打目とパットは、増え方が大きい'),
-  'late': ('5球目から先', '5球目から、輪が合いやすい'),
-  'early': ('その月の1球目', 'はじめのもう1球は、増え方が大きい'),
-  'study': ('同じ場所で続けた球', '3球でやめると、入る分が増える'),
-  'tank': ('4球目から先', 'もう1球の疲れが、半分'),
-  'heart': ('疲れている月の球', '疲れていても、輪の合いやすさが変わらない'),
-  'clock': ('会心の球', '会心だと、増え方が大きい'),
-  'craft': ('その月に初めて使うクラブ', '初めてのクラブは、増え方が大きい'),
-  'shop': ('お見事！の球', 'お見事！なら、疲れない'),
+  'tank': ('鉄の体', '1年に、疲れずに出られる大会が1つ増える', '5位までに入った', '止まらない体', '1年に、疲れずに出られる大会が2つ増える'),
 };
 /// 特性の組の名前と技。番号は life.dart の kinPairs。1つだけの人は「一途」。
 const comboTexts = [
@@ -117,13 +79,14 @@ const comboTexts = [
   ('荒れ地の王', '土けむり'), ('野分の人', 'ぬかるみ抜け'), ('がけっぷちの人', 'がけからの1打'), ('山を食う人', '山くだき'), //
   ('空とくらす人', '空だのみ'), ('嵐の勝負師', '逆風の1打'), ('四季の人', '季節の球'), ('負けを知らない人', 'とどめ'), ('倒れない人', 'あと1球'), ('大木の人', '年輪'), //
 ];
-const soleName = '一途', soleHow = '1つを、深く早く伸ばす。合った打ち方で大きく伸び、早く目覚める';
+const soleName = '一途', soleHow = '1つを、深く伸ばす。特性に合う能力が、もっと少ない点で上がる';
 const comboHow = '両方の特性が目覚めると、技がひらめく', comboPick = '名乗る名前を選ぶ';
 const comboGot = '組の技がひらめいた';
 List<Part> comboParts(int c) => {for (final k in [kinPairs[c].$1, kinPairs[c].$2]) ...[kinParts[k].$1, kinParts[k].$2]}.toList();
 String comboUp(Life l, int c) => '${comboParts(c).map((p) => partTexts[p.index]).join('・')}が${kinPairs[c].$1 == kinPairs[c].$2 ? 2 * l.mixUp : l.mixUp}伸びた。伸ばせる量は、使わない';
 String comboLine(Life l, int c) => l.mixes.contains(c) ? '技「${comboTexts[c].$2}」' : comboHow;
-String drillHow(Trait t) => '練習：${traitDrills[t.id]!.$1}が伸びる。${traitDrills[t.id]!.$2}';
+/// 少ない点で上がる能力。分野ごと上がりやすい特性は、説明のほうに書いてある。
+String fitHow(Trait t) => '「${t.fit.map((p) => partTexts[p.index]).join('」「')}」が、少ない点で上がる';
 String mixedName(Life l) => l.sole ? soleName : l.combo == null ? '' : comboTexts[l.combo!].$1;
 /// 日々の過ごし方で決まる、選手の型。飛距離・間合い・回転・どれでもない。
 const styleTexts = ['飛ばし屋', '乱れない人', '寄せの職人', '何でも打つ人'];
@@ -201,23 +164,28 @@ String partEffect(Life l, Part p, int n) => switch (p) {
       Part.tough => 'けがをしても、飛ぶ距離は${_pc(Life.hurtLoss(n))}%しか落ちない',
     };
 
-/// 前の伸びで、試合の何がどれだけ変わったか。数字の所を「前→今」にする。
-String effectGrew(Life l, Part p) {
-  final number = RegExp(r'[\d.]+(?=[^\d.]*$)'), was = partEffect(l, p, l.was[p.index]), now = partEffect(l, p, l.at(p));
-  final a = number.firstMatch(was)?[0], b = number.firstMatch(now)?[0];
-  return a == b || was.replaceFirst(number, '') != now.replaceFirst(number, '') ? now : now.replaceFirst(number, '$a→$b');
+/// 能力を [a] から [b] に上げると、試合の何がどう変わるか。数字の所を「前→後」にする。
+String effectFrom(Life l, Part p, int a, int b) {
+  final number = RegExp(r'[\d.]+(?=[^\d.]*$)'), was = partEffect(l, p, a), now = partEffect(l, p, b);
+  final x = number.firstMatch(was)?[0], y = number.firstMatch(now)?[0];
+  return x == y || was.replaceFirst(number, '') != now.replaceFirst(number, '') ? now : now.replaceFirst(number, '$x→$y');
 }
 
+/// 前の伸びで、試合の何がどれだけ変わったか。
+String effectGrew(Life l, Part p) => effectFrom(l, p, l.was[p.index], l.at(p));
+
 /// 点を振る画面。
-const spendTitle = '点を振る', spendAuto = 'この分野に\nおまかせ', spendAll = '全部おまかせ', spendDone = 'これで決める', spendKeep = '点を残して、決める';
+const spendTitle = '点を振る', spendAuto = 'この分野に\nおまかせ', spendAll = '全部おまかせ', spendDone = 'これで決める', spendKeep = '点を残して、決める', spendBack = '戻す';
+const artsTab = '技', artsHow = '点を払って覚える。大会へは、3つまで持っていける';
+String artCostText(int n, bool two) => '$n点で、${two ? '極める' : '覚える'}';
+const limitText = '今の歳の上限', traitFit = '特性', guestFit = '今だけ安い';
 String ptsText(int n) => '$n点';
 String ptsLeft(int n) => 'あと$n点';
 String ptsHave(int n) => 'まだ振っていない点が、$n点ある';
 String costText(int n) => '$n点で＋1';
 const cupPtsHeading = 'この大会で入った点';
-const practiceDone = '今月の練習', practiceSlow = '能力1つ分には、あと少し。続きは、次の練習で伸びる';
+const spentTitle = '強くなった';
 List<String> grewFrom(Life l, List<int> had) => [for (final p in Part.values) if (l.at(p) > had[p.index]) '${partTexts[p.index]} ${Life.scoreAt(had[p.index])}→${l.partScore(p)}'];
-List<String> partsGrew(Life l) => [for (final p in Part.values) if (l.upOf(p) > 0) '${partTexts[p.index]}+${l.upOf(p)}'];
 const grewHeading = '伸びた能力';
 String grewRest(int n) => 'ほかに$nつの能力も、伸びた';
 
@@ -258,7 +226,7 @@ const wazaTexts = {
   'last': ('大詰め', '最後のホールで、輪が合いやすい', '最後のホールで、輪がとても合いやすい'),
 };
 const wazaKinds = ['遠くへ', '寄せ', 'パット', '心'];
-const wazaOne = '覚えた', wazaTwo = '極めた';
+const wazaNone = 'まだ', wazaOne = '覚えた', wazaTwo = '極めた';
 const kitTitle = '持ち物', kitClubs = 'クラブ', kitUlt = '必殺技', kitArts = '技';
 const carryTitle = '持っていく技', carryText = '3つまで。押すと、入れたり外したりできる。';
 const carryOpen = '入れ替える', carryDone = 'これで行く';
@@ -267,21 +235,13 @@ String wazaLearned(String name, bool two) => '「$name」を、${two ? '極め�
 
 // ホーム
 const tabTexts = ['ホーム', '自分', '店', '予定', 'あゆみ'];
-const nextCupHeading = '次の大会', cupMark = ' 大会', goHome = '家に帰る', needNext = '次に要る';
+const nextCupHeading = '次の大会', goHome = '家に帰る', needNext = '次に要る';
 String cupIn(int month) => '$month月';
-String monthAsk(int month) => '$month月は、何をする？';
-const trustTitle = '何を伸ばす？', trustHow = '打たずに、月を進める。伸びは、自分で打つより小さい';
-/// 過ごし方の名前と、説明。[Act] と同じ並び。
-const actTexts = [('練習場で打つ', '打った球のとおりに、能力が伸びる'), ('練習を任せる', '伸ばす分野だけ選ぶ'), ('人と打つ', '')];
-const rangeGo = '練習の続き', rangeLeft = '打った球は、残っている';
-const tiredHeading = '疲れ', tiredFull = '疲れがいっぱい。3球でやめるか、任せると抜ける';
-const actCosts = ['', '疲れ−2', ''];
-/// 前の月にしたこと。
-String didText(Life l) => switch (l.did!) {
-      Act.train => l.fresh == null ? '練習場で、球を打った' : wazaLearned(wazaTexts[l.fresh]!.$1, l.waza[l.fresh] == 2),
-      Act.trust => '決まった練習を、こなした',
-      Act.meet => guestDone(l),
-    };
+String monthsLabel(List<int> m) => m.length > 1 ? '${m.first}月〜${m.last}月' : monthLabel(m.first);
+/// ホームで入った点の内わけ。
+String drilledText(Life l) => ['練習で${l.drilled}点', if (l.bodied > 0) '体が育って${l.bodied}点'].join('、');
+const goNext = '次の大会へ進む';
+const tiredHeading = '疲れ', tiredFull = '疲れがいっぱい。大会に出ると、けがをする';
 String careFaded(int yards) => '年を取った分、1打目が約$yardsヤード短い';
 String careSage(int read, int near) => '年の功で、パットの道筋が$read%先まで見え、寄せの散らばりが$near%減る';
 const hurtText = 'けがを抱えている。飛ぶ距離が、いつもより短い';
@@ -363,9 +323,9 @@ String gearFeat(Gear g, List<num?> f) => [
       if (f[2] case final v?) switch (g.slot) { < 2 => '最長$vヤード', < 4 => v == 0 ? '直接入れた' : '最短$vヤード', _ => '最長$vヤード' },
     ].join('・');
 String gearOwners(List<String> names) => '前の持ち主　${names.join('、')}';
-const careTitle = '体のケア', careNote = '疲れが1つ抜ける。月は進まない。1年に1度だけ', careDone = '今年は、もう受けた', careFresh = '疲れていない';
+const careTitle = '体のケア', careNote = '疲れが1つ抜ける。1年に1度だけ', careDone = '今年は、もう受けた', careFresh = '疲れていない';
 // 伸ばせる量
-const capHeading = '伸ばせる量', capHow = '体が育つ・年を重ねる・勝つ・特性が目覚めると、広がる。高い能力ほど、多く使う', capFull = 'いっぱい', rangeLabel = '月の練習';
+const capHeading = '伸ばせる量', capHow = '体が育つ・年を重ねる・勝つ・特性が目覚めると、広がる。高い能力ほど、多く使う', capFull = 'いっぱい';
 String capLeft(int n) => n > 0 ? 'あと$n' : capFull;
 
 // 持ち味
@@ -660,7 +620,7 @@ String duelLabel(int won, int lost) => won + lost == 0 ? '初めて戦う' : '$w
 const goCup = '大会へ';
 /// 開いたばかりのものの案内。題と、何をするものか。[Guide] と同じ並び。
 const guideTexts = [
-  ('まず、練習場で打つ', '打った球のとおりに、能力が伸びる。3球のあとは、もう1球か、やめるか'),
+  ('まず、点を振る', 'もらった点で、どの能力を伸ばすかを自分で決める'),
   ('店が開いた', 'クラブや練習道具が買える。使うほど、手になじんで強くなる'),
   ('持ち味をめざそう', '3つの能力がそろうと、自分だけの強みになる'),
 ];
@@ -791,32 +751,21 @@ const directIn = '直接、入った';
 const notYet = 'まだ無い';
 String overLabel(int over) => over > 0 ? '+$over' : over < 0 ? '−${-over}' : 'パーと同じ';
 String cupsBy(String name, int times) => times > 1 ? '$name　$times回' : name;
-/// 練習場に来る人（life.dart の Guest と同じ並び）。お題、来たときのひと言（はじめて・前に勝った・前に負けた）、終わりのひと言（勝ち・負け）、ごほうび。
-/// だれの代でも、男子でも女子でも、そのまま読める言い方で書く。
+/// ホームに来る人（life.dart の Guest と同じ並び）のひと言。はじめてと、2回目から。だれの代でも、男子でも女子でも、そのまま読める言い方で書く。
 const guestTexts = [
-  ('寄せの勝負。3球ずつ打ち、旗に近いほうの勝ち', ['ひとりより、ふたりのほうが上手くなる', 'この前の3球、夜まで考えてた', '今日も、もらっていくよ'], ('もう1回。次は、負けない', '寄せは、こっちが上。今日のところは'), '勝つと、寄せの中で低い能力が、大きく伸びる'),
-  ('飛ばしの勝負。3球ずつ打ち、道に残して遠いほうの勝ち', ['いい音がしたから、来てみた', 'この前のは、まぐれ？　見に来たよ', 'まだ、届いてないよね'], ('その音、いいな。悔しいけど', '飛距離は、ゆずれない'), '勝つと、飛ばしの中で低い能力が、大きく伸びる'),
-  ('パットの勝負。3球ずつ打ち、カップに近いほうの勝ち', ['静かな所だと思ったら、先客がいた', 'あれから毎晩、300球転がした', '今日は、入れてよ'], ('……読みが、深い', '芝は、うそをつかないから'), '勝つと、パットの中で低い能力が、大きく伸びる'),
-  ('苦手を3球。上手い球が2つで、合格', ['得意な球は、もう見た。苦手なほうを見せて', 'この前は良かった。まだ、穴はある', 'この前の宿題、やってきた？'], ('それが打てれば、試合で困らない', 'どこが苦手か、分かった。それが収穫'), '合格すると、苦手な能力が大きく伸びる'),
-  ('深い芝と砂を3球。3つとも上手い球で、こつを教わる', ['いい所からばかり、打ってない？', 'この前の砂、よかったよ', '深い芝は、力じゃない。もう1回'], ('そう、力を抜く。体も、軽くなる', 'あわてなくていい。みんな、ここで苦労した'), '教わると、疲れが全部抜ける'),
-  ('たのまれた球を3つ。2つ見せられたら、大喜び', ['すごい球、見せて！', 'またあの球、見せて！', 'この前の続き、見せて！'], ('今の、どうやったの！？', 'むずかしい球なんだね'), '喜ばせると、技のひらめきが近づく'),
-  ('お題は無い。後ろのいすで、見ている', ['見てるだけ。好きに打って', 'もう1球', 'もう1球'], ('', ''), '月に1度、外しても何も消えず、続けられる'), //
+  ('ひとりより、ふたりのほうが上手くなる', '今日も、寄せを見せてもらうよ'),
+  ('いい音がしたから、来てみた', 'まだ、届いてないよね'),
+  ('静かな所だと思ったら、先客がいた', 'あれから毎晩、300球転がした'),
+  ('得意な球は、もう見た。苦手なほうを見せて', 'この前は良かった。まだ、穴はある'),
+  ('いい所からばかり、打ってない？', '深い芝は、力じゃない。もう1回'),
+  ('すごい球、見せて！', 'またあの球、見せて！'),
+  ('見てるだけ。好きに打って', 'もう1球'),
 ];
-const guestNames = ['氷室', '黒瀬', '天野', '先生', '先輩', '練習場の子', '父'], guestGo = '3球打つ', kidOrders = ['高い球', '低い球', '曲がる球'];
+const guestNames = ['氷室', '黒瀬', '天野', '先生', '先輩', '練習場の子', '父'];
 String guestName(Life l, Guest g) => switch (g) { Guest.kid when l.stage == 0 => kidOf(l.gen), Guest.father when l.mother => motherName, _ => guestNames[g.index] };
-String guestSays(Life l, Guest g) => guestTexts[g.index].$2[switch (l.bonds[l.bondOf(g)]) { null => 0, [_, _, 1] => 1, _ => 2 }];
+String guestSays(Life l, Guest g) => l.visits.containsKey(l.visitOf(g)) ? guestTexts[g.index].$2 : guestTexts[g.index].$1;
 String guestHere(Life l) => '${guestName(l, l.guest!)}が来ている';
-String guestPast(Life l, Guest g) => switch (l.bonds[l.bondOf(g)]) { [final met, final won, _] when g.foe != null => 'これまで$won勝${met - won}敗', _ => '' };
-/// 終わったあとの1行。
-String guestDone(Life l) => switch (l.visited) { (final g?, final won) => switch ((g, won)) {
-      (Guest.father, _) => '${guestName(l, g)}が、最後まで見ていた',
-      (Guest.coach || Guest.senior, true) => '${guestName(l, g)}のお題に、合格した',
-      (Guest.coach || Guest.senior, _) => '${guestName(l, g)}のお題は、また今度',
-      (Guest.kid, true) => '${guestName(l, g)}が、大喜びだった',
-      (Guest.kid, _) => '${guestName(l, g)}と、球を打った',
-      (_, true) => '${guestName(l, g)}との勝負に、勝った',
-      _ => '${guestName(l, g)}との勝負に、負けた',
-    }, _ => '' };
+String guestHelp(Life l) => '今だけ、「${areaTexts[l.help!.index]}」の6つが、少ない点で上がる';
 
 /// 会話の場面の書き方：段落の頭に「名前：」。1段落ずつ、押して進む。名前と顔の絵。無い段落は、語り。
 const faces = {'自分': 'hero', '父': 'father', '氷室': 'rival', '氷室の父': 'rival_old', '母': 'elder_f', '天野': 'amano', '先生': 'coach', '黒瀬': 'kurose'};
@@ -862,19 +811,15 @@ const _heirTales = <(int, bool), (String, String, String)>{
 
 /// 節目の無い月に、ホームに出る1行。
 String newsOf(Life l) {
-  if (l.slot == 0 && l.leg == 0 && l.tour) {
-    return draftNews(l);
-  }
-  if (l.slot == 0) {
-    if (peerNews(l) ?? hopeOf(l) case final t?) return t;
-  }
+  if (l.leg == 0 && l.tour) return draftNews(l);
+  if (peerNews(l) ?? hopeOf(l) case final t?) return t;
   final lines = [
     ..._news[l.stage],
     if (l.foe == rivalFoe) ...['氷室は、朝いちばん早く来て、いちばん遅く帰るらしい', '氷室が、となりの町の大会で優勝した'],
     if (l.foe == 4) ...['天野から、短い手紙が来た。「次、同じ組だね！」', '天野が、テレビで笑いながら池に入れていた'],
     if (l.foe == 3 && l.age < 23) ...['黒瀬は、駐車場で毎晩パットをしている', '黒瀬が、50センチを外して、頭をかいていた'],
   ];
-  return say(lines[(l.age * 5 + l.leg * 3 + l.slot) % lines.length], l);
+  return say(lines[(l.age * 5 + l.leg * 3) % lines.length], l);
 }
 const _news = [
   ['父が、庭の網を新しくしてくれた', '練習場の人が、帰りに球を1かご、おまけしてくれた', 'テストの点数は、見なかったことにした', '日が長くなって、もう1かご打てる'],
@@ -989,7 +934,7 @@ const taskTexts = {
   'perfect': '会心を、4回出す',
 };
 const taskHeading = '課題', taskNextHeading = '次の課題';
-String taskMet(String part) => '課題を果たした。「$part」が、余分に伸びた';
+String taskMet(int n) => '課題を果たした。$n点、多く入った';
 /// 大会では、1日の最後の3ホール（16〜18番）。親子の勝負だけ1番から。
 List<String> playedHoles(Life l) => l.start.isEmpty ? const ['1番', '2番', '3番', '延長'] : const ['16番', '17番', '18番', '延長'];
 /// ふり返りの1行目。差がいちばん大きかったホール。
@@ -1013,7 +958,6 @@ const wakeHeading = '特性が目覚めた';
 String wakeNear(String name, String how, int left) => '特性「$name」に合った働きだった。あと$left回で目覚める（$how）';
 String wakeLeft(String how, int left) => '$how大会が、あと$left回で目覚める';
 String wakeHow(String how) => '$how大会が2回あると、目覚める';
-const wakeToo = '伸びやすい打ち方を練習で決めると、早く目覚める';
 
 /// 氷室が、こちらの型に備えていること。型（飛距離・間合い・回転）ごと。
 const counterTexts = ['氷室は、その飛距離に備えて、間合いをみがいてきた', '氷室は、その正確さに備えて、寄せをみがいてきた', '氷室は、その寄せに備えて、飛距離を伸ばしてきた'];

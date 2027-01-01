@@ -9,16 +9,13 @@ import 'package:golf_life/game/life.dart';
 import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/text.dart';
 
-import '../tool/golf/range.dart';
-
 /// いまの画面に出る文を、全部作る。
 List<String?> words(Life l) => [
       for (final t in l.gifts) ...[traitName(l, t), traitNote(l, t)], cupName(l), cupNote(l), newsOf(l), hopeOf(l), peerNews(l), l.guide?.name,
       for (final p in Part.values) partEffect(l, p, 1),
-      if (l.did != null) didText(l),
+      if (l.step == Step.month) drilledText(l),
       if (l.aim != null) ...flairAim(l, flairOf(l.aim!)),
-      ...partsGrew(l),
-      if (l.guest case final g?) ...[guestHere(l), guestSays(l, g), guestPast(l, g)],
+      if (l.guest case final g?) ...[guestHere(l), guestSays(l, g), guestHelp(l)],
       for (final (i, r) in l.results.indexed) cupNameOf(l, i, r),
       for (final id in l.use) l.gearName(id),
       if (l.tour) for (var i = 0; i < legs; i++) ...[cupTitle(l, l.cupAt(i)), cupHints(l, l.cupAt(i))],
@@ -36,7 +33,7 @@ void check(Life l, String at) {
   for (final t in words(back)) {
     expect(t ?? '', isNot(matches(RegExp(r'null|NaN|Infinity|\{\}|\[コース\]|-\d+(点|万円|位)'))), reason: at);
   }
-  expect([l.cash, l.pts, l.tired, l.slot, ...l.skills], everyElement(greaterThanOrEqualTo(0)), reason: '$at 数字');
+  expect([l.cash, l.pts, l.tired, l.drilled, l.bodied, ...l.skills], everyElement(greaterThanOrEqualTo(0)), reason: '$at 数字');
   expect(l.skills, everyElement(lessThanOrEqualTo(Life.top)), reason: '$at 能力');
   expect(l.tired, lessThanOrEqualTo(Life.tiredMax), reason: '$at 疲れ');
   expect(l.carry.length <= Life.carryMax && l.flair.length <= flairMax, isTrue, reason: '$at 枠');
@@ -66,15 +63,13 @@ void main() {
             switch (l.step) {
               case Step.month:
                 if (l.talks.isNotEmpty && r.nextBool()) l.sign(pick(l.talks));
-                expect(jsonEncode(l.rangeMatch()), isNot(contains('NaN')), reason: at);
-                final had = [...l.skills];
-                switch (r.nextInt(4)) {
-                  case 1: l.entrust(pick(Area.values));
-                  default:
-                    l.joined = l.guest != null && r.nextBool();
-                    practiceAs(l, r, pick(const ['good', 'usual', 'new']), pick(Area.values), more: r.nextInt(4), art: r.nextInt(3) == 0 ? pick(wazas) : null);
-                }
+                final had = [...l.skills], left = l.pts, arts = {pick(wazas): r.nextInt(3)}, add = r.nextBool() ? l.suggest(l.pts, pick(Area.values)) : [for (var i = 0; i < 36; i++) r.nextInt(3)];
+                final price = l.priceOf(add) + (arts.values.single + (l.waza[arts.keys.single] ?? 0) > 2 ? 0 : l.artPrice(arts));
+                final paid = l.spend(add, arts);
+                expect(l.pts, paid ? left - price : left, reason: at);
                 expect([for (var i = 0; i < 36; i++) l.skills[i] >= had[i]], everyElement(isTrue), reason: at);
+                expect(l.room, greaterThanOrEqualTo(0), reason: at);
+                l.setOut();
               case Step.tale: l.leaveTale();
               case Step.draft:
                 if (r.nextBool()) l.setTier(pick(l.tiersOpen));

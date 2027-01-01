@@ -30,6 +30,14 @@ class GrewPanel extends StatelessWidget {
       for (final a in Area.values) if (RankUp.of(life, a)) RankUp(life, a),
       for (final (p, c) in life.reached) Learned(p, c),
       for (final id in life.freshFlair) FlairUp(life, id),
+      if (life.met != null || life.stirred.any((t) => !life.awake(t)))
+        Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (life.met != null) Text(taskMet(life.metPts), style: bold(14, gold)),
+            for (final t in life.stirred)
+              if (!life.awake(t)) Text(wakeNear(traitName(life, t), traitTexts[t.id]!.$3, Life.wakeAt - life.xp[t.id]!), style: bold(13, turf)),
+          ]),
+        ),
       if (all.isNotEmpty)
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -45,9 +53,6 @@ class GrewPanel extends StatelessWidget {
               Text(effectGrew(life, p), style: small),
             ],
             if (all.length > 3) Text(grewRest(all.length - 3), style: small),
-            if (life.met case final t?) Text(taskMet(partTexts[tasks[t]!.index]), style: bold(14, gold)),
-            for (final t in life.stirred)
-              if (!life.awake(t)) Text(wakeNear(traitName(life, t), traitTexts[t.id]!.$3, Life.wakeAt - life.xp[t.id]!), style: bold(13, turf)),
           ]),
         ),
     ]);

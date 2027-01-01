@@ -12,9 +12,7 @@ import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
-import 'fake_web.dart';
 import 'walk.dart';
 
 Life named(int n, [int gen = 1]) => Life(family: '名$n', given: 'b', female: false, random: Random(n))..gen = gen;
@@ -104,11 +102,9 @@ void main() {
     expect([for (final g in Guide.values) l.opens(g)], [true, false, false]);
     l.results.add([1, 0, 3, 1, 6, 0]);
     l.year = 7;
-    final at = <int>[];
-    for (l.slot = 0; l.slot < 3; l.slot++) {
-      at.add(Guide.values.where(l.opens).length);
-    }
-    expect(at, [2, 2, 3]);
+    expect(Guide.values.where(l.opens), hasLength(2));
+    l.results.add([1, 0, 3, 1, 7, 0]);
+    expect(Guide.values.where(l.opens), hasLength(3));
     expect([for (final g in Guide.values) named(2, 2).opens(g)], everyElement(isTrue));
     expect(named(2, 2).guide, isNull);
   });
@@ -121,30 +117,27 @@ void main() {
       final l = cup(named(1)..step = Step.home, [[5, 4], [3, 4], [5, 4]], 2)
         ..year = 6
         ..step = Step.month
-        ..guest = Guest.coach;
+        ..guest = Guest.coach
+        ..help = Area.field
+        ..pts = 900;
       await tester.pumpWidget(MaterialApp(home: LifeScreen(l)));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(tabTexts[2]), findsNothing);
-      for (final t in [guideTexts[0].$1, actTexts[0].$1, actTexts[1].$1]) {
+      for (final t in [guideTexts[0].$1, guestHelp(l), goNext]) {
         expect(tester.getRect(find.text(t)).bottom, lessThan(size.height));
       }
-      final web = FakeWeb([])..rangeEnd = false;
-      WebViewPlatform.instance = web;
       await tap(tester, find.text(guideTexts[0].$1));
-      expect(web.plays, hasLength(1));
-      await tap(tester, find.text(backLabel));
-      l.range = null;
       expect(l.guided, {Guide.points});
-      // 案内を押さずに練習場を開いた人にも、済みになる。まだ開いていない持ち味は、済みにしない
+      await tap(tester, find.byTooltip(backLabel));
+      // 案内を押さずに振る画面を開いた人にも、済みになる。まだ開いていない持ち味は、済みにしない
       l.guided.clear();
       await tester.pumpWidget(MaterialApp(home: LifeScreen(l, key: UniqueKey())));
       await tester.pump(const Duration(seconds: 1));
       await tap(tester, find.text(tabTexts[1]));
       expect(l.guided, isEmpty);
-      await tap(tester, find.text(tabTexts[0]));
-      await tap(tester, find.text(actTexts[0].$1));
+      await tap(tester, find.text(spendTitle));
       expect(l.guided, {Guide.points});
-      await tap(tester, find.text(backLabel));
+      await tap(tester, find.byTooltip(backLabel));
       final p = pro(named(4), 26, 2)..book.addAll({9: [1, 4], 10: [2, 0], 11: [3, 5]});
       await tester.pumpWidget(MaterialApp(home: Scaffold(body: CareerView(p))));
       expect(find.byType(Standing), findsOneWidget);

@@ -42,7 +42,7 @@ const years = [
   Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 80, foePow: 1.0, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.1, known: [1, 2], age: 15),
   Year(holes: [12, 13, 14], pow: .93, foe: 2, sd: 54, slip: 1.4, foePow: 1.0, art: 'woods', after: ('win', 'night'), sky: 'rain', field: 0.25, age: 16),
   Year(holes: [21, 22, 23], pow: .95, foe: 4, sd: 58, slip: 1.4, foePow: 1.05, art: 'sea', after: ('win', 'walk'), sky: 'noon', field: -0.1, known: [2], age: 17),
-  Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 54, slip: 1.1, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: 0.1, known: [4], age: 18),
+  Year(holes: [18, 19, 20], pow: .975, foe: 2, sd: 54, slip: 1.1, foePow: 1.1, art: 'summer', after: ('win', 'night'), sky: 'dusk', field: -0.1, known: [4], age: 18),
   Year(holes: [6, 7, 8], pow: 1.0, foe: 3, sd: 48, slip: 1.2, foePow: 1.15, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: -0.9, age: 19),
   Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 48, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.36, known: [3], age: 23),
   Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 38, foePow: 1.17, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.75, known: [2], age: 30),
@@ -143,9 +143,6 @@ const _oldSlots = [0, 2, 4];
 /// 風・坂・寄せの散らばりが、いっぱいまで伸ばしたときに減る割合。
 const partCut = .3;
 
-/// ホームで選ぶ、月の過ごし方。練習場で打つ・任せる・出かける。
-enum Act { train, trust, meet }
-
 /// 力が [Life.unit] だけ伸びるごとの効き目。飛ぶ割合・輪の合う間・パットの道筋が見える割合・球の回転・芝や砂に負けない割合。tool/golf/ の道具もここを読む。
 const growth = [.04, .09, .07, .15, .1];
 
@@ -157,11 +154,14 @@ const _foeUlts = [null, null, 1, 0, 2, 0, 1, 2];
 
 /// 生まれつきの特性。名前と説明は text.dart の traitTexts。[lean] があれば、その力がはじめから伸びやすい。[home] は、伸びやすい分野だけを決めるとき。
 class Trait {
-  const Trait(this.id, {this.lean, this.home, this.worn = const {}, this.awakeWorn = const {}, this.mods = const [{}, {}, {}], this.touch = 0, this.awake = const [{}, {}, {}], this.awakeTouch = 0});
+  const Trait(this.id, {this.lean, this.home, this.fit = const [], this.worn = const {}, this.awakeWorn = const {}, this.mods = const [{}, {}, {}], this.touch = 0, this.awake = const [{}, {}, {}], this.awakeTouch = 0});
   final String id;
   final Power? lean;
   final Area? home;
   Area? get area => home ?? (lean == null ? null : Life.leanArea(lean!));
+
+  /// 少ない点で上がる能力。分野ごと上がりやすい特性（[area]）では空。
+  final List<Part> fit;
 
   /// その人の全部に付く効き目と、目覚めたあと（名前は gear.dart）。
   final Map<String, double> worn, awakeWorn;
@@ -181,75 +181,59 @@ const traits = [
   Trait('spring', lean: Power.pow, awake: [{'d': 1.04}, {}, {}]),
   Trait('clock', lean: Power.tight, awake: [{'tight': 1.08}, {'tight': 1.08}, {'tight': 1.08}]),
   Trait('wrist', lean: Power.spin, awakeTouch: .3),
-  Trait('wind', mods: [{'wind': .5}, {'wind': .5}, {}], awake: [{'wind': .2}, {'wind': .2}, {}]),
-  Trait('mud', touch: .35, awakeTouch: .6),
-  Trait('calm', mods: [{}, {}, {'tight': 1.35}], awake: [{}, {}, {'tight': 1.8}]),
+  Trait('wind', fit: [Part.wind, Part.long, Part.iron], mods: [{'wind': .5}, {'wind': .5}, {}], awake: [{'wind': .2}, {'wind': .2}, {}]),
+  Trait('mud', fit: [Part.rough, Part.sand, Part.woods], touch: .35, awakeTouch: .6),
+  Trait('calm', fit: [Part.tap, Part.mid, Part.pace], mods: [{}, {}, {'tight': 1.35}], awake: [{}, {}, {'tight': 1.8}]),
   // 必殺技が1つ（目覚めれば2つ）たまって始まる。必殺技をまだ覚えていないうちも、最後のホールで輪が合いやすい
-  Trait('stage', mods: [{'last': 1.12}, {'last': 1.12}, {'last': 1.12}], awake: [{'last': 1.25}, {'last': 1.25}, {'last': 1.25}]),
-  Trait('grudge'), // 優勝を逃すと、余分に伸びる
-  Trait('late'), // 高校では伸びが小さく、プロになってから大きい
+  Trait('stage', fit: [Part.nerve, Part.hold, Part.tap], mods: [{'last': 1.12}, {'last': 1.12}, {'last': 1.12}], awake: [{'last': 1.25}, {'last': 1.25}, {'last': 1.25}]),
+  Trait('grudge', fit: [Part.chase, Part.rally, Part.stamina]), // 優勝を逃すと、余分に伸びる
+  Trait('late', fit: [Part.stamina, Part.tough, Part.miss]), // 高校では伸びが小さく、プロになってから大きい
   // 伸びやすい分野
   Trait('green', home: Area.putt, awakeWorn: {'read': .25}),
   Trait('wild', home: Area.field, awakeWorn: {'lean': .6, 'strange': .6}),
   Trait('heart', home: Area.body, awakeWorn: {'clutch': 1.12, 'rally': 1.12}),
   // 打ち方
-  Trait('ruler', mods: [{'wild': .7}, {}, {}], awake: [{'wild': .4}, {}, {}]),
-  Trait('hawk', mods: [{}, {'wild': .8}, {}], awake: [{}, {'wild': .55}, {}]),
-  Trait('sky', mods: [{}, {'loft': 2, 'bite': 1.25}, {}], awake: [{}, {'loft': 3, 'bite': 1.5}, {}]),
-  Trait('bend', mods: [{'side': 1.4, 'wild': .85}, {'side': 1.4, 'wild': .85}, {}], awake: [{'side': 1.8, 'wild': .7}, {'side': 1.8, 'wild': .7}, {}]),
-  Trait('thread', mods: [{}, {'back': .12, 'bite': 1.25}, {}], awake: [{}, {'back': .25, 'bite': 1.5}, {}]),
-  Trait('swing', mods: [{'d': 1.06, 'wild': 1.2}, {}, {}], awake: [{'d': 1.1, 'wild': 1.05}, {}, {}]),
-  Trait('finger', worn: {'near': .6}, awakeWorn: {'near': .35}),
-  Trait('nail', worn: {'tap': 1.5}, awakeWorn: {'tap': 2}),
-  Trait('bell', worn: {'lag': 1.35, 'pace': .75}, awakeWorn: {'lag': 1.7, 'pace': .5}),
-  Trait('voice', worn: {'read': .2}, awakeWorn: {'read': .4}),
+  Trait('ruler', fit: [Part.tee, Part.long, Part.miss], mods: [{'wild': .7}, {}, {}], awake: [{'wild': .4}, {}, {}]),
+  Trait('hawk', fit: [Part.iron, Part.pin, Part.near], mods: [{}, {'wild': .8}, {}], awake: [{}, {'wild': .55}, {}]),
+  Trait('sky', fit: [Part.high, Part.stop, Part.lob], mods: [{}, {'loft': 2, 'bite': 1.25}, {}], awake: [{}, {'loft': 3, 'bite': 1.5}, {}]),
+  Trait('bend', fit: [Part.curve, Part.woods, Part.miss], mods: [{'side': 1.4, 'wild': .85}, {'side': 1.4, 'wild': .85}, {}], awake: [{'side': 1.8, 'wild': .7}, {'side': 1.8, 'wild': .7}, {}]),
+  Trait('thread', fit: [Part.wedge, Part.stop, Part.near], mods: [{}, {'back': .12, 'bite': 1.25}, {}], awake: [{}, {'back': .25, 'bite': 1.5}, {}]),
+  Trait('swing', fit: [Part.driver, Part.wood, Part.hybrid], mods: [{'d': 1.06, 'wild': 1.2}, {}, {}], awake: [{'d': 1.1, 'wild': 1.05}, {}, {}]),
+  Trait('finger', fit: [Part.chip, Part.lob, Part.wedge], worn: {'near': .6}, awakeWorn: {'near': .35}),
+  Trait('nail', fit: [Part.tap, Part.nerve, Part.pace], worn: {'tap': 1.5}, awakeWorn: {'tap': 2}),
+  Trait('bell', fit: [Part.lag, Part.pace, Part.mid], worn: {'lag': 1.35, 'pace': .75}, awakeWorn: {'lag': 1.7, 'pace': .5}),
+  Trait('voice', fit: [Part.read, Part.grade, Part.lag], worn: {'read': .2}, awakeWorn: {'read': .4}),
   // 試合のようす
-  Trait('rain', worn: {'wet': 1.2, 'cold': 1.2}, awakeWorn: {'wet': 1.4, 'cold': 1.4}),
-  Trait('chase', worn: {'chase': 1.15}, awakeWorn: {'chase': 1.3}),
-  Trait('lead', worn: {'hold': 1.2}, awakeWorn: {'hold': 1.4}),
-  Trait('bounce', worn: {'rally': 1.3}, awakeWorn: {'rally': 1.6}),
-  Trait('trip', worn: {'strange': .5}, awakeWorn: {'strange': .2}),
-  Trait('hill', worn: {'lean': .5}, mods: [{'wild': .85}, {'wild': .85}, {}], awakeWorn: {'lean': .2}, awake: [{'wild': .7}, {'wild': .7}, {}]),
+  Trait('rain', fit: [Part.wet, Part.cold, Part.stamina], worn: {'wet': 1.2, 'cold': 1.2}, awakeWorn: {'wet': 1.4, 'cold': 1.4}),
+  Trait('chase', fit: [Part.chase, Part.driver, Part.nerve], worn: {'chase': 1.15}, awakeWorn: {'chase': 1.3}),
+  Trait('lead', fit: [Part.hold, Part.tee, Part.tap], worn: {'hold': 1.2}, awakeWorn: {'hold': 1.4}),
+  Trait('bounce', fit: [Part.rally, Part.miss, Part.chip], worn: {'rally': 1.3}, awakeWorn: {'rally': 1.6}),
+  Trait('trip', fit: [Part.strange, Part.slope, Part.wind], worn: {'strange': .5}, awakeWorn: {'strange': .2}),
+  Trait('hill', fit: [Part.slope, Part.rough, Part.woods], worn: {'lean': .5}, mods: [{'wild': .85}, {'wild': .85}, {}], awakeWorn: {'lean': .2}, awake: [{'wild': .7}, {'wild': .7}, {}]),
   // 育ち方と、試合の外。dose 練習の点、play 大会の点、craft 熟練度の伸び、shop 店の値段
-  Trait('early'), // 高校では伸びが大きく、そのあとは少し小さい
-  Trait('study', worn: {'dose': 1.08}, awakeWorn: {'dose': 1.16}),
-  Trait('battle', worn: {'play': 1.25}, awakeWorn: {'play': 1.45}),
-  Trait('ride'), // 優勝すると、余分に伸びる
-  Trait('craft', worn: {'craft': 1.5}, awakeWorn: {'craft': 2}),
-  Trait('shop', worn: {'shop': .8}, awakeWorn: {'shop': .65}),
-  Trait('tank', worn: {'cups': 1}, awakeWorn: {'cups': 2}), // 何球も打っても、疲れにくい（range.js の free）
+  Trait('early', fit: [Part.driver, Part.iron, Part.stamina]), // 高校では伸びが大きく、そのあとは少し小さい
+  Trait('study', fit: [Part.short, Part.wedge, Part.lag], worn: {'dose': 1.08}, awakeWorn: {'dose': 1.16}),
+  Trait('battle', fit: [Part.nerve, Part.chase, Part.hold], worn: {'play': 1.25}, awakeWorn: {'play': 1.45}),
+  Trait('ride', fit: [Part.driver, Part.nerve, Part.hold]), // 優勝すると、余分に伸びる
+  Trait('craft', fit: [Part.wood, Part.iron, Part.tap], worn: {'craft': 1.5}, awakeWorn: {'craft': 2}),
+  Trait('shop', fit: [Part.strange, Part.rally, Part.hold], worn: {'shop': .8}, awakeWorn: {'shop': .65}),
+  Trait('tank', fit: [Part.stamina, Part.tough, Part.cold], worn: {'cups': 1}, awakeWorn: {'cups': 2}), // 1年に出られる大会が増える
 ];
 
-/// 練習場に来る人。[kind] は duel（3球の勝負）・good（上手い球が [need] つ）・order（頼まれた球を2つ）・save（1度だけ、外しても続く）。
-/// [foe] は勝負する相手の番号、[area] は勝つと伸びる分野。文は text.dart の guestTexts、進め方は range.js。
+/// ホームに来る人。いるあいだだけ、[area] の能力が少ない点で上がる（先生は、いちばん低い分野）。[foe] は大会の相手の番号。文は text.dart の guestTexts。
 enum Guest {
-  himuro('duel', 'near', 2, Area.short),
-  kurose('duel', 'tee', 3, Area.far),
-  amano('duel', 'putt', 4, Area.putt),
-  coach('good'),
-  senior('good', 'deep', null, null, 3),
-  kid('order', 'near'),
-  father('save');
+  himuro(Area.short, 2),
+  kurose(Area.far, 3),
+  amano(Area.putt, 4),
+  coach(),
+  senior(Area.field),
+  kid(Area.body),
+  father(Area.straight);
 
-  const Guest(this.kind, [this.place, this.foe, this.area, this.need = 2]);
-  final String kind;
-  final String? place;
-  final int? foe;
+  const Guest([this.area, this.foe]);
   final Area? area;
-
-  /// 3球のうち、できればよい数。深い芝と砂は、だれでも上手い球になりやすいので3つ。
-  final int need;
+  final int? foe;
 }
-
-/// 先生の特訓。場所と、そこで見る能力。いちばん低い所が、お題になる。
-const _drills = {
-  'tee': [Part.driver, Part.tee],
-  'far': [Part.iron, Part.long, Part.pin],
-  'near': [Part.wedge, Part.short, Part.near],
-  'deep': [Part.rough, Part.sand],
-  'slope': [Part.slope, Part.woods],
-  'putt': [Part.tap, Part.mid, Part.lag, Part.read],
-};
 
 /// 特性の6つの系統（飛ばす・操る・荒れ地・空模様・勝負・体）。2つの特性の系統で、組の名前と技（text.dart の comboTexts）が決まる。
 const _kins = ['spring swing ruler hawk sky', 'bend calm thread finger nail bell voice green', 'hill mud wild wrist', 'rain wind trip', 'stage grudge chase lead bounce ride battle', 'late early study tank heart clock craft shop'];
@@ -338,7 +322,7 @@ typedef Elder = ({String name, int wins, int cups, int won, int lost, String? ti
 /// 技。名前と効き目は text.dart の wazaTexts、試合での効き方は phys.js の art を見る所。4つずつではなく、遠くへ4・寄せ3・パット3・心2の順。
 const wazas = ['low', 'high', 'easy', 'slope', 'sand', 'dig', 'fringe', 'read', 'lag', 'short', 'back', 'last'];
 
-/// 1年の中の、どこにいるか。draft は年の初めの日程、month はホーム（大会までの月）、home は大会の月、board は最後の3ホールの前の順位表、
+/// 1年の中の、どこにいるか。draft は年の初めの日程、month はホーム（大会までの月。点を振る）、home は大会の月、board は最後の3ホールの前の順位表、
 /// result は大会のあと、tale は節目の会話。
 enum Step { month, home, board, result, tale, end, draft }
 
@@ -391,21 +375,15 @@ class Life {
   List<Trait> stirred = [];
   static const wakeAt = 2;
 
-  /// 練習で、合った打ち方を決めた数。[repsFor] たまるごとに、大会1回分として [xp] に入る。1つだけの人（一途）は、早い。
-  final reps = <String, int>{};
+  /// 特性が1つだけの人（一途）は、その特性の能力が、もっと少ない点で上がる。
   bool get sole => gifts.length == 1;
-  int get repsFor => sole ? 6 : 10;
 
-  /// 伸びやすい打ち方の、伸びの増え方。1つだけの人は、大きい。
-  double fitRate(Trait t) => (sole ? .7 : .4) + (awake(t) ? .25 : 0);
-
-  /// 組の番号。[alias] は名乗っている組、[mixes] はもうひらめいた組の技、[mixed] は前の伸びでひらめいた分、[woke] は前の練習で目覚めた特性。
+  /// 組の番号。[alias] は名乗っている組、[mixes] はもうひらめいた組の技、[mixed] は前の大会でひらめいた分。
   List<int> get combos => mixOf(gifts);
   int? alias;
   int? get combo => combos.contains(alias) ? alias : combos.firstOrNull;
   final mixes = <int>[];
   List<int> mixed = [];
-  List<Trait> woke = [];
 
   /// 組の技で、能力1つに付く分。組が多い人は、広く浅く。
   int get mixUp => const [4, 4, 3, 2][combos.length];
@@ -454,13 +432,12 @@ class Life {
   static const _recent = 9;
 
 
-  /// 覚えた技（[wazas] の名前 → 1 覚えた・2 極めた）、その打ち方を練習で決めた数、大会へ持っていく技、いま覚えたばかりの技。
-  final waza = <String, int>{}, hits = <String, int>{};
+  /// 覚えた技（[wazas] の名前 → 1 覚えた・2 極めた）と、大会へ持っていく技。[artCost] は、覚える・極めるのに要る点。
+  final waza = <String, int>{};
   List<String> carry = [];
-  String? fresh;
-  static const carryMax = 3, artNeed = [6, 16];
+  static const carryMax = 3, artCost = [60, 120];
 
-  /// たまった疲れ、けがをしているか、飛ばす力か体に点を振った回数。
+  /// たまった疲れ、けがをしているか、飛ばす力か体に点を振った時期の数。
   int tired = 0, trained = 0;
   bool hurt = false;
   static const tiredMax = 3;
@@ -476,26 +453,21 @@ class Life {
   /// 衰えとけがで残る、飛ぶ割合。
   double get fit => (1 - faded) * (hurt ? 1 - hurtLoss(at(Part.tough)) : 1);
 
-  /// 大会までの月（1〜12）と、いま何番目か。[did] は、前の月にしたこと。
+  /// 大会までに、ホームで過ごす月（1〜12）。
   List<int> get months => monthsOf(this);
-  int slot = 0;
-  Act? did;
 
-  /// 伸ばせる量が残り少ないほど、伸びはゆっくりになる（急に止まらないように）。
+  /// 伸ばせる量が残り少ないほど、入る点も減る（使い道の無い点が、たまらないように）。
   double get _ease => sqrt((room / (cap * .08)).clamp(0, 1));
 
-  /// 練習を任せた月に入る点。自分で打てば、出来しだいで変わる。会いに行った先でも、これだけ伸びる。
-  int get dose => ((_young || !tour ? 46 : age < 26 ? 28 : age < 31 ? 25 : 20) *
+  /// 練習で、ひと月に入る点。
+  int get dose => ((_young || !tour ? 75 : age < 26 ? 46 : age < 31 ? 41 : 33) *
           _ease *
           _worn('dose') *
           (_young ? const [1, 1.2, 1.3][_gift('early')] : const [1, 1.1, 1.2][_gift('late')] * const [1, .95, 1][_gift('early')]))
       .round();
 
-  /// 練習場の途中（中身は range.js の R）。まだ打っていなければ null。
-  Map<String, dynamic>? range;
-
-  /// 練習で入った点の、まだ能力1つ分に足りない残り。
-  final seeds = List.filled(36, 0.0);
+  /// 今のホームで入った点（練習の分と、体が育った分）。[_body] は、次のホームで入る、体の育ちの分。
+  int drilled = 0, bodied = 0, _body = 0;
 
   /// 能力を [n] から1つ上げると減る、伸ばせる量。画面の 60・80・90 から重くなる。
   static int weightAt(int n) => n < 24 ? 1 : n < 44 ? 2 : n < 54 ? 3 : 5;
@@ -511,9 +483,12 @@ class Life {
   int get _used => [for (final n in skills) for (var i = 0; i < n; i++) weightAt(i)].fold(0, (a, b) => a + b);
   int get room => max(0, cap - _used);
 
-  /// 高校のあいだに、体が育って全部の能力に付く分。
+  /// 高校のあいだに体が育つ分。全部の能力を、いくつずつ上げられるか。点は、そのころの能力1つの値段の平均から。
   static int _bodyBase(int y) => switch (y) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 };
-  int _bodyAt(int y) => _bodyBase(y) + (y >= _hardest ? 0 : _gift('early') > 0 ? 1 : _gift('late') > 0 ? -1 : 0);
+  int _bodyPts(int y) => 36 * (_bodyBase(y) + (y >= _hardest ? 0 : _gift('early') > 0 ? 1 : _gift('late') > 0 ? -1 : 0)) * 7;
+
+  /// 体が育ちきるまで、能力1つに振れるのはここまで（画面の 70・80・90）。
+  int get limit => const {0: 34, 6: 34, 7: 44, 8: 54}[year] ?? top;
 
   /// 付けている持ち味と、めざしている持ち味。
   List<String> flair = [];
@@ -547,14 +522,16 @@ class Life {
   /// まだ振っていない点。
   int pts = 0;
 
-  /// 生まれつきの特性で伸びやすい分野は、少ない点で上がる。
+  /// 生まれつきの特性で伸びやすい分野と能力は、少ない点で上がる。来ている人の分野も、いるあいだだけ。
   bool easy(Area a) => gifts.any((t) => t.area == a);
-  static const leanCut = .75;
+  double _lean(Part p) => gifts.fold(1, (k, t) => k * (t.area == p.area ? (sole ? .65 : .75) : t.fit.contains(p) ? (sole ? .55 : .7) : 1));
+  static const helpCut = .8;
+  bool helped(Part p) => step == Step.month && help == p.area;
 
-  /// 能力 [p] が [n] のとき、1つ上げるのに要る点。伸びしろ・練習道具・コーチ・特性で変わる。
+  /// 能力 [p] が [n] のとき、1つ上げるのに要る点。伸びしろ・練習道具・コーチ・特性・来ている人で変わる。
   int costOf(Part p, [int? n]) {
     final base = _costs[talents[p.index]][min(3, (n ?? at(p)) ~/ 15)], tool = have.any((id) => id.startsWith('t') && gearOf(id).parts.contains(p)), c = coach;
-    return max(1, (base * (tool ? toolCut : 1) * (c != null && c.$1 == p.area ? coaches[c.$2].$2 : 1) * (easy(p.area) ? leanCut : 1)).round());
+    return max(1, (base * (tool ? toolCut : 1) * (c != null && c.$1 == p.area ? coaches[c.$2].$2 : 1) * _lean(p) * (helped(p) ? helpCut : 1)).round());
   }
 
   /// [add] のとおりに上げるのに要る、全部の点。
@@ -564,100 +541,73 @@ class Life {
   /// [on] は、もう振ることにした分。答えには、それも入る。
   List<int> suggest(int pts, [Area? a, List<int>? on]) => _deal(a?.parts ?? Part.values, pts - (on == null ? 0 : priceOf(on)), _need, on);
 
+  /// もう、ほとんど振る点が無い。
+  bool get idle => pts < 20 || weightOf(suggest(pts)) == 0 && artCost.first > pts;
+
+  /// 技を [arts]（名前 → 上げる段の数）だけ進めるのに要る点。
+  int artPrice(Map<String, int> arts) => [for (final MapEntry(:key, :value) in arts.entries) for (var i = 0; i < value; i++) artCost[(waza[key] ?? 0) + i]].fold(0, (a, b) => a + b);
+
   /// 持っている点を振る。[add] は、能力ごとに上げる数。足りないとき、上限をこえるときは、振らない。
-  bool spend(List<int> add) {
-    final price = priceOf(add);
-    if (price > pts || weightOf(add) > room || Part.values.any((p) => add[p.index] < 0 || at(p) + add[p.index] > top)) return false;
+  bool spend(List<int> add, [Map<String, int> arts = const {}]) {
+    if (arts.entries.any((e) => e.value < 0 || (waza[e.key] ?? 0) + e.value > artCost.length)) return false;
+    final price = priceOf(add) + artPrice(arts);
+    if (price > pts || weightOf(add) > room || Part.values.any((p) => add[p.index] < 0 || add[p.index] > 0 && at(p) + add[p.index] > limit)) return false;
     if (price == 0) return true;
     pts -= price;
+    for (final MapEntry(key: id, :value) in arts.entries) {
+      if (value == 0) continue;
+      waza[id] = (waza[id] ?? 0) + value;
+      if (carry.length < carryMax && !carry.contains(id)) carry.add(id);
+    }
     _shape(add);
     _gain(add);
     return true;
   }
 
-  /// いちばん多く使った力が、選手の型になっていく。
-  void _shape(List<num> by) {
-    final to = [for (final parts in powerParts) parts.fold<num>(0, (a, p) => a + by[p.index])], most = to.reduce(max);
-    if (most > 0) days.add(to.indexOf(most));
-    if ([...Area.far.parts, ...Area.body.parts].any((p) => by[p.index] > 0)) trained++;
+  /// いちばん多く使った力が、選手の型になっていく。何回に分けて振っても、1つの時期（[_by]）で1回分。
+  List<int> _by = [0, 0, 0];
+  bool _toned = false;
+  void _shape(List<int> add) {
+    final to = [for (final (i, parts) in powerParts.indexed) _by[i] + parts.fold<int>(0, (a, p) => a + add[p.index])], most = to.reduce(max);
+    if (most > 0) {
+      if (_by.any((n) => n > 0) && days.isNotEmpty) days.removeLast();
+      days.add(to.indexOf(most));
+    }
+    _by = to;
+    if (!_toned && [...Area.far.parts, ...Area.body.parts].any((p) => add[p.index] > 0)) {
+      trained++;
+      _toned = true;
+    }
   }
 
-  /// 自分で打った月を終える。[range] の点を能力に替え、ひらめいた技を覚える。
-  void practice() {
-    final r = range;
-    if (r == null || (r['marks'] as List).length < 3) return;
-    final balls = (r['marks'] as List).length, by = List.filled(36, 0.0);
-    for (final part in [r['sure'], r['pot']]) {
-      for (final MapEntry(:key, :value) in (part as Map).entries) {
-        by[Part.values.byName(key as String).index] += (value as num).toDouble();
-      }
-    }
-    woke = [];
-    for (final MapEntry(:key, :value) in (r['fits'] as Map? ?? const {}).entries) {
-      final t = gifts.firstWhere((t) => t.id == key);
-      if (awake(t)) continue;
-      reps[t.id] = (reps[t.id] ?? 0) + (value as int);
-      while (!awake(t) && reps[t.id]! >= repsFor) {
-        reps[t.id] = reps[t.id]! - repsFor;
-        xp[t.id] = (xp[t.id] ?? 0) + 1;
-      }
-      if (awake(t)) woke.add(t);
-    }
-    hits.addAll(Map<String, int>.from(r['hits'] as Map));
-    fresh = null;
-    for (final id in List<String>.from(r['arts'] as List)) {
-      waza[id] = min(2, (waza[id] ?? 0) + 1);
-      if (carry.length < carryMax && !carry.contains(id)) carry.add(id);
-      fresh = id;
-    }
-    if (joined) _hosted(r, by);
-    _shape(by);
-    _feed(by);
-    _mix();
-    final felt = (balls - (r['free'] as num? ?? 0)).floor(); // 続けても疲れない球は、数えない
-    balls > 3 ? tired = min(tiredMax, tired + (felt > 6 ? 2 : felt > 4 ? 1 : 0)) : _rest();
-    if (visited case (Guest.senior, true) when joined) tired = 0;
-    _pass(joined ? Act.meet : Act.train);
-  }
-
-  /// 点を能力へ。伸ばせる量が足りなければ、そこで止まる。
-  void _feed(List<double> by) {
-    final got = List.filled(36, 0);
-    var left = room;
-    for (final p in [...Part.values]..sort((a, b) => by[b.index].compareTo(by[a.index]))) {
-      seeds[p.index] += by[p.index];
-      for (var n = at(p); by[p.index] > 0; n++) {
-        final cost = n < top ? costOf(p, n) : 0;
-        if (n >= top || weightAt(n) > left) {
-          seeds[p.index] = 0;
-          break;
-        }
-        if (seeds[p.index] < cost) break;
-        seeds[p.index] -= cost;
-        left -= weightAt(n);
-        got[p.index]++;
-      }
-    }
-    _gain(got);
-  }
-
-  /// この月は任せる。分野 [a] だけを決める。
-  void entrust(Area a) {
-    woke = [];
-    mixed = [];
-    final got = _deal(a.parts, dose, _need);
-    pts += dose - priceOf(got);
-    _shape(got);
-    _gain(got);
-    fresh = null;
-    _rest();
-    _pass(Act.trust);
-  }
-
-  bool get spent => tired >= tiredMax;
-  void _rest() {
-    tired = max(0, tired - 2);
+  /// ホームで過ごす月のはじめ。その間の練習の点が、まとめて入る。
+  void _settle() {
+    // 振れない点を、渡さない。伸ばせる量1つに6点ほど要る。技の分に60点
+    final fits = max(0, room * 6 + artCost.first - pts);
+    bodied = min(_body, fits);
+    drilled = min(dose * months.length, fits - bodied);
+    _body = 0;
+    pts += drilled + bodied;
+    if (!tour) cash += allowance * months.length;
+    tired = max(0, tired - 2 * months.length);
     hurt = false;
+    _by = [0, 0, 0];
+    _toned = false;
+    _invite();
+    step = Step.month;
+  }
+
+  /// ホームを出て、次の大会へ。
+  void setOut() {
+    if (guest case final g?) {
+      visits[visitOf(g)] = (visits[visitOf(g)] ?? 0) + 1;
+      last = g;
+      if (g == Guest.kid && stage == 0) kept[kidDaily] = 1;
+    }
+    guest = null;
+    help = null;
+    digest = [];
+    _arrive();
   }
 
   /// 所持金（万円）、物ごとに自分で打った数、体のケアを受けた歳、コーチ（担当の分野・段）と、契約した歳。
@@ -717,7 +667,7 @@ class Life {
   bool opens(Guide g) => gen > 1 || guided.contains(g) || switch (g) {
         Guide.points => true,
         Guide.shop => results.length > 1,
-        Guide.flair => results.length > 2 || results.length > 1 && slot > 1 || flairs.any((f) => flairLevel(f, skills) > 0),
+        Guide.flair => results.length > 2 || flairs.any((f) => flairLevel(f, skills) > 0),
       };
 
   /// ホームで案内する、開いたばかりのもの。
@@ -764,22 +714,13 @@ class Life {
     return true;
   }
 
-  /// 来ている人（いなければ null）と、いっしょに打つことにしたか。
-  Guest? guest;
-  bool joined = false;
+  /// 来ている人（いなければ null）と、少ない点で上がる分野。[last] は、前に来た人。
+  Guest? guest, last;
+  Area? help;
 
-  /// 会った回数・勝った回数・前に勝ったか（1 か 0）。鍵は [bondOf]。小学生だけは、年がたつと別の子になる。
-  final bonds = <String, List<int>>{};
-  String bondOf(Guest g) => g == Guest.kid ? '${g.name}$stage' : g.name;
-
-  /// 前の月にいっしょに打った人と、勝ったか。
-  (Guest?, bool) visited = (null, false);
-
-  /// 先生が見る、いちばん低い所。
-  String get weakSpot {
-    double of(String k) => _drills[k]!.fold(0, (a, p) => a + at(p)) / _drills[k]!.length;
-    return _drills.keys.reduce((a, c) => of(c) < of(a) ? c : a);
-  }
+  /// 会った回数。鍵は [visitOf]。小学生だけは、年がたつと別の子になる。
+  final visits = <String, int>{};
+  String visitOf(Guest g) => g == Guest.kid ? '${g.name}$stage' : g.name;
 
   bool _comes(Guest g) => switch (g) {
         Guest.himuro || Guest.kurose || Guest.amano => (!tour || peersAt(age).contains(g.foe)) && !(gen < 2 && g == Guest.himuro && age > 19 && age < 23), // 1代目の20〜22歳は、氷室と気まずい
@@ -788,44 +729,11 @@ class Life {
         _ => true,
       };
 
-  /// この月のごほうび。[by] は能力ごとの点。
-  void _hosted(Map<String, dynamic> r, List<double> by) {
-    final g = guest!, won = r['won'] == true, old = bonds[bondOf(g)] ?? [0, 0, 0];
-    bonds[bondOf(g)] = [old[0] + 1, old[1] + (won ? 1 : 0), won ? 1 : 0];
-    visited = (g, won);
-    if (g == Guest.kid && stage == 0) kept[kidDaily] = 1;
-    if (!won) return;
-    final parts = g.area?.parts ?? (g == Guest.coach ? _drills[weakSpot]! : const <Part>[]);
-    // 散らすと見えないので、いちばん低い1つに集める
-    if (parts.isNotEmpty) by[parts.reduce((a, c) => at(c) < at(a) ? c : a).index] += dose * .5;
-    if (g == Guest.kid) {
-      for (final w in wazas) {
-        hits[w] = (hits[w] ?? 0) + 2;
-      }
-    }
-  }
-
-  void _pass(Act a) {
-    digest = [];
-    did = a;
-    range = null;
-    if (!tour) cash += allowance;
-    slot++;
-    guest = null;
-    joined = false;
-    if (slot < months.length) {
-      _invite();
-      step = Step.month;
-    } else {
-      _arrive();
-    }
-  }
-
-  /// 5か月に3か月は、だれかが練習場に来ている。同じ人は続けて来ない。
+  /// 5回に3回は、だれかが来ている。同じ人は続けて来ない。
   void _invite() {
-    joined = false;
-    final all = [for (final g in Guest.values) if (g != visited.$1 && _comes(g)) g];
+    final all = [for (final g in Guest.values) if (g != last && _comes(g)) g];
     guest = _random.nextDouble() < .6 ? all[_random.nextInt(all.length)] : null;
+    help = guest == null ? null : guest!.area ?? Area.values.reduce((a, b) => areaOf(b) < areaOf(a) ? b : a);
   }
 
   /// 持っていく技に入れる・外す。いっぱいなら、入らない。
@@ -904,7 +812,7 @@ class Life {
   static const foeAt = -1.5;
 
   /// 物語の無い大会で、首位との差と、ほかの選手の3ホールに足す分。舞台ごとの分（[gap]）は、このほかに足す。
-  static const openFar = 1.5, openField = .28;
+  static const openFar = 1, openField = .15;
 
   /// 日本一・風の世界選手権・年間最終戦は、物語の大会でも、同じ格の大会に近い強さにする。
   static const _storyFar = {11: .5, 12: 2.2, 13: 1.4};
@@ -1174,12 +1082,8 @@ class Life {
     if (tour) fate ??= _luck();
     talks = tour && leg == 0 ? dealsFor(this) : [];
     if (leg == 0) deal = null;
-    slot = 0;
-    did = null;
     _calm();
-    if (months.isEmpty) return _arrive();
-    _invite();
-    step = Step.month;
+    months.isEmpty ? _arrive() : _settle();
   }
 
   /// 大会の月に着く。節目の年は、先に会話がある。
@@ -1283,9 +1187,10 @@ class Life {
     var wide = room - (on == null ? 0 : weightOf(on));
     final got = [...on ?? List.filled(36, 0)], wants = {for (final p in from) p: want(p)};
     int cost(Part p) => costOf(p, at(p) + got[p.index]);
-    double pull(Part p) => wants[p]! / cost(p) / (got[p.index] + 1);
+    // 高い能力ほど、あと回し（点も、伸ばせる量も多く使う）
+    double pull(Part p) => wants[p]! / cost(p) / weightAt(at(p) + got[p.index]) / (at(p) + got[p.index] + 6);
     for (var left = pts; true;) {
-      final open = from.where((p) => at(p) + got[p.index] < top && cost(p) <= left && weightAt(at(p) + got[p.index]) <= wide);
+      final open = from.where((p) => at(p) + got[p.index] < limit && cost(p) <= left && weightAt(at(p) + got[p.index]) <= wide);
       if (open.isEmpty) return got;
       final p = open.reduce((a, b) => pull(b) > pull(a) ? b : a);
       left -= cost(p);
@@ -1346,21 +1251,19 @@ class Life {
         _ => 0,
       };
 
-  /// いちばん伸びた能力（前の月の、変わったことの1行に使う）。
-  Part? get topUp => switch (Part.values.where((p) => upOf(p) > 0)) { final all when all.isEmpty => null, final all => all.reduce((a, b) => upOf(b) > upOf(a) ? b : a) };
-
-  /// 大会のあと。自分で打てば点が入る。高校のあいだは、体が育つ分が全部に付く。
+  /// 大会のあと。自分で打てば点が入る。高校のあいだは、体が育つ分が、次のホームで入る。
   void _learn(int place, bool mine) {
     final late = _gift('late'), rides = wonOf(results.last) ? _gift('ride') : 0, lost = results.length > 1 && place > 1 ? _gift('grudge') : 0;
-    final body = _bodyAt(year);
+    _body = _bodyPts(year);
     var n = !mine ? 0 : _young || !tour ? 60 : isStory ? (age < 26 ? 40 : age < 31 ? 35 : 25) : (age < 31 ? 12 : 8) + (place < 6 ? 8 : 0);
     n = (n * (1 + const [0, .25, .45][lost] + (_young ? 0 : const [0, .3, .5][late]) + const [0, .6, 1][rides]) * _worn('play')).round();
-    earnedPts = n;
-    pts += n;
-    final got = List.filled(36, body);
-    if (met case final t? when mine) got[tasks[t]!.index] += _young ? 4 : 2;
-    _gain(got);
+    earnedPts = n + (met == null ? 0 : metPts);
+    pts += earnedPts;
+    _calm();
   }
+
+  /// 課題を果たすと、順位に関係なく入る点。
+  int get metPts => _young ? 30 : 25;
 
   /// 終わったばかりの大会で入った点。
   int earnedPts = 0;
@@ -1664,35 +1567,6 @@ class Life {
     return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'start': null, 'cut': null, 'caddie': null, 'field': const [], 'mid': null, 'talk': null, 'marks': const <String, Object?>{}, 'notes': null, 'flow': 0, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
   }
 
-  /// いっしょに打つ人。[rolls] は相手の3球の出来（平均0の散らばり）で、開き直しても変わらない。[level] は、勝つほど上がる相手の力。
-  Map<String, Object?> _guestFor(Guest g) {
-    final dice = Random((family + given).runes.fold<int>(0, (a, c) => a * 31 + c & 0xffffff) + age * 131 + leg * 17 + slot * 7 + gen), bond = bonds[bondOf(g)] ?? const [0, 0, 0];
-    final (ask, _, ends, prize) = guestTexts[g.index];
-    return {
-      'name': guestName(this, g), 'kind': g.kind, 'need': g.need, 'place': g == Guest.coach ? weakSpot : g.place, 'level': min(5, bond[1]), 'ask': ask, 'says': guestSays(this, g), 'win': ends.$1, 'lose': ends.$2, 'prize': prize,
-      'rolls': [for (var i = 0; i < 3; i++) dice.nextDouble() + dice.nextDouble() + dice.nextDouble() - 1.5], 'orders': [0, 1, 2]..shuffle(dice), 'balls': kidOrders,
-    };
-  }
-
-  /// 月の練習に渡す設定。中身は range.js が読む。[unit] は、出来の点1つごとの、能力へ入る点。
-  Map<String, Object?> rangeMatch() {
-    final sky = const ['noon', 'rain', 'wind', 'noon', 'dusk', 'dawn'][(age * 5 + gen + months[slot]) % 6];
-    return {
-      ...drill('near'),
-      'sky': sky,
-      'range': {
-        'month': months[slot], 'sky': skyTexts[sky]!.$1, 'unit': dose / 15 * (gifts.isEmpty ? 1 : .55), // 伸びやすい打ち方で増える分を、もとの点から引いておく
-        'tired': tired, 'room': room, 'first': hits.isEmpty && range == null, 'at': range, //
-        'traits': [for (final t in gifts) {'id': t.id, 'up': awake(t), 'rate': fitRate(t), 'name': traitName(this, t), 'grow': traitDrills[t.id]!.$1, 'rule': traitDrills[t.id]!.$2}],
-        'guest': joined ? _guestFor(guest!) : null,
-        'hits': hits, 'waza': waza, 'need': artNeed, 'arts': {for (final w in wazas) w: [wazaTexts[w]!.$1, wazaTexts[w]!.$2, wazaTexts[w]!.$3]},
-        'names': {for (final p in Part.values) p.name: partTexts[p.index]},
-        'cost': {for (final p in Part.values) p.name: at(p) < top ? costOf(p) : 1e6},
-        'fresh': [for (var c = 0; c < placeNames.length; c++) if (![0, 1, 2].any((h) => bookAt(c * 3 + h) > 0)) c],
-      },
-    };
-  }
-
   /// 1ホール終わるたびに、立体の試合から届く。
   void hole(Map<String, dynamic> m) {
     mid = null;
@@ -1933,17 +1807,17 @@ class Life {
 
   Map<String, Object?> toJson() => {
         'gen': gen, 'mother': mother, 'elders': [for (final e in elders) [e.name, e.wins, e.cups, e.won, e.lost, e.title]], //
-        'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'past': past, 'skills': skills, 'talents': talents, 'was': was, 'slot': slot, 'did': did?.name, 'have': have, 'use': use, 'used': used, 'rose': rose, 'pts': pts, 'earnedPts': earnedPts, 'cash': cash, 'careAt': careAt, 'coachAt': coachAt, 'hired': hired == null ? null : [hired!.$1.index, hired!.$2], //
+        'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'past': past, 'skills': skills, 'talents': talents, 'was': was, 'drilled': drilled, 'bodied': bodied, 'body': _body, 'by': _by, 'toned': _toned, 'have': have, 'use': use, 'used': used, 'rose': rose, 'pts': pts, 'earnedPts': earnedPts, 'cash': cash, 'careAt': careAt, 'coachAt': coachAt, 'hired': hired == null ? null : [hired!.$1.index, hired!.$2], //
         'guided': [for (final g in guided) g.name], 'book': book.map((k, v) => MapEntry('$k', v)), 'flow': flow, 'breathed': breathed,
-        'range': range, 'seeds': [for (final n in seeds) (n * 100).round() / 100], 'wide': wide, 'hits': hits, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'owners': owners, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
+        'wide': wide, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'owners': owners, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
         'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
         'card': card, 'field': field, 'marks': marks, 'mid': mid, 'results': results, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'gauge': gauge, 'day': day,
-        'traits': {for (final t in gifts) t.id: xp[t.id] ?? 0}, 'stirred': [for (final t in stirred) t.id], 'reps': reps, 'alias': alias, 'mixes': mixes, 'mixed': mixed, 'days': days, 'guest': guest?.name, 'joined': joined, 'bonds': bonds, 'visited': [visited.$1?.name, visited.$2],
+        'traits': {for (final t in gifts) t.id: xp[t.id] ?? 0}, 'stirred': [for (final t in stirred) t.id], 'alias': alias, 'mixes': mixes, 'mixed': mixed, 'days': days, 'guest': guest?.name, 'help': help?.name, 'last': last?.name, 'visits': visits,
         'start': start, 'rounds': rounds, 'pack': pack, 'cut': cut, 'tactic': tactic?.name, 'sums': sums, 'seat': seat, 'seasons': [for (final s in seasons) [s.age, s.cups, s.wins, s.best, s.rank, s.seat ? 1 : 0, s.tier, s.world]],
         'tier': tier, 'plans': plans, 'wp': wp, 'called': called, 'invite': invite, 'digest': digest,
         'ending': ending, 'three': _three, 'fate': fate,
-        'waza': waza, 'carry': carry, 'fresh': fresh, 'tired': tired, 'trained': trained, 'hurt': hurt, 'at': old, 'leg': leg,
+        'waza': waza, 'carry': carry, 'tired': tired, 'trained': trained, 'hurt': hurt, 'at': old, 'leg': leg,
         'task': task, 'met': met, 'played': played, 'slips': slips, 'miss': miss, 'missAt': missAt, 'kept': kept.map((k, v) => MapEntry('$k', v)),
       };
 
@@ -1952,15 +1826,27 @@ class Life {
 
   factory Life.fromJson(Map<String, dynamic> j) {
     final l = _read(j);
+    // 0.63 までの人生は、能力に上限の合計が無かった。下げずに、続きを伸ばせるだけ広げる
+    l.wide = j['wide'] as int? ?? max(0, l._used + _spare - l.cap);
     if (l.tour && !j.containsKey('plans')) l._adopt();
-    if (j['seeds'] case final List n) {
-      l
-        ..seeds.setAll(0, n.map((v) => (v as num).toDouble()))
-        ..wide = j['wide'] as int;
-    } else {
-      // 0.63 までの人生は、能力に上限の合計が無かった。下げずに、続きを伸ばせるだけ広げる。月の数も多かった
-      l.wide = max(0, l._used + _spare - l.cap);
-      if ((l.step == Step.month) && l.slot >= l.months.length) l._arrive();
+    // 0.66 までは、月ごとに練習した。半端と、打ちかけの球と、残りの月の分を、点にして渡す
+    if (j['slot'] case final int slot) {
+      num sum(Object? m) => switch (m) { final Map m => m.values.fold(0, (a, n) => a + (n as num)), final List l => l.fold(0, (a, n) => a + (n as num)), _ => 0 };
+      final range = j['range'] as Map?;
+      l.pts += (sum(j['seeds']) + sum(range?['sure']) + sum(range?['pot'])).round();
+      if (l.step == Step.month && l.drilled == 0) {
+        final left = l.months.length - slot;
+        if (left < 1) {
+          l._arrive();
+        } else {
+          l
+            ..drilled = l.dose * left
+            ..pts += l.drilled
+            ..tired = max(0, l.tired - 2 * left)
+            ..hurt = false
+            .._invite();
+        }
+      }
     }
     return l;
   }
@@ -1992,8 +1878,11 @@ class Life {
       ..year = j['year'] as int
       ..step = j['step'] == 'daily' ? Step.month : Step.values.asNameMap()[j['step']] ?? Step.home // daily は 0.65 までの「出かける」
       ..past = j['past'] as bool? ?? false
-      ..slot = j['slot'] as int? ?? 0
-      ..did = Act.values.asNameMap()[j['did']]
+      ..drilled = j['drilled'] as int? ?? 0
+      ..bodied = j['bodied'] as int? ?? 0
+      .._body = j['body'] as int? ?? 0
+      .._by = List<int>.from(j['by'] as List? ?? const [0, 0, 0])
+      .._toned = j['toned'] as bool? ?? false
       ..card = [for (final c in j['card'] as List) List<int>.from(c as List)]
       ..marks = Map.of(j['marks'] as Map<String, dynamic>)
       ..shots = j['shots'] as int
@@ -2003,16 +1892,15 @@ class Life {
     // 0.62 までは、特性が1つだけ
     List<int> ints(Object? v) => List<int>.from(v as List? ?? const []);
     final gifts = j['traits'] as Map<String, dynamic>?, old = gifts == null && !j.containsKey('trait');
-    l.reps.addAll((j['reps'] as Map? ?? const {}).cast<String, int>());
     l.mixes.addAll(ints(j['mixes']));
     l.xp.addAll(gifts?.cast<String, int>() ?? {if (j['trait'] case final String id) id: j['xp'] as int? ?? 0});
     l.gifts = old ? [traits[(l.family + l.given).runes.fold(0, (a, c) => a + c) % 9]] : [for (final id in l.xp.keys.toList()) ...traits.where((t) => t.id == id)];
     l.days.addAll(ints(j['days']));
-    l.bonds.addAll({for (final MapEntry(:key, :value) in (j['bonds'] as Map? ?? const {}).entries) key as String: ints(value)});
+    l.visits.addAll({for (final MapEntry(:key, :value) in (j['visits'] as Map? ?? j['bonds'] as Map? ?? const {}).entries) key as String: value is int ? value : ints(value).first}); // 0.66 は、勝ち負けも持っていた
     l
       ..guest = Guest.values.asNameMap()[j['guest']]
-      ..joined = j['joined'] as bool? ?? false
-      ..visited = switch (j['visited']) { [final String g, final bool won] => (Guest.values.asNameMap()[g], won), _ => (null, false) }
+      ..help = Area.values.asNameMap()[j['help']]
+      ..last = Guest.values.asNameMap()[j['last']]
       ..alias = j['alias'] as int?
       ..mixed = ints(j['mixed'])
       ..stirred = [for (final id in j['stirred'] as List? ?? const []) ...traits.where((t) => t.id == id)]
@@ -2057,7 +1945,6 @@ class Life {
     l
       ..waza.addAll(Map<String, int>.from(j['waza'] as Map? ?? const {}))
       ..carry = List<String>.from(j['carry'] as List? ?? const [])
-      ..fresh = j['fresh'] as String?
       ..tired = j['tired'] as int? ?? 0
       ..trained = j['trained'] as int? ?? 0
       ..hurt = j['hurt'] as bool? ?? false
@@ -2115,8 +2002,6 @@ class Life {
       l.talents.setAll(0, wide(ints(j['talents'])));
       l.was = wide(ints(j['was']));
       l
-        ..range = j['range'] as Map<String, dynamic>?
-        ..hits.addAll(Map<String, int>.from(j['hits'] as Map? ?? const {}))
         ..flair = List<String>.from(j['flair'] as List? ?? const [])
         ..aim = j['aim'] as String?
         ..feats.addAll({for (final MapEntry(:key, :value) in (j['feats'] as Map? ?? const {}).entries) key as String: List<num?>.from(value as List)})
