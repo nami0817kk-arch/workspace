@@ -417,6 +417,7 @@ class Season {
     spent = of('spent');
     events = of('events');
     rankBefore = of('rankBefore');
+    pointsBefore = n['pointsBefore'] as int? ?? -1;
     bestRank = of('bestRank');
     out = of('out');
     painCount = of('painCount');
@@ -622,6 +623,7 @@ class Season {
           'spent': spent,
           'events': events,
           'rankBefore': rankBefore,
+          'pointsBefore': pointsBefore,
           'bestRank': bestRank,
           'out': out,
           'painCount': painCount,
@@ -993,6 +995,9 @@ class Season {
 
   /// 直前の予定を決めたときの順位と、今年いちばん良かった順位。
   int rankBefore = startRank, bestRank = startRank, yearBest = startRank;
+
+  /// この回が始まる前の点。順位が動いたわけを見せるのに使う。前の版の記録では、次の回まで -1。
+  int pointsBefore = -1;
 
   /// 年の始めの数。[勝ち, 負け, 優勝, 大会, 稼ぎ, 使い, 順位]。引くと今年のぶんになる。
   List<int> since = [0, 0, 0, 0, 0, 0, startRank];
@@ -1544,6 +1549,7 @@ class Season {
     news = [];
     champion = false;
     rankBefore = rank;
+    pointsBefore = points;
     final wild = event != null && wildFor(event), qualifying = event != null && !inMain(event);
     final seeded = event != null && rank <= event.tier.seeds;
     if (event != null && tooTired || (junior ? effort == Effort.hard : practice != Practice.rest && effort == Effort.light) && load.index >= Load.heavy.index) wear += .12;
@@ -2210,6 +2216,21 @@ class Season {
 
   List<Pro> _world(int year) => [...roster.prosIn(year), for (final f in roster.faces) ?roster.faceIn(f, year)]..sort((a, b) => b.level.compareTo(a.level));
 
+  /// 相手の世界の順位。17歳までと、もう引退した人は null。
+  int? rankOfPro(int id) => junior ? null : standings.where((e) => e.pro?.id == id).firstOrNull?.rank;
+
+  /// 終わった大会までに、順位の点が動いたわけ。全部足すと、前の点との差になる。
+  List<(Say, int)> get rankMoves {
+    final r = run;
+    if (junior || pointsBefore < 0 || r == null || !r.over) return const [];
+    final side = gap?.points ?? 0, rest = points - pointsBefore - r.points - side;
+    return [
+      (Say('この大会', r.event.title.en), r.points),
+      if (gap case final g?) (Say('合間の大会${g.events}つ（${g.wins}勝${g.losses}敗）', '${g.events} extra ${g.events == 1 ? 'event' : 'events'} (${g.wins}-${g.losses})'), side),
+      if (rest != 0) (const Say('消えた点・数えない点', 'Dropped or uncounted points'), rest),
+    ];
+  }
+
   /// 強さから決めた順位。[taken] は、もう埋まっている順位。
   Map<int, int> _ranksIn(int year, Set<int> taken) {
     final out = <int, int>{};
@@ -2768,7 +2789,7 @@ class Season {
   }
 
   static int _pointsFor(double level) {
-    const table = [(60, 60), (64, 97), (69, 200), (73, 380), (77, 750), (80, 1300), (84, 2600), (88, 4800), (92, 8500)];
+    const table = [(52, 10), (58, 20), (61, 40), (64, 80), (69, 200), (73, 380), (77, 750), (80, 1300), (84, 2600), (88, 4800), (92, 8500)];
     for (var i = 1; i < table.length; i++) {
       final (l1, p1) = table[i];
       final (l0, p0) = table[i - 1];
@@ -3227,14 +3248,14 @@ class Season {
     keeps.add(e.trait == Trait.indoor ? Keep.snow : switch (e.surface) { Surface.clay => Keep.clay, Surface.grass => Keep.grass, _ => Keep.hard });
     if (e.tier.index >= Tier.t500.index && cars.add(Car.prize)) {
       car ??= Car.prize;
-      news.add(const Say('優勝の副賞で、車をもらった。家の車庫に入れてある。', 'You won a car along with the title. It\'s in your garage at home.'));
+      news.add(const Say('優勝の副賞で、車をもらった。', 'You won a car along with the title.'));
     }
   }
 
   /// 子の誕生日の、手作りの物。
   void _handmade() {
     for (final (years, k) in const [(5, Keep.medal), (8, Keep.racket), (11, Keep.letter)]) {
-      if (kid != null && kidAge >= years && keeps.add(k)) news.add(Say('${kid!.name.ja}が、${k.label.ja}をくれた。家の棚に飾ってある。', '${kid!.name.en} gave you ${k.label.en.replaceFirst('A ', 'a ')}. It\'s on the shelf at home.'));
+      if (kid != null && kidAge >= years && keeps.add(k)) news.add(Say('${kid!.name.ja}が、${k.label.ja}をくれた。', '${kid!.name.en} gave you ${k.label.en.replaceFirst('A ', 'a ')}.'));
     }
   }
 

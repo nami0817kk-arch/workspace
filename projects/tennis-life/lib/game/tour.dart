@@ -281,6 +281,23 @@ const _surnames = [
   Say('アルマーニョ', 'Almagno'), Say('ボスウェイ', 'Bosway'), Say('チェルカ', 'Cerka'), Say('デルヴォー', 'Delvaux'),
 ];
 
+/// 下の段で当たる人を増やすために足した席（48〜99）の名字。前の記録の顔ぶれを変えないよう、分けて持つ。
+const _moreSurnames = [
+  Say('アルデーン', 'Alden'), Say('バルトーリ', 'Bartolli'), Say('カヴァネル', 'Cavanel'), Say('ダルシェフ', 'Darshev'),
+  Say('エルムリン', 'Elmlin'), Say('フォスカーロ', 'Foscaro'), Say('ギルモント', 'Gilmont'), Say('ハーヴェス', 'Harveth'),
+  Say('イングレン', 'Ingren'), Say('ジュリアーノフ', 'Julianov'), Say('カステーヌ', 'Castene'), Say('ロンバルド', 'Lombardo'),
+  Say('メリドール', 'Meridor'), Say('ノクターン', 'Nocterne'), Say('オルセーノ', 'Orseno'), Say('プラヴィッツ', 'Pravitz'),
+  Say('クアレン', 'Quallen'), Say('レンツォーネ', 'Renzone'), Say('セヴリック', 'Sevrick'), Say('トーレンス', 'Torrens'),
+  Say('ウンベルグ', 'Umberg'), Say('ヴィスコーニ', 'Viscone'), Say('ヴォルケン', 'Volken'), Say('ワイズモア', 'Wisemore'),
+  Say('ザネッティン', 'Zanettin'), Say('アスティエル', 'Astiel'), Say('ブリモンド', 'Brimond'), Say('コルデッリ', 'Cordelli'),
+  Say('ドレヴィン', 'Drevin'), Say('エスピノール', 'Espinol'), Say('フェルドマール', 'Feldmar'), Say('グランヴィク', 'Granvik'),
+  Say('ヘルミオン', 'Hermion'), Say('イストラン', 'Istran'), Say('ヤルヴィク', 'Jarvik'), Say('コヴァレンツ', 'Kovalenz'),
+  Say('ランゼッタ', 'Lanzetta'), Say('モンテローニ', 'Monterone'), Say('ニールセルト', 'Nielsert'), Say('オステルマン', 'Ostermann'),
+  Say('ペトロヴァン', 'Petrovan'), Say('リドルフィ', 'Ridolfi'), Say('サンテーロ', 'Santero'), Say('ティモレフ', 'Timorev'),
+  Say('ウルバネク', 'Urbanek'), Say('ヴェステリン', 'Vesterin'), Say('ワルデナー', 'Waldener'), Say('ゼーリッヒ', 'Seelich'),
+  Say('ベルモーラ', 'Belmora'), Say('コスタリアン', 'Costarian'), Say('デュランゴー', 'Durangau'), Say('ロヴェリーノ', 'Roverino'),
+];
+
 const _shape = {
   Style.power: [8, -2, 9, 1, -5, -5, -4, -2],
   Style.grinder: [-8, 1, -1, 1, -13, 9, 10, 1],
@@ -345,7 +362,8 @@ double curve(int age) => age < 25
 class Roster {
   Roster(this.seed, Style mine) {
     final rng = Random(seed);
-    final names = _names = [..._surnames]..shuffle(rng);
+    final names = _names = [..._surnames]..shuffle(rng), own = Random(seed + 11);
+    _others = [..._moreSurnames]..shuffle(own);
     _first = [
       for (final (i, last) in names.indexed)
         () {
@@ -353,6 +371,11 @@ class Roster {
           return Pro(i, Say('$initial・${last.ja}', '$initial. ${last.en}'), Style.values[rng.nextInt(4)],
               58 + 42 * i / (names.length - 1), _twoHabits(rng));
         }(),
+      // 前からいる48人とは別の乱数で作る。上の方の顔ぶれは変えない
+      for (final (i, last) in _others.indexed)
+        if (String.fromCharCode(65 + own.nextInt(26)) case final initial)
+          Pro(_seats + i, Say('$initial・${last.ja}', '$initial. ${last.en}'), Style.values[own.nextInt(4)],
+              58 + 22 * i / (_others.length - 1), _twoHabits(own)),
     ];
     // 自分と違う型にすると、当たるたびに勝負の形がはっきりする
     final style = switch (mine) {
@@ -367,7 +390,8 @@ class Roster {
 
   final int seed;
   late final List<Pro> _first;
-  late final List<Say> _names;
+  late final List<Say> _names, _others;
+  static const _seats = 48;
   final Map<int, List<Pro>> _years = {};
 
   /// その年の顔ぶれ。[year] は主人公が18歳の年を0とする。
@@ -399,7 +423,7 @@ class Roster {
       left -= last - age + 1;
       age = 19;
       peak = first.level + 1 + rng.nextInt(7);
-      final gen = p.id ~/ 200 + 1, surname = _names[(first.id + 17 * gen) % _names.length], initial = String.fromCharCode(65 + rng.nextInt(26));
+      final gen = p.id ~/ 200 + 1, from = first.id < _seats ? _names : _others, surname = from[(first.id + 17 * gen) % from.length], initial = String.fromCharCode(65 + rng.nextInt(26));
       p = Pro(first.id + 200 * gen, Say('$initial・${surname.ja}', '$initial. ${surname.en}'), Style.values[rng.nextInt(4)], 0, _twoHabits(rng));
     }
   }
@@ -427,7 +451,7 @@ class Roster {
   /// 強さが [target] に近い、顔なじみ。近い人がいても、当たるのはときどき。
   Pro? faceNear(num target, int dice, Set<int> except, int year) {
     final rng = Random(dice * 31 + 5);
-    if (rng.nextInt(4) > 0) return null;
+    if (rng.nextInt(6) > 0) return null;
     final close = [
       for (final f in faces)
         if (!except.contains(f.id)) ?faceIn(f, year),
@@ -445,7 +469,10 @@ class Roster {
   Pro near(num target, Random rng, Set<int> except, int year) {
     final close = prosIn(year).where((p) => !except.contains(p.id)).toList()
       ..sort((a, b) => (a.level - target).abs().compareTo((b.level - target).abs()));
-    return close[rng.nextInt(6)];
+    // 強さの幅は、前からいる48人のうち近い6人まで。その幅に入る全員から選ぶ（人数だけが増え、手ごわさは変わらない）
+    final edge = (close.where((p) => p.id % 200 < _seats).elementAt(5).level - target).abs();
+    final all = close.takeWhile((p) => (p.level - target).abs() <= edge).toList();
+    return all[rng.nextInt(all.length)];
   }
 }
 

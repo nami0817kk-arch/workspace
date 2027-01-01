@@ -13,7 +13,6 @@ import 'game/draw.dart';
 import 'game/season.dart';
 import 'game/tactic.dart';
 import 'gear_view.dart';
-import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
 import 'log_view.dart';
@@ -47,7 +46,7 @@ Widget _ribbon(String text, {double size = 17, int back = 0x330c1012}) => Contai
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, raise, practice, events, log, world, house, calendar, town, gear }
+enum _Place { home, raise, practice, events, log, world, calendar, gear }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -254,18 +253,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
           onBack: () => setState(() => _from == _Place.events ? _openEvents(s) : _place = _from)), _Place.raise => RaiseView(s, open: _raise, change: _do, onBack: () => _go(_Place.home), done: tr('終わる', 'Done'), onDone: () => _go(_Place.home)), _Place.world => WorldView(s, onBack: () => _go(_Place.home)), _Place.log => LogView(s,
           onBack: () => _go(_Place.home),
           onAbility: _goRaise,
-          onWorld: () => _go(_Place.world),
-          onHouse: s.junior
-              ? null
-              : () => _do(() {
-                    s.comeHome();
-                    _place = _Place.house;
-                  }),
-          onTown: () => _do(() {
-                s.townSeen = townOf(s).mark;
-                _place = _Place.town;
-              })),
-      _Place.gear => GearView(s, onBack: () => _go(_Place.home), change: _do, usd: _usd), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
+          onWorld: () => _go(_Place.world)),
+      _Place.gear => GearView(s, onBack: () => _go(_Place.home), change: _do, usd: _usd)};
   }
 
   // ---- 表紙と、始める前 ----
@@ -1356,6 +1345,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
           if (!s.junior) (tr('賞金−費用', 'Prize − cost'), '${net < 0 ? '−' : '+'}${_usd(net.abs())}', net < 0 ? redColor : null, () => _aboutMoney(s)),
           (tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? redColor : null, () => _aboutBody(s)),
         ]),
+        if (s.rankMoves case final all when all.isNotEmpty) ...[
+          Head(tr('順位が動いたわけ', 'Why your ranking moved'), tr('点 ${s.pointsBefore} → ${s.points}', 'points ${s.pointsBefore} → ${s.points}')),
+          for (final (why, n) in all) Pair('$why', n < 0 ? '−${-n}' : '+$n', color: n < 0 ? redColor : n > 0 ? blueColor : null),
+          if (all.length > 1 && all.last.$2 < 0) Text(tr('点は1年で消え、良い18大会だけを数える', 'Points last a year, and only your best 18 events count'), style: const TextStyle(fontSize: 11.5, color: subColor)),
+        ],
         if (Draw.of(s) != null) ...[const SizedBox(height: 8), Flat(tr('勝ち上がり表を見る', 'See the draw'), () => openDraw(context, s), key: const ValueKey('draw'))],
         for (final t in _aftermath(s)) Padding(padding: const EdgeInsets.only(top: 8), child: t),
         Head(tr('育つもと', 'Growth')),
@@ -1469,6 +1463,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Text('${foe.player.name}', style: bold(30, Colors.white).copyWith(height: 1.2)),
         Text(
             [
+              if (s.rankOfPro(foe.id) case final r?) tr('世界$r位（あなたは${s.rank}位）', 'World No. $r (you: ${s.rank})'),
               gap > 4 ? tr('格上', 'Stronger') : gap <= -4 ? tr('格下', 'Weaker') : tr('互角', 'Even'),
               tr('${foe.player.style.label}の型', '${foe.player.style.label} style'),
               past == null ? tr('初対戦', 'First meeting') : tr('対戦 ${past.$1}勝${past.$2}敗', 'Head-to-head ${past.$1}-${past.$2}'),
@@ -1508,7 +1503,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final m = s.newMatch()..onMove = () => widget.save(s), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
     // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
     final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
-    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
+    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, ranks: s.junior ? null : (s.rank, s.rankOfPro(s.opponent.id)), venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {

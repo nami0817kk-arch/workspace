@@ -293,7 +293,8 @@ void main() {
       s.money = before;
       await press(find.byType(NextButton));
       await press(key('tab_log'));
-      expect(key('log_house'), findsOneWidget);
+      // 家と町の入り口は無い（2027-01-01 ユーザー「いらない」）
+      expect([key('log_house'), key('log_town')], everyElement(findsNothing));
       await press(find.byType(NextButton));
       for (final name in [tr('調子', 'Form'), tr('お金', 'Money')]) {
         await press(find.text(name).first);

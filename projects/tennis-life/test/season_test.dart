@@ -48,13 +48,14 @@ void winter(Season s, int seed, [Off? want]) {
 }
 
 /// 自分で戦った試合の数を返す。
-int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Care.guard}) {
+int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Care.guard, void Function()? onOver}) {
   var matches = 0, guard = 0;
   while (!s.finished) {
     expect(guard++ < 300, isTrue, reason: '1年が終わらない');
     s.cards.clear();
     if (s.run != null) {
       if (s.run!.over) {
+        onOver?.call();
         s.leave();
       } else {
         final m = s.newMatch();
