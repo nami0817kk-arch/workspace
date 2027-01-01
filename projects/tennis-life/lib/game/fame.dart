@@ -85,7 +85,7 @@ class Fame {
     if (r.event.surface == Surface.clay) {
       n[Tally.clay] = won ? of(Tally.clay) + 1 : 0;
       n[Tally.clayBest] = max(of(Tally.clayBest), of(Tally.clay));
-      if (of(Tally.clayBest) >= 20) _do(s, Deed.clayKing, r);
+      if (of(Tally.clayBest) >= 12) _do(s, Deed.clayKing, r);
     }
     if (!won) return;
     _do(s, Deed.win, r);
@@ -102,13 +102,13 @@ class Fame {
   void run(Season s, Run r) {
     final e = r.event, slam = e.tier == Tier.slam, lostFinal = !r.champion && r.round == r.rounds - 1;
     if (r.champion) {
-      if (e.surface == Surface.grass && _add(Tally.grass) >= 3) _do(s, Deed.grass, r);
-      if (e.trait == Trait.indoor && _add(Tally.roof) >= 3) _do(s, Deed.roof, r);
+      if (e.surface == Surface.grass && _add(Tally.grass) >= 2) _do(s, Deed.grass, r);
+      if (e.trait == Trait.indoor && _add(Tally.roof) >= 2) _do(s, Deed.roof, r);
       if (e.trait == Trait.home && _add(Tally.home) >= 2) _do(s, Deed.home, r);
       if (s.titles == 1) _do(s, Deed.cup, r);
       if (slam) _do(s, e.surface == Surface.clay ? Deed.clay : Deed.slam, r);
-      if (slam && s.slams >= 5) _do(s, Deed.stage, r);
-      if (slam && s.age <= 21) _do(s, Deed.early, r);
+      if (slam && s.slams >= 3) _do(s, Deed.stage, r);
+      if (slam && s.age <= 25) _do(s, Deed.early, r);
       if (slam && {for (final t in s.trophies) if (slamTitles.contains(t.ja)) t.ja}.length == 4) _do(s, Deed.four, r);
       if (n[Tally.longAt] case final at? when s.now - at <= calendar.length) _do(s, Deed.back, r);
       if (n[Tally.shoesYear] != s.year) n[Tally.shoes] = 0;
@@ -134,7 +134,7 @@ class Fame {
 
   /// 1回が過ぎた。
   void tick(Season s) {
-    if (s.rank == 1 && weeksOnTop(_add(Tally.ones)) >= 100) _do(s, Deed.throne);
+    if (s.rank == 1 && weeksOnTop(_add(Tally.ones)) >= 20) _do(s, Deed.throne);
   }
 
   void yearEnd(Season s) {
