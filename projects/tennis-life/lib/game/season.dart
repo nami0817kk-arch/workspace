@@ -1347,7 +1347,7 @@ class Season {
   /// 装備の分を足した選手。試合の間だけ使う。
   Player _geared(Player p, Surface on) {
     final worn = gearOn(on);
-    return worn.isEmpty ? p : Player(p.name, p.style, p.abilities, nerve: p.nerve, tilt: [for (final f in Facet.values) p.tiltOf(f) + worn.fold(0, (a, g) => a + (g.facets.contains(f) ? gear[g]! * Gear.step : 0))]);
+    return worn.isEmpty ? p : Player(p.name, p.style, p.abilities, nerve: p.nerve, tilt: [for (final f in Facet.values) p.tiltOf(f) + worn.fold(0, (a, g) => a + (g.at(gear[g]!).contains(f) ? 1 : 0))]);
   }
 
   /// 次の段の値段。いちばん上まで持っていれば null。

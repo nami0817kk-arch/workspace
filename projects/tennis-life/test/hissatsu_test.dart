@@ -72,7 +72,7 @@ void main() {
     expect(used, inInclusiveRange(50, 60));
   });
 
-  test('必殺技は試合を少しだけ動かし、段階と相手の技の順に向きが合う', () {
+  test('必殺技は、進化させるほど勝率を上げ、段階と相手の技の順に向きが合う', () {
     const n = 10000;
     final plain = _rate(n, _new, special: false), first = _rate(n, _new), master = _rate(n, (i) => _new(i, landed: 12));
     final hit = _rate(n, (i) => _new(i, foeArt: Shot.backFlash)), braced = _rate(n, (i) => _new(i, foeArt: Shot.backFlash, foeRead: true));
@@ -80,7 +80,8 @@ void main() {
     print('必殺技 使わない ${(plain * 100).toStringAsFixed(1)} 1段 ${(first * 100).toStringAsFixed(1)} 3段 ${(master * 100).toStringAsFixed(1)} 相手も持つ ${(hit * 100).toStringAsFixed(1)} 見た技 ${(braced * 100).toStringAsFixed(1)}');
     expect(first - plain, inInclusiveRange(-.01, .06));
     expect(master, greaterThan(plain));
-    expect(master - plain, lessThan(.08));
+    expect(master - first, greaterThan(.02), reason: '進化させても、勝ちが増えない');
+    expect(master - plain, lessThan(.15));
     expect(first - hit, inInclusiveRange(-.01, .08));
     expect(braced, greaterThan(hit - .015));
   }, timeout: const Timeout(Duration(minutes: 5)));

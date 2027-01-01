@@ -460,7 +460,11 @@ class TennisMatch {
   static const _gain = .055;
 
   /// スキル1段が、出る場面で効く分。[_skillPar] は、結果だけの試合で同じくらいになる分。
-  static const skillRate = .0025, _skillPar = .0003;
+  static const skillRate = .004, _skillPar = .0007;
+
+  /// 必殺技を持つ分。相手は技を警戒して、ふだんの打ち合いでも引いてしまう。いちばん進化した技の段と、始めの1つより多く覚えた数（2つまで）で決まる。
+  static const _stagePar = .004, _artPar = .002;
+  double get _arts => signatures.isEmpty ? 0 : signatures.map(stageOf).reduce(max) * _stagePar + min(signatures.length - 1, 2) * _artPar;
 
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分（狙いの練習 [focus] がたまたま当たる分は引いてある）。
   static const _weight = .52, _lift = -.0043;
@@ -520,7 +524,8 @@ class TennisMatch {
         (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 + edge * .25 - min(exposure, 4) * .7) * .0058 +
         (server == Side.me ? serveEdge : -serveEdge) +
         momentum * .03 +
-        surge.sign * .07 +
+        surge.sign * .1 +
+        _arts +
         _scenes -
         foeKnacks.fold(0.0, (v, k) => v + _knack(k, Side.foe));
   }
