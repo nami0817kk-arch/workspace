@@ -1,0 +1,662 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+SN_YUKI.jpg:
+  when: 1219年正月27日の雪の八幡宮（行0ほか）、1226年の同じ日（行103）
+  lines: 0,6,55,70,71,103,105,147
+  seen: 大雪の朱塗りの楼門、扁額と幕に字のようなもの、石段、かがり火
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: d5ef7b0ab4b1f2f64b3724d5b70265d22b98da6e2cc417bd996564a12a453542
+SN_KAMAKURA.jpg:
+  when: 鎌倉の町の眺め（行0ほか何度も）
+  lines: 0,8,23,40,119,123,135,150,157
+  seen: 雪の残る板屋根の町、大通り、山と海、炊事の煙
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 6cce0199f9ecc0eb98ead83a3ccb9829b8cbbba50153e4bdeb85dc50cbe0a1a4
+SN_SHUTTATSU.jpg:
+  when: 1219年正月27日の出立（行1・56・151）
+  lines: 1,56,151
+  seen: 雪、牛車、黒い束帯の実朝、笏、大鎧の列、腰に十字の形の金具
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 549cfda4ed032f68900ac22f02d4efe53979a32e348db162465271ce4ac0e6cc
+SN_KAO.jpg:
+  when: 実朝の顔（行1ほか何度も）
+  lines: 1,2,10,17,19,22,24,26,32,33,38,39,64,80,104,158
+  seen: 立烏帽子、水色の狩衣、口ひげの若い男、雪の庭、灯
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 8477917b55fa8647c36d8ff52ba3db076546808e5ce437b413f10c55f5347f4c
+SN_KUGYO.jpg:
+  when: 公暁の顔（行1〜53）
+  lines: 1,46,49,50,53
+  seen: 短く刈った髪の若い僧、白い衣、墨色の袈裟、板戸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f2d8c4b20374169bda850f0984ffb60819b8dad7dbda7b7b1baa9adce6c94dfa
+SN_TAIMATSU.jpg:
+  when: 1219年正月27日の夜（行2・65・67）
+  lines: 2,65
+  seen: 松明の2人、束帯の行列、雪の石段、灯籠、社殿
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 5d3723f590e40239a2540f325cd71e820cf69dbba528f75896055221e927b502
+SN_TODOMARU.jpg:
+  when: 1219年正月27日の夜の門前（行3・62・64）
+  lines: '3'
+  seen: 緑の直垂の義時、太刀、門、雪、遠ざかる松明
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: fdaf04702f47aeb6c505644a9d720d184d1775a5bce9445ff69d3270553fb0a5
+SN_KYO.jpg:
+  when: 京都の眺め（行4ほか何度も）
+  lines: 4,74,115,116,146
+  seen: 山、朝もや、檜皮と瓦の屋根、塔、桜
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: f37e5c218d40511037b95e4dd6089269d4c4cabbbca35c5d71a3a553921200be
+SN_SHUTSUJIN.jpg:
+  when: 1221年5月の出陣（行5・96）
+  lines: 5,96
+  seen: 海ぞいの街道を進む無数の騎馬、緑の草、幟
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 2b9af80855ab57b8fd55bbf0606dcb4c6bf98a840fe3c523000f84b633c81370
+SN_KAWA.jpg:
+  when: 1221年6月の川の合戦（行5・95〜99・148）
+  lines: 5,98,148
+  seen: 雨の増水した川を渡る騎馬武者、飛ぶ矢、無地の旗、もや
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 13c8951a8b653e938393479b55fe880477b76e5509d2ea3695675b2fc15864c7
+SN_KARA.jpg:
+  when: 空いた席（行7ほか何度も）
+  lines: 7,88,124,137,138
+  seen: だれもいない板の間、円座3つ、障子、瓦の塀、緑
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 126429739a0b2c0137fb45d789c23021506c5bb558a799747a6055d3a6547994
+SN_CHAKU.jpg:
+  when: 1252年の鎌倉（行119・122ほか）、もしもの皇子
+  lines: 7,122,133
+  seen: 桜、皇子の乗る輿、担ぎ手、幟、見物の人、板屋根
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 278118829e1cb1b2fa63b1cfa2201bdc8fbef84c46f0e2d8deed8abae5764c13
+SN_KODOMO.jpg:
+  when: 1203年の鎌倉、十二歳の将軍（行8）
+  lines: '8'
+  seen: 立烏帽子に白い装束の少年、左右に武士、裸足、板の間
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1f0f148f155d61b5d2531ce853c80f13add9d8436a73b7c59270a8b82f661d57
+SN_NAGORI.jpg:
+  when: 1266年の京都、別れを惜しむ武士（行130）、1204年（行9）
+  lines: 9,130
+  seen: 顔を覆って泣く立烏帽子の武士、太刀、すだれ
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1d64951a3060dbcfaf91304b47a5a63795ab4f0f51b5a767a822201dbcc29d04
+SN_JOKO.jpg:
+  when: 京都の後鳥羽上皇（1203〜1221年）
+  lines: 10,11,28,30,77,83,89,93,94,99,110,114,116
+  seen: 立烏帽子に白い直衣、ひげの男、御簾、格子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 16a30303735cae7339156afbfa307bce9208ee24edd254dba5e62504546dd3b9
+SN_NIKKI.jpg:
+  when: 公家の日記（行10・43）
+  lines: 10,43
+  seen: 黒い装束の手、筆、白い巻紙、硯、灯明
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7e3dbd61297215003b8ae8823dfcc45a43c0936f4db85c651a51702367d1ef3b
+SN_GYORETSU.jpg:
+  when: 1204年の京都、嫁入りの行列（行11）、もしも（行110）
+  lines: 11,84,110
+  seen: 牛車と輿、牛、傘、幟、見物の人、瓦屋根の二階建ての町家
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 459b4060724ac4d874e37f6d7ad62caacd8998bfa6955a1e5c022944177c7bbd
+SN_UTA.jpg:
+  when: 和歌を詠む実朝、鎌倉（行12ほか何度も）
+  lines: 12,13,17,40,151
+  seen: 水色の狩衣の実朝、筆と短い紙、縁側の畳、松と海、白い足袋
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 289f54774b65f7169acefdf5b612c579f870629583eda379f988788ab59731df
+SN_HYOJO.jpg:
+  when: 1219〜1221年の鎌倉の評定
+  lines: 13,55,72,76,93,95
+  seen: 白い頭巾の尼、立烏帽子の武士、白ひげで頭巾なしの老人、円座、板の間、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ca4c5e16f1a1318647241bde0e7c6295e654c241345af425a01d3a05fae51284
+SN_UTTAE.jpg:
+  when: 訴えを聞く実朝（行14ほか何度も）
+  lines: 14,19,136,143
+  seen: 縁の畳に実朝、庭にひざまずく2人、裸足、太刀
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f8fc92b8c366abea891bf7a31aae0c013be5c8bc1ca607781a671f9e575dbf20
+SN_FUNE.jpg:
+  when: 1217年の由比ヶ浜（行15・18）
+  lines: 15,18
+  seen: 足場に組んだ大きな木の船、人々、波、夕空、右奥の対岸に白い建物の列と明かり
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5286827e1399eb949e15bca5307b832ff49310387beedcb6e49ff95d1a11377c
+SN_YOSHITOKI.jpg:
+  when: 雪の夜の義時（行2・3・62ほか）、乱をふり返る語り（行92）
+  lines: 15,51,54,62,63,67,92,106
+  seen: 雪の門前、飾りの太刀を両手で持つ男、降る雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: d35299ef47ff3823ef66dacec2c41aee999b7f5e5267fee23dabc35899db2eef
+SN_SHOKUNIN.jpg:
+  when: 1216年の鎌倉、宋の職人（行16）
+  lines: '16'
+  seen: 頭巾と長いひげの男が泣いて手をつく、水色の実朝
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9f4b79c93879550a9eae186ce07d0b3a1cef13e83a03ac8455dfaa1cb01925b1
+SN_HIKU.jpg:
+  when: 1217年の由比ヶ浜（行18）
+  lines: '18'
+  seen: 大勢が綱で木の船を引く、波打ちぎわ、曇り空
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: bcdb3f57492d25f765b9e50adde0fd12e9d38dfd7834af634af91c3f000d194d
+SN_KUCHIRU.jpg:
+  when: 由比ヶ浜で朽ちる船（行18）
+  lines: '18'
+  seen: 傾いて朽ちた木の船、流木、曇り空、右奥の対岸に白い建物らしい点
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 79fe10e6fae1dc8121b467601bca41615dd5be0969addcca4244aaebb80ddf8c
+SN_FUFU.jpg:
+  when: 実朝と妻の十四年、鎌倉（行20〜25）
+  lines: 20,25
+  seen: 立烏帽子に水色の狩衣の男と長い黒髪の女の後ろ姿、縁側、紅葉、石灯籠
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: f89707945672e7a741ed8772775d67bf56933d37b4ff119da249f3109b9650a0
+SN_SHOSHIN.jpg:
+  when: 1216〜1218年の昇進の儀（行21〜56）
+  lines: 21,23,27,56
+  seen: 黒い束帯と笏の実朝、並ぶ公家、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d1eee470048aa0fa9958c9383c5ca6f65cf238c221aeaf84505a12203a788ce9
+SN_HIROMOTO.jpg:
+  when: 1216年の鎌倉（行21）、もしもの後（行137）
+  lines: '21'
+  seen: 白いひげの老人、立烏帽子、茶の狩衣、板の間
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1d3ee31aa1771e08f00b7f7e27799d047b24242d1a1e38f9fa28b3c7dd90e7eb
+RE_HON.jpg:
+  when: 史料の説明（近世の本）
+  lines: 24,43,44,67,86,92,124,142
+  seen: 挿絵入りの和本を持つ両手、行灯、畳、台
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+RE_SHOMOTSU.jpg:
+  when: 史料の説明（現代の研究の机）
+  lines: 28,69,99
+  seen: 積んだ和本、虫眼鏡、白手袋、洋書の棚、ガラス窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 02d779213c1ec847e12ad9ab0ff26fd893ae7e3e2693d07ea42d085d46995d5b
+SN_JIEN.jpg:
+  when: 京都の僧の記録（行29〜79）
+  lines: 29,35,64,78,79
+  seen: 剃髪の僧、墨衣と袈裟、筆、白い紙、机、連子窓、外の若葉
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 3ac182c2abad67b390fcb005a207be73807f96590af6fde8eefa4e5b21642b66
+SN_HAYAUMA.jpg:
+  when: 街道の使い（行29、1221年5月の行89）
+  lines: 29,89
+  seen: 立烏帽子の男が馬で駆ける、松、砂浜と海、枯れ草まじりの道
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 76f1781cb2470f85b8bae52bd7e5a82bd19403da92dc9cf8dbc5ca2165bc44b4
+SN_OKORU.jpg:
+  when: 1213年の鎌倉、実朝の抗議（行31・32）、もしもの話の引き合い（行111）
+  lines: 31,32,111
+  seen: 水色の狩衣で立つ実朝、伏す使者、板の間、畳
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 529b1d2f1fc1a42b722e374d75cd32b9bbc63c9c1a498ce8a89e05df9523eb9a
+SN_MASAKO.jpg:
+  when: 政子の顔（1218年以後）
+  lines: 33,41,42,73,135
+  seen: 白い頭巾と黒い衣の年配の女、板の壁
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8885075cead1321e6c77a2f6ce8e1fb003ca8fbc3b86940b4947b3dfa394a893
+SN_KYONI.jpg:
+  when: 1218年の京都、卿二位と皇子（行34〜37）
+  lines: 34,36,37
+  seen: 長い白髪まじりの髪に紫の袿の女、後ろに立烏帽子の若者、縁側
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9cd6eef4f3e7982663d9cbf969aa3c1a9df7e9d94f97dfc12a0d8d3e1da8852a
+SN_TAIDAN.jpg:
+  when: 1218年の京都、政子と卿二位（行35〜80）
+  lines: 35,41,80
+  seen: 白い頭巾の尼と紫の袿の女、几帳、御簾、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5dd81aecbaeeefee36f598cadde5815fc11a53836454cdb9e02cc048b38f1658
+SN_MIKO.jpg:
+  when: 1219年前後の京都の二人の皇子、後の皇子たち
+  lines: 36,38,50,76,77,100,114,118,128
+  seen: 立烏帽子の若者2人、白と淡緑の直衣、縁側、庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 28217aba76ae42f143afd371b75a12ff9ce0d2564c2a6b05d25ff5b7a8b8f0a7
+SN_MISU.jpg:
+  when: 京都の御所の上皇と使者（行42〜120）
+  lines: 42,78,81,98,120
+  seen: 御簾ごしの人影、灯籠2つ、伏せる使者の背、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 62d7884a63dc5cb9071f35a87581a54c41aef72218b502a968e3c66ecaf1a99d
+SN_KOMORU.jpg:
+  when: 1218年の冬、八幡宮にこもる公暁（行45〜52）
+  lines: 45,48,49,52
+  seen: 短い髪の黒衣の僧の後ろ姿、灯明、経机、雪の庭
+  season: 冬
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6cffe1193a51ae0dede5aada5e8d62627bb6f0170e508ba561ecf175f618800b
+SN_OSANAI.jpg:
+  when: 幼い公暁と政子、鎌倉（行47・72）
+  lines: 47,72
+  seen: 尼が男の子の手を引き渡り廊下を歩く、足袋と裸足
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f91b9bb23aaaa848f15a4123709d3fb33724a256c788780d72a5360106b02177
+SN_MIURA.jpg:
+  when: 三浦義村の顔（行48〜54）
+  lines: 48,51,53,54
+  seen: 立烏帽子に茶の直垂のがっしりした男、灯明の炎
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2cb5d551cd96b04dfd5be3fa55a0347cd262165a161e9ebc57154fb8f2ccf033
+SN_KAGE.jpg:
+  when: 雪の夜の八幡宮の人影（行50〜66）、行155
+  lines: 54,155
+  seen: 白い頭巾で顔の見えない人影、雪の石段、灯籠、社殿、降る雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 0302af44dd020df214a1de94b2a1df4b524baf0665841858fc16f3429cb51b8e
+SN_KAMI.jpg:
+  when: 1219年正月27日の支度（行57）
+  lines: '57'
+  seen: 黒い袖の手が髪一本を両手に渡す、板の床
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b1ba787e48624a7f766b28dce949ebc226b28bd4ea0efea3ea0520721b3e076f
+SN_UME.jpg:
+  when: 1219年正月27日の庭の梅（行58）
+  lines: '58'
+  seen: 雪の屋根と紅梅、降る雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 0cb3606cc66e15846a3dbea7497c63e7a467010469740a35bf8b2a5aeb1886fb
+RE_FUDE.jpg:
+  when: 史料の説明（現代の想像図）
+  lines: 59,63,94
+  seen: 筆を持つ手、白い和紙と墨のしみ、硯、行灯、机、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78c96366988d9c3dc598ef65feb2a3256762ff503995b7f807b9bab3e83814cc
+SN_YOROI.jpg:
+  when: 1219年正月27日、広元と腹巻（行60・70・105）
+  lines: 60,105
+  seen: 白ひげの老人が鎧を差し出す、黒い束帯の実朝、畳、板の窓
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: c1ffe6c11849a90981ad9e7d1785e6a52d5b77aaab21fcdb68b11fcbc4588c88
+SN_NAKAAKIRA.jpg:
+  when: 1219年正月の源仲章（行61〜67）
+  lines: 61,62,67
+  seen: 冠と黒い束帯の男が手を上げる、障子、緑
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e92a1e7ae7f6e670eb73720ecebbf2ef0b10df733b1fbf1a58cd198e37ce431f
+SN_SOTO.jpg:
+  when: 1219年正月27日の鳥居の外（行66〜105）
+  lines: 66,68,70
+  seen: 雪の鳥居と扁額（字は読めない彫り）、かがり火、大鎧の武士、蓑
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 0ac5ea26a3468825bde737b656aca466e0219bc1fac2ec63e141889b541ea19e
+SN_ICHO.jpg:
+  when: 雪の八幡宮（行69）
+  lines: '69'
+  seen: 葉の無い大銀杏、雪の石段、石灯籠、社殿、杉
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 8cbf71ba55f45c3ddfaff664b943787fa9245652d7cd8da554109e76f3a6e6e1
+SN_SENKI.jpg:
+  when: 1219年3月の上洛の軍（行82）
+  lines: 73,82
+  seen: 無地の白旗、騎馬と徒歩の長い列、枯れ草、葉の無い木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: ae90bfadb99edc8d081371c183d658af072d0dfb7e0e2dbbf5e6ed523abd5467
+SN_ONMYO.jpg:
+  when: 1219年の京都、陰陽師の解任（行75）
+  lines: '75'
+  seen: 立烏帽子に白い狩衣の男たち、大きな門
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5e43c1037f5ffc9d476aa90a36319c176e8c66fec3fcfc04e20c70463cdb9abb
+SN_SHISHA.jpg:
+  when: 1219年2月の使い（行76）
+  lines: '76'
+  seen: 雪の残る街道、騎馬の使者と供、幟、荷馬
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 9a946d26304ffcb702fde2edd814f8754207953205932ee81716c4097ce0159a
+SN_SHOEN.jpg:
+  when: 荘園の眺め（行81ほか何度も）
+  lines: 81,92,101,108,117
+  seen: 田植え、川、わらぶきの家、桜、山
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 208bf52377d14fd5cb7e6e0439b02fd930223f51a86d0dea135803876c43d5a2
+SN_MITORA2.jpg:
+  when: 1219年の道中、一歳半の三寅（行83・84）。夏
+  lines: 83,84
+  seen: 輿の中で幼い子を抱く女、御簾、緑の木、土の道
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 2d13e4589e3bcc593b43be9bfd80785615cce4802e4b0c6554b7efb09c1c4573
+SN_KIKU.jpg:
+  when: 1219年以後の鎌倉、政子と三寅（行85〜157）
+  lines: 85,90,103,129,149
+  seen: 御簾の間に座る尼、平伏する大鎧の武士たち、太刀、空いた畳。幼い子は描かれていない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d9b075ca6d923b3e752b9394ce1129d685fe8b00a85af92b8c1c5044f2a5913e
+SN_YAKERU.jpg:
+  when: 1219年の京都の大内裏の火事（行86・87）
+  lines: 86,87
+  seen: 夜の燃える大きな建物、煙、火の粉、瓦屋根
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c74207d0fad30bf89b46f30ef4f36edd028f45083231d66bf1471f9a096fe2d4
+SN_MEIREI.jpg:
+  when: 1221年5月の上皇の命令（行89〜109）
+  lines: 89,108
+  seen: 黒い装束の手が筆を白い紙に下ろす、硯、机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c258b9c1c03bbc02d912b932bfec5d03c8ff7ec3b2a8bfa12d8021696dbaa3f6
+SN_MITORA.jpg:
+  when: 1221年、四歳の三寅（行91）、行131のまとめ
+  lines: 91,131
+  seen: 輿の中の女と外を見る男の子（四〜五歳に見える）、御簾、緑の道
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: b1ec9de08bfe0ffe9c269cc239a99803a9253429ec7fd32aa2973f426d17028c
+SN_TOU.jpg:
+  when: 1221年5月の夜、泰時と義時（行97・98）
+  lines: '97'
+  seen: 大鎧で片ひざの武士と緑の直垂の老人、ろうそく、板の間、畳
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 4e3d47e7d9e97dd86c24db94238b55b3805fe5de91325ee043c6077697e03470
+SN_OKI.jpg:
+  when: 1221年7月、隠岐へ向かう舟（行100）
+  lines: '100'
+  seen: 荒い海の小舟、立烏帽子の白衣の人、武士、漕ぎ手、島
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 49ffd4c8a80d930eafdfa991e7cc391bb0896c59f75fe51dc33259de1c8fc998
+SN_JITO.jpg:
+  when: 1221年の後の西国の海辺（行101ほか）
+  lines: 101,102,150
+  seen: 東国の一家4人、荷を積んだ馬、わらぶきの家、舟、もや
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: dfd3ce78282f09748d19a62d922536ea0fe297f97a9b2f96d29369efc105dd23
+SN_M_IKI.jpg:
+  when: もしも：1219年正月28日の朝（行105・107）
+  lines: 105,107
+  seen: 黒い装束の下に腹巻の実朝、裸足、雪の庭
+  season: 冬
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 751a30e34d98d4ac3dc287fff9b3ab61befcbf4549abd4a8e2c8b44d955ff6c3
+SN_M_TORAE.jpg:
+  when: もしも：1219年正月27日の後（行105・106）
+  lines: '106'
+  seen: 雪の庭に座る白衣の若者、抜き身の太刀を持つ武士たち（縄は無い）
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: b4aae52b12f7706d8a512179e4a253af99357b2b15567eaa0f76d0dfacbb1275
+SN_M_TAIMEN.jpg:
+  when: もしも：1221年の鎌倉、使者と対面（行109〜113）
+  lines: 109,111,112,113
+  seen: 水色の実朝と公家が畳で向かい合う、連子窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b19b98f2daf9a4cf02a465381467986ba15a4d34f2995c782290017dc83386bc
+SN_M_MANNAKA.jpg:
+  when: もしも：公家と武士の間の実朝（行112〜157）
+  lines: 112,117
+  seen: 真ん中に実朝、左に公家、右に大鎧の武士、板の間
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1ee67253b8979bc13805fd5622faddcff51f960f3b11cb7b2d371e94afcdce45
+SN_TOKIYORI.jpg:
+  when: 1252年の鎌倉、時頼の筆（行119・121）
+  lines: 119,121
+  seen: 紺の直垂の若い男、白い紙、筆、硯、灯明
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 45a7df44e661cb87a0089d07b796b432a412c6079efeb0d9184a3eba2e312540
+SN_MUNETAKA.jpg:
+  when: 1252年の宗尊親王（行120・121）
+  lines: '121'
+  seen: 長い髪を結った子ども、白い直衣、畳、御簾、格子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0e7b306d538d43965f86ba3be454ceddec0b8d80b51c39aed3537a4073061bd6
+SN_YONIN.jpg:
+  when: 1266年の密談（行123）、1246年（行129）
+  lines: 123,129
+  seen: 立烏帽子の4人が灯明を囲む、板戸
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 99e9f5fc0bd90cb6550e34b26d42a667be76f3c6ea861195dd6a5110d9f97acb
+SN_KOSHI.jpg:
+  when: 1266年の鎌倉、親王が御所を出る（行123ほか）
+  lines: 123,127,145
+  seen: 板の女輿と担ぎ手、板屋根の門、見送る4人、夕空、緑
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 30f5882439402649681e75fc91511336af0c3ce0ec57234e5b0270b544e910cf
+SN_NEZUMI.jpg:
+  when: 1266年以後の京都の親王（行125・126）
+  lines: 125,126
+  seen: 白い直衣の若い男、畳の敷物、開いた戸と庭
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 989b7d3d472f8ca0a6f59f1ca62d63573706ed53ff596c3acea3dfc501681bf2
+SN_SAKASA.jpg:
+  when: 1290年前後の鎌倉、粗末な輿（行128）
+  lines: '128'
+  seen: 雨、板の輿、大鎧の武士、笠
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d7d032b67d6da73ba7108724ef665b3cce8e71141797b3076e24896904685ed7
+SN_M_FUTARI.jpg:
+  when: もしも：1220年代の鎌倉、実朝と皇子
+  lines: 132,133,134,136,144,149,157
+  seen: 立烏帽子の水色と白の2人、海の見える縁側、白い足袋
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: b611e5ba1dca0e5e33ffe63a702e543cc2318889ef545f809bbec19040143935
+SN_M_SANJUYON.jpg:
+  when: もしも：1226年ごろ、三十四歳の実朝（行138〜146）
+  lines: 138,139,140,146
+  seen: 紺の狩衣（丸い織り文様）の実朝が一人、広い板の間、緑の庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4b38f0d104884feb7ef69913f874718a544d16a344b3733972b6d51be7ed7c4f
+SN_M_NIRAMI.jpg:
+  when: もしも：1230年代、実朝と泰時（行141〜146）
+  lines: 141,144,145,146
+  seen: 紺と緑の装束の2人、間に灯明、板の間
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ead2a66110033d22e8b536c0b22029ecb1a6d7873ced85e69d42eb9898a76571
+SN_SHIMO.jpg:
+  when: もしも／1230年の霜（行141・142）
+  lines: '141'
+  seen: 霜の白い青田、農民の後ろ姿、朝もや
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 4c4eba25c81a5eb46ff3a1070d5b7ee02759cf4a2e4e650bea476967ca0e4345
+SN_KURA.jpg:
+  when: 1231年の飢饉の蔵米（行143）
+  lines: '143'
+  seen: 板の蔵、米俵、荷車、立烏帽子の武士と農民
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 4df1b3bd6a71a1c03e59b5f8bcb775636f3656e87aa20922d5835972254f52f3
+SN_AMA2.jpg:
+  when: 晩年の京都の寺（行152）
+  lines: '152'
+  seen: 頭巾の尼の後ろ姿、寺の縁側、紅葉の庭、瓦屋根
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 7d58035ea105d445f7021fcc0bc0c0edd6308446789f821d0ab079c029f9d4ba
+SN_OKI2.jpg:
+  when: 1239年ごろまでの隠岐（行153）
+  lines: '153'
+  seen: 白髪の老人の後ろ姿、墨色の衣、岬、すすき、夕方の海
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 80ea4fbc8b934b5dfafb02e083c5db5f28745ee48ee72176569445e9130b4561
+SN_TSUKA.jpg:
+  when: 現代の秦野の塚の想像図（行154）
+  lines: '154'
+  seen: 木に囲まれた塚、石塔、田、色づいた葉
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: f587682f42366ca61e7885ac8acb111eaf136b5f696dc8aae267b0a84e0830f6
+SN_TAORE.jpg:
+  when: 現代の2010年3月の鶴岡八幡宮の想像図（行155）
+  lines: '155'
+  seen: 折れて倒れた大銀杏、石段、石灯籠、支柱、左手前に字らしい跡のある石柱
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: b4d0726707365b8fcbb20a6e9ec939295b19277419670b0d836e65e9986d40c3
+SN_MEBAE.jpg:
+  when: 現代の鶴岡八幡宮の想像図（行156・159）
+  lines: 156,159
+  seen: 苔むした切り株、若い銀杏、木立、朝の光
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 278acf210efde8fad77667d809e55a2585ee2de1c777ddc8e3b5dce4cd352582
+SN_IMA.jpg:
+  when: 現代の鶴岡八幡宮の想像図（行159）
+  lines: '159'
+  seen: 朱塗りの社殿、長い石段、若葉、石柱（字なし）、青空
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: e227771b98af8552aa291804f97f995bd2014943acd4ed7650de5aa2bb2b3250

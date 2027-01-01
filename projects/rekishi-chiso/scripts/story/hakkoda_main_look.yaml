@@ -1,0 +1,409 @@
+# 動画は dev/output の film-kit-next/ep-hakkoda で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/hakkoda-story.yaml
+prebuilt: true
+out: hakkoda_story_main
+art_dir: out/story/hakkoda/main
+main_art_dir: out/story/hakkoda/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 行軍隊、今朝出発
+    now: null
+    dates: {}
+  1:
+    label: 第1章 湯に、入りに行くつもりで
+    now: null
+    dates: {}
+  2:
+    label: 第2章 尻で、すべり下りる
+    now: null
+    dates: {}
+  3:
+    label: 第3章 四人で引いても、動かない
+    now: null
+    dates: {}
+  4:
+    label: 第4章 午前二時半、出発する
+    now: null
+    dates: {}
+  5:
+    label: 第5章 止まることも、できない
+    now: null
+    dates: {}
+  6:
+    label: 第6章 救援隊が、来た
+    now: null
+    dates: {}
+  7:
+    label: 第7章 海が、見えた
+    now: null
+    dates: {}
+  8:
+    label: 第8章 雪の中に、立っていた人
+    now: null
+    dates: {}
+  9:
+    label: 第9章 天に、勝て
+    now: null
+    dates: {}
+  10:
+    label: 第10章 雪に立つ、二丁の銃
+    now: null
+    dates: {}
+  11:
+    label: 第11章 谷の底から、声がする
+    now: null
+    dates: {}
+  12:
+    label: 第12章 天災か、人の責任か
+    now: null
+    dates: {}
+  13:
+    label: まとめ 立ったままの、人
+    now: null
+    dates: {}
+references: [『遭難始末』, 『第2大隊長の採りたる行軍計画』, 『過去の気象データ 青森 1902年1月』, 『明治事件史』, 『第五聯隊遭難始末』, 『青森歩兵第5連隊雪中行軍者遭難の件』, 『明治・大正・昭和歴史資料全集 災害篇』, 『第2大隊行軍実施並遭難の実況』, 『生存者陸軍歩兵大尉倉石一遭難陳述書』, 『山岳気象遭難の真実 八甲田山雪中行軍』, 『行軍計画並準備並遭難の報に接したる前後に於ける連隊長の処置に関する意見』, 『救援隊派遣前後の処置』, 『第八師団歩兵五連隊の雪中行軍の医学的考察』, 『遭難始末 附録』, 『生存者17名の内入院加療中死亡せし者報告の件』, 『歴代全国ランキング』, 『書評『八甲田山 消された真実』, 『八甲田雪中行軍遭難事件の医学的研究』, 『歩兵第5連隊遭難に関する取調委員復命書及進達の件』, 『第2大隊雪中行軍遭難に関する意見』, 『青森歩兵第5連隊遭難者捜索情況の件』, 『歩兵第5連隊第2大隊遭難事件に付地方の状況』, 『第五聯隊遭難始末記 附・第三十一聯隊雪中行軍記』, 『弘前連隊の雪中行軍＝63』, 『講演資料』, 『第五聯隊遭難始末 附第三十一聯隊雪中行軍記』, 『拓く 福島泰蔵大尉正伝』, 『福島大尉の天皇上奏』, 『新編弘前市史 通史編4』, 『雪中行軍隊 惨風悲雪』, 『福島泰蔵大尉の実行力を訪ねて』, 『東道旌表碑の裏面の碑文と案内板』, 『八甲田山雪中行軍の七勇士』, 『八甲田山死の彷徨』＝84』, 『Wikipedia「八甲田山死の彷徨」』, 『文春オンライン「八甲田山雪中行軍」2ページ目』, 『文春オンライン「八甲田山雪中行軍」3ページ目』, 『八甲田山雪中行軍遭難事故の検証』, 『青森県立図書館デジタルアーカイブ』, 『幸畑墓苑』, 『デジタル大辞泉「八甲田山」』, 『日本大百科全書』, 『山川 日本史小辞典 改訂新版「日露戦争」』, 『Death March of Hakkoda Mountains Incident』, 『馬立場ってどう読むの？』, 『ウィキペディア日本語版「黒溝台会戦」』, 『歩兵第5連隊雪中行軍遭難者』]
+parts: []
+credits: {}
+stills: []
+ai:
+  HK_AKARUMI:
+    scene: まだ暗い雪原の上の空が、雲の切れ目で、ぼんやりと明るい。兵たちの影が空を見上げる。
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  HK_ANA:
+    scene: 夜、四角く掘った深い雪の穴の中に、大勢の兵が、立ったまま身を寄せ合う。真ん中に、小さな炭火が一つだけ。
+    pan: h
+    crops: *id001
+  HK_ANNAI:
+    scene: 笠と蓑の30代の案内人が、長い木の棒を雪に突き、行く先を見つめている。かんじきをはいている。
+    pan: h
+    crops: *id001
+  HK_ASA:
+    scene: 冬の朝、兵営の門から、二百人ほどの兵が、列を作って出ていく。うす曇り。広い眺め。
+    pan: h
+    crops: *id001
+  HK_ASANOANA:
+    scene: 吹雪の朝、兵のいなくなった雪の穴。焼け残った枯れ木から、細い煙が、風に流れる。
+    pan: h
+    crops: *id001
+  HK_BOCHI:
+    scene: 木立にかこまれた芝生の墓地に、同じ形の小さな白い墓標が、何列も静かにならぶ。字は見えない。
+    pan: h
+    crops: *id001
+  HK_BYOIN:
+    scene: 明治の木造の病院の、静かな病室。白い鉄のベッドが二つ、空のまま。窓に雪。人はいない。
+    pan: h
+    crops: *id001
+  HK_CHIZU:
+    scene: 夏の緑の山と青い湖を見下ろす所で、夏の白い軍服の福島が、ひざの上の帳面に、鉛筆で絵地図を書いている。紙の中身は見えない。
+    pan: h
+    crops: *id001
+  HK_DENPO:
+    scene: うす暗い兵営の机で、将校の手が、何も書かれていない白い小さな紙を、灯油のランプのそばで持っている大写し。
+    pan: h
+    crops: *id001
+  HK_DOZO:
+    scene: 現代の青空の下、高原の丘の上に立つ、明治の外套の兵の青銅の像。台座の上で銃を持って立つ。少し下から見上げる後ろ姿。字は無い。
+    pan: h
+    crops: *id001
+  HK_FUKU:
+    scene: 福島の顔から胸まで。雪の中で、まっすぐこちらを見ている。
+    pan: h
+    crops: *id001
+  HK_GENYA:
+    scene: 吹雪の夜の原野で、外套の兵たちが、肩を寄せて立って足踏みしている。火は無い。
+    pan: h
+    crops: *id001
+  HK_HARU:
+    scene: 5月の八甲田。雪の残る山と、若葉の林、雪どけの川。明るい光。
+    pan: h
+    crops: *id001
+  HK_HAYASHI:
+    scene: 夜の、雪をかぶったブナの林。木々の間に、小さな灯がいくつか。広い眺め。
+    pan: h
+    crops: *id001
+  HK_HEIEI:
+    scene: 雪の積もった明治の兵営の門。石の門柱が二本立つだけ。奥に長い木造の兵舎、窓に灯。夕方。人はいない。
+    pan: h
+    crops: *id001
+  HK_HI:
+    scene: 夜、深い丸い雪の穴の真ん中の太い枯れ木の根もとで、あかあかと火が燃え、兵たちが輪になって立つ。上から見下ろす。温かい橙色の光。
+    pan: h
+    crops: *id001
+  HK_HIBUN:
+    scene: 杉の木立の中に立つ、苔のついた古い石の碑。表面はすり減って、字は見えない。
+    pan: h
+    crops: *id001
+  HK_HIKU:
+    scene: 急な雪の坂で、四人の兵が、体を前に倒して重いそりの綱を引いている。そりは雪に沈む。
+    pan: h
+    crops: *id001
+  HK_HOKOKU:
+    scene: うす暗い書斎の机に積まれた、明治の厚い洋装の報告書。丸めがね。表紙は無地。
+    pan: h
+    crops: *id001
+  HK_HOKOKU2:
+    scene: 木の机の上に開かれた、古い活字の本。字はぼやけて読めない。横に灯油のランプ。
+    pan: h
+    crops: *id001
+  HK_HORU:
+    scene: 兵たちが、シャベルで、深い雪の穴を掘っている。雪の壁。夕方の青い光。
+    pan: h
+    crops: *id001
+  HK_IRORI:
+    scene: 夜、わらぶきの小さな農家の中で、いろりの火をかこんで、若い兵たちが、ひざをかかえて座っている。赤い火の光。
+    pan: h
+    crops: *id001
+  HK_IWAKI:
+    scene: すそ野の長い、三角の大きな雪山（岩木山）へ向かって、雪の野を歩く兵の列の遠景。
+    pan: h
+    crops: *id001
+  HK_JU:
+    scene: 雪原に、まっすぐ立てられた二丁の古い小銃。まわりには誰もいない。灰色の空。静か。
+    pan: h
+    crops: *id001
+  HK_KAMA:
+    scene: 夜の雪の上に置かれた大きな鉄の釜。下に弱い火。湯気。まわりは雪の壁。
+    pan: h
+    crops: *id001
+  HK_KAN:
+    scene: 神成の顔から胸まで。朝の雪の兵営の庭で、少し横を向いている。
+    pan: h
+    crops: *id001
+  HK_KAREKI:
+    scene: 夕暮れの雪原に、ぽつんと立つ、葉の無い太い枯れ木。風と雪。
+    pan: h
+    crops: *id001
+  HK_KATARU:
+    scene: 1960年代の日本の畳の部屋で、80代の老人（白髪、和服）が、窓の外の雪を見ながら話している横顔。
+    pan: h
+    crops: *id001
+  HK_KAYU:
+    scene: 雪のふもとの村の家の前で、兵たちが、大きな鍋でかゆを煮ている。白い湯気。
+    pan: h
+    crops: *id001
+  HK_KAZOKU:
+    scene: 岩手の農家の縁側で、年配の両親と若い妻と子どもが、雪の道のほうを見て待っている。明治の着物。
+    pan: h
+    crops: *id001
+  HK_KI:
+    scene: 雪の尾根に一列にならんで立つ、雪をかぶった低い木々。灰色の空。人はいない。
+    pan: h
+    crops: *id001
+  HK_KIRU:
+    scene: 雪の中で、二人の兵が、のこぎりと小さな斧で、枯れ木の枝を切っている。
+    pan: h
+    crops: *id001
+  HK_KISHA:
+    scene: 雪の小さな駅に止まる、明治の黒い蒸気機関車と木の客車。一人の兵が、窓から外を見ている。
+    pan: h
+    crops: *id001
+  HK_KOE:
+    scene: 夕暮れの吹雪で、福島が、列のうしろから、口に手を当てて、前の兵たちに声をかけている。
+    pan: h
+    crops: *id001
+  HK_KOERU:
+    scene: 雪の尾根を、頭を下げて進む兵の列。木々がしなるほどの風。
+    pan: h
+    crops: *id001
+  HK_KOGEN:
+    scene: 大吹雪の、目印の無い真っ白な高原。小さな兵の列が、雪を泳ぐように進む。遠い眺め。
+    pan: h
+    crops: *id001
+  HK_KOTAI:
+    scene: 白い山の斜面を、三十数人の兵の短い列が、笠と蓑の案内人を先頭に歩く。遠い眺め。
+    pan: h
+    crops: *id001
+  HK_KOTOGE:
+    scene: 昼の雪の峠。風で雪が横に飛び、兵たちが外套の頭巾を押さえて立ったまま休んでいる。
+    pan: h
+    crops: *id001
+  HK_KYUEN:
+    scene: 蓑と笠の村人たちを先頭に、兵の救援隊が、雪の山道を登っていく。朝。
+    pan: h
+    crops: *id001
+  HK_MACHI:
+    scene: 1902年の冬の青森の町と港。雪をかぶった低い木造の家並み、灰色の海、帆船と古い蒸気船。
+    pan: h
+    crops: *id001
+  HK_MASUZAWA:
+    scene: 雪の谷の奥の、わらぶきの家が数軒だけの小さな村。夕方、家の前で、兵たちが椀を手に食べている。
+    pan: h
+    crops: *id001
+  HK_MAYOU:
+    scene: 夕暮れの吹雪の林で、十数人の兵が、立ち止まって、別々の方を見回している。
+    pan: h
+    crops: *id001
+  HK_MESHI:
+    scene: 手袋の手が持つ、飯の入ったアルミの飯ごうの大写し。うす暗いランプの光。
+    pan: h
+    crops: *id001
+  HK_MIZU:
+    scene: 雪の谷の澄んだ川の水を、両手ですくう大写し。
+    pan: h
+    crops: *id001
+  HK_MOCHI:
+    scene: たき火の上で、手袋の手が、枝に刺した白い餅をあぶっている大写し。
+    pan: h
+    crops: *id001
+  HK_MODORU:
+    scene: うす暗い雪道で、列のいちばん後ろの兵が、後ろから歩いてくる一団に気づいて振り返る。
+    pan: h
+    crops: *id001
+  HK_MUKAE:
+    scene: 夕方の雪の村の入口で、大人と子どもたちが、ちょうちんを手に、兵を笑顔で迎える。
+    pan: h
+    crops: *id001
+  HK_MURABITO:
+    scene: 雪のふもとの村のはずれで、蓑と笠の年配の村人が一人、山のほうを見つめる後ろ姿。
+    pan: h
+    crops: *id001
+  HK_NAMIDA:
+    scene: 吹雪の峠で、蓑の年配の村人が、涙を浮かべ、両手を広げて、若い将校を止めている。
+    pan: h
+    crops: *id001
+  HK_NIKKI:
+    scene: 夜、ランプの下で、福島が、ひざの上の帳面に鉛筆で日記を書いている横顔。紙は見えない。
+    pan: h
+    crops: *id001
+  HK_ONDO:
+    scene: 雪の上に置かれた、木の枠の古い細長い温度計。目盛りの数字は見えない。大写し。
+    pan: h
+    crops: *id001
+  HK_ONNA:
+    scene: 雪の峠道で、厚い綿入れと角巻を着た二十歳すぎの女の人と、蓑の男二人が、兵の列のうしろを歩いてくる。
+    pan: h
+    crops: *id001
+  HK_RAPPA:
+    scene: 雪の中で、若い兵が、真ちゅうのラッパを、両手で口元へ持っていくところ。
+    pan: h
+    crops: *id001
+  HK_RETSU:
+    scene: 吹雪の向こうの高い所に、人の列のようにも見える、黒い縦の影がならんでいる。手前に、手を上げる兵の後ろ姿。
+    pan: h
+    crops: *id001
+  HK_SAGASU:
+    scene: 雪原で、横一列にならんだ兵と村人たちが、長い棒を雪に差しながら進む。
+    pan: h
+    crops: *id001
+  HK_SHICHININ:
+    scene: 雪の村の朝。笠と蓑、かんじきの若い男七人が、ならんで立っている。
+    pan: h
+    crops: *id001
+  HK_SHINBUN:
+    scene: 明治の東京の木造の部屋で、着物の男が、大きな新聞紙を広げて読んでいる後ろ姿。紙面はぼけて、字は読めない。
+    pan: h
+    crops: *id001
+  HK_SODAN:
+    scene: 雪の穴の中で、ランプをかこんで、山口と神成と、数人の将校が、額を寄せて話し合う。
+    pan: h
+    crops: *id001
+  HK_SONCHO:
+    scene: 雪の村の道を、50代の村長（羽織と綿入れ、笠、わらの長靴）が先に立ち、後ろに、布団の包みと酒樽を背負った四人の男。その後ろに兵の列。
+    pan: h
+    crops: *id001
+  HK_SORI:
+    scene: 雪道に一列にならんだ、荷を山のように積んだ木のそり、十台以上。米俵・炭俵・大きな釜。兵が綱をかける。
+    pan: h
+    crops: *id001
+  HK_SUBERU:
+    scene: 急な雪の斜面を、兵たちが、尻をついて、雪けむりを上げながらすべり下りている。
+    pan: h
+    crops: *id001
+  HK_SUITO:
+    scene: ふたの開いた、古い金属の水筒。口から氷がはみ出している。雪の上、大写し。
+    pan: h
+    crops: *id001
+  HK_TAIRETSU:
+    scene: 雪の山道を、長い長い列になって登っていく、二百人ほどの兵の後ろ姿。広い眺め。
+    pan: h
+    crops: *id001
+  HK_TASHIRO:
+    scene: 風の強い、広く平らな雪の高原。屋根まで雪に埋もれた小さな小屋が一つ、遠くにかすむ。
+    pan: h
+    crops: *id001
+  HK_TATSU:
+    scene: 広い雪原の真ん中に、一人の兵が、腰まで雪に埋もれて、まっすぐ立っている。遠くからの後ろ姿。朝の白い光。静か。
+    pan: h
+    crops: *id001
+  HK_TEGAMI:
+    scene: ランプの下で、筆を持つ手が、白い巻紙に手紙を書こうとしている大写し。紙は白いまま。
+    pan: h
+    crops: *id001
+  HK_TEN:
+    scene: 枯れ木の下で、福島が、片手を上げて、兵たちに語りかけている。兵たちの後ろ姿ごし。
+    pan: h
+    crops: *id001
+  HK_TENTO:
+    scene: 雪の上の小さな白い天幕。中からランプの灯がもれる。外に兵が二人立つ。夕方。
+    pan: h
+    crops: *id001
+  HK_TOGE:
+    scene: けわしい雪の峠を、三十数人の兵が、一列で、つらなって登る。横なぐりの雪。
+    pan: h
+    crops: *id001
+  HK_TOWADA:
+    scene: 雪の山にかこまれた、冬の大きな湖（十和田湖）の広い眺め。灰色の空、暗い青の水。
+    pan: h
+    crops: *id001
+  HK_TSUSHIN:
+    scene: 明治の小さな電報局の中。木の机の上の、真ちゅうの電信機に、通信士の手がかかる。
+    pan: h
+    crops: *id001
+  HK_UMI:
+    scene: 雪の山の上から見下ろす、朝の青い湾（陸奥湾）。雲が切れて、光が差す。
+    pan: h
+    crops: *id001
+  HK_WAKARE:
+    scene: 吹雪の雪原で、兵の列が、二つに分かれて、別々の方へ歩いていく。高い所からの遠景。
+    pan: h
+    crops: *id001
+  HK_YAKUIN:
+    scene: 夜の兵営の一室。ランプの下で、将校たちが、机の上の、字の無い絵地図を見下ろし、心配そうに黙っている。
+    pan: h
+    crops: *id001
+  HK_YAMA:
+    scene: 青くけむる、雪におおわれたなだらかな八甲田の山々の広い眺め。朝。
+    pan: h
+    crops: *id001
+  HK_YAMA_S:
+    scene: 山口の顔から胸まで。兵営の部屋で、静かにこちらを見ている。
+    pan: h
+    crops: *id001
+  HK_YAMI:
+    scene: 真っ暗な吹雪の中へ、小さなちょうちんを先頭に、兵の列が歩き出していく後ろ姿。
+    pan: h
+    crops: *id001
+  HK_YOAKE:
+    scene: 夜明け前の暗い雪の町を、三十数人の兵の列が、ちょうちんの灯を先頭に出ていく。明治の木造の家並み。
+    pan: h
+    crops: *id001
+  HK_YOKO:
+    scene: よく晴れた青空の雪の山道で、兵たちが一台の木のそりを軽々と引いている。明るい光。
+    pan: h
+    crops: *id001
+  HK_YOROKOBU:
+    scene: 朝の光の中で、疲れた顔の兵たちが、遠くを指さして、笑顔で顔を見合わせる。
+    pan: h
+    crops: *id001
+  HK_YU:
+    scene: 深い雪の谷間の、古い木造の湯小屋。屋根のすきまから白い湯気。夕方。
+    pan: h
+    crops: *id001
+  HK_YUMOTO:
+    scene: うす暗い木造の湯小屋の中。湯船から白い湯気が立ちのぼり、外套の兵が一人、湯のそばに座っている後ろ姿。
+    pan: h
+    crops: *id001
+shots: ['0 ai:HK_HEIEI wide', '0.1 ai:HK_DENPO wide', '0.2 ai:HK_DENPO left', '1 ai:HK_YAKUIN wide', '1.1 ai:HK_TAIRETSU wide', '2 ai:HK_DENPO right', '2.1 ai:HK_KOTAI wide', '3 ai:HK_YAMA wide', '4 ai:HK_KOTAI right', '4.2 ai:HK_KOERU wide', '5 ai:HK_YAMI wide', '6 ai:HK_TATSU wide', '6.1 ai:HK_NIKKI wide', '8 ai:HK_HEIEI left', '8.1 ai:HK_TASHIRO wide', '9 ai:HK_ASA left', '10.4 ai:HK_YU right', '11 ai:HK_TASHIRO left', '11.1 ai:HK_HOKOKU wide', '12 ai:HK_MURABITO wide', '12.2 ai:HK_TASHIRO wide', '13 ai:HK_KOTAI wide', '13.1 ai:HK_YAMA left', '14.1 ai:HK_KOTAI left', '15 ai:HK_FUKU wide', '15.1 ai:HK_GENYA wide', '15.2 ai:HK_GENYA left', '16 ai:HK_FUKU face', '16.1 ai:HK_GENYA right', '17 ai:HK_IWAKI wide', '17.1 ai:HK_IWAKI left', '18 ai:HK_CHIZU wide', '19 ai:HK_HEIEI wide', '20 ai:HK_YOKO left', '20.2 ai:HK_YOKO right', '21 ai:HK_HEIEI right', '22 ai:HK_SORI right', '23 ai:HK_YOAKE wide', '23.1 ai:HK_YOAKE left', '23.2 ai:HK_KOTAI left', '24 ai:HK_TEGAMI wide', '24.1 ai:HK_TEGAMI left',
+  '25 ai:HK_MURABITO left', '25.1 ai:HK_TEGAMI right', '26 ai:HK_SONCHO left', '26.2 ai:HK_SONCHO right', '27 ai:HK_ANNAI wide', '27.1 ai:HK_KOTAI right', '28 ai:HK_KOTAI wide', '28.1 ai:HK_SUBERU wide', '29 ai:HK_FUKU right', '29.1 ai:HK_TOWADA wide', '30 ai:HK_TOWADA left', '30.1 ai:HK_IRORI wide', '31 ai:HK_SUBERU right', '32 ai:HK_YAMA wide', '32.1 ai:HK_ASA wide', '33 ai:HK_ASA left', '33.1 ai:HK_YAMA_S wide', '33.2 ai:HK_KAN wide', '34 ai:HK_YAMA_S face', '34.1 ai:HK_HOKOKU wide', '35 ai:HK_TAIRETSU right', '35.1 ai:HK_ASA right', '35.2 ai:HK_SORI left', '35.4 ai:HK_HAYASHI wide', '36 ai:HK_ASA wide', '37 ai:HK_HIKU wide', '37.1 ai:HK_HIKU left', '37.2 ai:HK_HIKU right', '38 ai:HK_SORI wide', '38.1 ai:HK_TAIRETSU wide', '39 ai:HK_HIKU wide', '40 ai:HK_KOTOGE wide', '41 ai:HK_TAIRETSU left', '42 ai:HK_MURABITO wide', '43 ai:HK_SHINBUN wide', '43.1 ai:HK_SHINBUN left', '44 ai:HK_HOKOKU2 right', '44.1 ai:HK_MURABITO left', '45 ai:HK_MAYOU left', '45.2 ai:HK_MODORU wide', '46 ai:HK_MODORU
+    left', '46.2 ai:HK_HAYASHI wide', '47 ai:HK_HIKU left', '47.1 ai:HK_MODORU right', '49 ai:HK_HAYASHI left', '50 ai:HK_ANA wide', '50.1 ai:HK_ANA left', '50.3 ai:HK_ANA right', '51 ai:HK_KAMA left', '51.3 ai:HK_MESHI left', '52 ai:HK_MESHI right', '53 ai:HK_SODAN wide', '53.1 ai:HK_SODAN face', '54 ai:HK_YAMI left', '54.2 ai:HK_YAMI wide', '55 ai:HK_SODAN right', '55.1 ai:HK_ANA wide', '56 ai:HK_YAMI left', '56.2 ai:HK_YAMA left', '57 ai:HK_HAYASHI right', '58 ai:HK_KOGEN wide', '58.1 ai:HK_KOGEN left', '58.2 ai:HK_MAYOU right', '59 ai:HK_MESHI wide', '60 ai:HK_MAYOU wide', '61 ai:HK_YAMI right', '62 ai:HK_MACHI wide', '63 ai:HK_TOGE wide', '65 ai:HK_TOGE wide', '65.2 ai:HK_SUITO wide', '66 ai:HK_ANNAI wide', '66.1 ai:HK_ANNAI left', '67 ai:HK_ONNA wide', '67.1 ai:HK_ONNA left', '68 ai:HK_ONNA face', '68.2 ai:HK_ONNA wide', '68.3 ai:HK_NIKKI left', '69 ai:HK_MUKAE wide', '70 ai:HK_KISHA wide', '71 ai:HK_NIKKI right', '71.1 ai:HK_KOTAI left', '72 ai:HK_KISHA right', '72.2 ai:HK_FUKU wide',
+  '73 ai:HK_MAYOU wide', '74 ai:HK_HAYASHI left', '74.2 ai:HK_AKARUMI wide', '75 ai:HK_HOKOKU left', '75.2 ai:HK_YAMI right', '76 ai:HK_YAMI wide', '76.1 ai:HK_MAYOU left', '76.2 ai:HK_MAYOU right', '77 ai:HK_RETSU wide', '78 ai:HK_RETSU right', '79 ai:HK_RAPPA wide', '80 ai:HK_RETSU wide', '80.1 ai:HK_KI wide', '81.1 ai:HK_KI left', '82 ai:HK_MACHI left', '82.2 ai:HK_ONDO wide', '83 ai:HK_ONDO left', '84 ai:HK_HOKOKU2 wide', '84.1 ai:HK_ONDO right', '84.2 ai:HK_KI right', '85 ai:HK_KOGEN left', '85.2 ai:HK_HAYASHI right', '86 ai:HK_KAYU wide', '87 ai:HK_HEIEI left', '87.1 ai:HK_YAKUIN wide', '88 ai:HK_UMI wide', '88.3 ai:HK_YOROKOBU wide', '89 ai:HK_YOROKOBU right', '89.2 ai:HK_KOGEN right', '90 ai:HK_YAMA right', '90.2 ai:HK_WAKARE left', '91 ai:HK_KYUEN wide', '91.1 ai:HK_KYUEN left', '91.2 ai:HK_KYUEN right', '92 ai:HK_NAMIDA wide', '93 ai:HK_NAMIDA left', '93.1 ai:HK_NAMIDA left', '94 ai:HK_NAMIDA wide', '94.2 ai:HK_HOKOKU right', '95 ai:HK_TSUSHIN wide', '96 ai:HK_DENPO wide', '96.2
+    ai:HK_KOTAI right', '96.3 ai:HK_MASUZAWA left', '97 ai:HK_KOTAI wide', '98 ai:HK_FUKU left', '99 ai:HK_SAGASU wide', '99.1 ai:HK_TATSU wide', '100 ai:HK_TATSU left', '100.1 ai:HK_TATSU right', '100.3 ai:HK_TENTO wide', '101 ai:HK_SAGASU left', '102 ai:HK_BYOIN wide', '103 ai:HK_KAN left', '103.2 ai:HK_KATARU wide', '104 ai:HK_KATARU right', '104.1 ai:HK_HOKOKU2 wide', '105 ai:HK_NIKKI wide', '105.2 ai:HK_FUKU right', '106 ai:HK_MASUZAWA right', '106.1 ai:HK_SHICHININ wide', '107 ai:HK_KOGEN wide', '107.1 ai:HK_KOGEN right', '108 ai:HK_TASHIRO right', '108.1 ai:HK_TASHIRO left', '109 ai:HK_TASHIRO right', '109.2 ai:HK_KOGEN wide', '110 ai:HK_KOTAI left', '110.1 ai:HK_HAYASHI wide', '111 ai:HK_FUKU face', '112 ai:HK_SHICHININ left', '112.1 ai:HK_KAREKI wide', '112.2 ai:HK_KAREKI left', '113 ai:HK_TEN wide', '114 ai:HK_KIRU left', '114.3 ai:HK_HORU left', '115 ai:HK_HORU right', '115.1 ai:HK_HI wide', '116 ai:HK_MOCHI wide', '117 ai:HK_HI wide', '117.3 ai:HK_FUKU wide', '118 ai:HK_TEN left',
+  '118.2 ai:HK_SHICHININ right', '119 ai:HK_HI left', '120 ai:HK_HORU wide', '121 ai:HK_ASANOANA wide', '121.1 ai:HK_NIKKI left', '122 ai:HK_HI right', '122.2 ai:HK_YAMI left', '123 ai:HK_HI left', '124 ai:HK_KOERU wide', '124.1 ai:HK_KOERU left', '125 ai:HK_KOERU right', '125.1 ai:HK_JU wide', '126 ai:HK_JU left', '127 ai:HK_HOKOKU left', '127.1 ai:HK_KOERU left', '127.2 ai:HK_KOE wide', '127.3 ai:HK_JU right', '128 ai:HK_SHICHININ left', '129 ai:HK_KOE left', '129.2 ai:HK_KOE left', '130 ai:HK_ANNAI right', '130.1 ai:HK_YAMI right', '131 ai:HK_KAYU left', '131.1 ai:HK_MACHI wide', '132 ai:HK_NIKKI right', '133 ai:HK_HOKOKU2 left', '133.1 ai:HK_YAKUIN right', '134 ai:HK_SHICHININ wide', '134.1 ai:HK_SHICHININ right', '134.2 ai:HK_HOKOKU2 left', '135 ai:HK_KOGEN left', '135.1 ai:HK_TSUSHIN right', '135.2 ai:HK_TSUSHIN wide', '136 ai:HK_DENPO right', '136.1 ai:HK_DENPO left', '137 ai:HK_HEIEI right', '137.1 ai:HK_YAMA wide', '138 ai:HK_SAGASU wide', '139 ai:HK_SAGASU left', '139.1 ai:HK_YAMA_S
+    wide', '140 ai:HK_MIZU wide', '140.2 ai:HK_MIZU right', '141 ai:HK_KYUEN wide', '141.1 ai:HK_KYUEN left', '142 ai:HK_SAGASU right', '142.3 ai:HK_YU wide', '143 ai:HK_YU left', '143.1 ai:HK_YU right', '144 ai:HK_YUMOTO right', '144.1 ai:HK_YUMOTO wide', '145 ai:HK_TASHIRO wide', '145.1 ai:HK_YUMOTO left', '146 ai:HK_HARU wide', '146.1 ai:HK_HARU left', '147 ai:HK_YAKUIN left', '148 ai:HK_BYOIN wide', '149 ai:HK_BYOIN right', '149.1 ai:HK_YAMA_S left', '150 ai:HK_HOKOKU2 right', '150.1 ai:HK_YAMA left', '151 ai:HK_YAMA_S right', '152 ai:HK_HOKOKU2 wide', '152.1 ai:HK_YAMA_S right', '152.2 ai:HK_SHINBUN right', '153 ai:HK_YAMA right', '154 ai:HK_KOTAI right', '154.2 ai:HK_HI right', '155 ai:HK_SHICHININ wide', '156 ai:HK_MACHI right', '156.2 ai:HK_KOGEN right', '157 ai:HK_FUKU left', '158 ai:HK_KAREKI right', '158.1 ai:HK_KAREKI wide', '159 ai:HK_YAMI wide', '159.1 ai:HK_HI wide', '160 ai:HK_KOERU right', '160.1 ai:HK_ANNAI left', '161 ai:HK_SODAN left', '161.1 ai:HK_MOCHI wide', '161.2
+    ai:HK_KOTAI wide', '162 ai:HK_GENYA wide', '162.1 ai:HK_FUKU right', '163 ai:HK_KAZOKU wide', '163.1 ai:HK_KAZOKU right', '164 ai:HK_HEIEI wide', '164.1 ai:HK_HOKOKU2 left', '165 ai:HK_FUKU face', '165.2 ai:HK_KOERU wide', '166 ai:HK_HIBUN wide', '166.1 ai:HK_HIBUN left', '167 ai:HK_YAMA wide', '167.2 ai:HK_MURABITO right', '168 ai:HK_KOTAI left', '169 ai:HK_HI left', '169.1 ai:HK_HI right', '170 ai:HK_DOZO wide', '170.2 ai:HK_TATSU face', '171 ai:HK_DOZO right', '171.1 ai:HK_SAGASU right', '172 ai:HK_YAMI left', '172.1 ai:HK_HI wide', '173 ai:HK_BOCHI wide', '174 ai:HK_HARU wide', '174.1 ai:HK_DOZO wide']
