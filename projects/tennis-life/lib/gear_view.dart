@@ -14,7 +14,7 @@ class GearView extends StatelessWidget {
   final String Function(int) usd;
 
   bool _using(Gear g) => g.on == null ? s.using[g.slot] == g : s.gear.containsKey(g);
-  String _gains(Gear g, int level) => [for (final f in g.facets) whole('${f.label} +${level * Gear.step}')].join(tr('・', ' · '));
+  String _gains(Gear g, int level) => [for (final f in g.at(level)) whole('${f.label} +1')].join(tr('・', ' · '));
 
   @override
   Widget build(BuildContext context) => board(

@@ -192,7 +192,10 @@ enum Trait {
 }
 
 class Opponent {
-  const Opponent(this.player, this.surface, this.round, this.intro, {this.id = -1, this.habits = const []});
+  const Opponent(this.player, this.surface, this.round, this.intro, {this.id = -1, this.habits = const [], this.polish = 0});
+
+  /// スキルと必殺技の分の強さ。能力の総合と同じ目盛り。
+  final double polish;
   final Player player;
   final Surface surface;
   final Say round, intro;

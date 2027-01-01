@@ -14,7 +14,7 @@ enum Slot {
   final List<int> costs;
 }
 
-/// 賞金で買う装備。試合の間だけ、[facets] の3つが上がる。名前は保存に使うので変えない。
+/// 賞金で買う装備。試合の間だけ能力が上がる。勝敗の鍵は能力・スキル・必殺技で、装備は少しの助け。名前は保存に使うので変えない。
 enum Gear {
   rapid(Slot.racket, Say('速攻のラケット', 'Power racket'), [Facet.servePace, Facet.forePower, Facet.backPower]),
   steady(Slot.racket, Say('安定のラケット', 'Control racket'), [Facet.serveSecond, Facet.foreSteady, Facet.backSteady]),
@@ -36,8 +36,8 @@ enum Gear {
 
   static const most = 3;
 
-  /// 1段ごとに上がる数。
-  static const step = 1;
+  /// その段で上がる能力。段の数だけ、[facets] の前から1ずつ上がる。
+  List<Facet> at(int level) => facets.take(level).toList();
   static const _grades = [Say('入門', 'Entry'), Say('競技用', 'Tour'), Say('特注', 'Custom')];
   static Say gradeOf(int level) => _grades[level - 1];
 }

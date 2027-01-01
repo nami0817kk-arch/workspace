@@ -305,17 +305,18 @@ class Pro {
   final List<Habit> habits;
 
   /// その日の出来 [day] を足した相手。
-  /// 上位の相手も、良い装備を使っている。順位には出ず、試合でだけ効く。装備をそろえて、よく考えて選んでも、世界1位は50人に1人ほどになる分。
-  static const kitMost = 4.2;
-  double get _kit => ((level - 66) / 24).clamp(0, 1) * kitMost;
+  /// 上位の相手も、特性と必殺技を磨いている。能力の数字には出ず、試合で効く。自分が特性と必殺技を育てきって、よく考えて選んでも、世界1位は50人に1人ほどになる分。
+  static const polishMost = 5.5;
+  static double polishAt(num level) => ((level - 66) / 24).clamp(0, 1) * polishMost;
 
   Opponent on(Surface surface, Say round, double day) => Opponent(
-        _body(level + day + _kit),
+        _body(level + day),
         surface,
         round,
         _foeNotes[style]!,
         id: id,
         habits: habits,
+        polish: polishAt(level),
       );
 
   /// 型どおりの山と谷。上位は99で頭打ちになって差が消えるので、能力は低めの所から並べ、残りを場数にする。

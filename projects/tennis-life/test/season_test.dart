@@ -722,7 +722,7 @@ void main() {
         ..money = 99999
         ..results = [for (var k = 0; k < 8; k++) (k, 700)];
       for (final a in Ability.values) {
-        s.abilities[a.index] = 88;
+        s.abilities[a.index] = 93;
       }
       expect(s.finalEight, isTrue);
       final e = s.stops.last, before = s.points;
