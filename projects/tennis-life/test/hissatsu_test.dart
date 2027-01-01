@@ -86,6 +86,23 @@ void main() {
     expect(braced, greaterThan(hit - .015));
   }, timeout: const Timeout(Duration(minutes: 5)));
 
+  test('どのスキルも、1つの技のもとか相性に1度だけ入り、そろえるほど流れが長く強い', () {
+    final arts = [for (final s in Shot.values) if (s.signature) s];
+    expect([for (final s in arts) ...[s.root!, ...s.mates]]..sort((a, b) => a.index - b.index), Skill.values);
+    for (final s in arts) {
+      expect(s.mates.every((k) => k.mate == s && k != s.root), isTrue);
+      expect([for (final n in [0, 1, 2, 3]) s.link({for (final k in s.mates) k: n})], [0, 1, 2, Shot.linkMost]);
+    }
+    TennisMatch of(int i, List<Skill> skills) => TennisMatch(_p, _o, random: Random(i), signatures: const [Shot.untouchable], skills: {for (final k in skills) k: 3});
+    expect(of(0, Shot.untouchable.mates).flowOf(Shot.untouchable), 5);
+    // 同じ2つの★3でも、持っている技に合うほうが強い
+    const n = 3000;
+    final fit = _rate(n, (i) => of(i, Shot.untouchable.mates)), other = _rate(n, (i) => of(i, Shot.deepBreath.mates));
+    // ignore: avoid_print
+    print('相性 合う ${(fit * 100).toStringAsFixed(1)} 合わない ${(other * 100).toStringAsFixed(1)}');
+    expect(fit - other, inInclusiveRange(.03, .15));
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('技は8つとも3つの違う名前を持ち、決めた回数は保存しても残る', () {
     final all = [for (final s in Shot.values) if (s.signature) ...s.arts.map((a) => a.ja)];
     expect(all.toSet().length, 24);

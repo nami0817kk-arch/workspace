@@ -301,6 +301,23 @@ enum Shot {
         _ => null,
       };
 
+  /// 相性の良いスキル2つ。磨くほど、技のあとの流れが長くなる（[link]）。どのスキルも、どれか1つの技のもとか相性に入る。
+  List<Skill> get mates => switch (this) {
+        untouchable => const [Skill.mentalBold, Skill.tiebreak],
+        stepIn => const [Skill.returningClever, Skill.fastStart],
+        backFlash => const [Skill.forehandClever, Skill.closer],
+        impossibleGet => const [Skill.staminaClever, Skill.comeback],
+        runningWinner => const [Skill.footworkClever, Skill.hard],
+        twentyBalls => const [Skill.backhandBold, Skill.clay],
+        fingertip => const [Skill.netBold, Skill.grass],
+        deepBreath => const [Skill.serveClever, Skill.finals],
+        _ => const [],
+      };
+
+  /// 相性の段（0〜[linkMost]）。相性の良いスキルの★が2つたまるごとに1段。
+  static const linkMost = 3;
+  int link(Map<Skill, int> skills) => mates.fold(0, (n, k) => n + (skills[k] ?? 0)) ~/ 2;
+
   /// 決め技か。
   bool get signature => base == 14;
 
@@ -364,6 +381,9 @@ enum Skill {
 
   /// 3段まで磨くと特訓できる必殺技。無ければ null。
   Shot? get shot => Shot.values.where((s) => s.root == this).firstOrNull;
+
+  /// 相性の良い必殺技。無ければ null。
+  Shot? get mate => Shot.values.where((s) => s.mates.contains(this)).firstOrNull;
 
   /// 図鑑の印。
   String get mark => '${knack == null ? 'skill' : 'knack'}:$name';

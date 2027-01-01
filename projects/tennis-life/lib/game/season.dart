@@ -2571,7 +2571,7 @@ class Season {
   }
 
   /// スキルと必殺技の分の強さ。能力の総合と同じ目盛り（[Opponent.polish] とくらべる）。
-  double get polish => junior ? 0 : (TennisMatch.skillsOf(skills) + TennisMatch.artsOf(signatures, stages)) / TennisMatch.perLevel;
+  double get polish => junior ? 0 : (TennisMatch.skillsOf(skills) + TennisMatch.artsOf(signatures, stages, skills)) / TennisMatch.perLevel;
 
   /// 強さ [strength] の相手（[Tier.main] などの目盛り）に、大会 [e] で当たるときの見込み。1 有利・0 五分・-1 不利。
   int oddsOf(Event e, int strength) {
