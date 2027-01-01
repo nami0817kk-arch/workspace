@@ -14,9 +14,19 @@
   const say = (r, k, t, who, more) => r.feed.push({ k, t, who, ...more }), note = (r, t) => r.log.push([zone(r).ti, t.replace(/！$/, '')]);
   const play = (r, k, t, who, mate) => { r.plays[k] = (r.plays[k] || 0) + 1; say(r, 'play', t, who, { id: k, mate }); note(r, t); };
   /* 部員の力は、幅を SPAN 倍にちぢめて、6校と同じ目盛り（平均62）にそろえる。8人の力を束ねるぶん、1人ずつの差は小さくてよい */
-  const SPAN = .5, BASE = 54, memo = (r, k, a, how) => { const m = (r.memo[k] ??= {})[a] ??= {}; return m[how] ??= { p: 62 + (r.A(k, a, how) - BASE) * SPAN, c: r.cost(k, a, how) }; }, force = (r, k, a, how) => memo(r, k, a, how).p, ease = (r, k, a, how) => memo(r, k, a, how).c; // memo=区間ごとに1度だけ計算する
+  const SPAN = 1.2, BASE = 54, memo = (r, k, a, how) => { const m = (r.memo[k] ??= {})[a] ??= {}; return m[how] ??= { p: 62 + (r.A(k, a, how) - BASE) * SPAN, c: r.cost(k, a, how) }; }, force = (r, k, a, how) => memo(r, k, a, how).p, ease = (r, k, a, how) => memo(r, k, a, how).c; // memo=区間ごとに1度だけ計算する
   /* 必殺で続いている効き目。z=いつまでか（区間の番号） */
   const on = (r, id) => r.on[id] && r.i <= r.on[id].z ? r.on[id].who : '', A = (r, k, a, how) => force(r, k, a, how) + (on(r, 'cry') ? r.on.cry.n : 0) - (r.men[k].weak === r.i ? 9 : 0);
+  /* 速さ。計算の中の力と pace を、そのまま km/h の目盛りに直す（飾りの数字ではない）。[その道の元の速さ, 力いくつで pace 1 か, pace 1 で何 km/h か]
+     limitP=その人がついていける集団の速さ。登りは力＋脚（下の slip と同じ式）、ほかは力だけ（こえると脚が余分に減る） */
+  const ROAD = { climb: [14, 5, .9], flat: [36, 2.5, .6], sprint: [38, 2.5, .6], stam: [34, 2.5, .6], rec: [34, 2.5, .6], read: [36, 2.5, .6], tech: [50, 2.5, .6] };
+  const limitP = (ab, P, legs) => ab === 'climb' ? (P + legs * .22 - 50) / 5 : (P - 40) / 2.5, kmh = (r, p) => { const [v, d, c] = ROAD[zone(r).ab]; return v + c * (p + (r.mid || 0) * SPAN / d); };
+  const speedOf = (ab, v) => { const [a, , c] = ROAD[ab]; return a + c * limitP(ab, 62 + (v - BASE) * SPAN, 100); }, gainV = (ab, n) => ROAD[ab][2] * SPAN * n / ROAD[ab][1]; // 元気な時の限界と、力が n 伸びた時の速さの伸び
+  const limit = (r, k) => { const ab = zone(r).ab, m = r.men[k]; return kmh(r, limitP(ab, A(r, k, ab, HOW[m.order]) + (ab === 'climb' && k === r.ace ? Math.min(3, guards(r).length) * 3 : 0), m.legs)); };
+  const limitN = (r, n) => { const ab = zone(r).ab, q = r.sch[n]; return kmh(r, limitP(ab, q.ab[ab] + (ab === 'climb' ? 2 : 0), q.legs)); }; // 相手の学校の限界。登りで集団がこれより速いと、遅れる（move の終わりの式と同じ）
+  const speed = (r, k) => kmh(r, r.pace + (k ? clamp((r.men[k] || r.sch[k]).v || 0, -6, 6) : 0)); // k は部員か学校。無ければ集団。前や後ろの人は、差の広がり方のぶん速い・遅い
+  /* 1分の回転数。脚が減るほど、限界をこえるほど落ちる */
+  const rpm = (r, k) => { const m = r.men[k]; return Math.round({ climb: 78, tech: 72, sprint: 98 }[zone(r).ab] || 92) - Math.round(Math.max(0, 60 - m.legs) * .4 + clamp((speed(r, k) - limit(r, k)) * 3, 0, 12)) + (['pull', 'go'].includes(m.order) ? 5 : 0); };
   function enter(r) { Object.assign(r, { ids: Object.keys(r.men), six: Object.keys(r.sch), km: 0, i: 0, train: [], ace: r.line.ace || Object.keys(r.men)[0], pace: 0, hot: 0, feed: [], plays: {}, on: {}, memo: {}, dry: null, fin: null, dash: null, told: null, over: false, bare: 0, z0: -1 }); for (const k in r.men) Object.assign(r.men[k], { order: 'rest', mine: false }); for (const n in r.sch) Object.assign(r.sch[n], { act: 'sit', next: '', wait: 0, wear: 0 }); for (const o of r.rest) o.x = 0; }
 
   /* ---------- 指示 ---------- */
@@ -28,7 +38,7 @@
   /* 森下の作戦：監督の指示がない人だけを動かす。布陣で選んだ作戦 r.scheme で、使いどころが少し変わる */
   function auto(r) {
     const M = r.men, z = zone(r), l = left(r), a = M[r.ace], L = front(r).find(e => e.n), free = live(r).filter(k => !M[k].mine && k !== r.ace), ok = f => free.filter(k => M[k].x === 0 && M[k].legs > 12 && M[k].order === 'rest').sort((p, q) => f(q) - f(p)), out = ids(r).some(k => M[k].x > 0);
-    if (!a.mine) a.order = a.x > 0 ? 'go' : 'rest'; for (const k of free) M[k].order = M[k].x > 0 ? 'go' : 'rest'; if (on(r, 'calm')) return;
+    if (!a.mine) a.order = a.x > 0 ? 'go' : 'rest'; for (const k of free) M[k].order = M[k].x > 0 ? 'go' : M[k].x < -2 && M[k].legs > 35 && z.ab !== 'climb' ? 'pull' : 'rest'; /* 遅れて、脚が残っている人は追う */ if (on(r, 'calm')) return;
     const chase = L && L.x > l * 2 + 6 && a.x <= 0 && !out && !rivals(r).some(n => r.sch[n].act === 'chase'), up = r.scheme === 'climb' && z.ab === 'climb' && l < 14 && l > 2, want = out || a.x < 0 ? 0 : chase || l < 3 ? 2 : up ? 1 : 0;
     if (r.scheme === 'away' && !out && l < 17 && l > 12) { const k = ok(k => A(r, k, 'flat', 'send') + M[k].legs * .4)[0]; if (k && M[k].legs > 45) M[k].order = 'go'; }
     ok(k => A(r, k, z.ab, 'pull') + M[k].legs * .5 - (r.slot[k] === 'lead' && l > 3 ? 30 : 0)).slice(0, want).forEach(k => { M[k].order = 'pull'; });
@@ -48,7 +58,7 @@
       const q = r.sch[n]; if (q.x < 0) { q.act = 'back'; q.next = ''; continue; } if (q.act === 'go') continue;
       if (q.next && --q.wait <= 0) { q.act = q.next; q.next = ''; q.for = 12; if (q.act === 'go') { q.x = 2; say(r, 'foe', r.S(n) + 'が、飛び出した！', n, { hit: 1 }); note(r, r.S(n) + 'が、飛び出した'); } else say(r, 'foe', n + 'が、先頭で速く引き始めた。', n); continue; }
       if (q.act === 'pull' && --q.for > 0) continue; q.act = 'sit';
-      if (!q.next && r.km > 1 && l > 3 && q.legs > 42 && r.g() < LIKE[q.style](z, l) * STEP * (r.marked && L?.id ? 1.5 : 1)) { const R = reader(r); q.next = q.style === 'grind' ? 'pull' : 'go'; q.wait = [2, 4, 7, 12][R.lv]; say(r, 'read', R.lv ? '「' + n + 'が、' + (q.next === 'pull' ? '速く引く' : '飛び出す') + '準備をしています」' : '「だれかが、動きそうです」', R.k); }
+      if (!q.next && r.km > 1 && l > 3 && q.legs > 42 && r.g() < LIKE[q.style](z, l) * STEP * (r.marked && L?.id ? 1.5 : 1)) { const R = reader(r); q.next = q.style === 'grind' ? 'pull' : 'go'; q.wait = [2, 4, 7, 12][R.lv]; say(r, 'read', R.lv ? '「' + n + 'が、' + (q.next === 'pull' ? '速く引く' : '飛び出す') + '準備をしています」' : ['「だれかが、動きそうです」', '「前が、そわそわしています。だれか来ます」', '「ほかの学校が、目で合図しています」'][Math.floor(r.km) % 3], R.k); }
       if (!q.next && L && L.n !== n && L.x > l * (q.style === 'sit' ? 1.5 : 2.1) + 6 && q.legs > 25 && !(q.bait > 5 && r.men[r.ace].x > 0) && !(r.still > r.km)) q.act = 'chase';
     }
   }
@@ -56,6 +66,7 @@
   /* ---------- 脚 ---------- */
   /* エースの前の風よけ。人数・その場面の力・エースとの仲で決まる 0〜 */
   const guards = r => live(r).filter(k => k !== r.ace && r.men[k].order === 'guard' && r.men[k].x === r.men[r.ace].x), shade = r => sum(guards(r).map(k => clamp(.8 + (A(r, k, zone(r).ab, 'guard') - 50) * .01 + (r.near ? r.near(k, r.ace) : 0) * .003, .4, 1.25)));
+  const OVER = .05, towed = (r, k) => r.men[k].x === 0 && inn(r).length > 1; // 隊列（集団に、うちが2人以上）にいる間は、脚がある限り遅れない。登りで限界をこえたぶんは、OVER 倍だけ脚が余分に減る
   const need = r => (zone(r).ab === 'climb' ? 48 : 40) + r.pace * 2.5; // 集団についていくのに要る力。足りないぶん、脚が余分に減る
   /* いま、その指示で 1 進むと、どれだけ脚が減るか。画面に出す数字も、進める計算もこれ */
   function cost(r, k, o = r.men[k].order) {
@@ -65,8 +76,8 @@
     const mate = on(r, 'wall'); if (mate && mate !== k && m.x === 0) return 0;
     const rub = m.x < 0 ? 0 : Math.max(0, need(r) - A(r, k, ab, how)) * .025 * t; if (mate === k) return 5 * t * st;
     if (o === 'pull') return ([3.9, 3.9, 3.1, 2.9, 2.8][Math.min(4, inn(r).filter(x => r.men[x].order === 'pull').length + (m.order === 'pull' ? 0 : 1))] * t * (on(r, 'engine') === k ? .75 : 1) + rub + (up && m.x === 0 ? Math.max(0, 45 + r.pace * 5 - A(r, k, ab, 'pull') - m.legs * .22) * .5 : 0)) * st; // 登りで、自分の力より速く引くと、遅れない代わりに脚が急に減る
-    let c = (up ? 1.25 : dn ? .1 : .75) + r.pace * (up ? .32 : .15) + rub; if (o === 'guard') return (c + (m.x === r.men[r.ace].x ? .75 * t : 0)) * st;
-    if (k === r.ace) c += (1.45 * Math.exp(-.9 * shade(r)) - .1) * t; if (r.dry === k) c += 1.4; if (!up && r.pace < 1.4) c -= .28 * force(r, k, 'rec') / 60; return c > 0 ? c * st * (1.3 - force(r, k, 'tech') * .005) : c;
+    let c = (up ? 1.25 : dn ? .1 : .75) + r.pace * (up ? .32 : .15) + rub; const over = up && towed(r, k) && !on(r, 'wall') ? Math.max(0, 50 + r.pace * 5 - A(r, k, ab, how) - m.legs * .22 - (k === r.ace ? Math.min(3, guards(r).length) * 3 : 0)) * OVER : 0; if (o === 'guard') return (c + over + (m.x === r.men[r.ace].x ? .75 * t : 0)) * st;
+    c += over; if (k === r.ace) c += (1.45 * Math.exp(-.9 * shade(r)) - .1) * t; if (r.dry === k) c += 1.4; if (!up && r.pace < 1.4) c -= .28 * force(r, k, 'rec') / 60; return c > 0 ? c * st * (1.3 - force(r, k, 'tech') * .005) : c;
   }
 
   /* ---------- 区間の頭 ---------- */
@@ -77,7 +88,7 @@
     r.z0 = r.i; r.memo = {}; const z = zone(r); r.seg = { ti: z.ti, ab: z.ab, k: '', id: '', heard: true, fell: [], lack: 0, leg: 0, n: 0 }; r.jam = jams(z) && r.g() < (r.env === 'rain' ? .85 : .55) ? r.km + 1 + r.g() * (span(r) - 2) : 0; if (z.last) r.step = 1;
   }
   function close(r) { // 区間が終わった時。結果の画面と、育ち方に使う
-    const x = r.seg, l = Object.values(r.work); x.lack /= x.n || 1; x.leg /= x.n || 1; const top = l.map(w => [w.id, w.tick?.[r.i] || 0]).sort((a, b) => b[1] - a[1])[0]; if (top?.[1]) x.id = top[0]; if (x.both > 6) { x.k = 'chase'; x.hunted = true; } for (const k of ids(r)) if (r.men[k].x > 0) r.work[k].ahead++; if (r.i < r.beats.length) r.segs.push(x);
+    const x = r.seg, l = Object.values(r.work); x.lack /= x.n || 1; if (x.c) { x.kv /= x.c; x.kl /= x.c; } x.leg /= x.n || 1; const top = l.map(w => [w.id, w.tick?.[r.i] || 0]).sort((a, b) => b[1] - a[1])[0]; if (top?.[1]) x.id = top[0]; if (x.both > 6) { x.k = 'chase'; x.hunted = true; } for (const k of ids(r)) if (r.men[k].x > 0) r.work[k].ahead++; if (r.i < r.beats.length) r.segs.push(x);
     if (on(r, 'late') && r.on.late.z === r.i) r.men[r.on.late.who].legs = 0;
     if (on(r, 'cruise') && r.on.cruise.z === r.i) { const k = r.on.cruise.who; if (r.men[k].x > 0) { r.men[k].x = 0; r.men[k].order = 'rest'; r.men[k].mine = false; say(r, 'bad', r.call(k) + 'が、集団につかまった。', k); } }
   }
@@ -86,14 +97,25 @@
   const lose = (r, n, x) => { const q = r.sch[n]; q.legs = clamp(q.legs - x); };
 
   /* ---------- 進める ---------- */
-  function step(r) {
-    if (r.over) return; if (r.km >= LEN - 1) return dash(r); if (r.z0 !== r.i) begin(r); const M = r.men, z = zone(r), ab = z.ab, up = ab === 'climb', a = M[r.ace]; foes(r); if (r.km / STEP % 2 === 0) auto(r);
-    for (const k of [on(r, 'engine'), on(r, 'late')]) if (k && M[k].x === 0) M[k].order = 'pull';
+  /* 集団の速さ。うちの引く人の力 ours と、ほかの学校 base で決まる。share=引く人ごとの、上げた速さ */
+  function flow(r) {
+    const M = r.men, ab = zone(r).ab, up = ab === 'climb', a = M[r.ace];
     const I = inn(r), pull = I.filter(k => M[k].order === 'pull').sort((p, q) => A(r, q, ab, 'pull') - A(r, p, ab, 'pull')), F0 = front(r), hunt = F0[0]?.n && !F0.some(e => e.id);
     let ours = sum(pull.map((k, i) => 1.7 * A(r, k, ab, hunt ? 'chase' : 'pull') / 60 * [1, .55, .3, .15, .05, 0, 0, 0][i])) + (on(r, 'engine') || on(r, 'late') ? .9 : 0), work = rivals(r).filter(n => r.sch[n].x === 0 && ['pull', 'chase'].includes(r.sch[n].act));
     const theirs = sum(work.map((n, i) => (r.sch[n].act === 'pull' ? 1.5 : 1.7) * [1, .8, .5, .3, .2, .1][i])), base = clamp((r.km - 12) / 28, 0, 1) * 2 + theirs + (F0[0] && !(r.still > r.km) ? clamp((F0[0].x - left(r) * 1.3 - 4) / 7, 0, 2.6) : 0); // 逃げが大きくなると、ほかの学校も追う
     if (up && a.x === 0 && a.legs && !pull.includes(r.ace) && !on(r, 'engine')) ours = clamp((A(r, r.ace, ab, 'wait') + a.legs * .22 + Math.min(3, guards(r).length) * 3 - 52) / 5 - base, 0, ours); // 登りでは、エースがついて来られる速さで引く
-    r.pace = Math.min(6.5, base + ours);
+    const pace = Math.min(6.5, base + ours), T = pull.map((k, i) => A(r, k, ab, hunt ? 'chase' : 'pull') * ([1, .55, .3, .15, .05][i] || 0)), all = sum(T) || 1; return { I, pull, F0, hunt, ours, work, theirs, pace, share: T.map(x => x / all * Math.max(0, pace - base)) };
+  }
+  /* その人たちが引いた時の、集団の速さ */
+  const ifPull = (r, l) => { const M = r.men, was = l.map(k => M[k].order); for (const k of l) M[k].order = 'pull'; const v = kmh(r, flow(r).pace); l.forEach((k, i) => { M[k].order = was[i]; }); return v; };
+  /* 集団がその速さになると、登りで遅れる学校（自分で引いている学校は遅れない） */
+  const ifDrop = (r, v) => zone(r).ab !== 'climb' ? [] : rivals(r).filter(n => r.sch[n].x === 0 && !['pull', 'chase'].includes(r.sch[n].act) && limitN(r, n) < v);
+  const ifGo = (r, k) => kmh(r, 2.6 + (A(r, k, zone(r).ab, 'send') - 60) * .06);
+  function step(r) { const at = [...ids(r).map(k => r.men[k]), ...rivals(r).map(n => r.sch[n])].map(m => [m, m.x]); move(r); for (const [m, x] of at) m.v = m.x ? (m.x - x) / STEP : 0; }
+  function move(r) {
+    if (r.over) return; if (r.km >= LEN - 1) return dash(r); if (r.z0 !== r.i) begin(r); const M = r.men, z = zone(r), ab = z.ab, up = ab === 'climb', a = M[r.ace]; foes(r); if (r.km / STEP % 2 === 0) auto(r);
+    for (const k of [on(r, 'engine'), on(r, 'late')]) if (k && M[k].x === 0) M[k].order = 'pull';
+    const { I, pull, F0, hunt, ours, work, theirs, pace, share } = flow(r); r.pace = pace; { const g = r.seg; g.kv = (g.kv || 0) + kmh(r, pace); g.kl = (g.kl || 0) + (a.out ? 0 : limit(r, r.ace)); g.c = (g.c || 0) + 1; share.forEach((x, i) => { const w = r.work[pull[i]], v = x * ROAD[ab][2]; if (v > (w.push || 0)) { w.push = v; w.pushAt = z.ti; } }); }
     r.hot = pull.length > 1 ? r.hot + 1 : 0; if (hunt && pull.length && work.some(n => r.sch[n].act === 'chase')) r.seg.both = (r.seg.both || 0) + 1;
     /* 飛び出す。何人かで引いていた登りなら「発射」、前に仲間がいれば合流、にらみ合いなら追われない */
     for (const k of I) if (M[k].order === 'go') {
@@ -108,7 +130,7 @@
     for (const n of rivals(r)) {
       const q = r.sch[n], own = { grind: .75, away: .75, down: .7 }[q.style] || 1; let c = q.x > 0 ? [0, 3.9, 3, 2.5, 2.3][clamp(F.filter(e => Math.abs(e.x - q.x) < 6).length, 1, 4)] * own : (up ? 1.2 + (r.pace - ours * .5) * .42 : .55 + (r.pace - ours * .5) * .13) + Math.max(0, need(r) - q.ab[ab]) * .02;
       if (q.act === 'pull') c += .55; if (q.act === 'chase') c += baited ? 2.4 : 1; if (on(r, 'calm') && q.act !== 'sit') c = c * 2 + 3; if (q.men < 1 && q.x === 0) c += .5;
-      q.wear += (r.pace * .014 + (q.act === 'chase' ? baited ? .33 : .22 : 0)) * STEP; if (q.wear >= 1 && q.men) { q.wear--; q.men--; if (!q.men) say(r, 'foe', r.S(n) + 'の前に、もう守る人がいない。', n); } lose(r, n, c * (ab === 'tech' ? .5 : 1) * STEP);
+      q.wear += (r.pace * .03 + (q.act === 'chase' ? baited ? .33 : .22 : 0)) * STEP; if (q.wear >= 1 && q.men) { q.wear--; q.men--; if (!q.men) say(r, 'foe', r.S(n) + 'の前に、もう守る人がいない。', n); } lose(r, n, c * (ab === 'tech' ? .5 : 1) * STEP);
       if (baited && q.act === 'chase') { q.bait = (q.bait || 0) + 1; if (q.bait === 6) play(r, 'bait', 'おとり成功！　' + n + 'が追って、脚を使っている', bait[0]); }
     }
     /* 前の人と、集団の差 */
@@ -119,7 +141,7 @@
       if (q.x <= 0) { q.x = 0; if (e.id) { q.order = 'rest'; q.mine = false; say(r, go ? 'bad' : 'us', r.call(e.id) + (go ? 'が、集団につかまった。' : 'が、集団へ戻った。'), e.id); if (go) note(r, r.call(e.id) + 'が、集団につかまった'); } else { q.act = 'sit'; say(r, 'got', r.S(e.n) + 'を、つかまえた。', e.n); note(r, r.S(e.n) + 'を、つかまえた'); } }
     }
     /* 横風の区間で3人以上が引くと、斜めの列 */
-    if (z.wind && pull.length > 2 && Math.round(r.km / STEP) % 4 === 0) { const n = rivals(r).filter(n => r.sch[n].x === 0).sort((p, q) => r.sch[p].ab.flat + r.sch[p].legs * .2 - r.sch[q].ab.flat - r.sch[q].legs * .2)[0], P = sum(pull.map(k => A(r, k, ab, 'pull'))) / pull.length; if (n && r.g() < clamp(.55 + (P - 55) * .02, .15, .85)) { const q = r.sch[n]; Object.assign(q, { x: -14, act: 'back', next: '', men: Math.max(0, q.men - 1) }); lose(r, n, 14); play(r, 'fan', '斜めの列！　風に弱い' + n + 'が、後ろへ切れた', pull[0], pull[1]); } const o = r.rest.find(o => !o.x); if (o) o.x = -12; }
+    if (z.wind && pull.length > 2 && Math.round(r.km / STEP) % 4 === 0) { const n = rivals(r).filter(n => r.sch[n].x === 0).sort((p, q) => r.sch[p].ab.flat + r.sch[p].legs * .2 - r.sch[q].ab.flat - r.sch[q].legs * .2)[0], P = sum(pull.map(k => A(r, k, ab, 'pull'))) / pull.length; if (n && r.g() < clamp(.62 + (P - 55) * .02, .15, .85)) { const q = r.sch[n]; Object.assign(q, { x: -14, act: 'back', next: '', men: Math.max(0, q.men - 1) }); lose(r, n, 14); play(r, 'fan', '斜めの列！　風に弱い' + n + 'が、後ろへ切れた', pull[0], pull[1]); } const o = r.rest.find(o => !o.x); if (o) o.x = -12; }
     /* つまり。後ろで休んでいる人が巻き込まれる。エースは、守る人がいれば代わってもらえる */
     if (r.jam && r.km >= r.jam) { r.jam = 0; const l = inn(r).filter(k => M[k].order === 'rest').map(k => [k, r.g()]).sort((p, q) => p[1] - q[1]).map(x => x[0]); let k = l[0]; if (k === r.ace && guards(r).length) k = guards(r)[0]; if (k) { M[k].x = -5; M[k].legs = clamp(M[k].legs - 5, 1); say(r, 'bad', r.call(k) + 'が、前のつまりに巻き込まれた！', k, { hit: 1 }); note(r, r.call(k) + 'が、前のつまりに巻き込まれた'); } const n = rivals(r).find(n => r.sch[n].x === 0 && r.g() < .15); if (n) { r.sch[n].x = -5; say(r, 'foe', '前がつまって、' + n + 'が足止めされた。', n); } }
     if (r.dry) { const g = guards(r)[0]; if (M[r.dry].out || M[r.dry].x < 0) r.dry = null; else if (g && r.dry === r.ace) { r.wet = (r.wet || 0) + 1; if (r.wet > 6) { M[g].legs = clamp(M[g].legs - 6, 1); r.work[g].acts.push({ ti: z.ti, ab, k: 'fetch', i: r.i }); say(r, 'us', r.call(g) + 'が、' + r.call(r.dry) + 'に水を届けた。', g); note(r, r.call(g) + 'が、' + r.call(r.dry) + 'に水を届けた'); r.dry = null; } } }
@@ -127,11 +149,11 @@
     const bar = 50 + r.pace * 5, slip = (P, legs) => P + legs * .22 - bar, g1 = guards(r).length;
     for (const k of ids(r)) {
       const m = M[k], w = r.work[k]; if (m.out) continue; const P = A(r, k, ab, m.order === 'pull' ? 'pull' : 'wait'), s = slip(P, m.legs) + (k === r.ace ? Math.min(3, g1) * 3 : 0) + (m.order === 'pull' ? 5 + (m.x < 0 ? 0 : work.length ? ours * 5 : 99) : 0); if (m.x === 0) { r.seg.lack += Math.max(0, need(r) - P); r.seg.leg += m.legs; r.seg.n++; }
-      if (m.x === 0 && ((up && s < 0 && !on(r, 'wall')) || !m.legs)) { m.x = -1; if (!m.low) { m.low = 1; say(r, 'bad', r.call(k) + (m.legs ? m.order === 'pull' ? 'が引いたが、' + work[0] + 'の方が速い。登りで遅れた。' : 'が、登りで遅れた。' : 'が、集団から離れた。'), k); } }
-      else if (m.x < 0) { const help = k === r.ace ? g1 : 0; m.x += (m.legs ? (up ? s * .12 : 2.2 - r.pace) + (m.order === 'pull' ? 1 : 0) + help * .9 + (force(r, k, 'rec') - 50) * .03 : -1.5) * STEP; if (m.x < -6 && !m.far) { m.far = 1; w.fell = 1; r.seg.fell.push(k); note(r, r.call(k) + 'が、集団から遅れた'); } if (m.x >= 0) { m.x = 0; if (m.far) { w.back = 1; say(r, 'back', r.call(k) + 'が、集団に戻った！', k, { hit: 1 }); note(r, r.call(k) + 'が、集団に戻った'); } m.far = m.low = 0; } if (m.x < -75) { m.out = 1; m.order = 'rest'; } }
+      if (m.x === 0 && ((up && s < 0 && I.length < 2 && !on(r, 'wall')) || !m.legs)) { m.x = -1; if (!m.low) { m.low = 1; say(r, 'bad', (m.legs && m.order !== 'pull' ? '集団は' + (Math.ceil(kmh(r, r.pace) * 10) / 10).toFixed(1) + 'km/h。' : '') + r.call(k) + (m.legs ? m.order === 'pull' ? 'が引いたが、' + work[0] + 'の方が速い。登りで遅れた。' : 'の限界は' + (Math.floor(limit(r, k) * 10) / 10).toFixed(1) + '。登りで遅れた。' : 'は、脚を使い切って、隊列から離れた。'), k); } }
+      else if (m.x < 0) { const help = k === r.ace ? g1 : 0; m.x += (m.legs ? (up ? s * .12 : 2.2 - r.pace) + (m.order === 'pull' ? up ? 1 : 3 : 0) + help * .9 + (force(r, k, 'rec') - 50) * .03 : -1.5) * STEP; if (m.x < -6 && !m.far) { m.far = 1; w.fell = 1; r.seg.fell.push(k); note(r, r.call(k) + 'が、集団から遅れた'); } if (m.x >= 0) { m.x = 0; if (m.far) { w.back = 1; say(r, 'back', r.call(k) + 'が、集団に戻った！', k, { hit: 1 }); note(r, r.call(k) + 'が、集団に戻った'); } m.far = m.low = 0; } if (m.x < -75) { m.out = 1; m.order = 'rest'; } }
     }
     if (a.x < 0) for (const k of live(r)) if (k !== r.ace && M[k].order === 'guard' && M[k].x <= 0 && M[k].x > a.x - 3) { if (M[k].x > a.x) did(r, k, 'fetch'); M[k].x = a.x; } // エースが遅れたら、守る人は迎えに行く
-    for (const n of rivals(r)) { const q = r.sch[n], s = slip(q.ab[ab], q.legs) + 2 + (q.x === 0 && work.includes(n) ? pull.length ? theirs * 5 : 99 : 0); if (q.x === 0 && ((up && s < 0) || !q.legs)) { q.x = -1; if (!q.low) { say(r, 'foe', n + 'が、速さについていけない。', n); note(r, n + 'が、集団から遅れた'); } q.low = 1; } else if (q.x < 0) { q.x = Math.min(0, q.x + (up ? s * .12 : 2.2 - r.pace) * STEP); if (!q.x) q.act = 'sit'; } }
+    for (const n of rivals(r)) { const q = r.sch[n], s = slip(q.ab[ab], q.legs) + 2 + (q.x === 0 && work.includes(n) ? pull.length ? theirs * 5 : 99 : 0); if (q.x === 0 && ((up && s < 0) || !q.legs)) { q.x = -1; if (!q.low) { say(r, 'foe', up && s < 0 && pull.length ? r.call(pull[0]) + 'が引いて、' + kmh(r, r.pace).toFixed(1) + 'km/h！　' + n + 'が、ついて来られない。' : n + 'が、速さについていけない。', up && s < 0 && pull.length ? pull[0] : n); note(r, n + 'が、集団から遅れた'); } q.low = 1; } else if (q.x < 0) { q.x = Math.min(0, q.x + (up ? s * .12 : 2.2 - r.pace) * STEP); if (!q.x) q.act = 'sit'; } }
     for (const o of r.rest) { if (up && !o.x && o.c + 10 < bar + r.km * .12) o.x = -1; if (o.x < 0) o.x = Math.min(0, o.x + (up ? -3 : 1.2 - r.pace) * STEP); }
     /* 仲間が前へ出た・エースが遅れた時は、引いている人がそこでやめる（そのまま引くと、仲間をつかまえ、エースを置いていく）。そのあと監督がもう一度出せば、引く */
     const why = ids(r).find(k => M[k].x > 0) || (a.x < 0 ? '-' : ''); if (why && !r.why) { const l = inn(r).filter(k => M[k].order === 'pull' && ![on(r, 'engine'), on(r, 'late')].includes(k)), mine = l.filter(k => M[k].mine); for (const k of l) { M[k].order = 'rest'; M[k].mine = false; } if (mine.length) say(r, 'us', (why === '-' ? r.call(r.ace) + 'を待つために、' : '前の' + r.call(why) + 'を逃がすために、') + mine.slice(0, 2).map(r.call).join('と') + (mine.length > 2 ? 'たち' : '') + 'が引くのをやめた。', mine[0]); } r.why = why;
@@ -204,6 +226,7 @@
       L && [0, '前の' + L.n + 'は、' + (q > 65 ? 'まだ余裕があります' : q > 42 ? '少しきつそうです' : '苦しそうです。追えば、つかまります')],
       solo.length === 1 && solo[0] !== r.ace && [0, r.call(solo[0]) + 'さんが、1人で前にいます。もう1人出すと、2人とも楽になります'],
       nx && nx.ab !== z.ab && r.km > (r.i + .5) * (LEN - LAST) / r.beats.length && [0, 'この先は、' + { climb: '登りに', flat: '平地に', sprint: 'スプリントに', stam: '長い道に', rec: '回復力の', tech: 'テクニックの', read: '読みの' }[nx.ab] + '強い人の出番です'],
+      (x => x && [0, r.call(x) + 'さんが、限界をこえています。脚が早く減ります'])(on3.find(k => limit(r, k) + 1 < speed(r))),
       l > 30 && [0, 'まだ先は長いです。エースの脚を残しましょう'], l > 6 && [0, 'だれかを前に出すと、相手が追って疲れます'], on3.length > 2 && M[on3[0]].legs > 40 && [0, 'いちばん脚が残っているのは、' + r.call(on3[0]) + 'さんです'],
     ].filter(Boolean);
   }
@@ -212,5 +235,5 @@
     const T = r.told ??= {}, l = words(r).filter(([now, t]) => !T[t] || (now ? r.km - T[t].km >= 4 : T[t].i !== r.i)), x = l.find(e => e[0]) || l.find(e => !T[e[1]]) || l[0]; if (!x) return ''; T[x[1]] = { i: r.i, km: r.km }; return '「' + x[1] + '」';
   }
   const PLAN = { climb: { n: '登りで決める', t: 'まかせた人が1人、終わりの登りで引く。登りの強いコース向き' }, away: { n: '逃げ切る', t: '終わりの近くで、まかせた人が1人、前へ出る' }, sprint: { n: '最後の直線で勝つ', t: 'エースを守って脚をため、最後の3kmだけ引く' } };
-  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, cant, enter, place, gaps, order, setAce, step, cost, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint, words };
+  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, cant, enter, place, gaps, order, setAce, step, cost, limit, limitN, speed, rpm, speedOf, gainV, ifPull, ifDrop, ifGo, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint, words };
 });
