@@ -11,7 +11,7 @@ void main(List<String> args) {
   for (final trait in args.length > 1 ? [<Trait>[], for (final ids in args.skip(1)) [for (final id in ids.split('+')) ...traits.where((t) => t.id == id)]] : [<Trait>[], for (final t in traits) [t]]) {
     final at = {for (final a in const [19, 25, 31, 45]) a: <double>[]}, ends = <double>[], leans = <double>[];
     for (var n = 0; n < lives; n++) {
-      final rng = Random(n), l = Life(family: 'a', given: String.fromCharCode(98 + n % 20), female: false, gifts: trait, random: Random(n));
+      final rng = Random(n), l = Life(family: 'a', given: String.fromCharCode(98 + n % 20), gifts: trait, random: Random(n));
       // 物は買わない
       double sum() => l.skills.fold(0, (a, b) => a + b) / 36;
       final seen = <int>{};

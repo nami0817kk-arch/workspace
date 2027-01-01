@@ -35,7 +35,7 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen> {
   Future<void> _hit(String kind) async {
-    final life = widget.life ?? Life(family: familyNames.first, given: givenNames.first.first, female: false);
+    final life = widget.life ?? Life(family: familyNames.first, given: givenNames.first);
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(life, drill: kind)));
     if (mounted) setState(() {});
   }
@@ -91,7 +91,7 @@ class RecordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = Save.records, life = Save.read();
+    final r = Save.records;
     // 今は通らない年でも、前に取ったカップと回ったコースは出す
     final cups = {...route, ...r.cups.keys}.toList()..sort((a, b) => years[a].age - years[b].age);
     return _frame(context, recordsLabel, 'studio', [
@@ -115,7 +115,6 @@ class RecordScreen extends StatelessWidget {
         ),
       ],
       const SizedBox(height: 26),
-      if (life != null && life.gen > 1) ...[FamilyLines(life), const SizedBox(height: 18)],
       Row(children: [Expanded(child: Text(titlesHeading, style: title(22))), Text(titlesCount(r.titles.length), style: bold(16, gold))]),
       const Rule(),
       if (r.titles.isEmpty) const Text(notYet) else Wrap(spacing: 8, runSpacing: 8, children: [for (final t in r.titles) Tag(t, navy)]),

@@ -1,6 +1,6 @@
 // 試合の難しさを測る。先に dart run tool/golf/cups.dart 60 > build/cups.json。そのあと node tool/golf/measure.js [組数] [years の番号…]
 // 大会の設定は、本物の Life が作ったもの。腕は離す間合いのばらつき（ミリ秒）で、good が上手い人・usual がふつう・new が始めたばかり
-const fs = require('fs'), path = require('path'), N = +process.argv[2] || 60, root = path.join(__dirname, '../..'), ages = process.argv.slice(3), CUPS = process.env.CUPS || 'cups'; // CUPS=cups2 なら build/cups2.json（2代目など）を読む
+const fs = require('fs'), path = require('path'), N = +process.argv[2] || 60, root = path.join(__dirname, '../..'), ages = process.argv.slice(3), CUPS = process.env.CUPS || 'cups'; // CUPS=cups2 なら build/cups2.jsonを読む
 const cups = JSON.parse(fs.readFileSync(root + '/build/' + CUPS + '.json', 'utf8')), HANDS = { good: 60, usual: 100, new: 160 };
 // REUSE=1 なら、前に打った3ホールの打数を使い回し、順位と予選の線だけを測り直す（数秒）
 const keep = (key, f) => { const p = root + '/build/plays ' + (CUPS === 'cups' ? '' : CUPS + ' ') + key + '.json'; if (process.env.REUSE) return JSON.parse(fs.readFileSync(p, 'utf8')); const v = f(); fs.writeFileSync(p, JSON.stringify(v)); return v; };
@@ -28,7 +28,7 @@ const av = a => (total(a) / a.length).toFixed(1), pct = (a, f) => round(a.filter
 for (const [key, all] of Object.entries(cups)) {
   const [who, year, age] = key.split(' '); if (ages.length && !ages.includes(year)) continue;
   const list = all.slice(0, N), sd = HANDS[who], day = [0, 0, 0]; let ults = 0;
-  const play = (c, side) => { setTees(c.tees); LEAN = c.lean; setWeather(c.sky); const me = { gauge: c.gauge, ults: 0, day: [0, 0, 0] }, p = { ...c[side], wind: c.wind, ...(side === 'foe' ? { sdFoe: 1 } : {}) }, r = []; c.holes.forEach((h, k) => { p.final = k === 2; p.sad = r[k - 1] > 0; if (side === 'me' && c.par) p.lead = Math.sign(min(...c.par.slice(1)) - c.par[0] - total(r)); r.push(hole(h, p, side === 'foe' ? p.sd : sd, me, k === 2)); }); if (side === 'me') { me.day.forEach((v, k) => day[k] += v / N); ults += me.ults / N; } return r; };
+  const play = (c, side) => { LEAN = c.lean; setWeather(c.sky); const me = { gauge: c.gauge, ults: 0, day: [0, 0, 0] }, p = { ...c[side], wind: c.wind, ...(side === 'foe' ? { sdFoe: 1 } : {}) }, r = []; c.holes.forEach((h, k) => { p.final = k === 2; p.sad = r[k - 1] > 0; if (side === 'me' && c.par) p.lead = Math.sign(min(...c.par.slice(1)) - c.par[0] - total(r)); r.push(hole(h, p, side === 'foe' ? p.sd : sd, me, k === 2)); }); if (side === 'me') { me.day.forEach((v, k) => day[k] += v / N); ults += me.ults / N; } return r; };
   const [mine, foes] = keep(key, () => [list.map(c => play(c, 'me')), list.map(c => play(c, 'foe'))]), out = [];
   for (const c of all) for (let i = 0; i < 40; i++) { const m = mine[Math.random() * mine.length | 0], f = foes[Math.random() * foes.length | 0], r = playField(c.rivals, c.holes), base = c.par ?? [];
     if (c.cut != null) out.push({ cut: 1, pass: c.par[0] + total(m) <= c.cut }); else { const v = verdict(m, f, r, base) ?? { champ: +(Math.random() < .5), place: 1 }; out.push({ ...v, gap: base.length ? base[0] - min(...base.slice(1)) : 0 }); } }

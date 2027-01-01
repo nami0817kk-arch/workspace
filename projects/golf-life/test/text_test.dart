@@ -18,14 +18,6 @@ void main() {
     }
   });
 
-  test('言い換えの元の文が、本当にある', () {
-    final all = File('lib/text.dart').readAsStringSync();
-    for (final k in [...girlWords.keys, ...motherWords.keys]) {
-      // 表の中のほかにも、1か所はある
-      expect(k.replaceAll('\n', r'\n').allMatches(all).length, greaterThan(1), reason: k);
-    }
-  });
-
   test('年ごとの文と絵がそろっている', () {
     expect(cupNames.length, years.length);
     expect(foeTalks.keys, route);
@@ -41,7 +33,7 @@ void main() {
     // 100人の名前は、足りていて、だれとも重ならない。同じ名字の主人公のときは1つ減る
     expect(crowdNames.toSet(), hasLength(crowdNames.length));
     expect(crowdNames.length, greaterThan(crowd - 6));
-    expect({...crowdNames}.intersection({...foeNames, ...rivalNames, ...kidNames, '沢田', '大西', '倉田'}), isEmpty);
+    expect({...crowdNames}.intersection({...foeNames, ...rivalNames, kidName, '沢田'}), isEmpty);
     expect([courseTexts.length, suits.length], [placeNames.length, placeNames.length]);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
     expect(traitTexts.keys, [for (final t in traits) t.id]);
@@ -49,60 +41,44 @@ void main() {
     expect(taskTexts.keys, tasks.keys);
     expect(wazaTexts.keys, wazas);
     expect(foeLevels.keys, route);
-    final arts = {...foeArts, 'riku', ...faces.values, 'daichi_old', 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', 'home', 'inn', 'family', 'snow', 'bench', 'campus', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
+    final arts = {...foeArts, 'riku', ...faces.values, for (final g in Guest.values) guestArt(g), 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'rival_old', 'pass', 'farewell', 'home', 'inn', 'family', 'snow', 'bench', 'campus', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
     for (final a in arts) {
-      for (final f in [false, true]) {
-        expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
-      }
+      expect(File(artPath(a)).existsSync(), isTrue, reason: a);
     }
   });
 
-  test('節目の会話は、1代目が8回、2代目からが6回。短くて、名前の書きまちがいが無い。親が母でも、父と出ない', () {
-    final names = RegExp(r'^([^「」、。\n]{1,6})：');
-    for (final (gen, mother) in [(1, false), (2, false), (2, true), (3, false)]) {
-      for (final won in [0, 1, 2]) {
-        final l = Life(family: '高橋', given: '光', female: mother)
-          ..gen = gen
-          ..mother = mother;
-        if (gen > 1) l.elders.add((name: '高橋 誠', wins: 3, cups: 9, won: won, lost: 1, title: null));
-        var count = 0;
-        for (final y in l.path) {
-          for (final past in [false, true]) {
-            l
-              ..year = y
-              ..past = past;
-            final tale = taleOf(l);
-            if (tale == null) continue;
-            count++;
-            final (head, art, text) = tale;
-            expect(File(artPath(artOf(art, l.female))).existsSync(), isTrue, reason: art);
-            if (mother) expect(head + text, isNot(contains('父')), reason: text);
-            expect(text, isNot(contains('{}')));
-            final beats = beatsOf(text);
-            expect(beats.length, inInclusiveRange(3, 7), reason: head);
-            expect(beats.any((b) => b.$1 != null), isTrue);
-            for (final (who, line) in beats) {
-              expect(line.length, lessThan(90), reason: line);
-              if (who != null) expect(File(artPath(artOf(faceOf(who, l), l.female))).existsSync(), isTrue);
-              for (final p in line.split('\n')) {
-                expect(names.hasMatch(p), isFalse, reason: p);
-              }
-            }
-          }
-          expect(memoryOf(l) ?? '', mother ? isNot(contains('父')) : anything);
-          for (final c in [0, 1, 2]) {
-            expect(afterOf(l, c), mother ? isNot(contains('父')) : isNotEmpty);
+  test('節目の会話は8回。短くて、名前の書きまちがいが無い', () {
+    final names = RegExp(r'^([^「」、。\n]{1,6})：'), l = Life(family: '高橋', given: '光');
+    var count = 0;
+    for (final y in route) {
+      for (final past in [false, true]) {
+        l
+          ..year = y
+          ..past = past;
+        final tale = taleOf(l);
+        if (tale == null) continue;
+        count++;
+        final (head, art, text) = tale;
+        expect(File(artPath(art)).existsSync(), isTrue, reason: art);
+        final beats = beatsOf(text);
+        expect(beats.length, inInclusiveRange(3, 7), reason: head);
+        expect(beats.any((b) => b.$1 != null), isTrue);
+        for (final (_, line) in beats) {
+          expect(line.length, lessThan(90), reason: line);
+          for (final p in line.split('\n')) {
+            expect(names.hasMatch(p), isFalse, reason: p);
           }
         }
-        expect(count, gen > 1 ? 6 : 8);
+      }
+      for (final c in [0, 1, 2]) {
+        expect(afterOf(l, c), isNotEmpty);
       }
     }
+    expect(count, 8);
   });
 
-  test('来る人の文は、2回目から変わる。親が母でも、父と出ない', () {
-    final l = Life(family: 'a', given: 'b', female: false)
-      ..gen = 2
-      ..mother = true
+  test('来る人の文は、2回目から変わる', () {
+    final l = Life(family: 'a', given: 'b')
       ..year = 11
       ..help = Area.putt;
     for (final g in Guest.values) {
@@ -112,7 +88,6 @@ void main() {
       final first = guestSays(l, g);
       l.visits[l.visitOf(g)] = 1;
       expect(guestSays(l, g), isNot(first));
-      expect('$first${guestSays(l, g)}${guestHere(l)}${guestHelp(l)}', isNot(contains('父')));
     }
   });
 

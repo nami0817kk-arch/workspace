@@ -10,20 +10,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENGINE, R = 'http://127.0.0.1:50021', 24000
 # 人: (話者, 喜びの話者, 高さ, 速さ)
 CAST = {
-    'boy': (100, 100, .03, 1.1), 'girl': (8, 8, 0, 1.1),  # 黒沢冴白、春日部つむぎ
+    'boy': (100, 100, .03, 1.1),  # 黒沢冴白。まわりの声は、春日部つむぎ・九州そら
     'chichi': (11, 39, -.02, 1.0), 'shota': (32, 32, .04, 1.12),  # 玄野武宏、白上虎太郎
-    'himuro': (21, 21, 0, 1.04), 'himuro_f': (14, 14, 0, 1.02),  # 剣崎雌雄、冥鳴ひまり
-    'kurose': (11, 39, .02, 1.08), 'kurose_f': (16, 16, 0, 1.22),  # 玄野武宏、九州そら
-    'amano': (12, 32, .02, 1.12), 'amano_f': (10, 10, 0, 1.12),  # 白上虎太郎、雨晴はう
+    'himuro': (21, 21, 0, 1.04),  # 剣崎雌雄
+    'kurose': (11, 39, .02, 1.08),  # 玄野武宏
+    'amano': (12, 32, .02, 1.12),  # 白上虎太郎
 }
 # 上がったときの声。game.js の rank と同じ並び（勝負を決めた、バーディー以上、パー、ボギー、それより悪い）
 SHOUT = {
-    'boy': ['やったー！', 'よっしゃあ！', 'よし！', 'くっ……', 'うそだろ……'], 'girl': ['やったー！', 'やったー！', 'よし！', 'うーん……', 'そんなー……'],
+    'boy': ['やったー！', 'よっしゃあ！', 'よし！', 'くっ……', 'うそだろ……'],
     'chichi': ['入ったぞ！', 'よーし！', 'うん、よし', 'うーん……', 'まいったな……'], 'shota': ['やったー！', 'よっしゃあ！', 'よし！', 'ああー……', 'うわあ……'],
     'himuro': ['よし！', 'よし', 'ふう', '……くっ', 'まだだ'], 'kurose': ['おおーし！', 'よーし！', 'うん', 'うーん……', 'くそっ'],
     'amano': ['やったー！', 'いえーい！', 'いいね！', 'あちゃあ', 'うわあ……'],
-    'himuro_f': ['やった……！', 'よし', 'ふう', '……くっ', '……まだ'], 'kurose_f': ['やった！', 'よーし！', 'うん', 'ううん……', 'もう！'],
-    'amano_f': ['やったー！', 'いえーい！', 'いいね！', 'あちゃあ', 'うわあ……'],
 }
 ULTS = {'天越え': 'あまごえ！', '一本道': 'いっぽんみち！', '水切り': 'みずきり！'}
 # 読みの直し。画面の文は変えず、声だけに効く
@@ -79,8 +77,6 @@ block = src[src.index('const foeTalks = {'):]
 talks = [dict(re.findall(r"'(\w+)': '([^']*)'", l)) for l in block[:block.index('\n};')].splitlines()[1:]]
 FOE = ['chichi', 'himuro', 'amano', 'himuro', 'kurose', 'kurose', 'amano', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro', 'himuro']  # life.dart の route と同じ並び
 assert len(talks) == len(FOE) and all(len(t) == 5 for t in talks), [len(t) for t in talks]
-mother = dict(re.findall(r"'(\w+)': '([^']*)'", re.search(r'const motherTalk = (.*)', src)[1]))
-assert len(mother) == 5
 only = [a for a in sys.argv[1:] if not a.startswith('-')]
 total = 0
 for who, cast in CAST.items():
@@ -91,10 +87,8 @@ for who, cast in CAST.items():
     if who not in ('chichi', 'shota'):
         out |= {k: say(t, cast, False, 1.5) for k, t in ULTS.items()}
     for foe, t in zip(FOE, talks):
-        if foe == who.replace('_f', ''):
+        if foe == who:
             out |= {v: say(v, cast, k in ('own', 'good')) for k, v in t.items()}
-    if who in ('boy', 'girl'):  # 2代目からは、前の主人公が親として言う
-        out |= {v: say(v, cast, k in ('own', 'good')) for k, v in (talks[0] if who == 'boy' else mother).items()}
     if out['0'] is not None:
         p = ROOT / f'assets/golf/voice_{who}.js'
         p.write_text(f'// 手で直さない。tool/golf/voice.py が作る\nVOICE.{who} = ' + json.dumps({k: mp3(x) for k, x in out.items()}, ensure_ascii=False) + ';\n', encoding='utf8', newline='\n')

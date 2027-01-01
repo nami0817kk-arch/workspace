@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/main.dart';
@@ -80,14 +81,14 @@ Future<void> tap(WidgetTester tester, Finder f) async {
   expect(tester.takeException(), isNull);
 }
 
-/// 題名から引退、子に継ぐまでを、1つの大きさの画面で通す。時間がかかるので、大きさごとに別のファイルから呼ぶ（同時に回る）。
-void walk(Size size, bool female) {
+/// 題名から引退、次の人生の名前までを、1つの大きさの画面で通す。時間がかかるので、大きさごとに別のファイルから呼ぶ（同時に回る）。
+void walk(Size size) {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await Save.load();
   });
 
-  testWidgets('題名から引退、子に継ぐまで、押して進める $size', (tester) async {
+  testWidgets('題名から引退まで、押して進める $size', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
@@ -95,7 +96,6 @@ void walk(Size size, bool female) {
     WebViewPlatform.instance = web;
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.text(startLife));
-    await tap(tester, find.text(genders[female ? 1 : 0]));
     await tap(tester, find.text(nameDone));
     // 取った物語の大会と、物語の無い大会の3通り（自分で打つ・任せる・出ない）
     final wins = <int>[], ways = <String>{};
@@ -231,36 +231,23 @@ void walk(Size size, bool female) {
     expect(done.results.where((r) => r[6] == Life.hurtAge), isEmpty);
     expect(done.results.where((r) => r[7] == 0).map((r) => r[4]), route);
     expect(find.text(endTitle), findsOneWidget);
-    expect(find.text(endWins(done.story.wins, done.results.length)), findsOneWidget);
+    expect(find.text(endWins(done.results.where(Life.wonOf).length, done.results.length)), findsOneWidget);
     expect(Save.read()!.step, Step.end);
     // 取ったカップと記録は、棚に残る
     expect(Save.records.cups.keys, unorderedEquals(wins));
     await Save.load();
     expect((Save.records.drive, Save.records.near, Save.records.courses[0]), (184, 1.5, 2));
-    // 子に継ぐ。名字とクラブ1本と、いちばん得意な力を少しもらい、最初の相手は親
-    final old = Save.read()!;
-    await tap(tester, find.text(endHeir));
-    await tap(tester, find.text(genders[female ? 0 : 1]));
-    final art = old.mastered.first;
-    await tap(tester, find.text(wazaTexts[art]!.$1));
-    await tap(tester, find.text(gearTexts[old.heirlooms.first]!.$1));
+    // 次の人生へ。名前を決めるまで、この人生は残っている
+    await tap(tester, find.text(startOver));
+    expect(Save.read()!.step, Step.end);
     await tap(tester, find.text(nameDone));
-    final heir = Save.read()!;
-    expect((heir.gen, heir.family, heir.year, heir.female, heir.mother), (2, old.family, 0, !female, female));
-    expect(heir.elders, [old.story]);
-    expect([heir.waza, heir.carry], [{art: 2}, [art]]);
-    expect(heir.use, contains(old.heirlooms.first));
-    expect(heir.areaOf(old.pride), greaterThanOrEqualTo(Life.scoreAt(Life.gift)));
-    // 2代目からの物語も、会話で進む
+    final next = Save.read()!;
+    expect([next.year, next.results.length, next.have.length], [0, 0, kitSlots]);
     await read(tester);
     await tap(tester, find.text(continueLabel));
     await tap(tester, find.text(goCup));
-    final foe = web.plays.last['foe'] as Map;
-    expect((foe['name'], foe['body']), female ? (motherName, 'mama') : (foeNames[0], 'papa'));
     await tap(tester, find.text(backLabel));
-    expect(find.textContaining(genLabel(2)), findsOneWidget);
     await tap(tester, find.text(recordsLabel));
-    expect(find.text(familyLine(old.story.wins, old.story.cups, old.story.won, old.story.lost)), findsOneWidget);
     expect(find.text(yardsLabel(184)), findsOneWidget);
     expect(find.text(cupNames[route.first]), findsOneWidget);
   });

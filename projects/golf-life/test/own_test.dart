@@ -22,7 +22,7 @@ import 'fake_web.dart';
 import 'walk.dart';
 
 
-Life born() => Life(family: 'a', given: 'b', female: false, random: Random(1));
+Life born() => Life(family: 'a', given: 'b', random: Random(1));
 Life pro(int age) => born()
   ..year = 12
   ..old = age
@@ -97,7 +97,7 @@ void main() {
   test('プロの大会では、相手が優勝争いにいる。世界ツアーの成績が悪い年は、70位より下にもなる', () {
     var near = 0, all = 0;
     for (var n = 0; n < 200; n++) {
-      final l = Life(family: 'a', given: 'b', female: false, random: Random(n))
+      final l = Life(family: 'a', given: 'b', random: Random(n))
         ..year = 12
         ..old = 34
         ..leg = 0
@@ -165,9 +165,7 @@ void main() {
     expect(last(), everyElement(isNull));
     l.nicks['d1'] = 'はやて';
     expect(last(), [buddyLast, null, null, null, null]);
-    final kid = Life.heirOf(l, given: 'c', female: true, club: 'd1');
-    expect([kid.gearName('d1'), kid.feats['d1'], kid.owners['d1']], ['はやて', [2, 1, 271], ['a b']]);
-    expect(again(kid).toJson(), kid.toJson());
+    expect(again(l).toJson(), l.toJson());
   });
 
   test('契約は、その用具で自分で打った大会だけが数に入る。果たすとお金が入り、1年で終わる', () {

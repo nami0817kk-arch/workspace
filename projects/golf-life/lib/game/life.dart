@@ -68,7 +68,7 @@ const _oldSlots4 = {10: 0, 11: 2, 12: 1, 13: 3, 14: 2, 15: 1, 16: 2, 17: 1, 18: 
 /// 0.53 までの、物語の無い大会のコース。前の結果を読むときだけ使う。
 const _openCourses = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19];
 
-/// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は `assets/golf/man_<body>.js`（女子の人生では、同い年の3人に _f を付ける）。
+/// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は `assets/golf/man_<body>.js`。
 const _looks = [
   (body: 'chichi', shirt: '#eceae2', hat: '#8d8f90', hair: '#4a4543'),
   (body: 'shota', shirt: '#f0b23c', hat: '#e5402f', hair: '#3a2f2b'),
@@ -250,9 +250,9 @@ List<int> mixOf(List<Trait> ts) => {
       for (final (i, a) in ts.indexed) for (final c in ts.skip(i + 1)) kinPairs.indexOf((min(kinOf(a), kinOf(c)), max(kinOf(a), kinOf(c)))),
     }.toList();
 
-/// 生まれたときに付く特性を、1〜3個引く。[parent] があれば、2回に1回、親の特性が1つ入る。遅咲きと早咲きは、打ち消し合うので一緒には付かない。
-List<Trait> drawTraits(Random r, [List<Trait> parent = const []]) {
-  final all = {if (parent.isNotEmpty && r.nextBool()) parent[r.nextInt(parent.length)], ...[...traits]..shuffle(r)}.toList(), first = all.indexWhere((t) => t.id == 'late' || t.id == 'early');
+/// 生まれたときに付く特性を、1〜3個引く。遅咲きと早咲きは、打ち消し合うので一緒には付かない。
+List<Trait> drawTraits(Random r) {
+  final all = [...traits]..shuffle(r), first = all.indexWhere((t) => t.id == 'late' || t.id == 'early');
   final clash = all[first].id == 'late' ? 'early' : 'late';
   return all.where((t) => t.id != clash).take(1 + r.nextInt(3)).toList();
 }
@@ -289,17 +289,6 @@ const _days = {6: 2, 7: 3, 8: 3};
 /// 大会に出る、自分と相手のほかの人数。
 const crowd = 98;
 
-/// 2代目からは、1代目とコースの難しさがちがう分を、ほかの選手の強さで合わせる（正で弱く、負で強く）。
-const heirField = {8: -.3, 9: -.12, 10: -.1, 11: .08, 12: -.03, 13: -.12};
-
-/// 2代目からの、1代目とちがうコース（年 → コースの番号）。偶数の代と奇数の代で入れ替わる。無い年は `years` のまま。
-/// 偶数：県予選 五重の塔、夏の全国 ラベンダー、最終テスト 滝の谷、日本一 火山、世界 古城、最終戦 氷河。
-/// 奇数：竹林、ひまわり、赤い岩、紅葉の山、砂漠（最終戦は雪の山のまま）。
-const heirCourses = [
-  {6: 15, 8: 14, 9: 13, 11: 12, 12: 16, 13: 17},
-  {6: 11, 8: 10, 9: 18, 11: 2, 12: 19},
-];
-
 /// コースごとの、ものをいう力（[placeNames] と同じ並び）。
 const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow, Power.spin, Power.pow, Power.tight, Power.pow, Power.tight, Power.spin, Power.tight, Power.spin, Power.tight, Power.pow, Power.pow, Power.pow, Power.spin, Power.tight, Power.tight, Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.spin, Power.pow, Power.spin, Power.tight, Power.tight, Power.spin, Power.tight, Power.pow, Power.tight, Power.pow, Power.tight, Power.tight, Power.pow, Power.spin, Power.pow, Power.tight, Power.spin, Power.pow];
 
@@ -316,9 +305,6 @@ const missedCut = 99;
 /// [tier] は舞台（0 下部・1 国内・2 世界）、[world] は年の終わりの世界ランキング（0.53 までの年は0）。出なかった年の [best] は0。
 typedef Season = ({int age, int cups, int wins, int best, int rank, bool seat, int tier, int world});
 
-/// 終わった人生のひとまとめ。
-typedef Elder = ({String name, int wins, int cups, int won, int lost, String? title});
-
 /// 技。名前と効き目は text.dart の wazaTexts、試合での効き方は phys.js の art を見る所。4つずつではなく、遠くへ4・寄せ3・パット3・心2の順。
 const wazas = ['low', 'high', 'easy', 'slope', 'sand', 'dig', 'fringe', 'read', 'lag', 'short', 'back', 'last'];
 
@@ -326,12 +312,12 @@ const wazas = ['low', 'high', 'easy', 'slope', 'sand', 'dig', 'fringe', 'read', 
 /// result は大会のあと、tale は節目の会話。
 enum Step { month, home, board, result, tale, end, draft }
 
-/// 1代目のはじめの1年に、1つずつ開くもの。
+/// はじめの1年に、1つずつ開くもの。
 enum Guide { points, shop, flair }
 
 /// 16歳から引退まで。画面を持たない。
 class Life {
-  Life({required this.family, required this.given, required this.female, this.gifts = const [], Random? random}) : _random = random ?? Random() {
+  Life({required this.family, required this.given, this.gifts = const [], Random? random}) : _random = random ?? Random() {
     // 生まれつきの伸びしろ。名前と特性で決まる。得意な分野が2つ、苦手が1つ
     final from = Random((family + given).runes.fold<int>(1, (a, c) => a * 31 + c & 0xffffff)), order = [...Area.values]..shuffle(from);
     final lean = [for (final a in order) if (easy(a)) a];
@@ -362,10 +348,7 @@ class Life {
   static Area leanArea(Power p) => const [Area.far, Area.straight, Area.short][p.index];
 
   final String family, given;
-  final bool female;
   final Random _random;
-  /// 何代目か。2代目からは、最初の相手が親になる。
-  int gen = 1;
 
   /// 生まれつきの特性。
   List<Trait> gifts;
@@ -629,7 +612,7 @@ class Life {
   final feats = <String, List<num?>>{};
 
   /// 相棒に付けた名前と、前に使っていた人（古い順）。
-  final nicks = <String, String>{}, owners = <String, List<String>>{};
+  final nicks = <String, String>{};
   String gearName(String id) => nicks[id] ?? gearOf(id).name;
   bool canName(String id) => gearOf(id).slot < 5 && levelOf(id) >= masteryMax;
 
@@ -663,17 +646,17 @@ class Life {
   /// 案内を読んだもの。
   final guided = <Guide>{};
 
-  /// もう使えるか。2代目からは、はじめから全部。
-  bool opens(Guide g) => gen > 1 || guided.contains(g) || switch (g) {
+  /// もう使えるか。
+  bool opens(Guide g) => guided.contains(g) || switch (g) {
         Guide.points => true,
         Guide.shop => results.length > 1,
         Guide.flair => results.length > 2 || flairs.any((f) => flairLevel(f, skills) > 0),
       };
 
   /// ホームで案内する、開いたばかりのもの。
-  Guide? get guide => gen > 1 ? null : Guide.values.where((g) => !guided.contains(g) && opens(g)).firstOrNull;
+  Guide? get guide => Guide.values.where((g) => !guided.contains(g) && opens(g)).firstOrNull;
 
-  /// 攻略帳。ホールの番号 → [回った数, いちばん良い打数（分からなければ0）]。子に、そのまま渡る。
+  /// 攻略帳。ホールの番号 → [回った数, いちばん良い打数（分からなければ0）]。
   final book = <int, List<int>>{};
   int bookAt(int hole) => book[hole]?[0] ?? 0;
 
@@ -723,8 +706,8 @@ class Life {
   String visitOf(Guest g) => g == Guest.kid ? '${g.name}$stage' : g.name;
 
   bool _comes(Guest g) => switch (g) {
-        Guest.himuro || Guest.kurose || Guest.amano => (!tour || peersAt(age).contains(g.foe)) && !(gen < 2 && g == Guest.himuro && age > 19 && age < 23), // 1代目の20〜22歳は、氷室と気まずい
-        Guest.father => gen > 1 || age < 21 || age > 24, // 1代目の21〜24歳は、家に帰らない
+        Guest.himuro || Guest.kurose || Guest.amano => (!tour || peersAt(age).contains(g.foe)) && !(g == Guest.himuro && age > 19 && age < 23), // 20〜22歳は、氷室と気まずい
+        Guest.father => age < 21 || age > 24, // 21〜24歳は、家に帰らない
         Guest.senior => tour,
         _ => true,
       };
@@ -755,51 +738,8 @@ class Life {
   /// 選手の型になる力。どれも ◎ でなければ null。
   Power? get style => Power.values.where((p) => easeOf(p) == 0).firstOrNull;
 
-  /// 前の代の人たち。古い順に、名前・優勝した数・出た大会の数・氷室との勝ちと負け・呼び名（0.31 までの人には無い）。
-  final elders = <Elder>[];
-
-  /// 自分の代を、[elders] と同じ形で。
-  Elder get story {
-    final (won, lost) = duel(rivalFoe);
-    return (name: name, wins: results.where(wonOf).length, cups: results.length, won: won, lost: lost, title: finale ? titleOf(this) : null);
-  }
-
-  /// 相手になる親が、母か。
-  bool mother = false;
-
-  /// 引退した人の子。名字と、クラブ1本と、親のいちばん得意な力を少しもらって、16歳から始める。
-  factory Life.heirOf(Life parent, {required String given, required bool female, String? club, String? art, List<Trait> gifts = const []}) {
-    final l = Life(family: parent.family, given: given, female: female, gifts: gifts)
-      ..gen = parent.gen + 1
-      ..mother = parent.female
-      ..elders.addAll([...parent.elders, parent.story]);
-    for (final t in gifts) {
-      if (parent.gifts.contains(t) && parent.awake(t)) l.xp[t.id] = 1; // 親が目覚めていれば、あと1回
-    }
-    l
-      .._bless(parent.pride, const [2, 2, 2, 1, 1, 1], Random(parent.gen))
-      .._raise(parent.pride, gift);
-    if (art != null) {
-      l.waza[art] = 2;
-      l.carry.add(art);
-    }
-    l.book.addAll({for (final MapEntry(:key, :value) in parent.book.entries) key: [...value]});
-    if (club != null) {
-      if (!l.have.contains(club)) l.have.add(club);
-      l.use[gearOf(club).slot] = club;
-      if (parent.used[club] case final n?) l.used[club] = n;
-      if (parent.feats[club] case final f?) l.feats[club] = [...f];
-      if (parent.nicks[club] case final n?) l.nicks[club] = n;
-      l.owners[club] = [...?parent.owners[club], parent.name];
-    }
-    return l;
-  }
-
-  /// いちばん得意な分野。子に少し伝わる。
-  Area get pride => Area.values.reduce((a, b) => areaOf(b) > areaOf(a) ? b : a);
-
-  /// 子に渡る力と、特性ではじめから伸びている力。
-  static const gift = 6, born = 4;
+  /// 特性で、はじめから伸びている力。
+  static const born = 4;
 
   /// 同じくらいの力の選手より、1日に縮められる打数。難しさは、ここと years の表で合わせる。
   static const edgeBase = .6;
@@ -822,8 +762,6 @@ class Life {
   /// いちばん得意な力。
   Power get forte => Power.values.reduce((a, b) => grown[b.index] > grown[a.index] ? b : a);
 
-  /// 子にゆずれるクラブ。使いこんだ順。はじめから持っている物は、熟練度が上がっていれば入る。
-  List<String> get heirlooms => [for (final (_, id) in ([for (final (i, id) in have.indexed) if (gearOf(id).slot < 5 && (gearOf(id).price > 0 || levelOf(id) > 1)) (i, id)]..sort((a, b) => levelOf(a.$2) != levelOf(b.$2) ? levelOf(b.$2) - levelOf(a.$2) : a.$1 - b.$1))) id].take(8).toList();
   int year = 0;
   Step step = Step.tale;
 
@@ -968,28 +906,25 @@ class Life {
   bool get firstTime => !results.any((r) => courseIn(r) == course);
   /// その結果の、コースの番号。
   int courseIn(List<int> r) => r.length > 11 ? r[11] : r.length > 7 && r[7] > 0 ? openCourse(r[6], r[7] - 1) : courseOf(yearOf(0, r));
-  int courseOf(int year) => (gen > 1 ? heirCourses[gen % 2][year] : null) ?? years[year].holes.first ~/ 3;
+  int courseOf(int year) => years[year].holes.first ~/ 3;
   /// 今年の、ほかの大会の前にいるとした人生（予定を見せるときだけ使う）。
   Life on(int year, int leg) => Life.fromJson(toJson())
     ..year = year
     ..leg = leg;
 
   /// [age]歳の、物語の大会（[years] の番号）。無い年は null。
-  int? storyAt(int age) => path.where((y) => y > 9 && years[y].age == age).firstOrNull;
+  int? storyAt(int age) => route.where((y) => y > 9 && years[y].age == age).firstOrNull;
 
   /// 0.53 までの、物語の無い大会のコース。
   int openCourse(int age, int leg) {
-    final story = storyAt(age), i = age * 7 + leg * 3 + gen * 5, c = _openCourses[i % _openCourses.length];
+    final story = storyAt(age), i = age * 7 + leg * 3 + 5, c = _openCourses[i % _openCourses.length];
     return story != null && c == courseOf(story) ? _openCourses[(i + 1) % _openCourses.length] : c;
   }
 
   List<int> get holes => [for (var i = 0; i < 3; i++) course * 3 + i];
 
   /// 次に通る年。引退の大会なら null。
-  int? get next => path.contains(year) ? path.elementAtOrNull(path.indexOf(year) + 1) : path.firstWhere((y) => y > year);
-
-  /// この人生で通る年。2代目からは、父の謎を追う第2章の5大会を通らない。
-  List<int> get path => gen > 1 ? [for (final y in route) if (y < 14) y] : route;
+  int? get next => route.contains(year) ? route.elementAtOrNull(route.indexOf(year) + 1) : route.firstWhere((y) => y > year);
 
   /// ここまで歩いた割合（0〜1）。
   double get walked => step == Step.end ? 1 : ((age - 16 + (tour ? leg / legs : 0)) / 30).clamp(0, 1).toDouble();
@@ -1001,15 +936,12 @@ class Life {
   /// 段。F（40未満）から、10ごとに E・D・C・B・A、90からが S。
   static int gradeOf(int score) => (score ~/ 10 - 3).clamp(0, 6);
 
-  /// 女子の飛ぶ割合と、女子の大会のコースの長さ。
-  static const herFar = .9, herTees = .92;
-
   /// 1打目で進む目安（ヤード）。落ちてから転がる分も入れる。[n] は、ドライバーの飛び。
   int get drive => driveAt(at(Part.driver));
   int driveAt(int n) => (carryAt(214, n, 0) + (grown[0] >= skillAt ? 10 : 0) + _run).round();
 
   /// 平らな所で [base] ヤード飛ぶクラブが、能力 [n] で飛ぶ距離。
-  double carryAt(int base, int n, int slot) => base * farOf(now.pow * farAt(n) * (_mods(slot)['d'] ?? 1)) * (female ? herFar : 1) * fit;
+  double carryAt(int base, int n, int slot) => base * farOf(now.pow * farAt(n) * (_mods(slot)['d'] ?? 1)) * fit;
 
   static const _run = 15;
 
@@ -1069,7 +1001,7 @@ class Life {
   int? saidAt(int y) => _resultAt(y)?.elementAtOrNull(5);
 
   /// その年の相手の名前。
-  String get foeName => foe == 0 && mother ? motherName : foeNames[foe];
+  String get foeName => foeNames[foe];
 
   /// ホームへ。次の大会までの月が始まる。
   void _open() {
@@ -1304,7 +1236,7 @@ class Life {
   /// 大会に出る全員の名前。はじめの6人が上手い。昔教えた小学生が、プロになって入ることがある。
   List<String> get _names {
     final far = kind.hard > 1.5, all = isStory && !far ? rivalsOf(year) : _openRivals();
-    if (stage == 2 && kept.containsKey(kidDaily)) all[1] = kidOf(gen);
+    if (stage == 2 && kept.containsKey(kidDaily)) all[1] = kidName;
     final more = [if (far) for (final n in worldNames) if (!all.contains(n)) n, for (final n in crowdNames) if (n != family) n];
     return [...all, for (var i = 0; i < crowd - 6; i++) more[(year * 17 + i) % more.length]];
   }
@@ -1470,7 +1402,6 @@ class Life {
   /// 立体の試合に渡す設定。
   Map<String, Object?> match() => {
         'holes': holes,
-        if (female) 'tees': herTees,
         // 風の強さの上限（m/秒）と、足元の傾きの効き方。最初の年は弱い。measure.js も同じ式で測る
         'wind': 2 + .6 * min(year, _hardest),
         'lean': .3 + .09 * min(year, _hardest),
@@ -1478,19 +1409,19 @@ class Life {
         'skyText': [skyTexts[sky]!.$1, skyTexts[sky]!.$2],
         'rivals': [
           if (now.field case final f?)
-            for (final (i, n) in rivals.indexed) {'name': n, 's': f - _deep + (gen > 1 ? heirField[year] ?? 0 : 0) + (pack.isEmpty || pack[i] < 6 ? .15 * (pack.isEmpty ? i : pack[i]) - _shift(fieldHeat) : .8), if (start.isNotEmpty) 'start': start[i + 2]},
+            for (final (i, n) in rivals.indexed) {'name': n, 's': f - _deep + (pack.isEmpty || pack[i] < 6 ? .15 * (pack.isEmpty ? i : pack[i]) - _shift(fieldHeat) : .8), if (start.isNotEmpty) 'start': start[i + 2]},
         ],
         'start': start.isEmpty ? null : start.take(2).toList(),
         'cut': cut,
         'caddie': trust == null ? null : {'name': caddieName(this), 'trust': min(1, trust! + .08 * min(3, bookAt(holes.first)))},
         'field': field,
         'crowd': tour ? kind.hard.round() : 0,
-        'talk': foe == 0 && mother ? motherTalk : isStory ? foeTalks[year]! : openTalks[foe],
+        'talk': isStory ? foeTalks[year]! : openTalks[foe],
         'memory': memoryOf(this),
         'task': taskTexts[task],
         'me': {
           'pow': now.pow,
-          if (female || fit < 1) 'far': (female ? herFar : 1) * fit,
+          if (fit < 1) 'far': fit,
           'tight': 1,
           'wild': firstTime && year > 0 ? strangeAt(at(Part.strange)) * _worn('strange') : 1,
           'kinds': {
@@ -1522,20 +1453,19 @@ class Life {
           'lv': [for (final n in grown) n / unit],
           if (ult case final u?) 'ult': _ultOf(u, grown[u.index] >= ultUpAt),
           'size': 1,
-          'body': female ? 'girl' : 'boy',
-          'shirt': (female ? const ['#c94f6d', '#7a5bb5', '#1f8f8a'] : const ['#1f5fbf', '#2a8f5f', '#c8642a'])[(gen - 1) % 3],
+          'body': 'boy',
+          'shirt': '#1f5fbf',
           'hat': '#ffffff',
           if (age >= _grey) 'hair': '#77706b',
         },
         'foe': {
           'name': foeName,
           'pow': now.foePow * (counter == Power.pow ? 1.03 : 1),
-          if (foe == 0 ? mother : female) 'far': herFar,
           'tight': 1,
           'spin': counter == Power.spin ? 1.2 : 1,
           if (counter == Power.spin) 'touch': .2,
           'gear': const [{}, {}, {}, {}, {}],
-          'slip': now.slip * (foe == 0 && gen > 1 ? .7 : 1),
+          'slip': now.slip,
           if (foe != 0) ...{
             'slipPutt': now.slip * (1 + (level + 2 * heat - foeArea(Area.putt)) * .02).clamp(.6, 1.6),
             'clutch': 1 + (foePart(Part.nerve) - level - 2 * heat) * .008,
@@ -1544,12 +1474,10 @@ class Life {
           'sd': now.sd * (1 - .1 * gap) * (1 - _shift(sdHeat)) * (1 - .07 * foeForm) * (counter == Power.tight ? .94 : 1) * (foe == 0 || !_wet && sky != 'wind' ? 1 : 1 + (level + 2 * heat - foePart(_wet ? Part.wet : Part.wind)) * .012),
           if (_foeUlts[foe] case final u?) 'ult': _ultOf(Power.values[u], false),
           'size': foe == 0 ? 1.08 : 1,
-          'body': _looks[foe].body + (female && foe > 1 ? '_f' : ''),
+          'body': _looks[foe].body,
           'shirt': _looks[foe].shirt,
           'hat': _looks[foe].hat,
           'hair': age >= _grey ? '#8b8f97' : _looks[foe].hair,
-          // 2代目からの最初の相手は、父か母になった、前の主人公
-          if (foe == 0 && gen > 1) ...{'pow': 1.0, 'sd': now.sd, 'size': 1.0, 'body': mother ? 'mama' : 'papa', 'shirt': '#3c4f63', 'hair': '#77706b'},
         },
         'marks': marks,
         'gauge': gauge,
@@ -1787,7 +1715,7 @@ class Life {
     final own = scoreAt(_best(Part.values, skills)), at = foeLevels[year]! + 6 * (const [0, 1, 1.7][tier] - (const {14, 15, 16}.contains(year) ? 0 : 1));
     final got = mine.fold<int>(0, (a, p) => a + (p == 1 ? 14 : p < 6 ? 5 : p < 11 ? 2 : 0));
     final raw = (const [58, 62, 104][tier] - (own - at + 6) * 1.8 + (fate ?? 0) * 14 + (age == hurtAge ? 70 : 0) + max(0, age - 40) * 2 - 1.5 * min(8, mine.length) - min(45, got)).round().clamp(1, 140);
-    return gen < 2 && age < 22 ? 20 + (raw + 1) ~/ 2 : raw; // 第2章の最初の2年は、まだ国内の権利に届かない
+    return age < 22 ? 20 + (raw + 1) ~/ 2 : raw; // 第2章の最初の2年は、まだ国内の権利に届かない
   }
 
   /// 1年の成績を残す。順位で、次の年に出られる舞台が決まる（[Tour.seatLine]・[Tour.tiersOpen]）。
@@ -1806,10 +1734,9 @@ class Life {
   List<Season> get lately => seasons.skip(max(0, seasons.length - 5)).toList();
 
   Map<String, Object?> toJson() => {
-        'gen': gen, 'mother': mother, 'elders': [for (final e in elders) [e.name, e.wins, e.cups, e.won, e.lost, e.title]], //
-        'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'past': past, 'skills': skills, 'talents': talents, 'was': was, 'drilled': drilled, 'bodied': bodied, 'body': _body, 'by': _by, 'toned': _toned, 'have': have, 'use': use, 'used': used, 'rose': rose, 'pts': pts, 'earnedPts': earnedPts, 'cash': cash, 'careAt': careAt, 'coachAt': coachAt, 'hired': hired == null ? null : [hired!.$1.index, hired!.$2], //
+        'family': family, 'given': given, 'year': year, 'step': step.name, 'past': past, 'skills': skills, 'talents': talents, 'was': was, 'drilled': drilled, 'bodied': bodied, 'body': _body, 'by': _by, 'toned': _toned, 'have': have, 'use': use, 'used': used, 'rose': rose, 'pts': pts, 'earnedPts': earnedPts, 'cash': cash, 'careAt': careAt, 'coachAt': coachAt, 'hired': hired == null ? null : [hired!.$1.index, hired!.$2], //
         'guided': [for (final g in guided) g.name], 'book': book.map((k, v) => MapEntry('$k', v)), 'flow': flow, 'breathed': breathed,
-        'wide': wide, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'owners': owners, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
+        'wide': wide, 'flair': flair, 'aim': aim, 'feats': feats, 'nicks': nicks, 'ponds': ponds.map((k, v) => MapEntry('$k', v)),
         'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
         'card': card, 'field': field, 'marks': marks, 'mid': mid, 'results': results, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'gauge': gauge, 'day': day,
@@ -1848,6 +1775,7 @@ class Life {
         }
       }
     }
+    if (_heir(j) || j['female'] == true) l._join(_heir(j));
     return l;
   }
 
@@ -1861,7 +1789,11 @@ class Life {
     if (isStory && step != Step.month || step == Step.end) return;
     if (step == Step.result) return leaveResult();
     if (step == Step.month) return _open();
-    // 物語の無い大会の途中なら、その大会の前から
+    _restart(); // 物語の無い大会の途中なら
+  }
+
+  /// 今の大会を、始まる前からやり直す。
+  void _restart() {
     card = [];
     mid = null;
     field = [];
@@ -1870,11 +1802,22 @@ class Life {
     step = Step.home;
   }
 
+  static bool _heir(Map<String, dynamic> j) => (j['gen'] as int? ?? 1) > 1;
+
+  /// 0.67 までの、2代目からの人生と女子の人生。歳も能力もそのまま続ける。大会の途中なら、その大会の前から（日程もコースの長さもちがった）。
+  void _join(bool heir) {
+    if (heir && tour) plans = suggestPlans();
+    if (step == Step.home || step == Step.board) return _restart();
+    if (!heir) return;
+    if (step == Step.result) {
+      leaveResult();
+    } else if (step == Step.tale && taleOf(this) == null) {
+      leaveTale();
+    }
+  }
+
   static Life _read(Map<String, dynamic> j) {
-    final l = Life(family: j['family'] as String, given: j['given'] as String, female: j['female'] as bool)
-      ..gen = j['gen'] as int? ?? 1
-      ..mother = j['mother'] as bool? ?? false
-      ..elders.addAll([for (final e in j['elders'] as List? ?? const []) (name: e[0] as String, wins: e[1] as int, cups: e[2] as int, won: e[3] as int, lost: e[4] as int, title: (e as List).elementAtOrNull(5) as String?)])
+    final l = Life(family: j['family'] as String, given: j['given'] as String)
       ..year = j['year'] as int
       ..step = j['step'] == 'daily' ? Step.month : Step.values.asNameMap()[j['step']] ?? Step.home // daily は 0.65 までの「出かける」
       ..past = j['past'] as bool? ?? false
@@ -1951,6 +1894,10 @@ class Life {
       // 0.46 までのプロの年は、物語の大会だけだった。その大会の前にいたことにする
       ..old = j.containsKey('leg') ? j['at'] as int? : l.tour ? l.now.age : null
       ..leg = j['leg'] as int? ?? _oldSlots4[l.year] ?? 0;
+    if (_heir(j)) {
+      l.guided.addAll(Guide.values);
+      if (l.tour) l.year = route.firstWhere((y) => y > 9 && years[y].age >= l.age); // 2代目は、20〜25歳の物語を通らなかった
+    }
     if (l.tour && !j.containsKey('plans')) l.leg = l.leg == _oldSlots4[l.storyAt(l.age)] ? slots[l.storyAt(l.age)]! : _oldLegs[l.leg];
     // 0.45 までの人生には、技が無い。通った大会の数だけ、覚えたことにする
     if (!j.containsKey('waza')) {
@@ -2006,7 +1953,6 @@ class Life {
         ..aim = j['aim'] as String?
         ..feats.addAll({for (final MapEntry(:key, :value) in (j['feats'] as Map? ?? const {}).entries) key as String: List<num?>.from(value as List)})
         ..nicks.addAll(Map<String, String>.from(j['nicks'] as Map? ?? const {}))
-        ..owners.addAll({for (final MapEntry(:key, :value) in (j['owners'] as Map? ?? const {}).entries) key as String: List<String>.from(value as List)})
         ..ponds.addAll({for (final MapEntry(:key, :value) in (j['ponds'] as Map? ?? const {}).entries) int.parse(key as String): value as int})
         ..talks = [for (final d in j['talks'] as List? ?? const []) _dealIn(d)]
         ..deal = j['deal'] == null ? null : _dealIn(j['deal'])
