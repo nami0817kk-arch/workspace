@@ -186,7 +186,6 @@ String costText(int n) => '$n点で＋1';
 const cupPtsHeading = 'この大会で入った点';
 const spentTitle = '強くなった';
 List<String> grewFrom(Life l, List<int> had) => [for (final p in Part.values) if (l.at(p) > had[p.index]) '${partTexts[p.index]} ${Life.scoreAt(had[p.index])}→${l.partScore(p)}'];
-List<String> partsGrew(Life l) => [for (final p in Part.values) if (l.upOf(p) > 0) '${partTexts[p.index]}+${l.upOf(p)}'];
 const grewHeading = '伸びた能力';
 String grewRest(int n) => 'ほかに$nつの能力も、伸びた';
 
@@ -236,7 +235,7 @@ String wazaLearned(String name, bool two) => '「$name」を、${two ? '極め�
 
 // ホーム
 const tabTexts = ['ホーム', '自分', '店', '予定', 'あゆみ'];
-const nextCupHeading = '次の大会', cupMark = ' 大会', goHome = '家に帰る', needNext = '次に要る';
+const nextCupHeading = '次の大会', goHome = '家に帰る', needNext = '次に要る';
 String cupIn(int month) => '$month月';
 String monthsLabel(List<int> m) => m.length > 1 ? '${m.first}月〜${m.last}月' : monthLabel(m.first);
 /// ホームで入った点の内わけ。

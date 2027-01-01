@@ -15,7 +15,6 @@ List<String?> words(Life l) => [
       for (final p in Part.values) partEffect(l, p, 1),
       if (l.step == Step.month) drilledText(l),
       if (l.aim != null) ...flairAim(l, flairOf(l.aim!)),
-      ...partsGrew(l),
       if (l.guest case final g?) ...[guestHere(l), guestSays(l, g), guestHelp(l)],
       for (final (i, r) in l.results.indexed) cupNameOf(l, i, r),
       for (final id in l.use) l.gearName(id),

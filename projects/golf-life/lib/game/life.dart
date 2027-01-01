@@ -485,7 +485,7 @@ class Life {
 
   /// 高校のあいだに体が育つ分。全部の能力を、いくつずつ上げられるか。点は、そのころの能力1つの値段の平均から。
   static int _bodyBase(int y) => switch (y) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 };
-  int _bodyPts(int y) => 36 * (_bodyBase(y) + (y >= _hardest ? 0 : _gift('early') > 0 ? 1 : _gift('late') > 0 ? -1 : 0)) * (y < 7 ? 7 : 13);
+  int _bodyPts(int y) => 36 * (_bodyBase(y) + (y >= _hardest ? 0 : _gift('early') > 0 ? 1 : _gift('late') > 0 ? -1 : 0)) * 7;
 
   /// 体が育ちきるまで、能力1つに振れるのはここまで（画面の 70・80・90）。
   int get limit => const {0: 34, 6: 34, 7: 44, 8: 54}[year] ?? top;
@@ -582,8 +582,10 @@ class Life {
 
   /// ホームで過ごす月のはじめ。その間の練習の点が、まとめて入る。
   void _settle() {
-    drilled = dose * months.length;
-    bodied = _body;
+    // 振れない点を、渡さない。伸ばせる量1つに6点ほど要る。技の分に60点
+    final fits = max(0, room * 6 + artCost.first - pts);
+    bodied = min(_body, fits);
+    drilled = min(dose * months.length, fits - bodied);
     _body = 0;
     pts += drilled + bodied;
     if (!tour) cash += allowance * months.length;

@@ -448,13 +448,14 @@ void main() {
       ..past = true
       ..leaveTale()
       ..depart();
-    expect([l.step, l.hurt, l.tired], [Step.month, false, 0]);
+    expect([l.step, l.hurt, l.tired], [Step.month, false, 3 - 2 * l.months.length]);
     expect(l.drive, greaterThan(hurt));
-    expect((l..year = 11).faded, 0);
-    l.year = 13;
-    final slow = (l..trained = 30).drive, fast = (l..trained = 0).drive;
+    final l2 = Life(family: 'a', given: 'b', female: false)..year = 11;
+    expect(l2.faded, 0);
+    l2.year = 13;
+    final slow = (l2..trained = 30).drive, fast = (l2..trained = 0).drive;
     expect(slow - fast, greaterThan(6));
-    expect((l.match()['me'] as Map)['near'], lessThan(.65));
+    expect((l2.match()['me'] as Map)['near'], lessThan(.65));
   });
 
   test('0.45 までの人生は、通った大会の数だけ、技を覚えている', () {
@@ -624,6 +625,17 @@ void main() {
     expect([l.days.length, l.trained], [days, trained]);
     final back = Life.fromJson(jsonDecode(jsonEncode(l.toJson())) as Map<String, dynamic>);
     expect(back.toJson(), l.toJson());
+  });
+
+  test('振れない点は、たまらない。点を残していても、入るのは、伸ばせる量に足りる分まで', () {
+    final l = Life(family: 'a', given: 'b', female: false)..pts = 99999;
+    cup(l, [[4, 4], [4, 4], [5, 4]], 2);
+    toMonth(l);
+    expect([l.drilled, l.bodied], [0, 0]);
+    final one = Life(family: 'a', given: 'b', female: false);
+    cup(one, [[4, 4], [4, 4], [5, 4]], 2);
+    toMonth(one);
+    expect(one.pts, lessThanOrEqualTo(one.room * 6 + Life.artCost.first));
   });
 
   test('0.66 までの人生は、練習の半端と、打ちかけの球と、残りの月の分が、点になって続く', () {

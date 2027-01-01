@@ -169,7 +169,7 @@ class _SpendScreenState extends State<SpendScreen> {
           ]),
           Padding(
             padding: const EdgeInsets.only(left: 6, bottom: 3),
-            child: Row(spacing: 6, children: [
+            child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(!full ? costText(life.costOf(p, n)) : n >= Life.top ? talentFull : limitText, style: bold(12, full ? gold : turf)),
               if (life.helped(p)) const Tag(guestFit, clay),
               if (life.gifts.any((t) => t.area == p.area || t.fit.contains(p))) const Tag(traitFit, navy),

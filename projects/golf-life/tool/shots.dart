@@ -59,7 +59,8 @@ void main() {
     final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
     spent
       ..step = Step.month
-      ..guest = Guest.father;
+      ..guest = Guest.father
+      ..help = Area.putt;
     spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('month_tired', LifeScreen(spent));
@@ -131,6 +132,7 @@ void main() {
       ..year = 6
       ..step = Step.month
       ..guest = Guest.kid
+      ..help = Area.far
       ..results.add([12, 11, 2, 1, 0, 0]);
     await shot('new_guide', LifeScreen(first));
     final second = Life.fromJson(first.toJson())
