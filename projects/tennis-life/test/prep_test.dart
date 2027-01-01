@@ -16,6 +16,7 @@ Season _pro(int seed) => Season(heroes[seed % 4], random: Random(seed))
   ..tv = null;
 
 void main() {
+  restTests();
   test('対策練習：予定を決める前に見えた相手と、本当に当たる', () {
     for (var seed = 0; seed < 60; seed++) {
       final s = _pro(seed)..money = 900000;
@@ -118,3 +119,21 @@ void main() {
     expect(_pro(1).canTend, isFalse, reason: '若いうちは要らない');
   });
 }
+
+/// 予定の1画面（2027-01-01 ユーザー「予定が組みにくい」）。
+void restTests() => test('自分で休みにした週は休みになり、残りの週で練習する', () {
+      Season fresh() => _pro(5);
+      final s = fresh(), e = s.advised(0), picks = s.draft(0), free = s.freeWeeks(e, picks);
+      expect(free, isNotEmpty);
+      for (final rests in [<int>{}, {free.first}, {...free}]) {
+        final t = fresh(), menu = t.menuWith(Work.serve, e, picks, rests);
+        expect(menu.length, free.length * 2);
+        for (final (i, k) in free.indexed) {
+          if (rests.contains(k)) expect(menu.sublist(i * 2, i * 2 + 2), everyElement(Drill.off));
+        }
+        t.plan(Practice.rest, e, work: Work.serve, sides: picks.sublist(0, picks.length - 1), rests: rests);
+        for (final k in rests) {
+          expect(t.laid[0]![k], Week.rest);
+        }
+      }
+    });

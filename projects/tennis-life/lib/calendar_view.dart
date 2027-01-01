@@ -114,16 +114,14 @@ class _Slot {
   bool get won => stamp?.won ?? false;
 }
 
-/// 予定の画面。月の表と1年の表を切り替え、週を押すとその週の大会が見られる。
+/// 1年の予定。見るだけで、変えるのは [WeekPlan]。月を押すと、その月の表が出る。
 class CalendarView extends StatefulWidget {
-  const CalendarView(this.s, {super.key, required this.picks, this.onPick, required this.onBack});
+  const CalendarView(this.s, {super.key, required this.picks, required this.onBack});
   final Season s;
 
   /// いまの回の予定。
   final List<Fair> picks;
 
-  /// いまの回の予定を変える。無ければ見るだけ。
-  final void Function(List<Fair>)? onPick;
   final VoidCallback onBack;
 
   @override
@@ -348,119 +346,12 @@ class _CalendarViewState extends State<CalendarView> {
     sheet(context, '${monthName(month)}', (_) => [_monthTable(weeks)]);
   }
 
-  /// その週に開かれる大会の一覧。いまの回なら、予定に入れたり外したりできる。
-  void _openWeek(int at, int slot) => showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: paperColor,
-        isScrollControlled: true,
-        shape: const RoundedRectangleBorder(),
-        builder: (context) => StatefulBuilder(builder: (context, redraw) {
-          final week = at - startOf(slot), here = slot == s.slot && widget.onPick != null, picks = widget.picks, room = mostSides(slot) - max(0, picks.length - 1);
-          final list = [
-            for (final f in s.fairs(slot))
-              if (f.at <= week && week < f.end && s.fits(f.event)) f,
-          ]..sort((a, b) => b.event.tier.index - a.event.tier.index);
-          final tips = s.draft(slot);
-          final from = dateOf(dayOf(at)), to = dateOf(dayOf(at).add(const Duration(days: 6)));
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .78),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                  Text(tr('$from〜$toの大会', 'Events, $from to $to'), style: bold(16)),
-                  Text(
-                      slot < s.slot
-                          ? tr('もう終わった週', 'This week is over')
-                          : !here
-                              ? tr('この時期が来たら、予定に入れられる', 'You can plan this when the time comes')
-                                  : room > 0
-                                      ? tr('合間の大会は、あと$roomつ入れられる', 'Room for $room more extra ${room == 1 ? 'event' : 'events'}')
-                                      : tr('合間の大会は、これでいっぱい', 'No room for more extra events'),
-                      style: const TextStyle(fontSize: 12, color: subColor, height: 1.5)),
-                  const SizedBox(height: 10),
-                  for (final f in list) _FairCard(s, f, here: here, picked: here && picks.contains(f), last: here && picks.lastOrNull == f, tip: tips.contains(f) && slot >= s.slot ? s.adviceFor(f, tips.last) : null, onTap: !here ? null : _change(f, () => redraw(() {}))),
-                ]),
-              ),
-            ),
-          );
-        }),
-      );
-
-  /// 入れる・外す。できないときは null。
-  VoidCallback? _change(Fair f, VoidCallback redraw) {
-    final picks = widget.picks, on = picks.contains(f);
-    final next = on ? [for (final p in picks) if (p != f) p] : s.pick(picks, f);
-    // 最後の1つが、自分で戦う大会になる
-    if (next.isNotEmpty && (!s.canEnter(next.last.event) || !s.canPay(next.last.event))) return null;
-    if (!on && (!s.canEnter(f.event) || next.length - 1 > mostSides(s.slot))) return null;
-    return () {
-      widget.onPick!(next);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) redraw();
-      });
-    };
-  }
-
-  /// 合間の大会の候補。いま入れている大会と、コーチのすすめ。
-  /// 外したものも、開いている間は並べておく。
-  final _seen = <Fair>{};
-  List<Fair> get _offers {
-    if (s.junior || widget.onPick == null) return const [];
-    final goal = widget.picks.lastOrNull;
-    _seen.addAll([...widget.picks.take(max(0, widget.picks.length - 1)), ...s.draft(s.slot, main: goal?.event, count: mostSides(s.slot))]);
-    return [for (final f in _seen) if (goal == null || f != goal && f.end <= goal.at) f]..sort((a, b) => a.at == b.at ? a.event.tier.index - b.event.tier.index : a.at - b.at);
-  }
-
-  Widget _offer(Fair f, Fair? goal) {
-    final e = f.event, on = widget.picks.contains(f) && f != goal, set = _change(f, () {});
-    final (word, color) = oddsWord(s.oddsOf(e, e.tier.main.first));
-    return Item('${e.title}',
-        key: ValueKey('side${e.title.ja}'),
-        strong: true,
-        note: [tr('${f.at + 1}週目', 'Week ${f.at + 1}'), '${e.tier.label}', '${e.surface.label}', '\$${Season.sideCost(e)}', if (!e.tier.label.ja.contains('${e.tier.points.last}')) whole(tr('優勝${e.tier.points.last}点', 'win ${e.tier.points.last}'))].join(tr('・', ' · ')),
-        onTap: set,
-        tail: [
-          Text(word, style: TextStyle(color: color)),
-          Cell(on ? tr('出る', 'Going') : tr('出ない', 'Skip'), 46, strong: true, color: on ? blueColor : subColor),
-          Icon(on ? Icons.check_box : Icons.check_box_outline_blank, size: 20, color: on ? blueColor : subColor),
-        ]);
-  }
-
-  /// この回の週の並び。押すと、その週の大会の一覧。
-  Widget _strip(List<_Slot> weeks) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Row(children: [
-          for (var i = 0; i < weeksIn[s.slot]; i++)
-            if (weeks[_now + i] case final w)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  child: InkWell(
-                    key: ValueKey('week${_now + i}'),
-                    onTap: () => _openWeek(_now + i, s.slot),
-                    child: Container(
-                      height: 44,
-                      margin: const EdgeInsets.only(right: 3),
-                      color: w.goal ? deepColor : w.title != null ? surfaceColor(w.surface!) : w.week == Week.train ? const Color(0xffe0e3de) : const Color(0xffeceeea),
-                      alignment: Alignment.center,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(children: [
-                          Text(tr('${i + 1}週', 'Wk ${i + 1}'), style: TextStyle(fontSize: 11, height: 1.3, color: w.title != null ? Colors.white : subColor)),
-                          Text(w.goal ? tr('大会', 'Event') : w.title != null ? tr('合間', 'Extra') : '${w.week.label}', style: thick(12, w.title != null ? Colors.white : inkColor)),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-        ]),
-      );
+  /// その週に開かれる大会の一覧。
+  void _openWeek(int at, int slot) => openWeek(context, s, slot, at - startOf(slot), picks: widget.picks);
 
   @override
   Widget build(BuildContext context) {
-    final weeks = _weeks(), goal = widget.picks.lastOrNull, offers = _offers;
+    final weeks = _weeks();
     int count(bool Function(_Slot) f) => weeks.where(f).length;
     // 去年の点が消える回
     final from = s.now - calendar.length;
@@ -470,26 +361,11 @@ class _CalendarViewState extends State<CalendarView> {
     ];
     return board(
       key: ValueKey('calendar${s.now}'),
-      title: tr('予定', 'Plan'),
+      title: tr('1年の予定', 'Your year'),
       onBack: widget.onBack,
-      bottom: [NextButton(s.junior ? tr('戻る', 'Back') : tr('この予定で進む', 'Go with this plan'), widget.onBack)],
+      bottom: [NextButton(tr('戻る', 'Back'), widget.onBack)],
       children: [
-        if (!s.junior) ...[
-          Head(tr('自分で戦う大会', 'The event you play')),
-          if (goal == null)
-            Item(tr('まだ決めていない。下の週を押して選ぶ', 'Not set. Tap a week below to choose'))
-          else
-            Item('${goal.event.title}', strong: true, note: [tr('${goal.at + 1}週目', 'Week ${goal.at + 1}'), '${goal.event.tier.label}', '${goal.event.surface.label}', if (s.lastTime(goal.event) case final was?) tr('去年は${was.result}', 'last year: ${was.result}')].join(tr('・', ' · ')), tail: [
-              if (oddsWord(s.oddsOf(goal.event, goal.event.tier.main.first)) case (final word, final color)) Text(word, style: thick(null, color)),
-            ]),
-          Head(tr('合間の大会', 'Extra events'), tr('空いている週 ${s.framesFor(goal?.event, widget.picks) ~/ 2}', 'free weeks: ${s.framesFor(goal?.event, widget.picks) ~/ 2}')),
-          Builder(builder: (context) => Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('結果だけで進む。点とお金が増え、その週は練習できない。', 'Played for you. Each adds points and money, but you cannot train that week.'), style: smallOn(context)))),
-          if (offers.isEmpty) Item(tr('この時期に、出られる合間の大会は無い', 'No extra events fit this time')),
-          for (final f in offers) _offer(f, goal),
-          Head(tr('この回の週', 'These weeks'), tr('押すと、ほかの大会も選べる', 'tap for more events')),
-          _strip(weeks),
-        ],
-        Head(tr('1年の予定', 'Your year'), tr('大会 ${count((w) => w.title != null && w.start)}・練習 ${count((w) => w.week == Week.train)}週・休み ${count((w) => w.week == Week.rest)}週', '${count((w) => w.title != null && w.start)} events, ${count((w) => w.week == Week.train)}w practice, ${count((w) => w.week == Week.rest)}w off')),
+        Head(tr('大会と練習', 'Events and practice'), tr('大会 ${count((w) => w.title != null && w.start)}・練習 ${count((w) => w.week == Week.train)}週・休み ${count((w) => w.week == Week.rest)}週', '${count((w) => w.title != null && w.start)} events, ${count((w) => w.week == Week.train)}w practice, ${count((w) => w.week == Week.rest)}w off')),
         const SizedBox(height: 4),
         _yearTable(weeks),
         const SizedBox(height: 6),
@@ -512,6 +388,132 @@ class _CalendarViewState extends State<CalendarView> {
         ],
       ],
     );
+  }
+}
+
+/// [slot] の回の [week] 週目に出られる大会の一覧。[onPick] があれば、押して入れ替えられる。
+/// [onRest] は、大会の無い週を休みと練習で切り替える。
+Future<void> openWeek(BuildContext context, Season s, int slot, int week, {required List<Fair> picks, void Function(List<Fair>)? onPick, bool rest = false, VoidCallback? onRest}) {
+  final here = slot == s.slot && onPick != null, room = mostSides(slot) - max(0, picks.length - 1), tips = s.draft(slot), at = startOf(slot) + week;
+  final list = [
+    for (final f in s.fairs(slot))
+      if (f.at <= week && week < f.end && s.fits(f.event)) f,
+  ]..sort((a, b) => b.event.tier.index - a.event.tier.index);
+
+  // 入れる・外す。できないときは null
+  VoidCallback? change(BuildContext context, Fair f) {
+    final on = picks.contains(f), next = on ? [for (final p in picks) if (p != f) p] : s.pick(picks, f);
+    // 最後の1つが、自分で戦う大会になる
+    if (next.isNotEmpty && (!s.canEnter(next.last.event) || !s.canPay(next.last.event))) return null;
+    if (!on && (!s.canEnter(f.event) || next.length - 1 > mostSides(s.slot))) return null;
+    return () {
+      Navigator.pop(context);
+      onPick!(next);
+    };
+  }
+
+  return sheet(context, tr('${week + 1}週目（${dateOf(dayOf(at))}〜${dateOf(dayOf(at).add(const Duration(days: 6)))}）', 'Week ${week + 1} (${dateOf(dayOf(at))} to ${dateOf(dayOf(at).add(const Duration(days: 6)))})'), (context) => [
+        if (onRest != null)
+          Item(rest ? tr('練習にする', 'Practice this week') : tr('休みにする', 'Rest this week'),
+              key: const ValueKey('week_rest'),
+              strong: true,
+              note: rest ? tr('選んだ練習をする', 'Work on your chosen practice') : tr('疲れが抜ける。能力は伸びない', 'Clears fatigue. No ability gains'),
+              onTap: () {
+                Navigator.pop(context);
+                onRest();
+              }),
+        Head(
+            tr('大会', 'Events'),
+            slot < s.slot
+                ? tr('もう終わった週', 'This week is over')
+                : !here
+                    ? slot == s.slot ? tr('「予定を決める」で入れられる', 'Add them from Set your plan') : tr('この時期が来たら、予定に入れられる', 'You can plan this when the time comes')
+                    : room > 0
+                        ? tr('合間の大会は、あと$roomつ入れられる', 'Room for $room more extra ${room == 1 ? 'event' : 'events'}')
+                        : tr('合間の大会は、これでいっぱい', 'No room for more extra events')),
+        const SizedBox(height: 8),
+        if (list.isEmpty) Item(tr('この週に、出られる大会は無い', 'No events this week')),
+        for (final f in list) _FairCard(s, f, here: here, picked: here && picks.contains(f), last: here && picks.lastOrNull == f, tip: tips.contains(f) && slot >= s.slot ? s.adviceFor(f, tips.last) : null, onTap: !here ? null : change(context, f)),
+      ]);
+}
+
+/// この回の週を縦に並べる。押すと、その週を大会・練習・休みに替えられる。
+class WeekPlan extends StatelessWidget {
+  const WeekPlan(this.s, {super.key, required this.picks, required this.work, required this.rests, required this.onPick, required this.onRest});
+  final Season s;
+
+  /// この回の予定。最後の1つが、自分で戦う大会。
+  final List<Fair> picks;
+  final Work work;
+
+  /// 自分で休みにした週（0から）。
+  final Set<int> rests;
+  final void Function(List<Fair>) onPick;
+  final void Function(int) onRest;
+
+  @override
+  Widget build(BuildContext context) {
+    final goal = picks.lastOrNull, free = s.freeWeeks(goal?.event, picks), menu = s.menuWith(work, goal?.event, picks, rests);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < weeksIn[s.slot]; i++)
+        () {
+          final f = picks.where((f) => f.at <= i && i < f.end).firstOrNull, k = free.indexOf(i);
+          final drills = k < 0 ? const <Drill>[] : menu.sublist(k * 2, k * 2 + 2), rest = k >= 0 && drills.every((d) => d.base == Practice.rest);
+          final e = f?.event, main = f != null && f == goal;
+          return Semantics(
+            button: true,
+            child: InkWell(
+              key: ValueKey('week${startOf(s.slot) + i}'),
+              onTap: () => openWeek(context, s, s.slot, i, picks: picks, onPick: onPick, rest: rests.contains(i), onRest: k < 0 ? null : () => onRest(i)),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 46),
+                margin: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
+                decoration: BoxDecoration(
+                  color: e != null ? Colors.white : const Color(0xffeceeea),
+                  border: Border(left: BorderSide(color: e != null ? surfaceColor(e.surface) : rest ? const Color(0xffb4b9b6) : inkColor, width: 4)),
+                ),
+                child: Row(children: [
+                  SizedBox(
+                    width: 50,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('${i + 1}週目', 'Week ${i + 1}'), style: thick(12)),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text('${dateOf(dayOf(startOf(s.slot) + i))}${tr('〜', '')}', style: smallOn(context))),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                          e != null
+                              ? '${e.title}'
+                              : k < 0
+                                  ? tr('練習相手の仕事', 'Work as a hitting partner')
+                                  : rest
+                                      ? tr('休み', 'Rest')
+                                      : tr('練習：${work.label}', 'Practice: ${work.label}'),
+                          style: thick(13.5)),
+                      Text(
+                          e != null
+                              ? [main ? tr('自分で戦う', 'You play') : tr('結果だけ', 'Result only'), '${e.tier.label}', '${e.surface.label}'].join(tr('・', ' · '))
+                              : k < 0
+                                  ? tr('お金が入る', 'Earns money')
+                                  : rest
+                                      ? rests.contains(i) || work.ability == null ? tr('疲れが抜ける', 'Clears fatigue') : tr('疲れをためないために', 'To keep fatigue down')
+                                      : {for (final d in drills) '${d.label}'}.join(tr('・', ' · ')),
+                          style: smallOn(context)),
+                    ]),
+                  ),
+                  if (e != null)
+                    if (oddsWord(s.oddsOf(e, e.tier.main.first)) case (final word, final color)) Text(word, style: thick(12, color)),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.expand_more, size: 18, color: subColor),
+                ]),
+              ),
+            ),
+          );
+        }(),
+    ]);
   }
 }
 

@@ -164,30 +164,38 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         await tap(find.byType(NextButton));
         await tap(key('tab_log'));
         await tap(find.byType(NextButton));
-        // 予定は練習より先に
         await tap(key('tab_plan'));
-        if (!s.junior && s.slot == 0) {
-          // 最初の週に、下部の大会を1つ足す
-          final add = s.fairs(0).firstWhere((f) => f.at == 0 && f.event.tier == Tier.futures).event;
-          await tap(key('week0'));
-          if (find.descendant(of: key('fair${add.title.ja}'), matching: t('入れる', 'Add')).evaluate().isNotEmpty) await tap(key('fair${add.title.ja}'));
-          expect(t('外す', 'Remove'), findsWidgets);
-          await tester.tapAt(const Offset(160, 5));
-          await tester.pumpAndSettle();
-          expect(find.text('${add.title}'), findsOneWidget);
-          added = add;
-        }
-        if (!s.junior && s.slot == 2) {
+        if (s.slot == 2) {
           await tap(key('month5'));
           await tester.tapAt(const Offset(160, 5));
           await tester.pumpAndSettle();
         }
         await tap(find.byType(NextButton));
+        // 予定の1画面。週・伸ばすこと・大会
         await tap(key('step0'));
+        if (s.slot == 0) {
+          // 最初の週に、下部の大会を1つ足す
+          final add = s.fairs(0).firstWhere((f) => f.at == 0 && f.event.tier == Tier.futures).event;
+          await tap(key('week0'));
+          if (find.descendant(of: key('fair${add.title.ja}'), matching: t('入れる', 'Add')).evaluate().isNotEmpty) await tap(key('fair${add.title.ja}'));
+          await tester.pumpAndSettle();
+          if (key('fair${add.title.ja}').evaluate().isNotEmpty) await tester.tapAt(const Offset(160, 5));
+          await tester.pumpAndSettle();
+          expect(find.descendant(of: key('week0'), matching: find.text('${add.title}')), findsOneWidget);
+          added = add;
+        }
+        if (s.slot == 3) {
+          // 空いている週を、休みに替える
+          final at = startOf(3) + s.freeWeeks(s.advised(3), s.draft(3)).last;
+          await tap(key('week$at'));
+          await tap(key('week_rest'));
+          await tester.pumpAndSettle();
+          expect(find.descendant(of: key('week$at'), matching: t('休み', 'Rest')), findsOneWidget);
+        }
+        await tap(key('to_work'));
         final want = Work.values[(s.slot * 5 + 1) % 12];
         await tap(key('work_${want.name}'));
         if (want == Work.study) await tap(key('study_net'));
-        await tap(find.byType(NextButton));
         await tap(find.byType(NextButton));
       }
       if (s.slot == 4 || !s.canPay(s.stops.first) || !s.canEnter(s.stops.first)) await tap(key('event${s.stops.length}'));
@@ -304,14 +312,17 @@ void main() {
         await tester.pumpAndSettle();
       }
       await press(key('step0'));
+      await tester.pump();
+      await press(key('to_work'));
       await press(key('work_mental'));
       await tester.pumpAndSettle();
       await press(find.byType(NextButton));
-      await press(find.byType(NextButton));
       // 出る義務のある大会が、始めから見えている
       expect(find.text('${s.stops.last.title}'), findsWidgets);
-      await press(key('with_trainer'));
-      await press(key('with_coach'));
+      for (final k in ['with_coach', 'with_trainer']) {
+        await tester.scrollUntilVisible(key(k), 200, scrollable: find.byType(Scrollable).first);
+        await press(key(k));
+      }
       await press(find.byType(NextButton));
       await tester.pump();
       await press(find.text(tr('練習を終える', 'Finish practice')));
@@ -325,8 +336,6 @@ void main() {
         ..slot = calendar.length - 1
         ..results = [for (var i = 0; i < 8; i++) (i, 700)];
       await show(top);
-      await press(find.byType(NextButton));
-      await press(find.byType(NextButton));
       await press(find.byType(NextButton));
       expect(find.text('${calendar.last.$2.last.title}'), findsWidgets);
       for (final story in Story.values) {
