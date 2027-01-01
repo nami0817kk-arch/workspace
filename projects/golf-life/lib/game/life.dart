@@ -223,6 +223,13 @@ const traits = [
   Trait('tank', worn: {'cups': 1}, awakeWorn: {'cups': 2}), // 疲れたまま練習しても、けがをしない（点は少し減る）
 ];
 
+/// 生まれたときに付く特性を、1〜3個引く。[parent] があれば、2回に1回、親の特性が1つ入る。遅咲きと早咲きは、打ち消し合うので一緒には付かない。
+List<Trait> drawTraits(Random r, [List<Trait> parent = const []]) {
+  final all = {if (parent.isNotEmpty && r.nextBool()) parent[r.nextInt(parent.length)], ...[...traits]..shuffle(r)}.toList(), first = all.indexWhere((t) => t.id == 'late' || t.id == 'early');
+  final clash = all[first].id == 'late' ? 'early' : 'late';
+  return all.where((t) => t.id != clash).take(1 + r.nextInt(3)).toList();
+}
+
 /// 次の大会の課題と、果たすと伸びる力。文は text.dart の taskTexts。
 const tasks = {'water': Part.tee, 'putt': Part.lag, 'sand': Part.sand, 'drive': Part.driver, 'near': Part.pin, 'perfect': Part.miss};
 
@@ -297,14 +304,19 @@ enum Guide { points, shop, waza, flair }
 
 /// 16歳から引退まで。画面を持たない。
 class Life {
-  Life({required this.family, required this.given, required this.female, this.trait, Random? random}) : _random = random ?? Random() {
+  Life({required this.family, required this.given, required this.female, this.gifts = const [], Random? random}) : _random = random ?? Random() {
     // 生まれつきの伸びしろ。名前と特性で決まる。得意な分野が2つ、苦手が1つ
     final from = Random((family + given).runes.fold<int>(1, (a, c) => a * 31 + c & 0xffffff)), order = [...Area.values]..shuffle(from);
-    if (trait?.area case final p?) order.sort((a, b) => a == p ? -1 : b == p ? 1 : 0);
+    final lean = [for (final a in order) if (easy(a)) a];
+    order
+      ..removeWhere(easy)
+      ..insertAll(0, lean);
     for (final (i, a) in order.indexed) {
-      _bless(a, i < 2 ? const [2, 2, 2, 1, 1, 1] : i < 5 ? const [2, 1, 1, 1, 1, 0] : const [1, 1, 1, 0, 0, 0], from);
+      _bless(a, i < max(2, lean.length) ? const [2, 2, 2, 1, 1, 1] : i < 5 ? const [2, 1, 1, 1, 1, 0] : const [1, 1, 1, 0, 0, 0], from);
     }
-    if (trait?.area case final p?) _raise(p, born);
+    for (final a in lean) {
+      _raise(a, born);
+    }
   }
 
   void _bless(Area a, List<int> marks, Random from) {
@@ -329,12 +341,16 @@ class Life {
   int gen = 1;
 
   /// 生まれつきの特性。
-  Trait? trait;
+  List<Trait> gifts;
 
-  /// 特性に合った働きをした大会の数。[wakeAt] で目覚める。[stir] は、この大会で 1 近づいた・2 目覚めた。
-  int xp = 0, stir = 0;
+  /// 特性ごとの、合った働きをした大会の数。[wakeAt] で目覚める。[stirred] は、この大会で合った働きをした特性。
+  final xp = <String, int>{};
+  List<Trait> stirred = [];
   static const wakeAt = 2;
-  bool get awake => trait != null && xp >= wakeAt;
+  bool awake(Trait t) => (xp[t.id] ?? 0) >= wakeAt;
+
+  /// 特性 [id] の段。0 無い・1 ある・2 目覚めた。
+  int _gift(String id) => gifts.any((t) => t.id == id) ? ((xp[id] ?? 0) >= wakeAt ? 2 : 1) : 0;
 
   /// 次の大会の課題（[tasks]）と、この大会で果たした課題。
   String? task, met;
@@ -394,7 +410,8 @@ class Life {
   /// 1か月の練習で入る点と、会いに行った先で伸びる分の点。
   int get dose => ((_young || !tour ? 150 : age < 26 ? 85 : age < 31 ? 75 : 48) *
           _worn('dose') *
-          switch (trait?.id) { 'late' when !_young => awake ? 1.2 : 1.1, 'early' => _young ? (awake ? 1.3 : 1.2) : (awake ? 1 : .95), 'tank' when tired >= tiredMax => .75, _ => 1 })
+          (_young ? const [1, 1.2, 1.3][_gift('early')] : const [1, 1.1, 1.2][_gift('late')] * const [1, .95, 1][_gift('early')]) *
+          (_gift('tank') > 0 && tired >= tiredMax ? .75 : 1))
       .round();
   int get meetDose => dose ~/ 2;
 
@@ -438,7 +455,7 @@ class Life {
   int pts = 0;
 
   /// 生まれつきの特性で伸びやすい分野は、少ない点で上がる。
-  bool easy(Area a) => trait?.area == a;
+  bool easy(Area a) => gifts.any((t) => t.area == a);
   static const leanCut = .75;
 
   /// 能力 [p] が [n] のとき、1つ上げるのに要る点。伸びしろ・練習道具・コーチ・特性で変わる。
@@ -469,7 +486,7 @@ class Life {
   }
 
   /// 疲れがいっぱいで、練習するとけがをするか。
-  bool get spent => tired >= tiredMax && trait?.id != 'tank';
+  bool get spent => tired >= tiredMax && _gift('tank') == 0;
 
   /// 練習する。点が入る。[add] があれば、すぐ振る。疲れがいっぱいのままだと、けがをする（運では決めない）。
   void train([List<int>? add]) {
@@ -650,7 +667,7 @@ class Life {
   /// 伸びやすさ。0 が ◎、1 が ○、2 が △。
   int easeOf(Power p) {
     final near = days.skip(max(0, days.length - _recent)).toList();
-    int of(Power q) => 1 + near.where((d) => d == q.index).length + (trait?.lean == q ? 1 : 0);
+    int of(Power q) => 1 + near.where((d) => d == q.index).length + gifts.where((t) => t.lean == q).length;
     final share = of(p) / Power.values.fold(0, (a, q) => a + of(q));
     return share >= .42 ? 0 : share >= .24 ? 1 : 2;
   }
@@ -671,12 +688,14 @@ class Life {
   bool mother = false;
 
   /// 引退した人の子。名字と、クラブ1本と、親のいちばん得意な力を少しもらって、16歳から始める。
-  factory Life.heirOf(Life parent, {required String given, required bool female, String? club, String? art, Trait? trait}) {
-    final l = Life(family: parent.family, given: given, female: female, trait: trait)
+  factory Life.heirOf(Life parent, {required String given, required bool female, String? club, String? art, List<Trait> gifts = const []}) {
+    final l = Life(family: parent.family, given: given, female: female, gifts: gifts)
       ..gen = parent.gen + 1
       ..mother = parent.female
       ..elders.addAll([...parent.elders, parent.story]);
-    if (trait != null && trait == parent.trait && parent.awake) l.xp = 1; // 親が目覚めていれば、あと1回
+    for (final t in gifts) {
+      if (parent.gifts.contains(t) && parent.awake(t)) l.xp[t.id] = 1; // 親が目覚めていれば、あと1回
+    }
     l
       .._bless(parent.pride, const [2, 2, 2, 1, 1, 1], Random(parent.gen))
       .._raise(parent.pride, gift);
@@ -1004,7 +1023,7 @@ class Life {
       }
     }
     day = [0, 0, 0];
-    gauge = min(3, (trait?.id != 'stage' ? 0 : awake ? 2 : 1) + _worn('gauge', 0).round());
+    gauge = min(3, _gift('stage') + _worn('gauge', 0).round());
     slips = [0, 0, 0, 0, 0];
     flow = 0;
     breathed = false;
@@ -1158,10 +1177,10 @@ class Life {
 
   /// 大会のあと。自分で打てば点が入る。高校のあいだは、体が育つ分が全部に付く。
   void _learn(int place, bool mine) {
-    final late = trait?.id == 'late', early = trait?.id == 'early', rides = trait?.id == 'ride' && wonOf(results.last), lost = trait?.id == 'grudge' && results.length > 1 && place > 1;
-    final body = switch (year) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 } + (early && _young ? 1 : late && _young ? -1 : 0);
+    final late = _gift('late'), early = _gift('early'), rides = wonOf(results.last) ? _gift('ride') : 0, lost = results.length > 1 && place > 1 ? _gift('grudge') : 0;
+    final body = switch (year) { 0 => 5, 6 || 7 => 6, 8 => 2, _ => 0 } + (!_young ? 0 : early > 0 ? 1 : late > 0 ? -1 : 0);
     var n = !mine ? 0 : _young || !tour ? 150 : isStory ? (age < 26 ? 105 : age < 31 ? 95 : 60) : (age < 31 ? 30 : 15) + (place < 6 ? 20 : 0);
-    n = (n * (1 + (lost ? (awake ? .45 : .25) : 0) + (late && !_young ? (awake ? .5 : .3) : 0) + (rides ? (awake ? 1 : .6) : 0)) * _worn('play')).round();
+    n = (n * (1 + const [0, .25, .45][lost] + (_young ? 0 : const [0, .3, .5][late]) + const [0, .6, 1][rides]) * _worn('play')).round();
     earnedPts = n;
     pts += n;
     final got = List.filled(36, body);
@@ -1232,7 +1251,9 @@ class Life {
       if (f.slots.contains(slot)) mixMods(m, flairMods(f, flairLevel(f, skills)));
     }
     // 特性の表は、木・鉄・パターの3つ
-    mixMods(m, (awake ? trait?.awake : trait?.mods)?[const [0, 0, 1, 1, 2][slot]] ?? const {});
+    for (final t in gifts) {
+      mixMods(m, (awake(t) ? t.awake : t.mods)[const [0, 0, 1, 1, 2][slot]]);
+    }
     return m;
   }
 
@@ -1245,7 +1266,9 @@ class Life {
     for (final f in flair.map(flairOf)) {
       mixMods(m, flairMods(f, flairLevel(f, skills)));
     }
-    mixMods(m, (awake ? trait?.awakeWorn : trait?.worn) ?? const {});
+    for (final t in gifts) {
+      mixMods(m, awake(t) ? t.awakeWorn : t.worn);
+    }
     return m[k] ?? zero;
   }
 
@@ -1417,7 +1440,7 @@ class Life {
           'arts': {for (final w in carry) w: waza[w]},
           'artNames': {for (final w in carry) w: wazaTexts[w]!.$1},
           'spin': stopAt(at(Part.stop)),
-          for (final (k, p) in const [('touch', Part.rough), ('sandy', Part.sand)]) k: max(0, toughAt(at(p)) + (k == 'sandy' ? _worn('sand', 0) : 0) + ((awake ? trait?.awakeTouch : trait?.touch) ?? 0)),
+          for (final (k, p) in const [('touch', Part.rough), ('sandy', Part.sand)]) k: max(0, toughAt(at(p)) + (k == 'sandy' ? _worn('sand', 0) : 0) + gifts.fold(0.0, (a, t) => a + (awake(t) ? t.awakeTouch : t.touch))),
           'gear': [for (var slot = 0; slot < 5; slot++) _mods(slot)..update('wind', (v) => v * cutAt(at(Part.wind)), ifAbsent: () => cutAt(at(Part.wind)))],
           'lv': [for (final n in grown) n / unit],
           if (ult case final u?) 'ult': _ultOf(u, grown[u.index] >= ultUpAt),
@@ -1547,8 +1570,10 @@ class Life {
     }
     met = mine && task != null && _did(task!) ? task : null;
     if (mine) task = _nextTask();
-    stir = 0;
-    if (mine && trait != null && !awake && _stirs(place)) stir = ++xp >= wakeAt ? 2 : 1;
+    stirred = [if (mine) for (final t in gifts) if (!awake(t) && _stirs(t, place)) t];
+    for (final t in stirred) {
+      xp[t.id] = (xp[t.id] ?? 0) + 1;
+    }
     played = card;
     card = [];
     mid = null;
@@ -1615,10 +1640,10 @@ class Life {
   /// この大会で、いちばん足りなかったこと。果たしたばかりの課題は続けない。
   String _nextTask() => const ['water', 'putt', 'sand', 'near', 'drive', 'perfect'].firstWhere((t) => t != met && !_did(t), orElse: () => met == 'perfect' ? 'near' : 'perfect');
 
-  /// 特性に合った働きができたか。文は traitTexts の3つ目。
-  bool _stirs(int place) {
+  /// 特性 [t] に合った働きができたか。文は traitTexts の3つ目。
+  bool _stirs(Trait t, int place) {
     final before = results.length > 1 ? results[results.length - 2] : null;
-    return switch (trait!.id) {
+    return switch (t.id) {
       'spring' => day[0] > 1,
       'clock' => day[1] > 3,
       'wrist' => day[2] > 1,
@@ -1732,12 +1757,12 @@ class Life {
         'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
         'card': card, 'field': field, 'marks': marks, 'mid': mid, 'results': results, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'gauge': gauge, 'day': day,
-        'trait': trait?.id, 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
+        'traits': {for (final t in gifts) t.id: xp[t.id] ?? 0}, 'stirred': [for (final t in stirred) t.id], 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
         'start': start, 'rounds': rounds, 'pack': pack, 'cut': cut, 'tactic': tactic?.name, 'sums': sums, 'seat': seat, 'seasons': [for (final s in seasons) [s.age, s.cups, s.wins, s.best, s.rank, s.seat ? 1 : 0, s.tier, s.world]],
         'tier': tier, 'plans': plans, 'wp': wp, 'called': called, 'invite': invite, 'digest': digest,
         'ending': ending, 'three': _three, 'fate': fate,
         'waza': waza, 'carry': carry, 'offers': offers, 'fresh': fresh, 'tired': tired, 'trained': trained, 'hurt': hurt, 'at': old, 'leg': leg,
-        'xp': xp, 'stir': stir, 'task': task, 'met': met, 'played': played, 'slips': slips, 'miss': miss, 'missAt': missAt, 'kept': kept.map((k, v) => MapEntry('$k', v)),
+        'task': task, 'met': met, 'played': played, 'slips': slips, 'miss': miss, 'missAt': missAt, 'kept': kept.map((k, v) => MapEntry('$k', v)),
       };
 
   static List<Object> _dealOut(Deal d) => [d.maker, d.gear, d.goal, d.need, d.fee, d.bonus];
@@ -1782,16 +1807,17 @@ class Life {
       ..perfect = j['perfect'] as int
       ..results.addAll([for (final r in j['results'] as List) List<int>.from(r as List)]);
     // 0.30 までは、力が8回まで伸びる物差しだった。画面の数字はそのまま。特性は、名前から決まる
-    final old = !j.containsKey('trait');
-    l.trait = old ? traits[(l.family + l.given).runes.fold(0, (a, c) => a + c) % 9] : traits.where((t) => t.id == j['trait']).firstOrNull;
+    // 0.62 までは、特性が1つだけ
+    final gifts = j['traits'] as Map<String, dynamic>?, old = gifts == null && !j.containsKey('trait');
+    l.xp.addAll(gifts?.cast<String, int>() ?? {if (j['trait'] case final String id) id: j['xp'] as int? ?? 0});
+    l.gifts = old ? [traits[(l.family + l.given).runes.fold(0, (a, c) => a + c) % 9]] : [for (final id in l.xp.keys.toList()) ...traits.where((t) => t.id == id)];
     for (final (to, k) in [(l.days, 'days'), (l.asks, 'asks'), (l.seen, 'seen')]) {
       to.addAll(List<int>.from(j[k] as List? ?? const []));
     }
     l
       ..asked = j['asked'] as int? ?? 0
       ..told = j['told'] as int?
-      ..xp = j['xp'] as int? ?? 0
-      ..stir = j['stir'] as int? ?? 0
+      ..stirred = [for (final id in j['stirred'] as List? ?? const []) ...traits.where((t) => t.id == id)]
       ..task = j['task'] as String?
       ..met = j['met'] as String?
       ..played = [for (final c in j['played'] as List? ?? const []) List<int>.from(c as List)]

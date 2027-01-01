@@ -11,7 +11,7 @@ import 'package:golf_life/text.dart';
 
 /// いまの画面に出る文を、全部作る。
 List<String?> words(Life l) => [
-      traitName(l), cupName(l), cupNote(l), newsOf(l), hopeOf(l), peerNews(l), l.guide?.name,
+      for (final t in l.gifts) ...[traitName(l, t), traitNote(l, t)], cupName(l), cupNote(l), newsOf(l), hopeOf(l), peerNews(l), l.guide?.name,
       for (final p in Part.values) partEffect(l, p, 1),
       if (l.did != null) didText(l),
       if (l.aim != null) ...flairAim(l, flairOf(l.aim!)),
@@ -47,7 +47,7 @@ void main() {
       for (var n = 0; n < 3; n++) {
         final r = Random(n * 2 + (girl ? 1 : 0));
         T pick<T>(List<T> of) => of[r.nextInt(of.length)];
-        var l = Life(family: '高橋', given: '光', female: girl, trait: pick(traits), random: Random(n));
+        var l = Life(family: '高橋', given: '光', female: girl, gifts: drawTraits(r), random: Random(n));
         for (var gen = 1; gen < 3; gen++) {
           for (var k = 0; l.step != Step.end; k++) {
             final at = '$n番 $gen代目 ${l.age}歳 ${l.step.name} $k手目';
@@ -94,7 +94,7 @@ void main() {
           }
           check(l, '$n番 $gen代目 引退');
           expect(titleOf(l), isNotEmpty);
-          l = Life.heirOf(l, given: '光', female: r.nextBool(), club: l.heirlooms.isEmpty ? null : pick(l.heirlooms), art: l.mastered.isEmpty ? null : pick(l.mastered), trait: pick(traits));
+          l = Life.heirOf(l, given: '光', female: r.nextBool(), club: l.heirlooms.isEmpty ? null : pick(l.heirlooms), art: l.mastered.isEmpty ? null : pick(l.mastered), gifts: drawTraits(r));
         }
       }
     });

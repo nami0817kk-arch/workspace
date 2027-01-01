@@ -93,6 +93,9 @@ void main() {
     await shot('own_kit', KitScreen(own));
     await shot('own_shop', Scaffold(body: PageFrame(child: ShopView(own, shelf: 2, changed: () {}))));
     await shot('own_flair', FlairScreen(own));
+    own
+      ..gifts = [traits[14], traits[24], traits[34]]
+      ..xp.addAll({traits[14].id: 2, traits[34].id: 1});
     await shot('own_ability', LifeScreen(own, tab: 1));
     await shot('own_train', LifeScreen(own, pick: Act.train));
     own.talks = [(maker: 1, gear: 'i1', goal: 'play', need: 2, fee: 60, bonus: 150), (maker: 3, gear: 'p1', goal: 'top', need: 2, fee: 480, bonus: 1120)];
@@ -143,7 +146,7 @@ void main() {
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
     await shot('name', const NameScreen());
-    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, trait: traits[girl ? 8 : 3], random: Random(5));
+    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, gifts: [traits[girl ? 8 : 3], traits[girl ? 14 : 17], traits[30]], random: Random(5));
     var turn = 0;
     while (l.step != Step.end) {
       // 物語の無い大会は、名前に何番目かを付ける。物語の無い大会は、28歳だけ撮る

@@ -11,7 +11,7 @@ void main() {
   // どの能力も同じ30歳前後の人が、7年ぶん28の大会に出る
   List<Object?> cups(void Function(Life l) put, int skill) => [
         for (var n = 0; n < 28; n++)
-          (Life(family: 'a', given: 'b', female: false, trait: traits.first, random: Random(1))
+          (Life(family: 'a', given: 'b', female: false, gifts: [traits.first], random: Random(1))
                 ..year = 12
                 ..old = 26 + n ~/ 4
                 ..leg = n % 4
@@ -34,7 +34,7 @@ void main() {
       '$skill なし': cups((_) {}, skill),
       for (final t in traits)
         if (t.awakeTouch > 0 || t.awake.any((m) => m.isNotEmpty) || t.awakeWorn.keys.any((k) => !const {'dose', 'play', 'craft', 'shop', 'cups'}.contains(k)))
-          for (final awake in [false, true]) '$skill 特性${t.id} ${awake ? 2 : 1}': cups((l) => l..trait = t..xp = awake ? Life.wakeAt : 0..gauge = t.id == 'stage' ? (awake ? 2 : 1) : 0, skill),
+          for (final awake in [false, true]) '$skill 特性${t.id} ${awake ? 2 : 1}': cups((l) => l..gifts = [t]..xp[t.id] = awake ? Life.wakeAt : 0..gauge = t.id == 'stage' ? (awake ? 2 : 1) : 0, skill),
       for (final f in flairs) '$skill 味${f.id} ${flairAt.indexOf(skill) + 1}': cups((l) => l.flair = [f.id], skill),
     },
   }));
