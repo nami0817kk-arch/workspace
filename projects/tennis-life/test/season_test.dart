@@ -74,7 +74,7 @@ int playYear(Season s, Plan plan, Reader pick, {bool say = true, Care care = Car
       clever = false;
       final (p, e, f) = plan(s);
       aimed(s, p != null ? workOf(s, p) : clever ? soft(s, e) : null, e, f);
-      s.autoSpend();
+      if (!clever || !trump(s)) s.autoSpend();
     }
     expect(s.money, greaterThanOrEqualTo(0));
     expect(s.fatigue, inInclusiveRange(0, 100));
@@ -93,6 +93,15 @@ Event? pickEvent(Season s) {
       return v(b) - v(a);
     });
   return fit.firstOrNull;
+}
+
+/// 切り札を1つ決めて、相性の良いスキルを先に磨く。半分までたまっていれば、使わずに待つ。
+bool trump(Season s) {
+  if (s.junior || s.signatures.isEmpty) return false;
+  final x = s.signatures.first, left = [for (final k in x.mates) if (s.stepOf(k) < Skill.most) k]..sort((a, b) => s.skillCost(a) - s.skillCost(b));
+  if (left.isEmpty) return false;
+  if (s.canLearn(left.first)) s.learn(left.first);
+  return s.stock * 2 >= s.skillCost(left.first);
 }
 
 /// 当たりそうな相手の弱い所に通る能力を伸ばす。無ければコーチのすすめ。1年目は合間の大会を1つ多くして点をかせぐ。

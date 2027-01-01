@@ -69,7 +69,7 @@ void main() {
   };
 
   test('一生の数字', () {
-    final slamsWon = <String, double>{}, peak = <String, double>{}, end = <String, int>{};
+    final slamsWon = <String, double>{}, titlesWon = <String, double>{}, peak = <String, double>{}, end = <String, int>{};
     late List<double> hands;
     for (final MapEntry(:key, value: (plan, care)) in kinds.entries) {
       final n = key == '考えて選ぶ' || key == 'ふつうだけ' ? 300 : 120;
@@ -84,6 +84,7 @@ void main() {
       double avg(num Function(Season) f) => lives.map((l) => f(l.s)).fold(0.0, (a, b) => a + b) / n;
       // 真ん中の1人では差が出ないので、全員の最高位を倍率でならす
       peak[key] = exp(avg((s) => log(s.bestRank)));
+      titlesWon[key] = avg((s) => s.titles);
       slamsWon[key] = avg((s) => s.trophies.where((t) => slams.contains(t.ja)).length);
       end[key] = mid([for (final l in lives) l.s.age]);
       final top = [for (final l in lives) l.s.bestRank]..sort();
@@ -106,9 +107,10 @@ void main() {
     }
     for (final other in ['休むだけ', '課題を無視', '無理ばかり', '試合に出るだけ', 'ふつうだけ', '鍛えるだけ']) {
       // 上位では最高位がほとんど1〜3位にそろい、数人ぶんの偶然で入れ替わる（300周でも6%ほどぶれる）。優勝の数でも比べる
-      expect(peak['考えて選ぶ'], lessThan(peak[other]! * (other == 'ふつうだけ' ? 1.08 : 1.04)), reason: '「$other」が一番良い手になっている');
+      expect(peak['考えて選ぶ'], lessThan(peak[other]! * 1.04), reason: '「$other」が一番良い手になっている');
     }
     // コーチ任せ（ふつうだけ）でも遊べるが、組み合わせを考えたほうが少し上へ行く
+    expect(titlesWon['考えて選ぶ']!, greaterThan(titlesWon['ふつうだけ']! * 1.08), reason: '必殺技に特性を合わせても、コーチ任せとほとんど変わらない');
     expect(slamsWon['考えて選ぶ']!, greaterThan(slamsWon['ふつうだけ']!), reason: '組み合わせを考えても、コーチ任せと変わらない');
     expect(end['体を大事に']!, greaterThan(end['考えて選ぶ']!));
     expect(end['考えて選ぶ']!, greaterThanOrEqualTo(end['無理ばかり']!));

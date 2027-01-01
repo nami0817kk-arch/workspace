@@ -436,7 +436,7 @@ class _MatchScreenState extends State<MatchScreen> {
         const SizedBox(height: 10),
         if (_m.canSpecial)
           _askTile(tr('必殺技「${m.shot!.arts[_m.stageOf(m.shot!)]}」', 'Special: ${m.shot!.arts[_m.stageOf(m.shot!)]}'),
-              tr('1試合に1回。必ず決まり、次の${2 + _m.stageOf(m.shot!)}点も流れが来る', 'Once a match. It always lands, and the next ${2 + _m.stageOf(m.shot!)} points lean your way'), null, () => _hit(true, special: true), hot: true),
+              tr('1試合に1回。必ず決まり、次の${_m.flowOf(m.shot!)}点も流れが来る', 'Once a match. It always lands, and the next ${_m.flowOf(m.shot!)} points lean your way'), null, () => _hit(true, special: true), hot: true),
         if (m.shot case final shot?) _askTile(tr('勝負をかける', 'Go for it'), _m.suits(shot) ? tr('${shot.label}（「${_m.my.scheme.label}」から出やすい）', '${shot.label} (flows from ${_m.my.scheme.label})') : '${shot.label}', _m.oddsOf(go: true), () => _hit(true), hot: !_m.canSpecial),
         _askTile(tr('このままいく', 'Stay the course'), '${_m.my.scheme.label}', _m.oddsOf(go: false), () => _hit(false)),
         SideButton(tr('手を替える', 'Change tactics'), _bench, color: Colors.white),

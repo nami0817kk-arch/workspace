@@ -338,6 +338,7 @@ class _RaiseViewState extends State<RaiseView> {
         note: [
           '${k.cue}',
           if (hint > 0) tr('コツ$hint（${hint * 10}%引き）', 'insight $hint (${hint * 10}% off)'),
+          if (k.mate case final m?) tr('必殺技「${m.arts[s.stageOf(m)]}」と相性が良い', 'pairs with ${m.arts[s.stageOf(m)]}'),
           if (x != null) s.signatures.contains(x) ? tr('必殺技「${x.arts.first}」のもと', 'root of ${x.arts.first}') : tr('★3で必殺技「${x.arts.first}」の特訓へ', 'three stars unlock ${x.arts.first}'),
         ].join(tr('・', ' · ')),
         tail: [
@@ -390,6 +391,7 @@ class _RaiseViewState extends State<RaiseView> {
             : s.meets(x)
                 ? tr('練習で「必殺技の特訓」を選ぶと覚えられる', 'Choose Special training in practice to learn it')
                 : tr('スキル「${root.label}」${starsOf(s.stepOf(root))} を★3にすると特訓できる', 'Take ${root.label} ${starsOf(s.stepOf(root))} to three stars to train it');
+    final link = x.link(s.skills);
     return [
       Item('${x.arts[stage]}', strong: true, note: '${x.label}${tr('・', ' · ')}$next', tail: [
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -398,15 +400,28 @@ class _RaiseViewState extends State<RaiseView> {
         ]),
         if (can && s.nextFeat != x) _act(tr('先に特訓', 'Train first'), () => widget.change(() => s.aimFeat(x)), 'feat_${x.name}'),
       ]),
+      Item(tr('相性', 'Pairing'),
+          key: ValueKey('mates_${x.name}'),
+          note: [for (final k in x.mates) '${k.label} ${starsOf(s.stepOf(k))}'].join(tr('・', ' · ')),
+          onTap: () => _mates(x),
+          tail: [Text(link == 0 ? tr('まだ', 'None yet') : tr('流れ +$link点', '+$link points'), style: thick(12, link == 0 ? subColor : blueColor)), const Icon(Icons.chevron_right, size: 18, color: subColor)]),
     ];
   }
+
+  /// 相性のくわしい説明。
+  void _mates(Shot x) => sheet(context, tr('「${x.arts[s.stageOf(x)]}」と相性の良いスキル', 'Skills that pair with ${x.arts[s.stageOf(x)]}'), (context) => [
+        for (final k in x.mates) Item('${k.label}${tr('　', '  ')}${starsOf(s.stepOf(k))}', strong: true, note: '${k.ability.label}${tr('・', ' · ')}${k.cue}'),
+        Pair(tr('★の合計', 'Total stars'), '${x.mates.fold(0, (n, k) => n + s.stepOf(k))}/6'),
+        Pair(tr('技のあとの流れ', 'Momentum after the special'), tr('${2 + s.stageOf(x) + x.link(s.skills)}点', '${2 + s.stageOf(x) + x.link(s.skills)} points')),
+        Item(tr('★が2つたまるごとに、流れが1点長くなる。いちばん相性のそろった技が切り札になり、ふだんの1点も取りやすくなる', 'Every 2 stars add a point of momentum. Your best-paired special becomes your trump card and helps on ordinary points too')),
+      ]);
 
   List<Widget> _arts() => [
         const SizedBox(height: 10),
         Text(
             s.junior
                 ? tr('必殺技の特訓は、18歳から。', 'You can train specials from age 18.')
-                : tr('覚えた技は全部使える。1試合に1回、大事な1点で出す。もとのスキルを★3まで磨くと特訓でき、試合で決めるほど次の技へ近づく。', 'Every special you know is ready to use, once a match on a big point. Take its root skill to three stars to train it, then land it in matches to reach the next form.'),
+                : tr('覚えた技は全部使える。1試合に1回、大事な1点で出す。もとのスキルを★3まで磨くと特訓でき、試合で決めるほど次の技へ近づく。相性の良いスキルをそろえると、さらに強くなる。', 'Every special you know is ready to use, once a match on a big point. Take its root skill to three stars to train it, then land it in matches to reach the next form. Build the skills that pair with it to make it stronger still.'),
             style: const TextStyle(fontSize: 12, color: subColor, height: 1.4)),
         Head(tr('覚えている技', 'Learned'), '${s.signatures.length}/8'),
         if (s.signatures.isEmpty) Item(tr('まだ無い', 'None yet')),

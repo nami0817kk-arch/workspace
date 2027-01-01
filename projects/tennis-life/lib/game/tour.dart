@@ -306,7 +306,7 @@ class Pro {
 
   /// その日の出来 [day] を足した相手。
   /// 上位の相手も、特性と必殺技を磨いている。能力の数字には出ず、試合で効く。自分が特性と必殺技を育てきって、よく考えて選んでも、世界1位は50人に1人ほどになる分。
-  static const polishMost = 5.5;
+  static const polishMost = 7.2;
   static double polishAt(num level) => ((level - 66) / 24).clamp(0, 1) * polishMost;
 
   Opponent on(Surface surface, Say round, double day) => Opponent(

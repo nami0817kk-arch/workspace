@@ -462,9 +462,14 @@ class TennisMatch {
   /// スキル1段が、出る場面で効く分。[_skillPar] は、結果だけの試合で同じくらいになる分。
   static const skillRate = .004, _skillPar = .0007;
 
-  /// 必殺技を持つ分。相手は技を警戒して、ふだんの打ち合いでも引いてしまう。いちばん進化した技の段と、始めの1つより多く覚えた数（2つまで）で決まる。
-  static const _stagePar = .004, _artPar = .002;
-  static double artsOf(List<Shot> own, Map<Shot, int> stages) => own.isEmpty ? 0 : own.map((s) => stages[s] ?? 0).reduce(max) * _stagePar + min(own.length - 1, 2) * _artPar;
+  /// 必殺技を持つ分。相手は技を警戒して、ふだんの打ち合いでも引いてしまう。
+  /// 進化の段と相性の段がいちばん高い1つ（切り札）と、始めの1つより多く覚えた数（2つまで）で決まる。1つの技に合わせて特性をそろえるほど強い。
+  static const _stagePar = .003, _linkPar = .004, _artPar = .0015;
+  static double artsOf(List<Shot> own, Map<Shot, int> stages, Map<Skill, int> skills) =>
+      own.isEmpty ? 0 : own.map((s) => (stages[s] ?? 0) * _stagePar + s.link(skills) * _linkPar).reduce(max) + min(own.length - 1, 2) * _artPar;
+
+  /// 自分の必殺技のあと、流れが続く点の数。
+  int flowOf(Shot s) => 2 + stageOf(s) + s.link(skills);
   static double skillsOf(Map<Skill, int> skills) => skills.entries.fold(0, (n, e) => n + (e.key.knack == null ? e.value : 0)) * _skillPar;
 
   /// 能力の総合1つ分の、1点の取りやすさ。
@@ -529,7 +534,7 @@ class TennisMatch {
         (server == Side.me ? serveEdge : -serveEdge) +
         momentum * .03 +
         surge.sign * .1 +
-        artsOf(signatures, stages) +
+        artsOf(signatures, stages, skills) +
         _scenes -
         foeKnacks.fold(0.0, (v, k) => v + _knack(k, Side.foe));
   }
@@ -723,7 +728,7 @@ class TennisMatch {
         foeShown = true;
       }
       // 自分の必殺技は、進化するほど流れが長く続く
-      if (p.special || (moment?.foe ?? false)) surge = p.special ? 2 + stageOf(_spent!) : p.won ? 2 : -2;
+      if (p.special || (moment?.foe ?? false)) surge = p.special ? flowOf(_spent!) : p.won ? 2 : -2;
       moment = null;
       _momentsInSet++;
       _gamesSinceMoment = 0;
