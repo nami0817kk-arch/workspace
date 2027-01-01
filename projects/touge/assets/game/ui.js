@@ -604,6 +604,13 @@
   }
   const DOING = { pull: '引く', go: '前へ', guard: '守る', rest: '休む' };
   const lim = k => { const e = el('span', 'lim' + (over1(k) ? ' x' : '')); e.append(el('small', '', '限界'), v1(C.Q.limit(r, k))); return e; };
+  /* 相手の6校。いまの速さと、限界（前や後ろにいる時は、集団との差） */
+  function foes6() {
+    const Q = C.Q, now = v1(Q.speed(r)), box = el('div', 'six'); for (const n of Q.rivals(r)) {
+      const q = r.sch[n], v = v1(Q.speed(r, n)), low = !q.x && !r.dash && +v1(Q.limitN(r, n)) < +now, gap = q.x > 0 ? '前' + Math.ceil(q.x) + '秒' : '後' + Math.ceil(-q.x) + '秒';
+      const d = tile(n, v, q.x ? gap + (v === now ? '' : (+v > +now) === (q.x > 0) ? '・広がる' : '・縮まる') : r.dash ? '集団' : '限界 ' + v1(Q.limitN(r, n)) + ({ pull: '・引く', chase: '・追う' }[q.act] || '')); if (low) d.className = 'x'; box.append(d);
+    } return box;
+  }
   function squad() {
     const Q = C.Q, sp = Q.spells(r).map(x => x.who), star = k => k === r.ace; $('squad').replaceChildren(...r.ids.map(k => {
       const m = r.men[k], n = Math.round(m.legs), on = run.sel.includes(k), t = m.out ? '終わり' : m.x > 0 ? m.order === 'rest' ? '戻る' : '前' + Math.ceil(m.x) + '秒' : m.x < -2 ? '後' + Math.ceil(-m.x) + '秒' : m.x < 0 && m.order === 'rest' ? '追う' : DOING[m.order], can = sp.includes(k);
@@ -618,7 +625,7 @@
   const send = (...c) => { run.cmd = c; run.sel = []; run.paused = false; run.kick(); };
   function deck() {
     const d = $('ask'), Q = C.Q, l = r.dash ? [] : run.sel; if (!l.length) {
-      const h = el('div', 'hint'), sp = [1, 2, 4], v = meta.fast || 0; h.append(el('b', '', r.dash ? 'もう、指示は届かない。あとは、信じるだけ' : run.paused ? '止まっています' : '部員を押すと、時間が止まって指示が出せる'), el('span', '', r.dash ? 'ゴールの時に見えている順番が、そのまま順位になる。' : '何もしなければ、森下の作戦で走る。● は監督が指示した人' + (Q.spells(r).length ? '、★ は必殺が使える人。' : '。')));
+      const h = el('div', 'hint'), sp = [1, 2, 4], v = meta.fast || 0; h.append(el('b', '', r.dash ? 'もう、指示は届かない。あとは、信じるだけ' : run.paused ? '止まっています' : '部員を押すと、時間が止まって指示が出せる'), el('span', '', r.dash ? 'ゴールの時に見えている順番が、そのまま順位になる。' : '相手の速さ（km/h）。赤は、限界をこえている学校'), foes6());
       d.replaceChildren(h, row3([['全員おまかせ', '', () => send('o', r.ids, 'auto'), r.dash || !r.ids.some(k => r.men[k].mine)], ['速さ ×' + sp[v], '', () => { meta.fast = (v + 1) % 3; keepMeta(); deck(); }], [run.paused ? '進める ▶' : '止める', 'main', () => { run.paused = !run.paused; run.kick(); draw(); }]])); return;
     }
     const one = l.length < 2 && l[0], z = Q.zone(r), i = el('div', 'info'), spell = one && Q.spells(r).find(x => x.who === one), on = k => r.on[k] && r.i <= r.on[k].z, stuck = on('calm') || l.every(k => on('engine') && r.on.engine.who === k);
@@ -659,7 +666,7 @@
   const paper = (...k) => { const d = el('div'); d.append(...k); $('sheet').replaceChildren(d); $('sheet').hidden = false; };
   /* はじめての大会で1度だけ出す、指示の説明 */
   const howto = () => new Promise(res => {
-    const u = el('ul', 'how4'); for (const [b, t] of [['引く', '先頭で速く走る。集団のみんなが疲れる。'], ['飛び出す', '集団から逃げる。追う相手が疲れる。2人だと楽になる。'], ['守る', 'エースの風よけになる。遅れたら迎えに行く。'], ['休む', '後ろで脚をためる。'], ['限界', 'その人がついていける速さ。登りなどの力と、残りの脚で決まる。集団が限界より速いと赤くなり、脚が早く減る。脚が無くなると、隊列から遅れる。']]) { const li = el('li'); li.append(el('b', '', b), el('span', '', t)); u.append(li); }
+    const u = el('ul', 'how4'); for (const [b, t] of [['引く', '先頭で速く走る。みんなが疲れる。'], ['飛び出す', '集団から逃げる。追う相手が疲れる。2人だと楽になる。'], ['守る', 'エースの風よけ。遅れたら迎えに行く。'], ['休む', '後ろで脚をためる。'], ['限界', 'ついていける速さ。力と残りの脚で決まる。集団の方が速いと赤くなり、脚が早く減る。'], ['相手の限界', '登りで集団の方が速いと、遅れる。「引く」でふり落とせる。'], ['● と ★', '指示した人と、必殺が使える人。']]) { const li = el('li'); li.append(el('b', '', b), el('span', '', t)); u.append(li); }
     paper(el('h2', '', '好きな時に、好きな人へ'), el('p', '', 'レースは止まらずに進む。部員を押すと時間が止まり、指示が出せる。続けて何人か押せば、まとめて出せる。'), u, el('p', '', 'うちのだれかが、いちばん先にゴールすれば勝ち。何もしなければ、森下の作戦で走る。'), button('スタート', 'go', () => { $('sheet').hidden = true; res(); }));
   });
   /* 残り5kmの1回だけは、必ず選ぶ。だれで・どこから。返すのは [だれ, どこから] */

@@ -23,7 +23,8 @@
   const limitP = (ab, P, legs) => ab === 'climb' ? (P + legs * .22 - 50) / 5 : (P - 40) / 2.5, kmh = (r, p) => { const [v, d, c] = ROAD[zone(r).ab]; return v + c * (p + (r.mid || 0) * SPAN / d); };
   const speedOf = (ab, v) => { const [a, , c] = ROAD[ab]; return a + c * limitP(ab, 62 + (v - BASE) * SPAN, 100); }, gainV = (ab, n) => ROAD[ab][2] * SPAN * n / ROAD[ab][1]; // 元気な時の限界と、力が n 伸びた時の速さの伸び
   const limit = (r, k) => { const ab = zone(r).ab, m = r.men[k]; return kmh(r, limitP(ab, A(r, k, ab, HOW[m.order]) + (ab === 'climb' && k === r.ace ? Math.min(3, guards(r).length) * 3 : 0), m.legs)); };
-  const speed = (r, k) => kmh(r, r.pace + (k ? clamp(r.men[k].v || 0, -6, 6) : 0)); // k が無ければ集団。前や後ろの人は、差の広がり方のぶん速い・遅い
+  const limitN = (r, n) => { const ab = zone(r).ab, q = r.sch[n]; return kmh(r, limitP(ab, q.ab[ab] + (ab === 'climb' ? 2 : 0), q.legs)); }; // 相手の学校の限界。登りで集団がこれより速いと、遅れる（move の終わりの式と同じ）
+  const speed = (r, k) => kmh(r, r.pace + (k ? clamp((r.men[k] || r.sch[k]).v || 0, -6, 6) : 0)); // k は部員か学校。無ければ集団。前や後ろの人は、差の広がり方のぶん速い・遅い
   /* 1分の回転数。脚が減るほど、限界をこえるほど落ちる */
   const rpm = (r, k) => { const m = r.men[k]; return Math.round({ climb: 78, tech: 72, sprint: 98 }[zone(r).ab] || 92) - Math.round(Math.max(0, 60 - m.legs) * .4 + clamp((speed(r, k) - limit(r, k)) * 3, 0, 12)) + (['pull', 'go'].includes(m.order) ? 5 : 0); };
   function enter(r) { Object.assign(r, { ids: Object.keys(r.men), six: Object.keys(r.sch), km: 0, i: 0, train: [], ace: r.line.ace || Object.keys(r.men)[0], pace: 0, hot: 0, feed: [], plays: {}, on: {}, memo: {}, dry: null, fin: null, dash: null, told: null, over: false, bare: 0, z0: -1 }); for (const k in r.men) Object.assign(r.men[k], { order: 'rest', mine: false }); for (const n in r.sch) Object.assign(r.sch[n], { act: 'sit', next: '', wait: 0, wear: 0 }); for (const o of r.rest) o.x = 0; }
@@ -108,7 +109,7 @@
   /* その人たちが引いた時の、集団の速さ */
   const ifPull = (r, l) => { const M = r.men, was = l.map(k => M[k].order); for (const k of l) M[k].order = 'pull'; const v = kmh(r, flow(r).pace); l.forEach((k, i) => { M[k].order = was[i]; }); return v; };
   const ifGo = (r, k) => kmh(r, 2.6 + (A(r, k, zone(r).ab, 'send') - 60) * .06);
-  function step(r) { const at = ids(r).map(k => [r.men[k], r.men[k].x]); move(r); for (const [m, x] of at) m.v = m.x ? (m.x - x) / STEP : 0; }
+  function step(r) { const at = [...ids(r).map(k => r.men[k]), ...rivals(r).map(n => r.sch[n])].map(m => [m, m.x]); move(r); for (const [m, x] of at) m.v = m.x ? (m.x - x) / STEP : 0; }
   function move(r) {
     if (r.over) return; if (r.km >= LEN - 1) return dash(r); if (r.z0 !== r.i) begin(r); const M = r.men, z = zone(r), ab = z.ab, up = ab === 'climb', a = M[r.ace]; foes(r); if (r.km / STEP % 2 === 0) auto(r);
     for (const k of [on(r, 'engine'), on(r, 'late')]) if (k && M[k].x === 0) M[k].order = 'pull';
@@ -232,5 +233,5 @@
     const T = r.told ??= {}, l = words(r).filter(([now, t]) => !T[t] || (now ? r.km - T[t].km >= 4 : T[t].i !== r.i)), x = l.find(e => e[0]) || l.find(e => !T[e[1]]) || l[0]; if (!x) return ''; T[x[1]] = { i: r.i, km: r.km }; return '「' + x[1] + '」';
   }
   const PLAN = { climb: { n: '登りで決める', t: 'まかせた人が1人、終わりの登りで引く。登りの強いコース向き' }, away: { n: '逃げ切る', t: '終わりの近くで、まかせた人が1人、前へ出る' }, sprint: { n: '最後の直線で勝つ', t: 'エースを守って脚をため、最後の3kmだけ引く' } };
-  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, cant, enter, place, gaps, order, setAce, step, cost, limit, speed, rpm, speedOf, gainV, ifPull, ifGo, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint, words };
+  return { LEN, STEP, LAST, MAX, ORDER, PLAN, KICK, cant, enter, place, gaps, order, setAce, step, cost, limit, limitN, speed, rpm, speedOf, gainV, ifPull, ifGo, zone, left, front, inn, live, late, rivals, reader, guards, shade, hap, jams, spells, cast, bolts, advise, decide, worth, train, hint, words };
 });
