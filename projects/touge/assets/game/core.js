@@ -117,7 +117,7 @@
 
   /* ---------- 新入生と、年度の変わり目 ---------- s.y=監督何年目 s.ch=今年の目標（folk.js の CHAPTER） s.folk=2年目から来た人 s.past=終えた年 */
   const FULL = 8, SCOUT = 16, intake = (s, rng) => 3 + (rng() < .4 + tier(s) * .08) + (rng() < .12 + tier(s) * .06), least = (rng, all, used) => { const n = x => used.filter(y => y === x).length, lo = Math.min(...all.map(n)); return pickOf(rng, all.filter(x => n(x) === lo)); }, // FULL=大会で走る人数。入部は1学年3〜5人。性格は9つなので、足りない時は少ないものから重ねる
-   load = s => { T.enroll(s.folk, K.SAY); return s; }; // FULL=4月の部員の数 SCOUT=中学生に声をかける月（12月）の初め
+   load = s => { T.enroll(s.folk, K.SAY); for (const m of s.team) m.sp ??= 1; /* 伸びやすさが無かった頃の記録 */ return s; }; // FULL=4月の部員の数 SCOUT=中学生に声をかける月（12月）の初め
   const goalOf = s => T.CHAPTER[s.ch], room = () => 3, calls = s => Math.min([2, 2, 3, 3, 3][tier(s)], room(s));
   const fresh = (rng, all, used) => { const l = all.filter(x => !used.includes(x)); return pickOf(rng, l.length ? l : all); };
   /* 中学生1人。q=0並 1良い 2すごい。顔と性格は、入ってくる時に決まる */
@@ -147,7 +147,7 @@
     const out = { came: [], not: [], own: [] }, y = ++s.y, put = (c, list) => {
       const on = s.team.map(m => s.folk[m.id]).filter(Boolean), id = 'y' + y + 'abcdefgh'[out.came.length + out.own.length], f = { call: c.call, name: c.name, type: c.type, tr: c.tr, red: c.red, nat: c.nat || natOf(s, rng, on.map(f => f.nat)), face: on.some(f => f.face === c.face) ? least(rng, T.FACES, on.map(f => f.face)) : c.face, town: c.town, y }, Y = T.TYPE[c.type];
       s.folk[id] = f; const told = s.done.filter(d => d.startsWith('n-' + f.nat)); if (told.length > 3) s.done = s.done.filter(d => !told.includes(d)); const aim = c.type;
-      s.team.push(mate({ id, grade: 1, base: Object.fromEntries(Object.keys(AB).map((b, i) => [b, clamp(c.lv + Y.a[i] + rng() * 6 - 3, 15, 80)])), cap: caps(Y, rng, (c.q || 0) * 4), tr: f.red ? [Y.tr[f.tr], f.red] : [Y.tr[f.tr]], trust: c.by ? 44 : 34, mood: 62, aim })); if (c.by && by(s, c.by)) s.bond[pair(id, c.by)] = 45; list.push(id);
+      s.team.push(mate({ id, grade: 1, base: Object.fromEntries(Object.keys(AB).map((b, i) => [b, clamp(c.lv + Y.a[i] + rng() * 6 - 3, 15, 80)])), cap: caps(Y, rng, (c.q || 0) * 4), tr: f.red ? [Y.tr[f.tr], f.red] : [Y.tr[f.tr]], trust: c.by ? 44 : 34, mood: 62, aim })); { const m = s.team.at(-1); m.sp = rng() < .12 ? STAR : .6 + rng() * .65; if (m.sp === STAR) for (const k in m.cap) m.cap[k] = Math.min(99, m.cap[k] + 10); } /* 新入生は、およそ8人に1人が天才 */ if (c.by && by(s, c.by)) s.bond[pair(id, c.by)] = 45; list.push(id);
     };
     for (const m of s.team) Object.assign(m, { grade: m.grade + 1, fatigue: 10, hurt: 0, off: 0, ache: 0, out: 0, eager: 0, fell: 0, sat: 0, row: 0, last: null, did: {}, slip: {}, from: { ...m.base }, mood: m.mood + (60 - m.mood) * .5 });
     Object.assign(s, { t: 0, p: 0, set: 0, skip: 0, day: null, cards: [], hand: [], road: [], fork: {}, host: {}, drillAt: null, hw: null, results: [], power: 'mid', log: [{ t: -1, x: '監督' + y + '年目が始まる' }], f: { woke: s.f.woke } }); if (s.pair && !s.pair.every(id => by(s, id))) s.pair = null; if (!by(s, s.capt)) s.capt = s.team.reduce((a, m) => m.grade > a.grade || (m.grade === a.grade && m.trust > a.trust) ? m : a, s.team[0])?.id;
@@ -195,7 +195,7 @@
     for (let t = s.t - s.t % 2; t < s.t - s.t % 2 + 2; t++) if (!s.road[t]) {
       const two = !raceDay(t) && (s.y > 1 || t > 1) && rng() < .5; if (two) s.fork[t] = [lane(s, t, 1, rng), lane(s, t, 2, rng)]; const x = two ? s.fork[t][0] : lane(s, t, 0, rng); s.road[t] = x.d; s.host[t] = x.h; // 最初の月は、分かれ道を出さない
     }
-    s.hand = s.hand.filter(c => by(s, c.who) && work(by(s, c.who)) !== 'rest'); /* 休む子は、札の主役にならない */ while (s.hand.length < hands(s)) { const n = 1 + Math.floor(rng() * 3), on = s.team.filter(m => work(m) !== 'rest'), l = on.filter(m => !s.hand.some(c => c.who === m.id)), m = pickOf(rng, l.length ? l : on.length ? on : s.team), ks = AIM[m.aim].plan.filter(k => !s.hand.some(c => c.k === k)); s.hand.push({ n: s.hand.filter(c => c.n === n).length > 1 ? n % 3 + 1 : n, k: pickOf(rng, ks.length ? ks : AIM[m.aim].plan), who: m.id }); }
+    s.hand = s.hand.filter(c => by(s, c.who) && work(by(s, c.who)) !== 'rest' && by(s, c.who).cap[c.k] - by(s, c.who).base[c.k] > .5); /* 休む子は、札の主役にならない */ while (s.hand.length < hands(s)) { const n = 1 + Math.floor(rng() * 3), on = s.team.filter(m => work(m) !== 'rest'), l = on.filter(m => !s.hand.some(c => c.who === m.id)), m = pickOf(rng, l.length ? l : on.length ? on : s.team), up = l => l.filter(k => !s.hand.some(c => c.k === k) && m.cap[k] - m.base[k] > 2), ks = [AIM[m.aim].plan, Object.keys(AB)].map(up).find(l => l.length) || []; /* 限界に届いた力は、札にしない */ s.hand.push({ n: s.hand.filter(c => c.n === n).length > 1 ? n % 3 + 1 : n, k: pickOf(rng, ks.length ? ks : AIM[m.aim].plan), who: m.id }); }
   }
   /* まだ選んでいない、今月の次の分かれ道（半月の番号） */
   const forkAt = s => { const t = s.t - s.t % 2; return s.p < 1 && s.fork[t] ? t : s.p < 4 && s.fork[t + 1] ? t + 1 : null; };
@@ -419,7 +419,7 @@
   const link = (s, line) => { const l = beside(line); return l.reduce((a, [x, y]) => a + bond(s, x, y), 0) / (l.length || 1); };
   /* 大会。US=自分の学校。どれも race.js の決まりで走る。小さな3つは3区間の短い形（C.led＝区間の並び） */
   const US = 'うち';
-  const RISE = { rec: 8, pref: 4, nat: 10.5, last: 11, rookie: 6, winter: 3, spring: 6 }, CHUP = 2.8, NEED = 10, DUO = 45, SIX = 6, MID = 62; // NEED=学校の強さと、場面の力の数字の差 DUO=息が合うと呼ぶ仲 SIX=主役の学校の数 MID=race.js の中での、6校の力の平均
+  const RISE = { rec: 18, pref: 14, nat: 13, last: 14, rookie: 7, winter: 9, spring: 6 }, CHUP = 2.8, NEED = 10, DUO = 45, SIX = 6, MID = 62; // NEED=学校の強さと、場面の力の数字の差 DUO=息が合うと呼ぶ仲 SIX=主役の学校の数 MID=race.js の中での、6校の力の平均
   /* 大会の前に決まっている、天気と6つの区間。known=分かっている区間（日程で「下見」に止まっていれば、全部と天気） walk=そのうち、自分で下見した区間（日程の下見か、カメラ） */
   const rise = (s, id) => s.y < 2 ? 0 : RISE[id] + s.ch * CHUP; // 2年目からの、ほかの学校の強さの足し
   function survey(s, id, rng) {

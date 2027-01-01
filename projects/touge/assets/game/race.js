@@ -130,7 +130,7 @@
     for (const n of rivals(r)) {
       const q = r.sch[n], own = { grind: .75, away: .75, down: .7 }[q.style] || 1; let c = q.x > 0 ? [0, 3.9, 3, 2.5, 2.3][clamp(F.filter(e => Math.abs(e.x - q.x) < 6).length, 1, 4)] * own : (up ? 1.2 + (r.pace - ours * .5) * .42 : .55 + (r.pace - ours * .5) * .13) + Math.max(0, need(r) - q.ab[ab]) * .02;
       if (q.act === 'pull') c += .55; if (q.act === 'chase') c += baited ? 2.4 : 1; if (on(r, 'calm') && q.act !== 'sit') c = c * 2 + 3; if (q.men < 1 && q.x === 0) c += .5;
-      q.wear += (r.pace * .014 + (q.act === 'chase' ? baited ? .33 : .22 : 0)) * STEP; if (q.wear >= 1 && q.men) { q.wear--; q.men--; if (!q.men) say(r, 'foe', r.S(n) + 'の前に、もう守る人がいない。', n); } lose(r, n, c * (ab === 'tech' ? .5 : 1) * STEP);
+      q.wear += (r.pace * .02 + (q.act === 'chase' ? baited ? .33 : .22 : 0)) * STEP; if (q.wear >= 1 && q.men) { q.wear--; q.men--; if (!q.men) say(r, 'foe', r.S(n) + 'の前に、もう守る人がいない。', n); } lose(r, n, c * (ab === 'tech' ? .5 : 1) * STEP);
       if (baited && q.act === 'chase') { q.bait = (q.bait || 0) + 1; if (q.bait === 6) play(r, 'bait', 'おとり成功！　' + n + 'が追って、脚を使っている', bait[0]); }
     }
     /* 前の人と、集団の差 */

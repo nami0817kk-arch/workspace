@@ -6,7 +6,7 @@
   let s = null, scene = null, wake = null, race = null, r = null;
 
   /* ---------- 乱数と途中保存 ---------- */
-  const VER = 41; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
+  const VER = 42; let seed = 1, picks = [], at = 0, base = '', meta = { n: 0, bgm: 1, se: 1 }; // meta は学校をまたいで残る（終えた回数・音）
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
@@ -117,7 +117,7 @@
   function setup() {
     return new Promise(res => {
       for (const k of ['bg_room.jpg', ...Object.keys(T.WISH).map(k => cut(k))]) new Image().src = k; // 次の画面で、部員の絵が遅れないように
-      show('setup'); const lab = el('label', '', '監督の名前'), nm = el('input'), box = el('div', 'pick'), aim = el('div', 'sgoal'); aim.append(el('p', '', '6月の県予選で3位以内なら、夏の全国へ。届かなければ、そこで3年生は引退する。'), img('me_calm_p.webp', 'pic')); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off'; let spec = 'climb';
+      show('setup'); const lab = el('label', '', '監督の名前'), nm = el('input'), box = el('div', 'pick'), aim = el('div', 'sgoal'); aim.append(el('p', '', '6月の県予選で3位以内なら、夏の全国へ。4位でも、部は残る。'), img('me_calm_p.webp', 'pic')); lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off'; let spec = 'climb';
       box.append(...Object.entries(C.SPEC).map(([k, v]) => { const b = button(v.name, '', () => { spec = k; press(box, b); }); b.append(...v.menu.map(x => el('small', '', menuName(x)))); b.setAttribute('aria-pressed', k === spec); return b; }));
       $('setup').replaceChildren(el('h2', '', '母校の監督になる'), aim, lab, nm, el('p', '', '得意分野を1つ選ぶ'), box, el('p', 'soft', '選んだ2つの練習は、部員がいつもより伸びます。「作戦」は、大会の指示も通りやすくなります。'), button('就任する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, spec]); }));
     });
@@ -179,22 +179,22 @@
     box.classList.remove('run'); box.replaceChildren(road, field, ...(deck ? [deck] : []));
   }
   /* 伸びやすさ。1か月たつまでは、だれにも分からない */
-  const known = id => { const m = C.by(s, id); return s.t > 1 && m?.sp ? '伸び' + C.pace(m) : ''; };
+  const known = id => { const m = C.by(s, id); return (s.t > 1 || s.y > 1 && m?.grade > 1) && m?.sp ? '伸び' + C.pace(m) : ''; };
   /* 札を1枚選ぶ。下の段は、森下のひと言と手札（評判で4〜6枚）。分かれ道の手前では、行く道も選ぶ */
   function choose() {
     return new Promise(res => {
-      let on = -1, way = 0; const box = $('days'), deck = el('div', 'deck'), w = el('p', 'word'), many = s.hand.length > 4, hand = el('div', 'hand h' + s.hand.length), go = button('札を選んでください', 'go', () => step()), pct1 = x => Math.round(x * 100) + '%', plus = x => s.t < 2 ? '＋？' : '＋' + Math.round(x); // 1か月たつまで、だれがどれだけ伸びるかは分からない
+      let on = -1, way = 0; const box = $('days'), deck = el('div', 'deck'), w = el('p', 'word'), many = s.hand.length > 4, hand = el('div', 'hand h' + s.hand.length), go = button('札を選んでください', 'go', () => step()), pct1 = x => Math.round(x * 100) + '%', plus = (x, id) => !known(id) ? '＋？' : '＋' + Math.round(x); // 1か月たつまで、だれがどれだけ伸びるかは分からない
       const stopOf = c => { const a = C.land(s, c, way); return isRace(a.to - 1) ? 'race' : a.d; };
       const tip = () => {
         const u = C.forkAt(s); if (u != null && u % 2 === (s.p > 0 ? 1 : 0) && s.hand.some(c => s.fork[C.land(s, c).u])) return '道が分かれます。「山の道」は良い日も悪い日も多く、「川の道」は静かです。上の道を押すと、行くほうを選べます';
         const d = ['spark', 'drill', 'coach', 'camp', 'scout', 'bath', 'gift'].find(d => !(d === 'scout' && s.f.scout) && s.hand.some(c => stopOf(c) === d)), c = s.t && d && s.hand.find(c => stopOf(c) === d), near = s.team.find(m => C.work(m) !== 'rest' && soon(m, C.work(m)));
-        return (c ? c.n + '日の札で、「' + C.DAY[d].name + '」に止まれます。' : '札の日数だけ進んで、札の人が大きく伸びます。' + (s.t < 2 ? 'だれがよく伸びるかは、まだ分かりません。' : '')) + (near ? call(near.id) + 'さん、' + C.AB[C.work(near)] + 'がもうすぐ上がります' : c ? '' : '止まった日のことも起きます');
+        return (c ? c.n + '日の札で、「' + C.DAY[d].name + '」に止まれます。' : '札の日数だけ進んで、札の人が大きく伸びます。' + (s.t < 2 && s.y < 2 ? 'だれがよく伸びるかは、まだ分かりません。' : '')) + (near ? call(near.id) + 'さん、' + C.AB[C.work(near)] + 'がもうすぐ上がります' : c ? '' : '止まった日のことも起きます');
       };
       function draw() {
         const at = on < 0 ? null : C.land(s, s.hand[on], way), u = C.forkAt(s); box.querySelectorAll('.spot').forEach(e => e.classList.toggle('on', !!at && +e.dataset.i === at.to - 1 && (e.dataset.w === undefined || +e.dataset.w === (at.u === u ? way : 0)))); box.querySelectorAll('.fork').forEach(f => [...f.children].forEach((b, i) => b.setAttribute('aria-pressed', !b.disabled && i === way))); w.replaceChildren(face(at?.who || 'mori'));
         if (!at) w.append(el('span', '', tip()));
-        else { const c = s.hand[on], k = stopOf(c), z = C.peek(s, c, way), d = el('span'), q = el('span', 'dk' + tint(k), k === 'race' ? '大会の日。必ず止まる' : k === 'spark' ? 'ひらめき：' + C.AB[c.k] + 'が、さらに' + plus(z.big) : k === 'dare' ? '峠の挑戦：成功' + pct1(z.p) + '。できれば、さらに' + plus(z.big) + '。失敗すると、けが' + (z.late ? '（県予選に間に合わない）' : '') : k === 'crash' ? '落車：' + pct1(z.p) + 'で、けが' + (z.late ? '。県予選に間に合わない' : '。1か月半休む') : at.who ? (x => C.jobOf(x).n + 'の' + call(x.id) + '：' + C.jobOf(x).t[C.jobLv(s, x) - 1])(s.left.find(x => x.id === at.who)) : C.DAY[k].name + '：' + T.DAYS[k].text); q.prepend(icon(k)); d.append(el('b', '', call(c.who) + 'の' + C.AB[c.k] + 'が、' + plus(z.up) + (s.t > 1 && VK.includes(c.k) ? '　速さ＋' + C.Q.gainV(c.k, z.up).toFixed(1) + 'km/h' : '') + (known(c.who) ? '（' + known(c.who) + '）' : '')), q); w.append(d); }
-        hand.replaceChildren(...s.hand.map((c, i) => { const d = stopOf(c), b = button('', c.k + tint(d), () => { on = i; draw(); }), sm = el('small', '', d === 'race' ? '大会' : C.DAY[d].name), p = el('div', 'cp'); p.append(rider(c.who, POSE[c.k])); const z = C.peek(s, c, way); p.append(el('em', '', d === 'dare' || d === 'crash' ? pct1(z.p) : plus(z.up + z.big))); sm.prepend(icon(d)); b.setAttribute('aria-pressed', on === i); b.append(p, el('b', '', c.n), el('span', '', call(c.who)), el('span', 'k', SHORT[c.k]), sm); return b; }));
+        else { const c = s.hand[on], k = stopOf(c), z = C.peek(s, c, way), d = el('span'), q = el('span', 'dk' + tint(k), k === 'race' ? '大会の日。必ず止まる' : k === 'spark' ? 'ひらめき：' + C.AB[c.k] + 'が、さらに' + plus(z.big, c.who) : k === 'dare' ? '峠の挑戦：成功' + pct1(z.p) + '。できれば、さらに' + plus(z.big, c.who) + '。失敗すると、けが' + (z.late ? '（県予選に間に合わない）' : '') : k === 'crash' ? '落車：' + pct1(z.p) + 'で、けが' + (z.late ? '。県予選に間に合わない' : '。1か月半休む') : at.who ? (x => C.jobOf(x).n + 'の' + call(x.id) + '：' + C.jobOf(x).t[C.jobLv(s, x) - 1])(s.left.find(x => x.id === at.who)) : C.DAY[k].name + '：' + T.DAYS[k].text); q.prepend(icon(k)); d.append(el('b', '', call(c.who) + 'の' + C.AB[c.k] + 'が、' + plus(z.up, c.who) + (known(c.who) && VK.includes(c.k) ? '　速さ＋' + C.Q.gainV(c.k, z.up).toFixed(1) + 'km/h' : '') + (known(c.who) ? '（' + known(c.who) + '）' : '')), q); w.append(d); }
+        hand.replaceChildren(...s.hand.map((c, i) => { const d = stopOf(c), b = button('', c.k + tint(d), () => { on = i; draw(); }), sm = el('small', '', d === 'race' ? '大会' : C.DAY[d].name), p = el('div', 'cp'); p.append(rider(c.who, POSE[c.k])); const z = C.peek(s, c, way); p.append(el('em', '', d === 'dare' || d === 'crash' ? pct1(z.p) : plus(z.up + z.big, c.who))); sm.prepend(icon(d)); b.setAttribute('aria-pressed', on === i); b.append(p, el('b', '', c.n), el('span', '', call(c.who)), el('span', 'k', SHORT[c.k]), sm); return b; }));
         go.disabled = !at; go.textContent = at ? at.n + '日 進める' : '札を選んでください';
       }
       function step() { closeSheet(); hand.querySelectorAll('button').forEach(b => { b.disabled = true; }); go.disabled = true; home = ''; $('nav').hidden = true; const at = C.land(s, s.hand[on]); onWay = null; pin(at.to, box); box.classList.add('run'); Snd.se('kick'); setTimeout(() => res(on + (s.fork[at.u] ? way * 10 : 0)), 1000); }
@@ -798,7 +798,7 @@
       $('result').replaceChildren(top, card('', aims(o), el('p', '', verdict(o))), card('着いた順', goals(o)), card('この大会で起きた事', logs(o)), losses(o), ...hw, ...(o.clip ? [clip(o.clip)] : []), card('走った部員の働き', tl), button(o.hw ? '宿題をもらう' : '次へ', 'go push', res));
     });
   }
-  const verdict = o => o.rank === 1 ? '緑のジャージが、いちばん高い所に立った。' : o.id === 'pref' ? (o.rank <= 3 ? '3位以内。夏の全国への切符をつかんだ！' : o.good ? '4位。全国には1つ足りなかった。' + (s.ch ? 'この1つが、遠い。' : 'でも、部を残す条件は満たした。') : '3位以内には届かなかった。3年生の全国は、ここで終わった。') : o.id === 'nat' ? (o.good ? '全国の舞台で、最後まで戦った。山あいの学校の名前が、場内に流れた。' : '全国は遠かった。それでも、全員がゴールまで走りきった。') : R.RACES[o.id].keep ? (o.good ? '県で' + o.rank + '位。もう、弱い学校とは呼ばれない。' : '4位以内には届かなかった。何が足りないかは、もう分かっている。') : o.id === 'last' ? (o.good ? '3年生の最後のゴールに、緑のジャージが間に合った。' : '小さな大会の、大きな区切り。3年生が、最後のゴールを越えた。') : o.good ? '小さな大会の、小さな手ごたえ。' : '思ったようには、走れなかった。';
+  const verdict = o => o.rank === 1 ? '緑のジャージが、いちばん高い所に立った。' : o.id === 'pref' ? (o.rank <= 3 ? '3位以内。夏の全国への切符をつかんだ！' : o.rank <= C.KEEP ? '4位。全国には1つ足りなかった。' + (s.ch ? 'この1つが、遠い。' : 'でも、部を残す条件は満たした。') : '3位以内には届かなかった。3年生の全国は、ここで終わった。') : o.id === 'nat' ? (o.good ? '全国の舞台で、最後まで戦った。山あいの学校の名前が、場内に流れた。' : '全国は遠かった。それでも、全員がゴールまで走りきった。') : R.RACES[o.id].keep ? (o.good ? '県で' + o.rank + '位。もう、弱い学校とは呼ばれない。' : '4位以内には届かなかった。何が足りないかは、もう分かっている。') : o.id === 'last' ? (o.good ? '3年生の最後のゴールに、緑のジャージが間に合った。' : '小さな大会の、大きな区切り。3年生が、最後のゴールを越えた。') : o.good ? '小さな大会の、小さな手ごたえ。' : '思ったようには、走れなかった。';
   async function after(o) {
     const nth = (s.y + s.results.length) % 3, bg = season(C.month(s.t)), F = R.RACES[o.id].big && o.foe, v = F && s.vs[F.id]; if (F) await say(bg, F, [F[o.won ? 'lose' : 'win'][(o.won ? v.l + v.w : v.l) % 2], ...(F.grade > 2 && o.id !== 'spring' ? [F.call + 'たち3年生は、この夏で引退する。' + (v.w + v.l > 1 ? 'うちとは、' + v.w + '勝' + v.l + '敗だった。' : ''), F.bye[+(v.w >= v.l)]] : [])]);
     const kn = o.tips.filter(t => !t.done); if (kn.length) await say(bg, 'mori', [s.y < 2 && s.results.length < 2 ? '「大会で、コツをつかんだ人がいます。3つたまると、特性になります」' : ['「記録帳から、いい所だけ抜き出しました」', '「今日、コツをつかんだのは、この人たちです」', '「走りながら、覚えたこともあるみたいです」'][nth], kn.reduce((d, t) => { const r = el('div', 'kn'); r.append(el('b', '', call(t.id)), el('span', '', K.TRAIT[t.k].n), el('i', '', '●'.repeat(t.n) + '○'.repeat(3 - t.n))); if (t.n > 2) r.append(el('small', '', 'あとは大会で：' + K.TRAIT[t.k].do)); d.append(r); return d; }, el('div'))]); for (const t of o.tips) if (t.done) await tipped(t);
@@ -822,22 +822,21 @@
   }
   /* 5月：1か月の記録で、だれが伸びる子かが分かる */
   async function records1() { const l = [...s.team].sort((a, b) => b.sp - a.sp), a = l[0], z = l.at(-1); await say('school', 'mori', ['「1か月、全員の記録をつけてみました。…これ、見てください」', '「{P}さんの線だけ、角度が違うんです。測りまちがいかと思って、3回測りました」'], undefined, a.id); await big(a.id, 'ok', call(a.id) + 'は、天才だ', T.CARD[a.id].done.up, what('伸びやすさ「天才」', '同じ練習でも、ほかの人よりずっと大きく伸びる')); await say('school', 'mori', ['@sad 「{P}さんは、…時間がかかりそうです。本人には、言わないでください」', stamp(undefined, '全員の伸びやすさは、選手データで見られる')], undefined, z.id); }
-  /* 県予選のあと。3位以内なら夏は続く。届かなければ、3年生はその日で引退する */
+  /* 県予選のあと。4月から、どれだけ伸びたかを見せる。届かなければ、3年生に残るのは8月の町内ロードだけ */
   async function summer() {
-    const o = s.results.at(-1), ok = o.rank <= C.NAT, old = s.team.filter(m => m.grade > 2), bg = season(C.month(s.t)), lead = [...s.team].sort((a, b) => b.sp - a.sp)[0], tot = m => C.overall(m), was = m => { const x = { ...m, base: m.from, tr: m.tr }; return C.overall(x); };
-    if (ok) await say(bg, 'mori', ['「全国です…！　監督、わたしたちの夏、まだ終わりません！」']);
-    else { await say(bg, 'mori', ['@sad 掲示板の前から、人がいなくなった。', '@sad 「…全国は、上の3校です。3年生は、これで引退になります」']); for (const m of old) await say(bg, m.id, (T.LASTRUN[m.id] || T.LASTRUN.any[0])[o.line?.includes(m.id) ?? !m.hurt ? 'rode' : 'sat'][o.line?.includes(m.id) ?? !m.hurt ? 1 : 0]); if (C.by(s, 'ace')) await say('pass', 'ace', T.RETIRE.slice(0, 2)); }
+    const o = s.results.at(-1), ok = o.rank <= C.NAT, old = s.team.filter(m => m.grade > 2), tot = m => C.overall(m), was = m => C.overall({ base: m.from });
+    if (!ok) await say(season(C.month(s.t)), 'mori', ['@sad 掲示板の前から、人がいなくなった。', '@sad 「…全国は、上の3校です。' + (old.length ? '3年生に残っているのは、8月の町内ロードだけです」' : 'また、来年です」')]);
     await input(() => new Promise(res => {
-      meta.tries = (meta.tries || 0) + 1; meta.best = Math.min(meta.best || 99, o.rank); keepMeta(); const top = el('div', 'top' + (ok ? '' : ' sad')), big1 = el('p', 'big' + (o.rank === 1 ? ' w' : ''), o.rank), u = el('ul', 'cal'); big1.append(el('small', '', '位（県予選）')); top.append(img(cut(old[0]?.id || s.capt, ok ? 'smile' : 'sad'), 'me'), el('h2', '', ok ? '夏は、まだ終わらない' : old.map(m => call(m.id)).join('と') + 'の夏が終わった'), big1);
-      [...s.team].sort((a, b) => tot(b) - was(b) - tot(a) + was(a)).forEach(m => { const li = el('li', m === lead ? 'maj' : ''); const bk = VK.reduce((a, k) => C.Q.gainV(k, C.ab(m, k) - m.from[k]) > C.Q.gainV(a, C.ab(m, a) - m.from[a]) ? k : a); li.append(el('span', '', call(m.id)), el('span', '', C.pace(m) + (m.hurt ? '・けが' : '') + '　' + C.AB[bk] + ' ' + fresh(bk, m.from[bk]) + '→' + fresh(bk, C.ab(m, bk)) + 'km/h'), el('b', '', '★' + Math.round(was(m)) + ' → ' + Math.round(tot(m)))); u.append(li); });
-      $('result').replaceChildren(top, card(ok ? '全国への切符を、つかんだ' : o.lack > 0 ? '3位まで、あと' + o.lack + '秒だった' : '3位には、届かなかった', el('p', '', 'ここまで' + meta.tries + '回、いちばん良い順位は' + meta.best + '位。'), el('p', 'soft', 'だれが天才かは、毎回変わる。')), card('4月から、どれだけ伸びたか', u), card('この3か月', story()), button('もう1度、4月から', 'go push', () => res(0))); show('result');
+      const top = el('div', 'top' + (ok ? '' : ' sad')), big1 = el('p', 'big' + (o.rank === 1 ? ' w' : ''), o.rank), u = el('ul', 'cal'); big1.append(el('small', '', '位（県予選）')); top.append(img(cut(old[0]?.id || s.capt, ok ? 'smile' : 'sad'), 'me'), el('h2', '', ok ? '夏は、まだ終わらない' : '全国に、届かず'), big1);
+      [...s.team].sort((a, b) => tot(b) - was(b) - tot(a) + was(a)).forEach(m => { const li = el('li', C.pace(m) === '天才' ? 'maj' : ''); const bk = VK.reduce((a, k) => C.Q.gainV(k, C.ab(m, k) - m.from[k]) > C.Q.gainV(a, C.ab(m, a) - m.from[a]) ? k : a); li.append(el('span', '', call(m.id)), el('span', '', (m.hurt ? 'けが' : C.pace(m)) + '　' + C.AB[bk] + ' ' + fresh(bk, m.from[bk]) + '→' + fresh(bk, C.ab(m, bk)) + 'km/h'), el('b', '', '★' + Math.round(was(m)) + ' → ' + Math.round(tot(m)))); u.append(li); });
+      $('result').replaceChildren(top, card('4月から、どれだけ伸びたか', u), card('この3か月', story()), button('夏へ', 'go push', () => res(0))); show('result');
     }));
   }
 
   /* ---------- 札1枚ぶん ---------- 月の初めなら個人練習を決める → 札で進む → 半月の終わりなら大会か出来事 */
   async function turn() {
     if (!s.set) {
-      if (s.t === 2 && !s.f.rec1) { await records1(); s.f.rec1 = 1; }
+      if (s.t === 2 && s.y < 2 && !s.f.rec1) { await records1(); s.f.rec1 = 1; }
       for (const x of C.seniors(s)) await career(x);
       if (s.t === C.SCOUT && s.sent !== s.y) await scouting();
       const fund = C.funds(s); if (fund) { const l = await input(() => shop(fund)); if (l.length !== fund || new Set(l).size !== fund || l.some(k => !C.sale(s).includes(k))) must([], 0); C.buy(s, l); }
@@ -851,7 +850,7 @@
     const wall = t.wall.find(w => C.by(s, w.id) && C.work(C.by(s, w.id)) === w.k); if (wall && !s.skip) await say(season(C.month(s.t)), 'mori', ['「{P}さんの' + C.AB[wall.k] + '、ここが限界みたいです。…でも、大会で1つ殻をやぶれば、まだ伸びます」', stamp(undefined, '壁をこえるには：' + K.WALL[wall.k])], undefined, wall.id);
     if (t.tip) { if (t.tip.done) await tipped(t.tip); else await say('school', t.tip.id, [stamp(undefined, call(t.tip.from) + (t.tip.met ? 'が、道の横で走り方を見せてくれた。' : 'と組んだ1か月。') + tipLine(t.tip))]); } if (t.slip) await slipped(t.slip); if (hurt) s.skip = 0; const met = told || s.day.d === 'drill' || s.skip ? null : C.stopOf(s, rng); if (met) await stop(met); if (s.day.d === 'drill' || s.day.pro) await drilling(s.day.pro, s.day.who); await care();
     if (!C.due(s)) return;
-    if (id) { s.skip = 0; await runRace(id); if (id === 'pref') { await summer(); return 'end'; } } else { if (C.campAt(s)) await camping(); const e = C.eventOf(s, rng); if (e) await event(e); }
+    if (id) { s.skip = 0; await runRace(id); if (id === 'pref') await summer(); } else { if (C.campAt(s)) await camping(); const e = C.eventOf(s, rng); if (e) await event(e); }
     if (s.t === 9) { const o3 = s.team.filter(m => m.grade > 2)[0]; if (C.by(s, 'ace')) await say('pass', 'ace', T.RETIRE); else if (s.y > 1 && o3) await say('pass', o3.id, T.RETIRE2[s.y % 3]); C.retire(s); }
     C.next(s);
   }
@@ -987,14 +986,14 @@
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.Way.start(sight);
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; }, get r() { return r; } }; // 点検用
-    let saved = null; try { saved = JSON.parse((await readSave() || 'null').replace(/"face":"n(\d+)"/g, (_, n) => `"face":"n${(n - 1) % T.FACES.length + 1}"`)); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, deep: saved.meta.deep, saw: saved.meta.saw, tries: saved.meta.tries, best: saved.meta.best }); if ([35, 36, 37, 38].includes(saved?.v)) Object.assign(saved, { v: VER, picks: [] }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 35 は指示の形だけが違うので、選んだ列を捨てて続きから。ほかの版は、設定だけ引き継ぐ。顔は、0.46の保存に n32 まであるので、今ある数に丸める
+    let saved = null; try { saved = JSON.parse((await readSave() || 'null').replace(/"face":"n(\d+)"/g, (_, n) => `"face":"n${(n - 1) % T.FACES.length + 1}"`)); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, deep: saved.meta.deep, saw: saved.meta.saw }); if ([35, 36, 37, 38, 39, 40].includes(saved?.v)) Object.assign(saved, { v: VER, picks: [] }); if (saved && (saved.v !== VER || !saved.s?.spec)) saved = null; } catch (e) { console.error(e); saved = null; } // 35 は指示の形だけが違うので、選んだ列を捨てて続きから。ほかの版は、設定だけ引き継ぐ。顔は、0.46の保存に n32 まであるので、今ある数に丸める
     Snd.set(meta);
     for (;;) {
       if (await title(saved)) { s = C.load(saved.s); seed = saved.seed; base = { seed, s: JSON.stringify(s) }; picks = saved.picks; at = 0; }
       else { const [name, spec] = await setup(); seed = 1 + Math.floor(Math.random() * 2147483645); s = C.newGame(name, spec, rng); checkpoint(); }
       saved = null;
       for (;;) {
-        try { if (s.t >= 24) await finale(); else if (await turn() === 'end') { seed = 1 + Math.floor(Math.random() * 2147483645); s = C.newGame(s.name, s.spec, rng); painted = ''; } }
+        try { if (s.t >= 24) await finale(); else await turn(); }
         catch (e) { // 保存した選択をたどれなかったときだけ、札を使う前からやり直す
           console.error(e); if (!picks.length) throw e;
           s = C.load(JSON.parse(base.s)); seed = base.seed; race = r = null; picks = []; at = 0; keep(); continue;
