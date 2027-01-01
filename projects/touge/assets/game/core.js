@@ -20,7 +20,7 @@
   /* 日程の、止まった日に起きること。gain=伸び own=チーム練習だけの伸び rest=体力 mood=気持ち（全員） near=仲の深まり */
   const DAY = { camp: { name: '合同練習', good: 1, gain: 2, near: 3 }, coach: { name: '先輩が来る', good: 1, own: 2.6 }, bath: { name: '温泉', good: 1, rest: 14 }, gift: { name: '差し入れ', good: 1, mood: 7 }, scout: { name: '下見', good: 1 }, drill: { name: '特訓', good: 1 }, rain: { name: '雨', in: 1.2, out: .75 }, exam: { name: 'テスト前', gain: .3 }, '': { name: 'ふつう' },
     spark: { name: 'ひらめき', good: 1 }, dare: { name: '峠の挑戦', bet: 1 }, crash: { name: '落車', gain: 0 }, fight: { name: 'けんか', gain: 0 }, flu: { name: '風邪', gain: 0 } }; // spark から後ろは fate() が起こす
-  const INSIDE = ['tech', 'read'], TEAMK = .4, DUOK = 1.15, REST = .33, HOLD = [1, 1, 1.3, .8]; // INSIDE=雨の日に向く練習 TEAMK=伸びのうちチーム練習のぶん（残りが個人練習） DUOK=2人組の伸び REST=半月で抜ける疲れの割合 HOLD=同じ個人練習の1・2・3か月目からの伸び
+  const INSIDE = ['tech', 'read'], TEAMK = .4, DUOK = 1.4, REST = .33, HOLD = [1, 1, 1.3, .8]; // INSIDE=雨の日に向く練習 TEAMK=伸びのうちチーム練習のぶん（残りが個人練習） DUOK=2人組の伸び REST=半月で抜ける疲れの割合 HOLD=同じ個人練習の1・2・3か月目からの伸び
   const clamp = (x, a = 0, b = 100) => Math.min(b, Math.max(a, x)), sig = x => 1 / (1 + Math.exp(-x)), pickOf = (rng, a) => a[Math.floor(rng() * a.length)];
   const by = (s, id) => s.team.find(m => m.id === id), pair = (a, b) => [a, b].sort().join('-');
   const ab = (m, k) => m.base[k];
