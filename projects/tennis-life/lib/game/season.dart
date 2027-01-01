@@ -2227,7 +2227,7 @@ class Season {
     return [
       (Say('この大会', r.event.title.en), r.points),
       if (gap case final g?) (Say('合間の大会${g.events}つ（${g.wins}勝${g.losses}敗）', '${g.events} extra ${g.events == 1 ? 'event' : 'events'} (${g.wins}-${g.losses})'), side),
-      if (rest != 0) (const Say('去年の点が消えた・数えるのは良い18大会まで', 'Last year\'s points dropped, and only the best 18 count'), rest),
+      if (rest != 0) (const Say('消えた点・数えない点', 'Dropped or uncounted points'), rest),
     ];
   }
 
@@ -2789,7 +2789,7 @@ class Season {
   }
 
   static int _pointsFor(double level) {
-    const table = [(50, 12), (60, 60), (64, 97), (69, 200), (73, 380), (77, 750), (80, 1300), (84, 2600), (88, 4800), (92, 8500)];
+    const table = [(52, 10), (58, 20), (61, 40), (64, 80), (69, 200), (73, 380), (77, 750), (80, 1300), (84, 2600), (88, 4800), (92, 8500)];
     for (var i = 1; i < table.length; i++) {
       final (l1, p1) = table[i];
       final (l0, p0) = table[i - 1];

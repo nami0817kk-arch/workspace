@@ -1348,6 +1348,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (s.rankMoves case final all when all.isNotEmpty) ...[
           Head(tr('順位が動いたわけ', 'Why your ranking moved'), tr('点 ${s.pointsBefore} → ${s.points}', 'points ${s.pointsBefore} → ${s.points}')),
           for (final (why, n) in all) Pair('$why', n < 0 ? '−${-n}' : '+$n', color: n < 0 ? redColor : n > 0 ? blueColor : null),
+          if (all.length > 1 && all.last.$2 < 0) Text(tr('点は1年で消え、良い18大会だけを数える', 'Points last a year, and only your best 18 events count'), style: const TextStyle(fontSize: 11.5, color: subColor)),
         ],
         if (Draw.of(s) != null) ...[const SizedBox(height: 8), Flat(tr('勝ち上がり表を見る', 'See the draw'), () => openDraw(context, s), key: const ValueKey('draw'))],
         for (final t in _aftermath(s)) Padding(padding: const EdgeInsets.only(top: 8), child: t),
