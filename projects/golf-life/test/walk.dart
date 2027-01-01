@@ -153,7 +153,10 @@ void walk(Size size, bool female) {
               await tap(tester, find.text(spendAuto));
             } else if (months % 3 == 2) {
               await tap(tester, find.text(artsTab));
-              if (find.byIcon(Icons.add_circle).evaluate().isNotEmpty) await tap(tester, find.byIcon(Icons.add_circle).first);
+              // 高校のうちに1つ極めて、子に渡せるようにする
+              for (var i = 0; i < 2; i++) {
+                await tap(tester, find.byIcon(Icons.add_circle).first);
+              }
             }
             await tap(tester, find.text(spendAll));
             // 点が残っていると、札の言い方が変わる
