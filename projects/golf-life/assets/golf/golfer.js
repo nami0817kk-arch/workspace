@@ -82,8 +82,8 @@ function dress(l) { main = BODY[l.body] ?? BODY.boy; wear(l, main, man, figure);
 // 相手と同じ体しか無いときは、2人目を出さない
 function dressPeer(l) { const B = BODY[l.body] ?? BODY.boy; peer.on = B !== main; if (peer.on) wear(l, B, peer, peerFig); peer.body = B; peer.key = keyOf(l); }
 function wear(l, B, g, fig) { B.visor.color.set(l.hat ?? '#ffffff'); B.tint.value[1].set(l.shirt); B.tint.value[2].set(l.hair ?? '#6b4630'); B.tint.wear.value.w = WEAR[keyOf(l)] ?? 0; { const c = B.tint.value[1]; B.tint.trim.value.set(min(c.r, c.g, c.b) > .5 ? '#34506e' : '#f6f4ee'); } /* 白っぽいシャツの柄は紺 */ g.scale.setScalar(l.size); fig.add(B.all); for (const o of Object.values(BODY)) if (o.all.parent === fig) o.all.visible = o === B; }
-const WEAR = { boy: 0, girl: 0, himuro: 1, amano: 2, kurose: 3, chichi: 4, shota: 5 }; // シャツの柄：胸の帯・斜めの帯・横じま・濃い肩・ひし形・すその切り替え
-const keyOf = l => (l.body ?? 'boy').replace('_f', '').replace(/^(papa|mama)$/, 'chichi'); // 2代目からの親も、動きは父と同じ
+const WEAR = { boy: 0, himuro: 1, amano: 2, kurose: 3, chichi: 4, shota: 5 }; // シャツの柄：胸の帯・斜めの帯・横じま・濃い肩・ひし形・すその切り替え
+const keyOf = l => l.body ?? 'boy';
 function use(B) { now = B; JOINT = B.J; REST = B.REST; bone = B.bone; LEG = JOINT.pel.y - JOINT.anL.y; ARM = REST.armL[0] + REST.foreL[0] + REST.handL[0]; }
 function hold(c) { const g = groupOf(c); heads.wood.visible = !g; heads.iron.visible = g === 1; heads.putter.visible = c === PUTT; }
 
@@ -155,7 +155,7 @@ const LOW = [.05, -.57, .06], bump = (t, a, b) => sin(PI * clamp((t - a) / (b - 
 };
 // 人ごとの出し方。[勝負を決めた・ホールインワン, バーディー以上, パー, ボギー, それより悪い]
 const MOOD = {
-  boy: ['spin', ['jump', 'roar'], ['fist', 'wave'], ['droop', 'sky'], 'hold'], girl: ['spin', ['jump', 'spin'], ['wave', 'fist'], ['droop', 'sky'], 'knees'], chichi: ['roar', 'fist', 'cap', 'hips', 'sky'], shota: ['spin', 'jump', 'jump', 'hold', 'knees'],
+  boy: ['spin', ['jump', 'roar'], ['fist', 'wave'], ['droop', 'sky'], 'hold'], chichi: ['roar', 'fist', 'cap', 'hips', 'sky'], shota: ['spin', 'jump', 'jump', 'hold', 'knees'],
   himuro: ['roar', 'fist', 'cap', 'sky', 'hips'], kurose: ['roar', 'roar', 'fist', 'hips', 'hold'], amano: ['spin', 'spin', 'wave', 'knees', 'droop'],
 };
 const moodOf = (who, rank, i) => { const m = MOOD[who][rank]; return Array.isArray(m) ? m[i % m.length] : m; };

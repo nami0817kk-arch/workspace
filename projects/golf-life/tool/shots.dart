@@ -1,6 +1,6 @@
 // 画面を目で確かめるための絵を build/shots に撮る。
 // flutter test tool/shots.dart --update-goldens
-// GIRL=1 で女子、LOSE=1 で負けたとき、SMALL=1 で小さい iPhone（build/shots_small）。立体の試合は映らない（assets/golf/index.html をブラウザで開いて見る）。
+// LOSE=1 で負けたとき、SMALL=1 で小さい iPhone（build/shots_small）。立体の試合は映らない（assets/golf/index.html をブラウザで開いて見る）。
 import 'dart:io';
 import 'dart:math';
 
@@ -24,7 +24,7 @@ import 'package:golf_life/theme.dart';
 import 'package:golf_life/waza.dart';
 
 void main() {
-  final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1', small = Platform.environment['SMALL'] == '1';
+  final lose = Platform.environment['LOSE'] == '1', small = Platform.environment['SMALL'] == '1';
 
   setUpAll(() async {
     for (final (name, path) in [
@@ -56,7 +56,7 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots${small ? '_small' : ''}/${'${n++}'.padLeft(2, '0')}_$name.png'));
     }
 
-    final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
+    final spent = Life(family: '高橋', given: '樹')..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
     spent
       ..step = Step.month
       ..guest = Guest.father
@@ -84,8 +84,7 @@ void main() {
       ..aim = 'wind'
       ..skills.setAll(0, [for (final p in Part.values) 30 + p.index % 5 * 3])
       ..feats.addAll({'d1': [31, 4, 287], 'i1': [44, 6, .4], 'p3': [9, 1, 11.2]})
-      ..nicks['i1'] = 'いかずち'
-      ..owners['i1'] = ['高橋 誠'];
+      ..nicks['i1'] = 'いかずち';
     for (final p in [Part.sand, Part.rough, Part.woods, Part.tap, Part.nerve, Part.pace]) {
       own.skills[p.index] = 53;
     }
@@ -128,7 +127,7 @@ void main() {
     await shot('new_book', BookScreen(own));
     final cupAt = Life.fromJson(own.toJson())..step = Step.home;
     await shot('new_cup', LifeScreen(cupAt));
-    final first = Life(family: '高橋', given: '樹', female: girl)
+    final first = Life(family: '高橋', given: '樹')
       ..year = 6
       ..step = Step.month
       ..guest = Guest.kid
@@ -146,7 +145,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await shot('name$i', const NameScreen(), down: i * 90); // 特性は引くたびに変わる
     }
-    final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, gifts: [traits[girl ? 8 : 3], traits[girl ? 14 : 17], traits[30]], random: Random(5));
+    final l = Life(family: '高橋', given: '樹', gifts: [traits[3], traits[17], traits[30]], random: Random(5));
     var turn = 0;
     while (l.step != Step.end) {
       // 物語の無い大会は、名前に何番目かを付ける。物語の無い大会は、28歳だけ撮る
@@ -206,7 +205,7 @@ void main() {
       }
     }
     for (var n = 0;; n++) {
-      final c = Life(family: '高橋', given: '樹', female: girl)..year = 12..go(Power.pow);
+      final c = Life(family: '高橋', given: '樹')..year = 12..go(Power.pow);
       if (c.cut == null) continue;
       await shot('cut', LifeScreen(c));
       c.hole({'card': [[3, 4], [4, 4], [6, 4]], 'sum': [c.cut! + 2, c.cut! - 3], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [0, 0, 0], 'field': const []});
@@ -214,21 +213,9 @@ void main() {
       break;
     }
     await shot('end', LifeScreen(l));
-    await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3, title: '名高い寄せの職人'))), down: 900);
-    await shot('heir', NameScreen(parent: l));
-    final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
-    for (final (y, past) in [(0, false), (6, false), (9, true), (11, true), (13, false), (13, true)]) {
-      final k = Life.heirOf(l, given: '光', female: !girl)
-        ..year = y
-        ..past = past
-        ..step = Step.tale;
-      for (final i in beatsOf(taleOf(k)!.$3).indexed) {
-        await shot('heir_${y}_${past}_${i.$1}', LifeScreen(k, beat: i.$1));
-      }
-    }
-    await shot('heir_home', LifeScreen(kid..leaveTale()));
+    await shot('end_down', LifeScreen(l), down: 900);
     for (final g in Guest.values) {
-      final k = Life.heirOf(l, given: '光', female: !girl)
+      final k = Life(family: '高橋', given: '樹')
         ..year = 11
         ..old = 30
         ..step = Step.month
@@ -237,7 +224,7 @@ void main() {
       if (g.index.isOdd) k.visits[k.visitOf(g)] = 3;
       await shot('guest_${g.name}', LifeScreen(k));
     }
-    Save.update(kid);
+    Save.update(l);
     Save.records
       ..past(l)
       ..drive = 268

@@ -99,7 +99,7 @@ class TitleScreen extends StatelessWidget {
                       return Column(children: [
                         FilledButton(
                           onPressed: () => _open(context, LifeScreen(saved)),
-                          child: Text('$resumeLife（${[if (saved.gen > 1) genLabel(saved.gen), ageLabel(saved.age)].join(separator)}）'),
+                          child: Text('$resumeLife（${ageLabel(saved.age)}）'),
                         ),
                         const SizedBox(height: 8),
                         TextButton(

@@ -15,9 +15,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'walk.dart';
 
-Life named(int n, [int gen = 1]) => Life(family: '名$n', given: 'b', female: false, random: Random(n))..gen = gen;
+Life named(int n) => Life(family: '名$n', given: 'b', random: Random(n));
 Life pro(Life l, int age, [int leg = 0]) => l
-  ..year = l.path.where((y) => y > 9 && years[y].age >= age).first
+  ..year = route.where((y) => y > 9 && years[y].age >= age).first
   ..old = age
   ..leg = leg
   ..step = Step.home;
@@ -32,22 +32,20 @@ void main() {
   test('同い年の3人は、休み・復帰・引退をしながら毎年の順位を持ち、休んだ年と引退のあとは相手に出てこない', () {
     final shapes = <Shape>{}, forms = <double>[];
     for (var n = 0; n < 60; n++) {
-      for (final gen in [1, 2]) {
-        for (var age = 20; age < 46; age++) {
+      for (var age = 20; age < 46; age++) {
           if (age == Life.hurtAge) continue;
           for (var leg = 0; leg < 4; leg++) {
-            final l = pro(named(n, gen), age, leg * 3)..tier = 1, all = l.peersIn(age);
+            final l = pro(named(n), age, leg * 3)..tier = 1, all = l.peersIn(age);
             expect(all.map((p) => p.foe).toSet(), peers.toSet());
             final ranks = [if (l.tier == 1) l.money, for (final p in all) ?p.rank];
             expect(ranks.toSet(), hasLength(ranks.length)); // 同じ順位は無い
             final me = all.firstWhere((p) => p.foe == l.foe);
-            expect(me.rank, isNotNull, reason: '$gen代目 $age歳 ${foeNames[l.foe]}');
+            expect(me.rank, isNotNull, reason: '$age歳 ${foeNames[l.foe]}');
             shapes.addAll(all.map((p) => p.shape));
             forms.add(l.foeForm);
             expect(peersLine(all), isNot(contains('null')));
           }
-          expect(peers.where((f) => pro(named(n, gen), age).shapeOf(f, age) == Shape.hurt).length, lessThan(2));
-        }
+          expect(peers.where((f) => pro(named(n), age).shapeOf(f, age) == Shape.hurt).length, lessThan(2));
       }
     }
     expect(shapes, Shape.values.toSet());
@@ -70,7 +68,7 @@ void main() {
     expect(sd(hot.last) / hot.last.now.sd, lessThan(sd(hot.first) / hot.first.now.sd));
   });
 
-  test('攻略帳は、回るたびにメモが増え、保存と子に残る', () {
+  test('攻略帳は、回るたびにメモが増え、保存に残る', () {
     expect(holeNotes, hasLength(placeNames.length * 3));
     for (var h = 0; h < holeNotes.length; h++) {
       expect([for (var n = 0; n < 5; n++) notesOf(h, n).length], [0, 1, 2, 3, 3]);
@@ -83,10 +81,6 @@ void main() {
     cup(l, [[5, 4], [3, 4], [5, 4]], 2, more: {'flow': -2, 'breath': true});
     expect([l.book[at], l.flow, l.breathed], [[1, 5], -2, true]);
     expect(again(l).toJson(), l.toJson());
-    final heir = Life.heirOf(l, given: 'c', female: true);
-    expect(heir.book, l.book);
-    heir.book[at]![0]++;
-    expect(l.bookAt(at), 1); // 親の帳面は変わらない
     // 前の版の人生は、自分で打った大会の数だけ起こす
     final j = jsonDecode(jsonEncode(l.toJson())) as Map<String, dynamic>
       ..remove('book')
@@ -95,7 +89,7 @@ void main() {
     expect([old.book[at], old.guided.length, old.guide], [[1, 0], Guide.values.length, null]);
   });
 
-  test('はじめの1年に、1つずつ開く。2代目からは全部', () {
+  test('はじめの1年に、1つずつ開く', () {
     final l = named(2)..step = Step.month;
     l.results.add([12, 11, 2, 1, 0, 0]);
     l.year = 6;
@@ -105,8 +99,6 @@ void main() {
     expect(Guide.values.where(l.opens), hasLength(2));
     l.results.add([1, 0, 3, 1, 7, 0]);
     expect(Guide.values.where(l.opens), hasLength(3));
-    expect([for (final g in Guide.values) named(2, 2).opens(g)], everyElement(isTrue));
-    expect(named(2, 2).guide, isNull);
   });
 
   for (final size in const [Size(375, 667), Size(402, 874)]) {

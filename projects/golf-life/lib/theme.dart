@@ -2,8 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart' hide Text;
 
-import 'game/life.dart';
-import 'text.dart';
 import 'wrap.dart';
 
 const paper = Color(0xfffaf6ea), card = Color(0xfffffdf7), ink = Color(0xff24352b), sub = Color(0xff667163), line = Color(0xffe2dac3);
@@ -17,12 +15,6 @@ const small = TextStyle(fontSize: 13, color: sub, height: 1.4);
 const _shadow = [BoxShadow(color: Color(0x1f5a4a20), blurRadius: 10, offset: Offset(0, 3))];
 
 String artPath(String name) => 'assets/art/$name.webp';
-
-/// 女子の主人公のときに、絵も女子のものへ替える名前。
-const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'summer', 'winter', 'rival', 'amano', 'kurose', 'halldor', 'ortega', 'moreau', 'grad', 'caddie', 'pass', 'farewell', 'heir', 'hero'};
-/// 季節の練習場の絵。何も付かないものは子どもの姿なので、男子は大人の姿の _m を使う。
-const _seasons = {'spring', 'summer', 'autumn', 'winter'};
-String artOf(String name, bool female) => female && _girls.contains(name) ? '${name}_f' : !female && _seasons.contains(name) ? '${name}_m' : name;
 
 ThemeData appTheme(String? fontFamily) => ThemeData(
       fontFamily: fontFamily,
@@ -370,32 +362,6 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MarkPainter o) => o.kind != kind;
-}
-
-/// 家の歩み。1代目から今の人まで、1代に1つ。
-class FamilyLines extends StatelessWidget {
-  const FamilyLines(this.life, {super.key});
-  final Life life;
-
-  @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(familyHeading, style: title(20)),
-        const Rule(),
-        for (final (i, e) in [...life.elders, life.story].indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
-              SizedBox(width: 52, child: Text(genLabel(life.gen - life.elders.length + i), style: small)),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(e.name, style: bold(15)),
-                  if (e.title case final t?) Text(t, style: bold(14, gold)),
-                  Text(familyLine(e.wins, e.cups, e.won, e.lost), style: small),
-                ]),
-              ),
-            ]),
-          ),
-      ]);
 }
 
 /// 見出しの下の、金の細い線。

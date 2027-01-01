@@ -40,57 +40,54 @@ void check(Life l, String at) {
 }
 
 void main() {
-  for (final girl in [false, true]) {
-    test('でたらめに選んでも、最後まで進む ${girl ? '女子' : '男子'}', () {
-      for (var n = 0; n < 3; n++) {
-        final r = Random(n * 2 + (girl ? 1 : 0));
+  for (final from in [0, 6]) {
+    test('でたらめに選んでも、最後まで進む $from番から', () {
+      for (var n = from; n < from + 6; n++) {
+        final r = Random(n);
         T pick<T>(List<T> of) => of[r.nextInt(of.length)];
-        var l = Life(family: '高橋', given: '光', female: girl, gifts: drawTraits(r), random: Random(n));
-        for (var gen = 1; gen < 3; gen++) {
-          for (var k = 0; l.step != Step.end; k++) {
-            final at = '$n番 $gen代目 ${l.age}歳 ${l.step.name} $k手目';
-            expect(k, lessThan(2000), reason: at);
-            check(l, at);
-            // いつでも開ける札
-            if (r.nextInt(4) == 0) l.setFlair(pick(flairs).id);
-            if (l.waza.isNotEmpty && r.nextInt(6) == 0) l.toggle(pick(l.waza.keys.toList()));
-            if (r.nextInt(3) == 0) l.buy(pick(gears).id);
-            if (r.nextInt(5) == 0) l.equip(pick([for (final id in l.have) if (gearOf(id).slot < kitSlots) id]));
-            if (r.nextInt(9) == 0) l.hire(pick(Area.values), r.nextInt(3));
-            if (r.nextInt(5) == 0) l.care();
-            if (r.nextInt(3) == 0) l.spend(l.suggest(l.pts, r.nextBool() ? pick(Area.values) : null));
-            if (l.tour && r.nextInt(3) == 0) l.flip(r.nextInt(legs));
-            switch (l.step) {
-              case Step.month:
-                if (l.talks.isNotEmpty && r.nextBool()) l.sign(pick(l.talks));
-                final had = [...l.skills], left = l.pts, arts = {pick(wazas): r.nextInt(3)}, add = r.nextBool() ? l.suggest(l.pts, pick(Area.values)) : [for (var i = 0; i < 36; i++) r.nextInt(3)];
-                final price = l.priceOf(add) + (arts.values.single + (l.waza[arts.keys.single] ?? 0) > 2 ? 0 : l.artPrice(arts));
-                final paid = l.spend(add, arts);
-                expect(l.pts, paid ? left - price : left, reason: at);
-                expect([for (var i = 0; i < 36; i++) l.skills[i] >= had[i]], everyElement(isTrue), reason: at);
-                expect(l.room, greaterThanOrEqualTo(0), reason: at);
-                l.setOut();
-              case Step.tale: l.leaveTale();
-              case Step.draft:
-                if (r.nextBool()) l.setTier(pick(l.tiersOpen));
-                l.depart();
-              case Step.home when l.tour && !l.isStory && r.nextInt(3) == 0: l.skip();
-              case Step.home when l.tour && r.nextInt(3) == 0: l.auto();
-              case Step.home when l.year > 0: l.go(pick(Power.values));
-              case Step.home || Step.board:
-                expect(jsonEncode(l.match()), isNot(contains('NaN')), reason: at);
-                final won = r.nextInt(3) == 0;
-                l
-                  ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': r.nextInt(5), 'water': r.nextInt(2), 'sand': r.nextInt(2), 'putt': r.nextInt(4), 'save': r.nextInt(2), 'ob': r.nextInt(2), 'used': [2, 1, 3, 2, 4], 'gauge': r.nextInt(4), 'day': [r.nextInt(3), r.nextInt(3), 0], 'field': [for (var i = 0; i < l.pack.length; i++) [0]]})
-                  ..finish(won ? 1 : 2 + r.nextInt(20), won ? 0 : 2);
-              case Step.result: l.leaveResult();
-              case Step.end:
-            }
+        final l = Life(family: '高橋', given: '光', gifts: drawTraits(r), random: Random(n));
+        for (var k = 0; l.step != Step.end; k++) {
+          final at = '$n番 ${l.age}歳 ${l.step.name} $k手目';
+          expect(k, lessThan(2000), reason: at);
+          check(l, at);
+          // いつでも開ける札
+          if (r.nextInt(4) == 0) l.setFlair(pick(flairs).id);
+          if (l.waza.isNotEmpty && r.nextInt(6) == 0) l.toggle(pick(l.waza.keys.toList()));
+          if (r.nextInt(3) == 0) l.buy(pick(gears).id);
+          if (r.nextInt(5) == 0) l.equip(pick([for (final id in l.have) if (gearOf(id).slot < kitSlots) id]));
+          if (r.nextInt(9) == 0) l.hire(pick(Area.values), r.nextInt(3));
+          if (r.nextInt(5) == 0) l.care();
+          if (r.nextInt(3) == 0) l.spend(l.suggest(l.pts, r.nextBool() ? pick(Area.values) : null));
+          if (l.tour && r.nextInt(3) == 0) l.flip(r.nextInt(legs));
+          switch (l.step) {
+            case Step.month:
+              if (l.talks.isNotEmpty && r.nextBool()) l.sign(pick(l.talks));
+              final had = [...l.skills], left = l.pts, arts = {pick(wazas): r.nextInt(3)}, add = r.nextBool() ? l.suggest(l.pts, pick(Area.values)) : [for (var i = 0; i < 36; i++) r.nextInt(3)];
+              final price = l.priceOf(add) + (arts.values.single + (l.waza[arts.keys.single] ?? 0) > 2 ? 0 : l.artPrice(arts));
+              final paid = l.spend(add, arts);
+              expect(l.pts, paid ? left - price : left, reason: at);
+              expect([for (var i = 0; i < 36; i++) l.skills[i] >= had[i]], everyElement(isTrue), reason: at);
+              expect(l.room, greaterThanOrEqualTo(0), reason: at);
+              l.setOut();
+            case Step.tale: l.leaveTale();
+            case Step.draft:
+              if (r.nextBool()) l.setTier(pick(l.tiersOpen));
+              l.depart();
+            case Step.home when l.tour && !l.isStory && r.nextInt(3) == 0: l.skip();
+            case Step.home when l.tour && r.nextInt(3) == 0: l.auto();
+            case Step.home when l.year > 0: l.go(pick(Power.values));
+            case Step.home || Step.board:
+              expect(jsonEncode(l.match()), isNot(contains('NaN')), reason: at);
+              final won = r.nextInt(3) == 0;
+              l
+                ..hole({'card': [[4, 4], [4, 4], [won ? 3 : 5, 4]], 'sum': won ? [-30, 0] : [0, -1], 'marks': const <String, dynamic>{}, 'n': 12, 'perf': r.nextInt(5), 'water': r.nextInt(2), 'sand': r.nextInt(2), 'putt': r.nextInt(4), 'save': r.nextInt(2), 'ob': r.nextInt(2), 'used': [2, 1, 3, 2, 4], 'gauge': r.nextInt(4), 'day': [r.nextInt(3), r.nextInt(3), 0], 'field': [for (var i = 0; i < l.pack.length; i++) [0]]})
+                ..finish(won ? 1 : 2 + r.nextInt(20), won ? 0 : 2);
+            case Step.result: l.leaveResult();
+            case Step.end:
           }
-          check(l, '$n番 $gen代目 引退');
-          expect(titleOf(l), isNotEmpty);
-          l = Life.heirOf(l, given: '光', female: r.nextBool(), club: l.heirlooms.isEmpty ? null : pick(l.heirlooms), art: l.mastered.isEmpty ? null : pick(l.mastered), gifts: drawTraits(r));
         }
+        check(l, '$n番 引退');
+        expect(titleOf(l), isNotEmpty);
       }
     });
   }

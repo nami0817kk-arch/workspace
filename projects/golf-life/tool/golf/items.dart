@@ -11,7 +11,7 @@ void main() {
   // どの能力も同じ30歳前後の人が、7年ぶん28の大会に出る
   List<Object?> cups(void Function(Life l) put, int skill) => [
         for (var n = 0; n < 28; n++)
-          (Life(family: 'a', given: 'b', female: false, gifts: [traits.first], random: Random(1))
+          (Life(family: 'a', given: 'b', gifts: [traits.first], random: Random(1))
                 ..year = 12
                 ..old = 26 + n ~/ 4
                 ..leg = n % 4

@@ -62,7 +62,7 @@ extension Tour on Life {
     if (at == null && kind == Kind.worldEnd) {
       course = _lastCourses[age % _lastCourses.length];
     } else if (at == null) {
-      final pool = tier == 2 ? _worldCourses : called ? _homeCourses.sublist(0, 42) : _homeCourses, from = age * 11 + gen * 5;
+      final pool = tier == 2 ? _worldCourses : called ? _homeCourses.sublist(0, 42) : _homeCourses, from = age * 11 + 5;
       course = pool[(from + leg) % pool.length];
       // 物語の大会と同じ所は、1年に並べない
       if (storyLeg != null && course == courseOf(storyAt(age)!)) course = pool[(from + legs) % pool.length];
@@ -72,7 +72,7 @@ extension Tour on Life {
       leg: leg,
       kind: kind,
       course: course,
-      sky: kind == Kind.wind ? 'wind' : kind == Kind.flower ? 'noon' : _skies[(age + 2 * leg + gen) % _skies.length],
+      sky: kind == Kind.wind ? 'wind' : kind == Kind.flower ? 'noon' : _skies[(age + 2 * leg + 1) % _skies.length],
       foe: kind.major ? far[(age + leg) % far.length] : tier == 2 ? abroad[(age + leg) % abroad.length] : near[(age + leg) % near.length],
       story: false,
     );
@@ -125,7 +125,7 @@ extension Tour on Life {
   }
 
   /// 結果の行の、大会の格。0.53 までの結果には無いので、歳と番号から決める。
-  Kind kindOf(List<int> r) => r.length > 10 ? Kind.values[r[10]] : r.length < 8 || r[7] == 0 ? storyKind(Life.yearOf(0, r)) : r[7] == 4 ? Kind.homeEnd : gen < 2 && r[6] < 22 ? Kind.low : Kind.home;
+  Kind kindOf(List<int> r) => r.length > 10 ? Kind.values[r[10]] : r.length < 8 || r[7] == 0 ? storyKind(Life.yearOf(0, r)) : r[7] == 4 ? Kind.homeEnd : r[6] < 22 ? Kind.low : Kind.home;
 
   /// その結果で入る、世界ランキングの点。
   double worldPoints(List<int> r) => r[0] == missedCut ? 0 : kindOf(r).points * (Life.placeOf(r) == 1 ? 1 : .6 * pow(Life.placeOf(r) - 1, -.7));
