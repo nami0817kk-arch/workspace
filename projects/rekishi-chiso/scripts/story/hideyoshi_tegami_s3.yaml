@@ -1,0 +1,83 @@
+# ショート 信長が死んで、めでたい（2027-01-01）。本編 scripts/hideyoshi-tegami-story.yaml の第十二章（毛利が知った日）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第十二章の後半（毛利が秀吉を追いかけなかったわけ）。
+title: 信長が死んで、めでたい
+yt_title: 織田信長の死を「これほど、めでたいことはない」と書いた毛利輝元　届いた知らせは、まちがいだらけ
+description: |-
+  1582年六月六日。毛利輝元は、本能寺の変の知らせを受けて「これほど、めでたいことはない」と手紙に書きました。
+
+  けれど、毛利に届いた最初の知らせには、まちがいがいくつもありました。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、本能寺の変の翌日に書かれた秀吉の手紙をたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#本能寺の変', '#織田信長', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/hideyoshi_tegami
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyoshi_tegami_story_s3
+header:
+  tag: 本能寺の変と、毛利輝元
+  title: 「これほど、《めでたい》」
+now:
+- {at: 中国地方の, text: 1582年, point: 0}
+- {at: 六月六日, text: 六月六日, point: 1}
+- {at: 秀吉は, text: 六月六日, point: 1}
+timeline:
+- {label: "水攻め"}
+- {label: "知らせが届く"}
+shots:
+  C1: {kind: film, film: ep-tegami, cut: 283, text_y: 0.8}
+  C2: {kind: film, film: ep-tegami, cut: 281, text_y: 0.8}
+  C3: {kind: film, film: ep-tegami, cut: 19, text_y: 0.8}
+  C4: {kind: film, film: ep-tegami, cut: 278, text_y: 0.8}
+  C5: {kind: film, film: ep-tegami, cut: 279, text_y: 0.8}
+  C6: {kind: film, film: ep-tegami, cut: 282, text_y: 0.8}
+  C7: {kind: film, film: ep-tegami, cut: 306, text_y: 0.8}
+  C8: {kind: film, film: ep-tegami, cut: 294, text_y: 0.8}
+lines:
+  # fact: htA-24
+- 語り: "織田信長が、死んだ。その知らせに、《これほど、めでたいことはない》と、書いた大名がいる。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: htD-11, htB-25
+- 語り: "中国地方の、毛利輝元だ。｜二日前まで、秀吉に、味方の城を、水攻めにされていた。"
+  shots: [C2, C3]
+  tone: 重い
+  pause: 0.12
+  # fact: htA-23, htA-24
+- 語り: "六月六日。毛利の手紙に、信長の死が、出てくる。けれど、《まちがいだらけ》だ。"
+  shot: C1
+  tone: 重い
+  pause: 0.12
+  # fact: htA-23
+- 語り: "小早川隆景は、信長の三男も死んだ、柴田勝家たちも加わった、と書く。｜三男は、生きている。勝家は、関わっていない。"
+  shots: [C4, C5]
+  tone: しみじみ
+  pause: 0.12
+  # fact: htA-24
+- 語り: "輝元は、信長が討たれた日まで、違えていた。"
+  shot: C6
+  tone: しみじみ
+  pause: 0.12
+  # fact: htA-24
+- 語り: "秀吉は、もう、東へ、引き揚げたあと。"
+  shot: C7
+  tone: 重い
+  pause: 0.12
+- 語り: "敵の主君が、死んだ。毛利は、なぜ、秀吉を、《追いかけなかった》のか。"
+  shot: C8
+  tone: 疑問
+  pause: 0.12

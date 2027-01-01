@@ -1,0 +1,638 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+TG_KAMI.jpg:
+  when: 秀吉の手紙そのもの（1582年6月3日の日付）。夏
+  lines: 0,1,2,27,31,62,103,126,139,189,190
+  seen: しみのある古い和紙1枚、暗い木の机、灯明の皿
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 46eb8480784abad30bb73846ed15dd983f1f073c9bb7bd9f2be943afc10ab4bf
+TG_GENDAI.jpg:
+  when: 2025年、東京大学の研究者
+  lines: 1,49,60,137
+  seen: 白衣と白い手袋の人の後ろ姿、拡大鏡、くずし字ふうの字の並ぶ古い紙のとじ物、本、電気スタンド、机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a7caebe3292b81c2635e85782db10b590c18cbb66250fff6df4a2036676a840f
+TG_KAO.jpg:
+  when: 1582年6月3日、秀吉の陣。夏
+  lines: 1,4,18,30,61,64,65,131,140,142,172
+  seen: 赤茶の陣羽織の秀吉の正面の顔、口ひげ、陣屋の幕、小さな灯り2つ、夕方の山
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b078a4694da06e173f57deab1dba1edf9cd0d9c1897b93868d05ddbe56da5f56
+TG_HONNO.jpg:
+  when: 1582年6月2日の京都、本能寺。夏
+  lines: 2,45,56,118
+  seen: 燃える瓦屋根の大きな寺、黒い煙、石灯籠、走る人々
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2d91b50e6bf3c9040c66fee468469bdd7ea0f7f7dd44bd8a11b55cc35f34266b
+TG_NOBU.jpg:
+  when: 1582年の織田信長
+  lines: 3,16,55,124,195
+  seen: 白い着物で口ひげの信長、茶せん風の髷、うす暗い畳の座敷、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fffccb9db1a769d41b6d74bea6a20da797006c4415facccb8536b02d4448c7d6
+TG_KUNI.jpg:
+  when: 1582年の備後・備中の国。夏
+  lines: 3,6,27,28,29,39,57,132,180,185
+  seen: 山と川、水を張った田、茅ぶきの家、細い道の小さな人
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 6f312ab0f28abcd42806c28253448a224038b2ad724102dfe19b431be7e062c8
+TG_JIN.jpg:
+  when: 1582年5月〜6月の備中、秀吉の陣。夏
+  lines: 5,16,44,52,71,77,134
+  seen: 藍と白の陣幕、竹の柵、板ぶきの小屋、天幕、たき火、足軽、山、白い幟2本（印は消した）
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 5788b763a66b0905fab154668a10bf79ece316d752b8d8bb43de1cf0f6d0b292
+TG_FUDE.jpg:
+  when: 1582年の秀吉の手紙（縄・6月3日・10月）と1584年正月の手紙
+  lines: 5,8,144,176
+  seen: 筆を持つ手、赤茶の陣羽織、巻いた白い紙、硯、墨、灯明
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cf30545f5a025cc5baac185233de7c19f31c32fac4e1b7fcfd577d353bed5c17
+TG_MIZU.jpg:
+  when: 1582年5月〜6月、水攻めの高松城。夏
+  lines: 7,10,18,19,33,47,144
+  seen: 濁った水の中の土塁と柵の城、板ぶきの櫓、茅ぶきの家、瓦屋根の建物1つ、雨ぐもりの山、対岸の家
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 9ca99edde06695e4220b6dae4bd78a688fe98275b0d51774bc4578859aeb5d21
+TG_TSUTSUMI.jpg:
+  when: 1582年5月、堤の工事。夏
+  lines: 7,12
+  seen: 土の俵をかつぐおおぜいの人夫、長い土の堤、丸太、川、くもり空
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d4fea7036bdbad162c2673c1808fbda5306864515ae081ea453744bc5603e2bb
+TG_NAWA.jpg:
+  when: 1582年、水攻めの工事の前。夏
+  lines: 8,9
+  seen: 縄の束をかつぐ裸足の人夫、見守る武士3人、雨のぬかるみ、板ぶきの家
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 9aa26338e7a1001d3b5bbae721f51801300270af4a5a4e85cb832793fdb69d9c
+TG_FUNE.jpg:
+  when: 1582年5月、水攻めの高松城の中。夏
+  lines: '10'
+  seen: 水につかった茅ぶきと板ぶきの家、小舟をこぐ人、物見やぐら、雨ぐもり、緑の山
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 292a4b2d8c3a1b5ab396a34c52ba2e8b033c75845fdd391e2d87366edcd60b03
+TG_YUKA.jpg:
+  when: 1582年5月、水につかった城の中の家。夏
+  lines: '11'
+  seen: 板の床に身を寄せる家族5人、素足、床下まで来た濁った水、格子窓、土壁
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 69981b14bb230e3bb2696d22665e706a9a230c01b495519644e214613343aa89
+TG_KUI.jpg:
+  when: 1582年5月の堤の工事。夏
+  lines: '12'
+  seen: 木づちで杭を打つ人夫の手、泥、縄、わらじの足
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9711c824aed781961f680bbb8b22901782422d9bc1209518d9c3ac3da4d2c386
+RE_SHOMOTSU.jpg:
+  when: 本と史料集を調べる現代の場面
+  lines: 13,37,70,134,151,168,185
+  seen: 本棚、和とじの本の山、虫めがね、白い手袋、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 02d779213c1ec847e12ad9ab0ff26fd893ae7e3e2693d07ea42d085d46995d5b
+RE_HON.jpg:
+  when: 江戸時代の本の説明
+  lines: 13,25,37,70,86,97,103,104,110,128,151,183
+  seen: 和とじの本（戦の挿絵と字）をめくる老いた手、行灯、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+TG_HAKKUTSU.jpg:
+  when: 現代の発掘の現場
+  lines: '14'
+  seen: 掘った溝、黒い杭の列、俵の跡、測り用の白いひも、土
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ddb56d7324cf5a97362c8c57f418193dba41a7354de144d2b09cb23a38554356
+TG_ENGUN.jpg:
+  when: 1582年6月、毛利の援軍。夏
+  lines: 15,38,48,112
+  seen: 鎧と蓑の武士3人の後ろ姿、雨、濁った水に囲まれた茅ぶきの城と物見やぐら、緑の山
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 5149d6d3acf8d77ec3f8c43b476fba53ea211ff5cc4e7c030b1857f660d7def2
+TG_GUN.jpg:
+  when: 1582年5月〜6月の軍勢。夏
+  lines: 17,141,161
+  seen: 夏の緑の道を進む軍勢の長い列、無地の旗、馬、濃い緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 4e54e90c16784c5572e753e88bd7e32f1486d03853c28887b4b4de85a7fc0730
+TG_KANBEE.jpg:
+  when: 1582年、戦の前の高松城。春
+  lines: 19,20,21,101,177
+  seen: 黒い小袖に白い陣羽織の若い武将、向かいの武士の後ろ姿、障子、畳、外に白い花の木
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 0f94e7b6895654f49e6e62e06e566126135c0d4771580e987efdf62efd83f813
+TG_MUNE.jpg:
+  when: 1582年、高松城の宗治（行22〜24は戦の前、行104・107は6月4日）
+  lines: 22,23,24,104
+  seen: 灰色の着物の宗治の正面の顔、ひげ、畳の座敷、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 40c7861ba5ee5a5aa96660b31dcd195a0b2dd53c31cae4e70539ed447c477b6b
+TG_TEGAMI.jpg:
+  when: 1582年、戦の前の高松城。春
+  lines: 23,26
+  seen: 灰色の着物の宗治が若い使いに折った手紙を渡す、畳、障子、外に明るい若葉
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 31a2287e5625c756bb8687f7bee81dc9f5f826e1850235956d6caebdc03a4bd8
+RE_FUDE.jpg:
+  when: 後の時代の本や手紙の説明（江戸時代ほか）
+  lines: 25,66,128,165,169
+  seen: 白い和紙に筆を持つ手、硯、木枠の行灯、木の机、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78c96366988d9c3dc598ef65feb2a3256762ff503995b7f807b9bab3e83814cc
+TG_UTAGAU.jpg:
+  when: 1582年5月〜6月、毛利の陣。夏
+  lines: 29,41,43
+  seen: 雨の中の陣笠の足軽たち、槍、胴、蓑、木の柵、緑の木、紺の旗の一部
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 348c138c7bb24352fdcac3e853edebf678f698ee872dc23be56cb87de521d6c8
+TG_UEHARA.jpg:
+  when: 1582年の上原元将。夏
+  lines: 31,32,37,100,101,132
+  seen: 深緑の着物の武将、目をそらした顔、灯明、暗い座敷、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4ef0e8e3be782103c63ce55c2f38ac1663ff394f5f16e64a7ea3de882aeef9b7
+TG_TSUMA.jpg:
+  when: 1582年の上原の城、妻。夏
+  lines: 32,36,182
+  seen: 長い黒髪の女の人、縁側、緑の山と木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 68cef867d03f2db57e8c22ff655ec6a1139dc0abe7b4a5f1124630c8f33bfd97
+TG_TERUMOTO.jpg:
+  when: 1582年6月6日ごろ、毛利輝元の陣。夏
+  lines: 32,159,162,163,164
+  seen: 紫の肩衣の丸顔の武将が笑って手紙を読む、天幕、木箱、敷物
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1efd65331fa92bc3b9e2457586d75b7dd672571c09d64feeb4d9e475864d9425
+TG_HIBATA.jpg:
+  when: 1582年5月〜6月の日幡城。夏
+  lines: 33,34,38,129,130
+  seen: 低い山の上の土塁と柵、板ぶきの櫓2つ、門、若い稲の田、くもり空
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 0870df1c36903099bb88f83ac19ffa527bf13ad0008f3d5c4df2951a48a7f166
+TG_ANI.jpg:
+  when: 1582年、六月より前。上原の妻の兄が手紙を書く。夏
+  lines: '35'
+  seen: 茶色の着物で口ひげの武士、筆、硯、白い紙、木の机、障子、雨の庭、瓦屋根の離れ
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: ee0cf37f78e5233c5f00ca39e9a9d79a474fdb29c9f1915c08cc16e6d579ae8b
+TG_KATARU.jpg:
+  when: 1582年5月〜6月、上原が味方を誘う。夏
+  lines: '40'
+  seen: 深緑の着物の上原が白髪まじりの武将に耳打ち、行灯2つ、障子、夜の座敷
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4462be584fadf989d54d7363d800db7b523fd0965b3da5b74b8236c3b91c5d48
+TG_SARU.jpg:
+  when: 1582年、上原の引き揚げ。夏
+  lines: 42,43
+  seen: 雨の山道を行く武士と足軽の後ろ姿、蓑、陣笠、荷、緑の森
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: b1b732d69493683f22b072dc39d48a930356b7a9647550aeb753f59b7fde6514
+TG_KYO.jpg:
+  when: 1582年6月2日の京都。夏
+  lines: 45,72,82
+  seen: 瓦屋根の町家、ぬれた土の道、着物の町の人と僧、遠くの火と黒い煙
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5f42af728a80501b52521e6238eac55f282c65922308a520f6ac3104ff39f76b
+TG_NOBUTADA.jpg:
+  when: 1582年6月2日の京都、織田信忠。夏
+  lines: '45'
+  seen: 白い着物に胴の若い武将の後ろ姿、抜いた刀、御殿の庭、松、石灯籠、火と煙、小雨
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 4b8c871e101e9347d8e4bda9bcf69f904eb7305e34746c56565fbf1d7f6943ff
+TG_MOTOTE.jpg:
+  when: 1582年6月2日、吉川元春の陣。夏
+  lines: 46,48
+  seen: 毛皮の陣羽織と鎧の元春が筆で紙に向かう、机、硯箱、ろうそく、雨
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: dba28089d0b6704d570b3b2d03a0654006ff009a12e06609978ac17de4b4d9c5
+TG_MOTOHARU.jpg:
+  when: 1582年6月2日、吉川元春の陣。夏
+  lines: 46,50,169
+  seen: 白髪まじりのひげの武将、黒い鎧、毛皮の陣羽織、雨、天幕
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6e65e23dd1f9ab2dc223ef1587cc8c0a1054e2bc2668d4bf7610df5880aacbb6
+TG_KOBAYA.jpg:
+  when: 1582年、戦の前（行23）。春
+  lines: 49,99,170
+  seen: 紺の肩衣で口ひげの武将、折り目のある手紙、畳、障子、外に白い花の木
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 19446df2a3274b9cce58770a0c76a4a68f34c4fc0b068c25b7fe8fb8cf646205
+TG_UMA.jpg:
+  when: 1582年6月2日〜3日、京都からの使い。夏
+  lines: 51,72,74,82
+  seen: 夜明け前の道を馬で駆ける男、土ぼこり、草、もやの山
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 413124fea335206ddaed8f2569a6537426d2d4e66f3be8e7d7e379f21e6e57a6
+TG_KAKU.jpg:
+  when: 1582年6月3日、秀吉の陣屋。夏
+  lines: 53,54,63,127,137,139,173,187
+  seen: 赤茶の陣羽織の秀吉が筆で巻紙に書く横顔、硯箱、木の机、障子、すだれ、陣幕
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 57644b10c48e6ae91f04ac1f8d34e01b09aba7ebf43f29f3eb0f6ad54545e0b0
+TG_SHUIN.jpg:
+  when: 信長の朱印状の説明（1582年6月）
+  lines: 54,55,139,142,188
+  seen: 漆の盆、朱肉の壺、木の印、たたんだ白い紙、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 87d73bfe9b496c872ff96013d0583a4c02bf4f7d118f0ab218663779455ed133
+TG_MIRUUE.jpg:
+  when: 1582年6月、手紙を読む上原。夏
+  lines: 58,179,193
+  seen: 深緑の着物の上原、折り目のある手紙、灯明、木箱、夜
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7da853b51fcd733a8423def5008c984196feabcde7b7cec9f4e81eb673ffeecf
+TG_CHIKAI.jpg:
+  when: 1582年6月3日、秀吉の起請文。夏
+  lines: 59,64,130,133,138
+  seen: 赤茶の陣羽織の秀吉が目を閉じて手紙をささげる、灯明の皿2つ、小さな木の社、陣幕
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2cfaa2d69e6441a322d605c430407b8405826ec99eb4911404caff6a1ac4d97f
+RE_HIROMA.jpg:
+  when: 1582年10月・1584年正月の秀吉の手紙
+  lines: 66,144,176
+  seen: 誰もいない大広間、金の松の障壁画、燭台のろうそく7本、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 66397ec74b67f960202776e6bac02d5483ab259e943324560b49c560adfa14d0
+TG_TENKA.jpg:
+  when: 1590年、天下人の秀吉
+  lines: 67,68,69,143,148,150
+  seen: 金色の羽織の秀吉が指を立てて話す、ひざまずく家来、畳、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d9b7c610a72bba732acfc72b570e53ec20b48ab71bdc20179c8642b8012c24b6
+TG_ODAWARA.jpg:
+  when: 1590年の小田原攻め。夏
+  lines: '68'
+  seen: 山の上の陣の柵と武士2人、海に近い五層の天守のある城、広い城下の町、光る海
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: ddf67987893c91527f21bfb031474e19239dc7536ad9a86a6e1ad553a98f0554
+TG_HIKYAKU.jpg:
+  when: 1582年6月2日〜4日の夜の道。夏
+  lines: 73,79,85,136,161
+  seen: 松明を持って走る飛脚、すそをからげた着物、わらじ、夜の森の道
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 975dc3033f36b2a2239133a0c20eb3838adaa1a6ec515dccd0bc0dfb7aed7aa8
+TG_MIKAWA.jpg:
+  when: 1582年6月3日の夕方の三河。夏
+  lines: '75'
+  seen: 茅ぶきの館、板ぶきの門、かがり火2つ、馬で駆ける使い、若い稲の田
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 9fb185a5e453da1de4de4ee58ab15d3204703a34fba70eadde33d1e15f1eaa26
+TG_NIKKI.jpg:
+  when: 1582年6月3日、三河の徳川の家臣。夏
+  lines: 75,76
+  seen: 灰色の着物の武士が帳面に筆で書く、硯箱、ろうそく、障子、緑の庭
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: c6d47aee2c87decaa7eb97fb58bd0a3fd930a361d4fb3dccebec6d9b3f226be8
+TG_SHIRASE.jpg:
+  when: 1582年6月3日の夜、知らせを読む秀吉。夏
+  lines: 77,87,92,178,187
+  seen: 目を見開く秀吉、折り目のある手紙、灯明、陣幕
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 74b94d37c379d96054f3e262982f3ef7fda752bdc7a75dc0b5171cf4bef7583e
+TG_KAODASU.jpg:
+  when: 1582年6月3日の夜、秀吉の陣。夏
+  lines: 78,89,91,129,132,138
+  seen: 陣幕を上げて出る秀吉、ひざをつく足軽、ちょうちん3つ（字は消した）、たき火
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 31e731b799f4b53fc7b87ec3b756fc8d760984dfa7d864af8b17a70a2cc7c7e1
+TG_YORUMICHI.jpg:
+  when: 1582年6月3日の夜、陣の入口。夏
+  lines: 79,81,85
+  seen: かがり火、槍の見張り2人、ずぶぬれの使いの男、竹の柵、雨
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fc7e9b433d0633e682a5e0a9dff773a53a0bf86ba7724663505ec5877ca9c3c0
+RE_GUNGI.jpg:
+  when: 江戸時代の本の中の場面・説を並べる所
+  lines: 80,81,99,110,140,167,174
+  seen: 夜の畳の座敷、行灯を囲む髷の武士8人、刀、障子、襖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3df2684080e7a40abb48188b8b1947b77b0ba0b18906415caaef0a227f5d87b0
+RE_FUMI.jpg:
+  when: 江戸時代の本の説明（行80・99）
+  lines: '80'
+  seen: 白い髷とひげの老人が帳面に書く姿、障子、行灯（江戸時代の本を書く人の絵）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ed2bcf963f7e8c8426d2c5f6f4526e7a5083fcda4f6a3abe26745986168aee0a
+TG_KOMORU.jpg:
+  when: 1582年6月、着いた飛脚。夏
+  lines: 83,84,86
+  seen: 板張りの小屋の土の床に座る飛脚（着物・すね当て・わらじ）、戸のすきまの光、笠と槍の見張りの影
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ba74006a9c331feb9dd9c37e791a3ce4e8849fe1e61978b9b3ead19da813a29c
+TG_NAKU.jpg:
+  when: 1582年6月3日の夜、秀吉の陣屋。夏
+  lines: 88,119,157
+  seen: 顔を片手でおおう秀吉、腰の刀、灯明の台、床に落ちた手紙、畳と板の間
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4cd80f7bcaae5ee3876ed7c73e00fd5e973b56f141e0aa6ee9dcef224e1e714d
+TG_UTA.jpg:
+  when: 1582年6月3日の夜、秀吉の陣。夏
+  lines: 90,91
+  seen: かがり火を囲んで笑う足軽たち、椀、鉢巻、槍、天幕、木の柵
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2a35904f5d1b2ff049b80c715f6765269b838768223266f423e930d877893c6f
+TG_MIMAWARI.jpg:
+  when: 1582年6月4日の朝、堤の上。夏
+  lines: 93,94
+  seen: 黒い馬の秀吉、供の武士、土の堤、濁った水、緑の草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: eaf1877bb30fd6115b5492dd8574be7356e9a4c636ef562d5d67037773e32d66
+TG_EKEI.jpg:
+  when: 1582年6月4日、秀吉の陣。夏
+  lines: 95,102
+  seen: 剃った頭の僧、墨色の衣、茶の袈裟、陣幕、木箱
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f8909a9ed1c80a56dd72d1265d44c6daf713280fea7af781a374f42d903c5be5
+TG_WABOKU.jpg:
+  when: 1582年6月4日、秀吉と恵瓊。夏
+  lines: 96,97,98,174
+  seen: 赤茶の陣羽織の秀吉と墨色の衣の僧が向かい合う、敷物、天幕、木箱
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 4a9742266c0f01ca545e5d268dcc10876a2f2b09ab3be1b1b0e8a8d3fb1b02cd
+TG_MATSU.jpg:
+  when: 1582年6月4日、秀吉の陣の岸。夏
+  lines: '105'
+  seen: 岸で頭を下げる鎧と着物の武士たち、もやの水面、草、遠くに二層の櫓の影
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8e1061dd191b4497e009a355425a01a179ffc15d7cc1eb6c0138d2c48d5495f5
+TG_KOGU.jpg:
+  when: 1582年6月4日、宗治の舟。夏
+  lines: 105,112,148
+  seen: 白い着物の人たちの小舟が城を背にこちらへこぎ出す姿、朝もやの水、緑の木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 40bd101da704fc1598e6c99ee3a300d55908f14c0f97b55ff12be2e133c67489
+TG_SAKAZUKI.jpg:
+  when: 1582年6月4日、宗治の舟。夏
+  lines: '106'
+  seen: 木の舟の上の盆、とっくり、盃、焼いた魚、光る水面
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5f3cb1bbc35709ef4109a0ea4d0fd5074acaf1c24f81789d4982bd35f4783267
+TG_MAI.jpg:
+  when: 1582年6月4日、宗治の最期の舞。夏
+  lines: 107,108,109,186
+  seen: 白い着物の宗治が小舟で扇を広げる、腰の刀、広い水、低い山
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e392f89297ccbf27a9667d501e7e7638e78f91453dc956a60ded9f24e0456139
+TG_KATANA.jpg:
+  when: 1582年6月4日、宗治の最期のあとの水面。夏
+  lines: 108,111,149
+  seen: 水面に浮かぶ白い扇、波の輪、枯れ草の茎
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: da982be1b733badb143802d23a249a9b05a6d6fa5f21eae397712ac8b4ae2d64
+TG_KAERU.jpg:
+  when: 1582年6月、秀吉の引き返し。夏
+  lines: 113,114,120,124,147,153,171,175
+  seen: ぬかるむ道を進む足軽と馬の列、槍、陣笠、緑の田、霧の山
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: e0abeaf454d34039d3a3cf310de466b2127fc3c81309bf86d885412af97b3a0f
+TG_NODONO.jpg:
+  when: 1582年6月5日、野殿の秀吉。夏
+  lines: 114,115,116,119,122,123,127,145,152,164
+  seen: 外で紙に筆を走らせる秀吉、木の鞍の馬、緑の木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: a6e62d416f13a00a2f1ee263db4fe000faf432779363df8ff36dece8624fa156
+TG_NAKAGAWA.jpg:
+  when: 1582年6月5日ごろの茨木城、中川清秀。夏
+  lines: 115,122,125
+  seen: えんじの肩衣でひげの武将が笑って手紙を持つ、畳、障子、格子窓、緑の庭
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 0f693868d7e48aedab4c732500514d7653d179d416f72589e193414215aa0130
+TG_FUKUZUMI.jpg:
+  when: 1582年6月2日の京都（5日の手紙の中身）。夏
+  lines: 117,120
+  seen: 燃える瓦屋根の門と塀、槍を持つ鎧の武士の後ろ姿、煙、火の粉
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: c24e8f83684f5549f59d292d93857fff67ef697f56fb6e5b698ae4fc24f29660
+TG_ORIBE.jpg:
+  when: 1582年6月ごろ、古田織部。夏
+  lines: '121'
+  seen: 茶色の着物の武士があぐらで手紙を読む、茶碗、畳、障子、緑の庭
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 0400a4589b745d8af5f7dfd50e02d4b224a0f74b91bfe00dbc98a9d0e1032e5b
+TG_UTARE.jpg:
+  when: 1582年、上原の城。夏
+  lines: 134,181
+  seen: 両手を出して訴える年配の武士、深緑の着物の上原（刀2本）、茅ぶきの家、土塀、緑の木、葉の無い木1本
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9dba3316c03566913519e680d9b78122c96c5381f7ccd5d1a6ade9160bc18f0b
+TG_HITOJICHI.jpg:
+  when: 1582年6月、毛利と上原の出した人質。夏
+  lines: 135,173,179
+  seen: 袴の若い武士2人、供の武士3人、陣幕、木の柵
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 4cf04fafdf248a51d78cc9cdcd1ecd15ca98dd59db9cc72653285c94badf7d37
+TG_HIMEJI.jpg:
+  when: 1582年6月の姫路城。夏
+  lines: 146,147,154
+  seen: 白い壁と瓦屋根の三層の櫓、石垣、木の柵、緑の丘、板ぶきの町家
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: d4373eb6ed7988c61bcac6d520fa002c1c3f859ee019076b3b7a2d693de32fc5
+TG_KURA.jpg:
+  when: 1582年6月の姫路城。夏
+  lines: '155'
+  seen: 赤茶の陣羽織の秀吉、金の入った木箱、手を出す鎧の家来たち、板の間、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b17ad2a5d783631f55ab6f19e8a28993e2ee66fa6dddb3da0a94809faf8ac7ea
+TG_YAMAZAKI.jpg:
+  when: 1582年6月13日、山崎。夏
+  lines: '156'
+  seen: 向き合う二つの軍、無地の白・紺・茶の旗、馬、川、緑の山、くもり空
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: d05df3c8d83cf1cbb624451b9d3259adaadb617148b318fe507d3c11e54a4a33
+TG_OWANU.jpg:
+  when: 1582年6月、秀吉を見送る毛利の陣。夏
+  lines: 158,159,165,166,171,172
+  seen: 鎧の武士4人の後ろ姿、木の柵、遠ざかる軍勢の列と土ぼこり、黄色っぽい田畑、緑の山
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d09576d95df14ac2f6402b9fdf053843635c8622513233c43d3a45f7a5c97b41
+TG_TAKAKAGE.jpg:
+  when: 1582年6月6日ごろの毛利の陣。夏
+  lines: 160,167,168,169
+  seen: 紺の陣羽織の隆景が片手を上げて止める、鎧の若い武将たち（袖の縫い付けは消した）、天幕、緑の木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: f07d9f7f5bb8e477ab65e21469f06038cbbff6523b92ebf5a5041ef1515094e1
+TG_HITORI.jpg:
+  when: 1583年〜1584年ごろの播磨、上原の晩年
+  lines: 183,184,186
+  seen: 灰色の着物の無精ひげの男が畳にあぐら、ひびの入った土壁、障子の無い窓
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f058a14ac576cb44e2b619cda9b11616623b84ee1965a68f48439d797ccd4a27
+TG_KIRU.jpg:
+  when: 江戸時代、手紙の後の持ち主
+  lines: 189,190
+  seen: 老いた両手、小刀、白い紙、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1100d7a30ba6d9c1191a03e467b1e08cfd8cd9691ae4631fed13e4e5331da3c3
+TG_HAKUBUTSU.jpg:
+  when: 2026年、茨城県の博物館。春
+  lines: 191,194
+  seen: 暗い展示室、ガラスの箱の中の古い手紙、上着を着た現代の見物の人の後ろ姿、壁の説明の札
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7a3caf9382107cb0b578ff0b0b516bce7e4ee021a45878f5524f68e8804a53f5
+TG_ATO.jpg:
+  when: 現代の岡山、水攻めの堤の跡の公園
+  lines: '192'
+  seen: 草の生えた土の盛り上がり、若い稲の田、木、青空、遠くの家
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 6c10dfc4e7ba77c20ebde018b2c5f5ece0a273456884ac6b8ff92b330f898f32

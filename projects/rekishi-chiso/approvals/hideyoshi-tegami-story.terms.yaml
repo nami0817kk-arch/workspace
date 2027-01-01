@@ -1,0 +1,219 @@
+# 主要語の読みの控え（python -m chiso.cli terms。12-07）。yomi は辞典で確かめた読みをカタカナで、src はその辞典の名前。
+# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。
+# 人名は、姓と名の間に「・」を入れる（アツミ・カクノジョウ）。「・」以外の所で切れて読まれると reading-ok が止まる（12-23）。
+本能寺:
+  yomi: ホンノウジ
+  src: コトバンク「本能寺」（ホンノウジ） https://kotobank.jp/word/本能寺-135226
+翌日:
+  yomi: ヨクジツ
+  src: コトバンク「翌日」（ヨクジツ） https://kotobank.jp/word/翌日-653702
+秀吉:
+  yomi: ヒデヨシ
+  src: コトバンク「豊臣秀吉」（トヨトミヒデヨシ） https://kotobank.jp/word/豊臣秀吉-19047
+約束:
+  yomi: ヤクソク
+  src: コトバンク「約束」（ヤクソク） https://kotobank.jp/word/約束-647914
+信長:
+  yomi: ノブナガ
+  src: コトバンク「織田信長」（オダノブナガ） https://kotobank.jp/word/織田信長-17785
+手紙:
+  yomi: テガミ
+  src: コトバンク「手紙」（テガミ） https://kotobank.jp/word/手紙-575196
+東京大学:
+  yomi: トウキョウダイガク
+  src: コトバンク「東京大学」（トウキョウダイガク） https://kotobank.jp/word/東京大学-103357
+研究者:
+  yomi: ケンキュウシャ
+  src: コトバンク「研究」（ケンキュウ） https://kotobank.jp/word/研究-491636
+名前:
+  yomi: ナマエ
+  src: コトバンク「名前」（ナマエ） https://kotobank.jp/word/名前-22836
+豊臣秀吉:
+  yomi: トヨトミ・ヒデヨシ
+  src: コトバンク「豊臣秀吉」（トヨトミヒデヨシ） https://kotobank.jp/word/豊臣秀吉-19047
+日付:
+  yomi: ヒヅケ
+  src: コトバンク「日付」（ヒヅケ） https://kotobank.jp/word/日付-610777
+織田信長:
+  yomi: オダ・ノブナガ
+  src: コトバンク「織田信長」（オダノブナガ） https://kotobank.jp/word/織田信長-17785
+毛利:
+  yomi: モウリ
+  src: コトバンク「毛利」（モウリ） https://kotobank.jp/word/毛利-645069
+備後:
+  yomi: ビンゴ
+  src: コトバンク「備後」（ビンゴ） https://kotobank.jp/word/備後-614589
+備中:
+  yomi: ビッチュウ
+  src: コトバンク「備中」（ビッチュウ） https://kotobank.jp/word/備中-120169
+岡山県:
+  yomi: オカヤマケン
+  src: コトバンク「岡山県」（オカヤマケン） https://kotobank.jp/word/岡山県-39827
+相手:
+  yomi: アイテ
+  src: コトバンク「相手」（アイテ） https://kotobank.jp/word/相手-421576
+中国地方:
+  yomi: チュウゴクチホウ
+  src: コトバンク「中国地方」（チュウゴクチホウ） https://kotobank.jp/word/中国地方-97203
+高松城:
+  yomi: タカマツジョウ
+  src: コトバンク「備中高松城」（びっちゅうたかまつじょう） https://kotobank.jp/word/備中高松城-180261
+本当:
+  yomi: ホントウ
+  src: コトバンク「本当」（ホントウ） https://kotobank.jp/word/本当-632406
+武将:
+  yomi: ブショウ
+  src: コトバンク「武将」（ブショウ） https://kotobank.jp/word/武将-618247
+明智光秀:
+  yomi: アケチ・ミツヒデ
+  src: コトバンク「明智光秀」（アケチミツヒデ） https://kotobank.jp/word/明智光秀-14506
+清水宗治:
+  yomi: シミズ・ムネハル
+  src: コトバンク「清水宗治」（シミズムネハル） https://kotobank.jp/word/清水宗治-75220
+黒田官兵衛:
+  yomi: クロダ・カンベエ
+  src: コトバンク「黒田官兵衛」（クロダカンベエ） https://kotobank.jp/word/黒田官兵衛-190246
+味方:
+  yomi: ミカタ
+  src: コトバンク「味方」（ミカタ） https://kotobank.jp/word/味方-25248
+宗治:
+  yomi: ムネハル
+  src: コトバンク「清水宗治」（シミズムネハル） https://kotobank.jp/word/清水宗治-75220
+小早川隆景:
+  yomi: コバヤカワ・タカカゲ
+  src: コトバンク「小早川隆景」（コバヤカワタカカゲ） https://kotobank.jp/word/小早川隆景-16258
+上原元将:
+  yomi: ウエハラ・モトスケ
+  src: Wikipedia「上原元将」（うえはら もとすけ。別名 上原元祐） https://ja.wikipedia.org/wiki/上原元将 （コトバンクに見出しなし）
+毛利元就:
+  yomi: モウリ・モトナリ
+  src: コトバンク「毛利元就」（モウリモトナリ） https://kotobank.jp/word/毛利元就-16902
+輝元:
+  yomi: テルモト
+  src: コトバンク「毛利輝元」（モウリテルモト） https://kotobank.jp/word/毛利輝元-16898
+日幡城:
+  yomi: ヒバタジョウ
+  src: 地球の歩き方 特派員ブログ「日幡（ひばた）城」 https://www.arukikata.co.jp/tokuhain/252468/ ・奈文研 全国遺跡報告総覧の「日畑廃寺」ひばたはいじ（同じ地名）（コトバンクに見出しなし）
+上原:
+  yomi: ウエハラ
+  src: コトバンク「上原」（うえはら） https://kotobank.jp/word/上原-208983
+裏切り:
+  yomi: ウラギリ
+  src: コトバンク「裏切り」（ウラギリ） https://kotobank.jp/word/裏切り-441778
+一人:
+  yomi: ヒトリ
+  src: コトバンク「一人」（ヒトリ） https://kotobank.jp/word/一人-433437
+自分:
+  yomi: ジブン
+  src: コトバンク「自分」（ジブン） https://kotobank.jp/word/自分-523303
+京都:
+  yomi: キョウト
+  src: コトバンク「京都」（キョウト） https://kotobank.jp/word/京都-478721
+信忠:
+  yomi: ノブタダ
+  src: コトバンク「織田信忠」（オダノブタダ） https://kotobank.jp/word/織田信忠-40521
+吉川元春:
+  yomi: キッカワ・モトハル
+  src: コトバンク「吉川元春」（キッカワモトハル） https://kotobank.jp/word/吉川元春-16189
+元春:
+  yomi: モトハル
+  src: コトバンク「吉川元春」（キッカワモトハル） https://kotobank.jp/word/吉川元春-16189
+知らせ:
+  yomi: シラセ
+  src: コトバンク「知らせ」（シラセ） https://kotobank.jp/word/知らせ-535488
+朱印状:
+  yomi: シュインジョウ
+  src: コトバンク「朱印状」（シュインジョウ） https://kotobank.jp/word/朱印状-76693
+本人:
+  yomi: ホンニン
+  src: コトバンク「本人」（ホンニン） https://kotobank.jp/word/本人-632448
+とき秀吉:
+  yomi: トキ・ヒデヨシ
+  src: コトバンク「豊臣秀吉」（トヨトミヒデヨシ） https://kotobank.jp/word/豊臣秀吉-19047
+高松:
+  yomi: タカマツ
+  src: コトバンク「備中高松城」（びっちゅうたかまつじょう） https://kotobank.jp/word/備中高松城-180261
+家臣:
+  yomi: カシン
+  src: コトバンク「家臣」（カシン） https://kotobank.jp/word/家臣-462459
+徳川:
+  yomi: トクガワ
+  src: コトバンク「徳川」（トクガワ） https://kotobank.jp/word/徳川-582469
+光秀:
+  yomi: ミツヒデ
+  src: コトバンク「明智光秀」（アケチミツヒデ） https://kotobank.jp/word/明智光秀-14506
+江戸時代:
+  yomi: エドジダイ
+  src: コトバンク「江戸時代」（エドジダイ） https://kotobank.jp/word/江戸時代-36918
+長谷川宗仁:
+  yomi: ハセガワ・ソウニン
+  src: コトバンク「長谷川宗仁」（はせがわ そうにん） https://kotobank.jp/word/長谷川宗仁-1101068
+吉川:
+  yomi: キッカワ
+  src: コトバンク「吉川元春」（キッカワモトハル） https://kotobank.jp/word/吉川元春-16189
+小早川:
+  yomi: コバヤカワ
+  src: コトバンク「小早川隆景」（コバヤカワタカカゲ） https://kotobank.jp/word/小早川隆景-16258
+安国寺恵瓊:
+  yomi: アンコクジ・エケイ
+  src: コトバンク「安国寺恵瓊」（アンコクジエケイ） https://kotobank.jp/word/安国寺恵瓊-14471
+和睦:
+  yomi: ワボク
+  src: コトバンク「和睦」（ワボク） https://kotobank.jp/word/和睦-665546
+小早川殿:
+  yomi: コバヤカワドノ
+  src: コトバンク「小早川隆景」（コバヤカワタカカゲ） https://kotobank.jp/word/小早川隆景-16258
+恵瓊:
+  yomi: エケイ
+  src: コトバンク「安国寺恵瓊」（アンコクジエケイ） https://kotobank.jp/word/安国寺恵瓊-14471
+中川清秀:
+  yomi: ナカガワ・キヨヒデ
+  src: コトバンク「中川清秀」（なかがわきよひで） https://kotobank.jp/word/中川清秀-17215
+古田織部:
+  yomi: フルタ・オリベ
+  src: コトバンク「古田織部」（フルタオリベ） https://kotobank.jp/word/古田織部-15106
+明智:
+  yomi: アケチ
+  src: コトバンク「明智光秀」（アケチミツヒデ） https://kotobank.jp/word/明智光秀-14506
+日幡:
+  yomi: ヒバタ
+  src: 地球の歩き方 特派員ブログ「日幡（ひばた）城」 https://www.arukikata.co.jp/tokuhain/252468/ ・奈文研 全国遺跡報告総覧の「日畑廃寺」ひばたはいじ（同じ地名）（コトバンクに見出しなし）
+姫路:
+  yomi: ヒメジ
+  src: コトバンク「姫路」（ヒメジ） https://kotobank.jp/word/姫路-612519
+秀吉本人:
+  yomi: ヒデヨシ・ホンニン
+  src: コトバンク「豊臣秀吉」（トヨトミヒデヨシ） https://kotobank.jp/word/豊臣秀吉-19047
+山崎:
+  yomi: ヤマザキ
+  src: コトバンク「山崎の戦い」（ヤマザキノタタカイ） https://kotobank.jp/word/山崎の戦い-144100
+信孝:
+  yomi: ノブタカ
+  src: コトバンク「織田信孝」（オダノブタカ） https://kotobank.jp/word/織田信孝-40520
+柴田:
+  yomi: シバタ
+  src: コトバンク「柴田勝家」（シバタカツイエ） https://kotobank.jp/word/柴田勝家-74720
+柴田勝家:
+  yomi: シバタ・カツイエ
+  src: コトバンク「柴田勝家」（シバタカツイエ） https://kotobank.jp/word/柴田勝家-74720
+信長父子:
+  yomi: ノブナガ・フシ
+  src: コトバンク「織田信長」（オダノブナガ） https://kotobank.jp/word/織田信長-17785
+羽柴:
+  yomi: ハシバ
+  src: コトバンク「羽柴」（ハシバ） https://kotobank.jp/word/羽柴-601086
+隆景:
+  yomi: タカカゲ
+  src: コトバンク「小早川隆景」（コバヤカワタカカゲ） https://kotobank.jp/word/小早川隆景-16258
+城主:
+  yomi: ジョウシュ
+  src: コトバンク「城主」（ジョウシュ） https://kotobank.jp/word/城主-531875
+使い:
+  yomi: ツカイ
+  src: コトバンク「使い」（ツカイ） https://kotobank.jp/word/使い-570752
+毛利輝元:
+  yomi: モウリ・テルモト
+  src: コトバンク「毛利輝元」（モウリテルモト） https://kotobank.jp/word/毛利輝元-16898
+清水:
+  yomi: シミズ
+  src: コトバンク「清水」（シミズ） https://kotobank.jp/word/清水-21808

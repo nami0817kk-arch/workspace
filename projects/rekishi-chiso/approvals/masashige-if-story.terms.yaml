@@ -1,0 +1,165 @@
+# 主要語の読みの控え（python -m chiso.cli terms。12-07）。yomi は辞典で確かめた読みをカタカナで、src はその辞典の名前。
+# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。
+# 人名は、姓と名の間に「・」を入れる（アツミ・カクノジョウ）。「・」以外の所で切れて読まれると reading-ok が止まる（12-23）。
+楠木正成:
+  yomi: クスノキ・マサシゲ
+  src: コトバンク「楠木正成」（クスノキマサシゲ） https://kotobank.jp/word/楠木正成-55359
+京都:
+  yomi: キョウト
+  src: コトバンク「京都」（キョウト） https://kotobank.jp/word/京都-478721
+作戦:
+  yomi: サクセン
+  src: コトバンク「作戦」（サクセン） https://kotobank.jp/word/作戦-68713
+武将:
+  yomi: ブショウ
+  src: コトバンク「武将」（ブショウ） https://kotobank.jp/word/武将-618247
+足利尊氏:
+  yomi: アシカガ・タカウジ
+  src: コトバンク「足利尊氏」（アシカガタカウジ） https://kotobank.jp/word/足利尊氏-14539
+九州:
+  yomi: キュウシュウ
+  src: コトバンク「九州」（キュウシュウ） https://kotobank.jp/word/九州-476921
+大軍:
+  yomi: タイグン
+  src: コトバンク「大軍」（タイグン） https://kotobank.jp/word/大軍-556803
+天皇:
+  yomi: テンノウ
+  src: コトバンク「天皇」（テンノウ） https://kotobank.jp/word/天皇-102672
+比叡山:
+  yomi: ヒエイザン
+  src: コトバンク「比叡山」（ヒエイザン） https://kotobank.jp/word/比叡山-118873
+尊氏:
+  yomi: タカウジ
+  src: コトバンク「足利尊氏」（アシカガタカウジ） https://kotobank.jp/word/足利尊氏-14539
+食べ物:
+  yomi: タベモノ
+  src: コトバンク「食べ物」（タベモノ） https://kotobank.jp/word/食べ物-562601
+正成:
+  yomi: マサシゲ
+  src: コトバンク「楠木正成」（クスノキマサシゲ） https://kotobank.jp/word/楠木正成-55359
+戦い:
+  yomi: タタカイ
+  src: コトバンク「戦い」（タタカイ） https://kotobank.jp/word/戦い-560680
+本当:
+  yomi: ホントウ
+  src: コトバンク「本当」（ホントウ） https://kotobank.jp/word/本当-632406
+河内:
+  yomi: カワチ
+  src: コトバンク「河内国」（カワチノクニ） https://kotobank.jp/word/河内国-48299
+武士:
+  yomi: ブシ
+  src: コトバンク デジタル大辞泉「武士」（ぶ‐し。別の見出しに もののふ） https://kotobank.jp/word/武士-124344
+鎌倉幕府:
+  yomi: カマクラバクフ
+  src: コトバンク「鎌倉幕府」（カマクラバクフ） https://kotobank.jp/word/鎌倉幕府-46545
+後醍醐天皇:
+  yomi: ゴダイゴテンノウ
+  src: コトバンク「後醍醐天皇」（ゴダイゴテンノウ） https://kotobank.jp/word/後醍醐天皇-65042
+和泉:
+  yomi: イズミ
+  src: コトバンク「和泉国」（イズミノクニ） https://kotobank.jp/word/和泉国-30877
+味方:
+  yomi: ミカタ
+  src: コトバンク「味方」（ミカタ） https://kotobank.jp/word/味方-25248
+高野山:
+  yomi: コウヤサン
+  src: コトバンク「高野山」（コウヤサン） https://kotobank.jp/word/高野山-63274
+奈良:
+  yomi: ナラ
+  src: コトバンク「奈良」（ナラ） https://kotobank.jp/word/奈良-589946
+公家:
+  yomi: クゲ
+  src: コトバンク「公家」（クゲ） https://kotobank.jp/word/公家-55060
+年後:
+  yomi: ネンゴ
+  src: 数＋年（ねん）＋後（ご）。コトバンク「年」 https://kotobank.jp/word/年-111642 ・「後」 https://kotobank.jp/word/後
+正月:
+  yomi: ショウガツ
+  src: コトバンク「正月」（ショウガツ） https://kotobank.jp/word/正月-530880
+東北:
+  yomi: トウホク
+  src: コトバンク デジタル大辞泉「東北」（とう‐ほく。謡曲の題は とうぼく） https://kotobank.jp/word/東北-581416
+北畠顕家:
+  yomi: キタバタケ・アキイエ
+  src: コトバンク「北畠顕家」（キタバタケアキイエ） https://kotobank.jp/word/北畠顕家-16170
+太平記:
+  yomi: タイヘイキ
+  src: コトバンク「太平記」（タイヘイキ） https://kotobank.jp/word/太平記-91961
+義貞:
+  yomi: ヨシサダ
+  src: コトバンク「新田義貞」（ニッタヨシサダ） https://kotobank.jp/word/新田義貞-17450
+名前:
+  yomi: ナマエ
+  src: コトバンク「名前」（ナマエ） https://kotobank.jp/word/名前-22836
+兵糧:
+  yomi: ヒョウロウ
+  src: コトバンク「兵糧」（ヒョウロウ） https://kotobank.jp/word/兵糧-613629
+兵庫:
+  yomi: ヒョウゴ
+  src: コトバンク「兵庫」（ヒョウゴ） https://kotobank.jp/word/兵庫-573071
+正成ひとり:
+  yomi: マサシゲ・ヒトリ
+  src: コトバンク「楠木正成」（クスノキマサシゲ） https://kotobank.jp/word/楠木正成-55359
+新田義貞:
+  yomi: ニッタ・ヨシサダ
+  src: コトバンク「新田義貞」（ニッタヨシサダ） https://kotobank.jp/word/新田義貞-17450
+和睦:
+  yomi: ワボク
+  src: コトバンク「和睦」（ワボク） https://kotobank.jp/word/和睦-665546
+現実:
+  yomi: ゲンジツ
+  src: コトバンク「現実」（ゲンジツ） https://kotobank.jp/word/現実-492108
+途中:
+  yomi: トチュウ
+  src: コトバンク「途中」（トチュウ） https://kotobank.jp/word/途中-583807
+木曽義仲:
+  yomi: キソ・ヨシナカ
+  src: コトバンク「木曾義仲」（きそよしなか） https://kotobank.jp/word/木曾義仲-50779
+坊門清忠:
+  yomi: ボウモン・キヨタダ
+  src: コトバンク「坊門清忠」（ぼうもんきよただ） https://kotobank.jp/word/坊門清忠-132471
+桜井:
+  yomi: サクライ
+  src: コトバンク「桜井」（サクライ） https://kotobank.jp/word/桜井-68778
+息子:
+  yomi: ムスコ
+  src: コトバンク「息子」（ムスコ） https://kotobank.jp/word/息子-140523
+正行:
+  yomi: マサツラ
+  src: コトバンク「楠木正行」（クスノキマサツラ） https://kotobank.jp/word/楠木正行-55360
+湊川:
+  yomi: ミナトガワ
+  src: コトバンク「湊川の戦い」（ミナトガワノタタカイ） https://kotobank.jp/word/湊川の戦い-139105
+楠木:
+  yomi: クスノキ
+  src: コトバンク「楠木正成」（クスノキマサシゲ） https://kotobank.jp/word/楠木正成-55359
+近江:
+  yomi: オウミ
+  src: コトバンク「近江」（オウミ） https://kotobank.jp/word/近江-38867
+楠木正儀:
+  yomi: クスノキ・マサノリ
+  src: コトバンク「楠木正儀」（クスノキマサノリ） https://kotobank.jp/word/楠木正儀-16460
+顕家:
+  yomi: アキイエ
+  src: コトバンク「北畠顕家」（キタバタケアキイエ） https://kotobank.jp/word/北畠顕家-16170
+正儀:
+  yomi: マサノリ
+  src: コトバンク「楠木正儀」（クスノキマサノリ） https://kotobank.jp/word/楠木正儀-16460
+足利:
+  yomi: アシカガ
+  src: コトバンク「足利尊氏」（アシカガタカウジ） https://kotobank.jp/word/足利尊氏-14539
+建掛塔:
+  yomi: タテカケトウ
+  src: 奈文研 全国遺跡報告総覧『国宝観心寺金堂・重要文化財同建掛塔修理工事報告書』のふりがな（たてかけとう） https://sitereports.nabunken.go.jp/136490
+幕府:
+  yomi: バクフ
+  src: コトバンク「幕府」（バクフ） https://kotobank.jp/word/幕府-113835
+千早城:
+  yomi: チハヤジョウ
+  src: コトバンク「千早城」（チハヤジョウ） https://kotobank.jp/word/千早城-96427
+記録:
+  yomi: キロク
+  src: コトバンク「記録」（キロク） https://kotobank.jp/word/記録-53915
+梅松論:
+  yomi: バイショウロン
+  src: コトバンク「梅松論」（バイショウロン） https://kotobank.jp/word/梅松論-112852

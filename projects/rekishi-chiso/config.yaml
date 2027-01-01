@@ -378,6 +378,24 @@ roles:
     tone_strength: 0.5
     max_intonation: 1.3
     max_speed: 1.0
+  宗治想像:                # 2027-01-01。hideyoshi-tegami-story の想像の台詞（気持ちだけ）。同じ回の秀吉想像（白上虎太郎）と別の声
+    label: 清水宗治（想像）
+    name: 麒ヶ島宗麟
+    style_id: 53
+    speed: 0.95
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.3
+    max_speed: 1.0
+  正成想像:                # 2027-01-01。masashige-if-story の想像の台詞（気持ちだけ）
+    label: 楠木正成（想像）
+    name: 雀松朱司
+    style_id: 52
+    speed: 0.95
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.3
+    max_speed: 1.0
   清正想像:                  # 10-17。第2幕。加藤清正は黒沢冴白。同じ幕の行長想像（離途）と重ならない
     label: 加藤清正（想像）
     name: 黒沢冴白
