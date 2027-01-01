@@ -38,7 +38,7 @@ jobs:
     # Xcode 27 の入った像を使う（2026-11 時点で preview。標準サイズは public なら無料、
     # -xlarge は有料なので使わない）。macos-latest に Xcode 27 が来たら戻してよい。
     # 空きが無くて始まらない時（2026-12-23 に5回続いた）は、テスト版だけ macos-26-intel のブランチで走らせる。
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     # ハングしたジョブが既定の6時間走り続けるのを防ぐ
     timeout-minutes: 60
     defaults:
