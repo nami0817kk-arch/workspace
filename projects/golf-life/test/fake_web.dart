@@ -61,9 +61,9 @@ class _Controller extends PlatformWebViewController {
     web.plays.add(cfg);
     if (web.builds) tell({'kind': 'start'});
     if (cfg['range'] != null) {
-      Map<String, Object?> at(List<int> marks) => {'hole': 3, 'place': 'near', 'marks': marks, 'sure': {'wedge': 12.5, 'stop': 30, 'high': 9}, 'pot': {'wedge': 8}, 'hits': {'high': 3}, 'arts': const <String>[], 'over': false};
+      Map<String, Object?> at(List<int> marks, [List<String> arts = const []]) => {'hole': 3, 'place': 'near', 'marks': marks, 'sure': {'wedge': 12.5, 'stop': 30, 'high': 9}, 'pot': {'wedge': 8}, 'hits': {'high': 3}, 'arts': arts, 'over': false};
       tell({'kind': 'range', 'at': at([2])});
-      if (web.rangeEnd) tell({'kind': 'range', 'at': at([2, 1, 2, 3]), 'end': true});
+      if (web.rangeEnd) tell({'kind': 'range', 'at': at([2, 1, 2, 3], ['low']), 'end': true});
       return;
     }
     if (cfg['drill'] != null) {
