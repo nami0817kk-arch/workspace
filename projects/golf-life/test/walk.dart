@@ -131,11 +131,15 @@ void walk(Size size, bool female) {
             expect(Save.read()!.deal, at.talks.last);
           }
           // 選ぶものは、流さなくても見えている
-          for (final a in [actTexts[0].$1, actTexts[1].$1, if (at.asks.isNotEmpty) actMeet(at)]) {
+          for (final a in [actTexts[0].$1, actTexts[1].$1, if (at.guest != null) guestHere(at)]) {
             expect(tester.getRect(find.text(a)).bottom, lessThan(size.height));
           }
-          if (months % 4 == 0 && at.asks.isNotEmpty) {
-            await tap(tester, find.text(actMeet(at)));
+          if (months.isEven && at.guest != null) {
+            await tap(tester, find.text(guestHere(at)));
+            expect(tester.getRect(find.text(guestGo)).bottom, lessThan(size.height));
+            await tap(tester, find.text(guestGo));
+            expect(Save.read()!.bonds[at.bondOf(at.guest!)]!.first, (at.bonds[at.bondOf(at.guest!)]?.first ?? 0) + 1);
+            await tap(tester, find.text(continueLabel).last);
           } else {
             final self = months % 3 > 0;
             await tap(tester, find.text(actTexts[self ? 0 : 1].$1));
@@ -145,14 +149,6 @@ void walk(Size size, bool female) {
             // 任せる大会がすぐ続くと、もう次の月にいる
             expect(Save.read()!.did, Save.read()!.digest.isEmpty && Save.read()!.age == at.age && Save.read()!.leg == at.leg ? (self ? Act.train : Act.trust) : anything);
           }
-        case Step.daily:
-          expect(at.told, isNull);
-          for (final c in at.daily.choices) {
-            expect(tester.getRect(find.text(say(c.say, at))).bottom, lessThan(size.height));
-          }
-          await tap(tester, find.text(say(at.daily.choices[y % 3].say, at)));
-          for (final t in partsGrew(Save.read()!)) { expect(find.text(t), findsWidgets); }
-          await tap(tester, find.text(continueLabel));
         case Step.home:
           // 今の大会は、1年の予定の中に1つだけ
           if (!at.tour) expect(calendarFor(at).where((c) => c.$3), hasLength(1));

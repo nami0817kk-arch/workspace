@@ -73,7 +73,7 @@ function keep(fly) {
 function goBack(m) { // keep の続きから
   ({ pin, wind, turn, P, stat, gauge, day, reach0, foeHot } = m); breathed = m.breath; cfg.me.flow = m.flow; cup.open = m.open; cfg.best = m.best ?? cfg.best; if (m.mark) cfg.marks[hole9()] = m.mark; for (const t of m.said) said.add(t);
   ({ b, shots } = P[turn]); placeFlag(); if (!m.fly) return shots || P[1 - turn].shots ? ready() : startTour();
-  shots--; ready(); shots++; ({ s, sw, from, club } = m.fly); sw.end = clock; film = [{ x: b.x, f: b.f, y: b.y, t: 0 }]; trailWet = [{ ...b }]; tailColor.set('#ffffff'); $('data').hidden = true; mode = 'fly'; tvSpot(); hud(); hint(''); say('打った球の続きから', '');
+  shots--; ready(); shots++; ({ s, sw, from, club } = m.fly); sw.end = clock; stand(); cq = 0; film = [{ x: b.x, f: b.f, y: b.y, t: 0 }]; trailWet = [{ ...b }]; tailColor.set('#ffffff'); dataUI(from.club === PUTT); mode = 'fly'; tvSpot(); hud(); hint(''); say('打った球の続きから', '');
 }
 const run = on => { last = performance.now(); gl.setAnimationLoop(on ? tick : null); };
 function startHole() {
@@ -184,6 +184,10 @@ function release(now) {
   if (p < .04) return hud();
   const q = judge(ms, tightK(A(), club, lie(), b.sink, p, dPin()) * spotK(A(), club, lie(), b, pin)); sw = { club, p, a, q, sign: ms < 0 ? -1 : 1, side, back, luck: luckOf(q), reach: reach(PUTT), t: 0, top: club === PUTT ? .25 + p * .5 : (.6 + p * 2.7) * big(), done: false }; mode = 'swing'; hud(); hint('');
 }
+// 球の速さなどの札。開き直したページにはまだ無いので、続きから始めるときにも作る
+function dataUI(putt) {
+  $('data').hidden = putt; if (!putt) $('data').innerHTML = `<tr><td>球の速さ<td>${round(s.v0 * 3.29)}<td>km/h</tr><tr><td>角度<td>${round(s.th / deg)}<td>度</tr><tr><td>回転<td>${round(s.w / BALL * 9.55 / 10) * 10}<td>/分</tr><tr><td>高さ<td id="top">0<td>ヤード</tr>`;
+}
 function strike() {
   const { p, q } = sw, putt = club === PUTT, L = lie(); from = { ...b, lie: L, shots, club }; if (!shots) reach0 = CLUBS[0].d * farK(players[turn], 0, 'tee'); const on = q < 2 && hot?.on, lost = hot && !on; s = fire(b, sw, lost ? players[turn] : A(), L, wind); shots++;
   if (!turn) { stat.n++; stat.used[kitOf(club)]++; if (putt) stat.putt++; if (!q) { stat.perf++; day[1]++; } if (!drill) slump = flowOn(cfg.me.flow ?? 0, q); gauge = hot ? 0 : min(3, gauge + !q); } hot = null;
@@ -192,7 +196,7 @@ function strike() {
   if (!putt) jolt = (.35 + p * .65) * (q ? .5 : 1);
   if (!q) { if (!turn) { freeze = .09; navigator.vibrate?.(18); if (!putt) { leap = .42; flash = 1; } } spinKick = 1; shock(b.x, b.f, on ? '#ff8a2b' : '#ffe27a'); burst(b.x, b.y + .1, b.f, '#fff1b0', 26, 5, .022, .9); burst(b.x, b.y + .1, b.f, '#ffc83a', 16, 3.6, .03); }
   if (on) { spinKick = 2.4; burst(b.x, b.y + .2, b.f, '#ff8a2b', 46, 5, .035, 2); }
-  $('data').hidden = putt; if (!putt) $('data').innerHTML = `<tr><td>球の速さ<td>${round(s.v0 * 3.29)}<td>km/h</tr><tr><td>角度<td>${round(s.th / deg)}<td>度</tr><tr><td>回転<td>${round(s.w / BALL * 9.55 / 10) * 10}<td>/分</tr><tr><td>高さ<td id="top">0<td>ヤード</tr>`;
+  dataUI(putt);
   if (!putt && L !== 'tee' && L !== 'sand') mark(divot, b.x + sin(sw.a) * .25, b.f + cos(sw.a) * .25);
   if (!putt && L !== 'tee') { const k = b.sink ?? 0; burst(b.x, b.y, b.f, L === 'sand' ? '#f7e6b4' : '#5aa53f', round((L === 'sand' ? 26 : 12) + k * 34), 2.6 + k * 1.6, .05, 1 + k * .6); if (L === 'sand') burst(b.x, b.y, b.f, '#e2cb92', 30, 1.8, .035, 1.5); }
   if (cfg.range) rangeShot(); else keep({ s, sw, from, club });
@@ -457,6 +461,8 @@ function camera(dt) {
 
 /* ---------- 毎こま ---------- */
 function sync() { const o = reel ? reel.at : mode === 'fly' && s ? s : b, d = cam.position.distanceTo(ball.position), k = clamp(d * .085, 1, 9), h = max(SEA, height(o.x, o.f)); ball.scale.setScalar(k); { const w = mode === 'fly' && s ? s.air || s.putt ? 0 : surf(s.x, s.f) === 'rough' ? deep(s.x, s.f) * .5 : 0 : shots ? b.sink ?? 0 : 0; ball.dip = snap ? w : lerp(ball.dip ?? 0, w, .2); } ball.position.set(o.x, o.y + (.07 - (surf(o.x, o.f) === 'sand' ? .085 : .06) * ball.dip) * k, -o.f); spot.visible = !!(mode === 'fly' && s?.air) || (!!reel && o.y > h + .2); spot.position.set(o.x, h + .05, -o.f); spot.scale.setScalar(.09 * k); { const o = P[1 - turn]; foeBall.visible = mode !== 'title' && o.shots > 0 && !o.done; if (foeBall.visible) { const q = clamp(cam.position.distanceTo(foeBall.position) * .085, 1, 9); foeBall.scale.setScalar(q); foeBall.position.set(o.b.x, o.b.y + (.07 - .085 * (o.b.sink ?? 0)) * q, -o.b.f); } } }
+// 打つ人を、球の横に立たせる
+function stand() { const a = sw ? sw.a : aimA(), out = .1 * ball.dip; man.position.set(b.x - sin(a) * .2 - cos(a) * out, b.y + (surf(b.x, b.f) === 'green' ? 0 : footUp(a)), -b.f + cos(a) * .2 - sin(a) * out); man.rotation.y = -a; }
 let clock = 0, slow = 0, fine = 2;
 function ease(ms) { // 遅いこまが続いたら、細かさと芝の数を1段ずつ落とす
   slow = clamp(slow + (ms > 24 && ms < 200 ? 1 : -1.5), 0, 90); if (slow < 90 || fine < 1.2) return; slow = 0; fine -= .35; turf.geometry.instanceCount = round(turf.geometry.instanceCount * .6); size();
@@ -473,7 +479,7 @@ function tick(now) {
   }
   if (mode === 'tour' && (tour += dt) > TOUR) ready();
   if (reel) runReel(dt);
-  if (mode === 'fly') {
+  if (mode === 'fly' && dt > 0) { // 0秒進めると、地面にある打ち始めの球が、はねたことになる
     if (s.air && !s.hops) dt *= 1.2; // 本物の滞空は長いので、少しだけ早回し
     const n = max(1, Math.ceil(dt / .008)); for (let i = 0; i < n && mode === 'fly'; i++) { const e = advance(s, dt / n, pin); film.push({ x: s.x, f: s.f, y: s.y, t: film.at(-1).t + dt / n }); if (e) event(e); }
     if (mode === 'fly' && !s.putt) {
@@ -483,7 +489,7 @@ function tick(now) {
     if (mode === 'fly') { const u = trailWet.at(-1); if (hypot(u.x - s.x, u.f - s.f) > 2.5) trailWet.push({ x: s.x, f: s.f }); }
   }
   // 打つ人
-  const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(), out = .1 * ball.dip; man.position.set(b.x - sin(a) * .2 - cos(a) * out, b.y + (surf(b.x, b.f) === 'green' ? 0 : footUp(a)), -b.f + cos(a) * .2 - sin(a) * out); man.rotation.y = -a; } if (sw) sw.end = clock; }
+  const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; stand(); if (sw) sw.end = clock; }
   man.visible = golfer || !!show; hold(sw && mode !== 'aim' ? sw.club : club); const putting = (sw && mode !== 'aim' ? sw.club : club) === PUTT;
   if (mode === 'aim' && lift) windUp(dt);
   if (mode === 'aim') pose(lift?.t > 0 ? lift.top * smooth(0, backT(), lift.t) : drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3 * big()) * min(1, strength() * 8) : waggle(), putting, clock, drag || lift?.t > 0 ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)), habit());

@@ -39,7 +39,8 @@ void practiceAs(Life l, Random r, String who, Area area, {int more = 1, String? 
     marks.add(over ? 0 : 2);
     over ? pot.clear() : ball(pot, n * (1.5 + .5 * i));
   }
+  // お題は、上手い人で7割、ふつうで5割、始めたばかりで3割（range_guests.js）
   l
-    ..range = {'hole': 3, 'place': 'near', 'marks': marks, 'sure': sure, 'pot': pot, 'hits': l.hits, 'arts': [?art], 'over': over, 'fits': fits}
+    ..range = {'won': r.nextDouble() < const {'good': .7, 'usual': .5, 'new': .3}[who]!, 'hole': 3, 'place': 'near', 'marks': marks, 'sure': sure, 'pot': pot, 'hits': l.hits, 'arts': [?art], 'over': over, 'fits': fits}
     ..practice();
 }

@@ -25,10 +25,6 @@ void main(List<String> args) {
           case Step.month:
             l.spend(l.suggest(l.pts, Area.values[n % 6]));
             l.spent ? l.entrust(Area.values[l.slot % 6]) : practiceAs(l, rng, 'usual', l.slot.isEven ? Area.values[n % 6] : Area.values[(l.age + n) % 6], more: l.tired > 1 ? 0 : 2);
-          case Step.daily:
-            l
-              ..answer(0)
-              ..leaveDaily();
           case Step.tale:
             l.leaveTale();
           case Step.home when l.year > 0:

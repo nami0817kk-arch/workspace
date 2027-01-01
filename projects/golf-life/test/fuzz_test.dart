@@ -18,7 +18,7 @@ List<String?> words(Life l) => [
       if (l.did != null) didText(l),
       if (l.aim != null) ...flairAim(l, flairOf(l.aim!)),
       ...partsGrew(l),
-      if (l.asks.isNotEmpty) actMeet(l),
+      if (l.guest case final g?) ...[guestHere(l), guestSays(l, g), guestPast(l, g)],
       for (final (i, r) in l.results.indexed) cupNameOf(l, i, r),
       for (final id in l.use) l.gearName(id),
       if (l.tour) for (var i = 0; i < legs; i++) ...[cupTitle(l, l.cupAt(i)), cupHints(l, l.cupAt(i))],
@@ -27,7 +27,6 @@ List<String?> words(Life l) => [
       if (l.step == Step.home || l.step == Step.board) ...[weakText(l), foeFormText(l), if (!l.direct) adviceText(l), memoryOf(l), if (!l.isStory) cupStake(l)],
       if (l.step == Step.board) boardTitle(l),
       if (l.step == Step.tale) ...[for (final b in beatsOf(taleOf(l)!.$3)) b.$2],
-      if (l.step == Step.daily) ...[dailyText(l), for (final c in l.daily.choices) ...[say(c.say, l), say(c.after, l)]],
       if (l.step == Step.result) ...[factOf(l), turnText(l), afterOf(l, l.results.last[3]), if (l.tour && !l.finale) moneyText(l)],
     ];
 
@@ -70,15 +69,12 @@ void main() {
                 expect(jsonEncode(l.rangeMatch()), isNot(contains('NaN')), reason: at);
                 final had = [...l.skills];
                 switch (r.nextInt(4)) {
-                  case 0 when l.asks.isNotEmpty: l.meet();
                   case 1: l.entrust(pick(Area.values));
-                  default: practiceAs(l, r, pick(const ['good', 'usual', 'new']), pick(Area.values), more: r.nextInt(4), art: r.nextInt(3) == 0 ? pick(wazas) : null);
+                  default:
+                    l.joined = l.guest != null && r.nextBool();
+                    practiceAs(l, r, pick(const ['good', 'usual', 'new']), pick(Area.values), more: r.nextInt(4), art: r.nextInt(3) == 0 ? pick(wazas) : null);
                 }
                 expect([for (var i = 0; i < 36; i++) l.skills[i] >= had[i]], everyElement(isTrue), reason: at);
-              case Step.daily:
-                l.answer(r.nextInt(3));
-                check(l, '$at 答え');
-                l.leaveDaily();
               case Step.tale: l.leaveTale();
               case Step.draft:
                 if (r.nextBool()) l.setTier(pick(l.tiersOpen));

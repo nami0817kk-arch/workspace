@@ -45,23 +45,12 @@ void main() {
     expect([courseTexts.length, suits.length], [placeNames.length, placeNames.length]);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
     expect(traitTexts.keys, [for (final t in traits) t.id]);
-    for (final stage in [0, 1, 2]) {
-      expect(dailies.where((d) => d.$1 == stage).length, greaterThan(8));
-    }
-    for (final MapEntry(:key, :value) in sequels.entries) {
-      expect(dailies[value].$1, lessThan(dailies[key].$1));
-    }
-    expect([dailies[heirDailies.first].$3.title, dailies[heirDailies.last].$3.title], ['サインの列', 'はじめての質問']);
+    expect([guestTexts.length, guestNames.length], [Guest.values.length, Guest.values.length]);
     expect(taskTexts.keys, tasks.keys);
     expect(wazaTexts.keys, wazas);
     expect([actTexts.length, actCosts.length], [Act.values.length, Act.values.length]);
     expect(foeLevels.keys, route);
-    for (final s in [for (final d in dailies) d.$3]) {
-      expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
-      // 見出しは、親が母でも言い換えない
-      expect(s.title, isNot(contains('父')));
-    }
-    final arts = {...foeArts, ...faces.values, 'daichi_old', 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', 'home', 'inn', 'family', 'snow', 'bench', 'campus', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final d in dailies) d.$2};
+    final arts = {...foeArts, 'riku', ...faces.values, 'daichi_old', 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', 'home', 'inn', 'family', 'snow', 'bench', 'campus', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
@@ -111,27 +100,24 @@ void main() {
     }
   });
 
-  test('出かけた先の文は、前に選んだことで変わる。親が母でも、父と出ない', () {
-    for (final mother in [false, true]) {
-      for (final (i, d) in dailies.indexed) {
-        final seen = <String>{};
-        for (final said in [0, 1, 2]) {
-          final l = Life(family: 'a', given: 'b', female: false)
-            ..gen = 2
-            ..mother = mother
-            ..year = [6, 9, 11][d.$1]
-            ..step = Step.daily
-            ..asks = [i];
-          if (sequels[i] case final b?) l.kept[b] = said;
-          final all = [dailyText(l), actMeet(l), for (final c in d.$3.choices) ...[say(c.say, l), say(c.after, l)]];
-          seen.add(all.first);
-          for (final t in all) {
-            expect(t, isNot(contains('{}')));
-            if (mother) expect(t, isNot(contains('父')), reason: t);
-          }
+  test('練習場に来る人の文は、前の勝ち負けで変わる。親が母でも、父と出ない', () {
+    final l = Life(family: 'a', given: 'b', female: false)
+      ..gen = 2
+      ..mother = true
+      ..year = 11;
+    for (final g in Guest.values) {
+      l.guest = g;
+      final says = <String>{};
+      for (final bond in [null, [1, 1, 1], [2, 1, 0]]) {
+        bond == null ? l.bonds.clear() : l.bonds[l.bondOf(g)] = bond;
+        says.add(guestSays(l, g));
+        l.visited = (g, bond?.last == 1);
+        for (final t in [guestHere(l), guestSays(l, g), guestPast(l, g), guestDone(l), guestTexts[g.index].$1, guestTexts[g.index].$4]) {
+          expect(t, isNot(contains('父')));
         }
-        expect(seen, hasLength(sequels.containsKey(i) && d.$3.text.contains('{}') ? 3 : 1), reason: d.$3.title);
       }
+      expect(says, hasLength(g == Guest.father ? 2 : 3));
+      if (g.kind != 'save') expect(guestTexts[g.index].$4.split('と、'), hasLength(2)); // range.js が、ごほうびの所だけ出す
     }
   });
 
