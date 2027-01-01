@@ -15,7 +15,7 @@ List<Deal> dealsFor(Life l) {
   final from = Random(l.age * 31 + l.gen * 7 + l.shots), worth = _worth(l.seasons.lastOrNull?.rank ?? 99);
   T one<T>(List<T> all) => all[from.nextInt(all.length)];
   final mine = [for (final id in l.use) if (gearOf(id).price > 0) gearOf(id)];
-  final shop = [for (final g in gears) if (g.slot < kitSlots && g.price > 0 && g.price <= l.cash && !l.have.contains(g.id)) g]..sort((a, b) => b.price - a.price);
+  final shop = [for (final g in gears) if (g.slot < kitSlots && g.price > 0 && l.costFor(g) <= l.cash && !l.have.contains(g.id)) g]..sort((a, b) => b.price - a.price);
   final m = from.nextInt(4);
   Deal make(int k, Gear g, (String, int) goal, double size) {
     final all = worth * size + (l.have.contains(g.id) ? 0 : g.price * .4);

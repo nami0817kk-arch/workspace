@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -398,6 +399,11 @@ void main() {
     expect((((play('calm')['me'] as Map)['gear'] as List)[4] as Map)['tight'], closeTo(1.35, .1));
     expect((play('mud')['me'] as Map)['touch'], closeTo(.35, .1));
     expect((play('stage')['gauge'], play('mud')['gauge']), (1, 0));
+    // 試合に効く特性は、どれも、目覚める前から設定のどこかが変わる
+    final plain = jsonEncode(play('late'));
+    for (final t in traits.where((t) => t.mods.any((m) => m.isNotEmpty) || t.worn.keys.any(const {'near', 'tap', 'lag', 'read', 'chase', 'hold', 'rally', 'lean'}.contains))) {
+      expect(jsonEncode(play(t.id)), isNot(plain), reason: t.id);
+    }
     num sd(List<int> places) => (play('mud', places: places)['foe'] as Map)['sd'] as num;
     expect(sd([1, 1]), lessThan(sd([])));
     expect(sd([2]), sd([]));
@@ -487,12 +493,19 @@ void main() {
   test('伸びやすい特性は、その分野が少ない点で上がる。遅咲きは、高校を出てから練習の点が増える', () {
     Life born(String? id) => Life(family: 'a', given: 'b', female: false, trait: traits.where((t) => t.id == id).firstOrNull)..talents.fillRange(0, 36, 1);
     int cost(Life l, Area a) => a.parts.fold(0, (n, p) => n + l.costOf(p, 30));
-    for (final t in traits.where((t) => t.lean != null)) {
+    for (final t in traits.where((t) => t.area != null)) {
       for (final a in Area.values) {
-        expect(cost(born(t.id), a), a == Life.leanArea(t.lean!) ? lessThan(cost(born(null), a)) : cost(born(null), a));
+        expect(cost(born(t.id), a), a == t.area ? lessThan(cost(born(null), a)) : cost(born(null), a));
       }
     }
     expect(born('late').dose, born(null).dose);
+    expect(born('study').dose, greaterThan(born(null).dose));
+    final g = gearOf('d1');
+    expect((born('shop').costFor(g), born(null).costFor(g)), ((g.price * .8).round(), g.price));
+    // 鉄の体は、疲れたまま練習しても、けがをしない
+    for (final id in ['tank', null]) {
+      expect((born(id)..tired = Life.tiredMax..train()).hurt, id == null);
+    }
     expect((born('late')..year = 12..old = 26).dose, greaterThan((born(null)..year = 12..old = 26).dose));
   });
 

@@ -33,7 +33,7 @@ void main() {
     for (final skill in flairAt) ...{
       '$skill なし': cups((_) {}, skill),
       for (final t in traits)
-        if (t.awakeTouch > 0 || t.awake.any((m) => m.isNotEmpty))
+        if (t.awakeTouch > 0 || t.awake.any((m) => m.isNotEmpty) || t.awakeWorn.keys.any((k) => !const {'dose', 'play', 'craft', 'shop', 'cups'}.contains(k)))
           for (final awake in [false, true]) '$skill 特性${t.id} ${awake ? 2 : 1}': cups((l) => l..trait = t..xp = awake ? Life.wakeAt : 0..gauge = t.id == 'stage' ? (awake ? 2 : 1) : 0, skill),
       for (final f in flairs) '$skill 味${f.id} ${flairAt.indexOf(skill) + 1}': cups((l) => l.flair = [f.id], skill),
     },

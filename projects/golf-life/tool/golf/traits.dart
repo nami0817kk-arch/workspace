@@ -17,7 +17,7 @@ void main(List<String> args) {
         if (at.containsKey(l.age) && seen.add(l.age)) at[l.age]!.add(sum());
         switch (l.step) {
           case Step.month:
-            l.tired > 1 ? l.rest() : l.train(l.suggest(l.pts + l.dose));
+            l.tired > 1 && trait?.id != 'tank' ? l.rest() : l.train(l.suggest(l.pts + l.dose));
           case Step.daily:
             l
               ..answer(0)
@@ -39,7 +39,7 @@ void main(List<String> args) {
         }
       }
       ends.add(sum());
-      if (trait?.lean case final p?) leans.add(l.areaOf(Life.leanArea(p)).toDouble());
+      if (trait?.area case final a?) leans.add(l.areaOf(a).toDouble());
     }
     double av(List<double> a) => a.isEmpty ? 0 : a.reduce((x, y) => x + y) / a.length;
     stdout.writeln('${(trait?.id ?? 'なし').padRight(8)} ${[for (final e in at.entries) '${e.key}歳 ${av(e.value).toStringAsFixed(1)}'].join('  ')}  引退 ${av(ends).toStringAsFixed(1)}${leans.isEmpty ? '' : '  その分野 ${av(leans).toStringAsFixed(1)}'}');
