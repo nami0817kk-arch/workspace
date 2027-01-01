@@ -48,7 +48,6 @@ void main() {
     expect([guestTexts.length, guestNames.length], [Guest.values.length, Guest.values.length]);
     expect(taskTexts.keys, tasks.keys);
     expect(wazaTexts.keys, wazas);
-    expect([actTexts.length, actCosts.length], [Act.values.length, Act.values.length]);
     expect(foeLevels.keys, route);
     final arts = {...foeArts, 'riku', ...faces.values, 'daichi_old', 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', 'home', 'inn', 'family', 'snow', 'bench', 'campus', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
     for (final a in arts) {
@@ -100,24 +99,20 @@ void main() {
     }
   });
 
-  test('練習場に来る人の文は、前の勝ち負けで変わる。親が母でも、父と出ない', () {
+  test('来る人の文は、2回目から変わる。親が母でも、父と出ない', () {
     final l = Life(family: 'a', given: 'b', female: false)
       ..gen = 2
       ..mother = true
-      ..year = 11;
+      ..year = 11
+      ..help = Area.putt;
     for (final g in Guest.values) {
-      l.guest = g;
-      final says = <String>{};
-      for (final bond in [null, [1, 1, 1], [2, 1, 0]]) {
-        bond == null ? l.bonds.clear() : l.bonds[l.bondOf(g)] = bond;
-        says.add(guestSays(l, g));
-        l.visited = (g, bond?.last == 1);
-        for (final t in [guestHere(l), guestSays(l, g), guestPast(l, g), guestDone(l), guestTexts[g.index].$1, guestTexts[g.index].$4]) {
-          expect(t, isNot(contains('父')));
-        }
-      }
-      expect(says, hasLength(g == Guest.father ? 2 : 3));
-      if (g.kind != 'save') expect(guestTexts[g.index].$4.split('と、'), hasLength(2)); // range.js が、ごほうびの所だけ出す
+      l
+        ..guest = g
+        ..visits.clear();
+      final first = guestSays(l, g);
+      l.visits[l.visitOf(g)] = 1;
+      expect(guestSays(l, g), isNot(first));
+      expect('$first${guestSays(l, g)}${guestHere(l)}${guestHelp(l)}', isNot(contains('父')));
     }
   });
 

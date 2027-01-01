@@ -124,7 +124,7 @@ class _NameScreenState extends State<NameScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(traitTexts[t.id]!.$1, style: title(20, navy)),
                       Text(traitTexts[t.id]!.$2, style: bold(14)),
-                      Text(drillHow(t), style: small.copyWith(color: turf)),
+                      if (t.fit.isNotEmpty) Text(fitHow(t), style: small.copyWith(color: turf)),
                       Text(wakeHow(traitTexts[t.id]!.$3), style: small),
                     ]),
                   ),
@@ -141,7 +141,6 @@ class _NameScreenState extends State<NameScreen> {
                   const SizedBox(height: 8),
                 ],
                 if (mixes.isNotEmpty) const Text(comboHow, style: small),
-                const Text(wakeToo, style: small),
                 const SizedBox(height: 12),
                 if (parent == null) _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
                 _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),

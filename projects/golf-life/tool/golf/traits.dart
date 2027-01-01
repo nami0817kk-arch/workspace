@@ -4,12 +4,11 @@ import 'dart:math';
 
 import 'package:golf_life/game/life.dart';
 
-import 'range.dart';
+import 'spend.dart';
 
 void main(List<String> args) {
   final lives = int.parse(args.firstOrNull ?? '24');
   for (final trait in args.length > 1 ? [<Trait>[], for (final ids in args.skip(1)) [for (final id in ids.split('+')) ...traits.where((t) => t.id == id)]] : [<Trait>[], for (final t in traits) [t]]) {
-    // 半分の月は得意にしたい分野、半分はほかの分野
     final at = {for (final a in const [19, 25, 31, 45]) a: <double>[]}, ends = <double>[], leans = <double>[];
     for (var n = 0; n < lives; n++) {
       final rng = Random(n), l = Life(family: 'a', given: String.fromCharCode(98 + n % 20), female: false, gifts: trait, random: Random(n));
@@ -23,8 +22,8 @@ void main(List<String> args) {
         }
         switch (l.step) {
           case Step.month:
-            l.spend(l.suggest(l.pts, Area.values[n % 6]));
-            l.spent ? l.entrust(Area.values[l.slot % 6]) : practiceAs(l, rng, 'usual', l.slot.isEven ? Area.values[n % 6] : Area.values[(l.age + n) % 6], more: l.tired > 1 ? 0 : 2);
+            spendAs(l, Area.values[n % 6], art: l.age.isEven);
+            l.setOut();
           case Step.tale:
             l.leaveTale();
           case Step.home when l.year > 0:
