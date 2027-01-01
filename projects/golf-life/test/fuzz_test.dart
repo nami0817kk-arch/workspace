@@ -9,6 +9,8 @@ import 'package:golf_life/game/life.dart';
 import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/text.dart';
 
+import '../tool/golf/range.dart';
+
 /// いまの画面に出る文を、全部作る。
 List<String?> words(Life l) => [
       for (final t in l.gifts) ...[traitName(l, t), traitNote(l, t)], cupName(l), cupNote(l), newsOf(l), hopeOf(l), peerNews(l), l.guide?.name,
@@ -65,12 +67,14 @@ void main() {
             switch (l.step) {
               case Step.month:
                 if (l.talks.isNotEmpty && r.nextBool()) l.sign(pick(l.talks));
+                expect(jsonEncode(l.rangeMatch()), isNot(contains('NaN')), reason: at);
+                final had = [...l.skills];
                 switch (r.nextInt(4)) {
-                  case 0 when l.offers.isNotEmpty: l.learn(pick(l.offers));
-                  case 1 when l.asks.isNotEmpty: l.meet();
-                  case 2: l.rest();
-                  default: l.train(r.nextBool() ? null : l.suggest(l.pts + l.dose, pick(Area.values)));
+                  case 0 when l.asks.isNotEmpty: l.meet();
+                  case 1: l.entrust(pick(Area.values));
+                  default: practiceAs(l, r, pick(const ['good', 'usual', 'new']), pick(Area.values), more: r.nextInt(4), art: r.nextInt(3) == 0 ? pick(wazas) : null);
                 }
+                expect([for (var i = 0; i < 36; i++) l.skills[i] >= had[i]], everyElement(isTrue), reason: at);
               case Step.daily:
                 l.answer(r.nextInt(3));
                 check(l, '$at 答え');

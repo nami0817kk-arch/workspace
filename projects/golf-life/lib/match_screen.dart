@@ -58,7 +58,7 @@ class MatchScreen extends StatefulWidget {
   /// 練習場の種目（[Life.drill]）。null なら大会。
   final String? drill;
 
-  /// 月の練習の3球か。出来は [Life.tried] に入る。
+  /// 月の練習か。進み具合は [Life.range] に入り、終えると月が進む。
   final bool lesson;
 
   static _Stage? _warm;
@@ -136,11 +136,11 @@ class _MatchScreenState extends State<MatchScreen> {
     if (!mounted || _over) return;
     final life = widget.life;
     // 画面が閉じるまでの間に、もう一度押されても受け取らない（成績が二重に入り、1年の画面まで閉じる）
-    _over = m['kind'] == 'done' || m['kind'] == 'quit';
+    _over = m['kind'] == 'done' || m['kind'] == 'quit' || m['end'] == true;
     switch (m['kind']) {
       case 'ready':
         _wait(20, _again); // コースができて絵が出る（start）まで見張る
-        _stage!.web.runJavaScript('golf.play(${jsonEncode({...widget.lesson ? life.lessonMatch() : widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        _stage!.web.runJavaScript('golf.play(${jsonEncode({...widget.lesson ? life.rangeMatch() : widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.course, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
@@ -166,9 +166,11 @@ class _MatchScreenState extends State<MatchScreen> {
         Navigator.of(context).pop();
       case 'drill':
         Save.keep(() => Save.records.drill(widget.drill!, (m['sum'] as num).toDouble()));
-      case 'ball':
-        life.tried = List<int>.from(m['marks'] as List);
+      case 'range':
+        life.range = m['at'] as Map<String, dynamic>;
+        if (_over) life.practice();
         Save.update(life);
+        if (_over) Navigator.of(context).pop(true);
       case 'quit':
         Navigator.of(context).pop();
     }
@@ -186,7 +188,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           StatusBar(
-            widget.drill == null ? [ageLabel(widget.life.age), cupName(widget.life), placeNames[widget.life.course]] : [practiceLabel, widget.lesson ? lessonTexts[widget.drill]! : drillTexts[widget.drill]!.$1],
+            widget.drill == null ? [ageLabel(widget.life.age), cupName(widget.life), placeNames[widget.life.course]] : [practiceLabel, widget.lesson ? rangeLabel : drillTexts[widget.drill]!.$1],
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(

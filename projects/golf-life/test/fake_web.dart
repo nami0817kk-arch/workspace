@@ -17,7 +17,8 @@ class FakeWeb extends WebViewPlatform {
   /// その日の良かったこと。
   List<int> day = [0, 5, 0];
   /// 月の練習の、3球の出来。
-  List<int> marks = [2, 2, 2];
+  /// 月の練習を、最後まで打つか。false なら、1球で止まる。
+  bool rangeEnd = true;
   final plays = <Map<String, dynamic>>[], preps = <Map<String, dynamic>>[];
 
   /// 開いたページの数。[asleep] なら、裏で止められたつもりで ready を返さない。
@@ -59,9 +60,11 @@ class _Controller extends PlatformWebViewController {
     final cfg = jsonDecode(js.substring('golf.play('.length, js.length - 1)) as Map<String, dynamic>;
     web.plays.add(cfg);
     if (web.builds) tell({'kind': 'start'});
-    if (cfg['balls'] != null) {
-      tell({'kind': 'ball', 'marks': web.marks});
-      return tell({'kind': 'quit'});
+    if (cfg['range'] != null) {
+      Map<String, Object?> at(List<int> marks) => {'hole': 3, 'place': 'near', 'marks': marks, 'sure': {'wedge': 12.5, 'stop': 30, 'high': 9}, 'pot': {'wedge': 8}, 'hits': {'high': 3}, 'arts': const <String>[], 'over': false};
+      tell({'kind': 'range', 'at': at([2])});
+      if (web.rangeEnd) tell({'kind': 'range', 'at': at([2, 1, 2, 3]), 'end': true});
+      return;
     }
     if (cfg['drill'] != null) {
       tell({'kind': 'drill', 'sum': 21.5});

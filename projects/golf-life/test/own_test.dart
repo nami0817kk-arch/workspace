@@ -21,6 +21,8 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import 'fake_web.dart';
 import 'walk.dart';
 
+import '../tool/golf/range.dart';
+
 Life born() => Life(family: 'a', given: 'b', female: false, random: Random(1));
 Life pro(int age) => born()
   ..year = 12
@@ -72,7 +74,9 @@ void main() {
     int on(List<int> add) => flairOf('escape').parts.fold(0, (a, p) => a + add[p.index]);
     final free = born();
     expect(on(l.suggest(400)), greaterThan(on(free.suggest(400))));
-    l.pts = 9999;
+    l
+      ..pts = 9999
+      ..wide = 999;
     final add = List.filled(36, 0);
     for (final p in flairOf('escape').parts) {
       add[p.index] = flairAt[0] - l.at(p);
@@ -91,7 +95,7 @@ void main() {
     expect(again(l).toJson(), l.toJson());
   });
 
-  test('3球の出来で点が増える。打たなくても、今までと同じだけ入る。次の月には持ちこさない', () {
+  test('打った球のとおりに能力が伸び、半端は次の月へ残る。伸ばせる量はこえない。能力は下がらない', () {
     final l = born()..leaveTale();
     while (l.step != Step.month) {
       if (l.step == Step.home) {
@@ -101,16 +105,31 @@ void main() {
         l.leaveTale();
       }
     }
-    expect(l.gain, l.dose);
-    l.tried = [0, 0, 0];
-    expect(l.gain, l.dose);
-    l.tried = [3, 3, 3];
-    expect(l.gain, l.dose + l.dose ~/ 2);
-    expect(again(l).tried, [3, 3, 3]);
-    final had = l.pts, all = l.gain;
-    l.train();
-    expect((l.pts, l.tried), (had + all, null));
-    expect(lessonTexts.keys.toSet(), lessons.toSet());
+    final was = [...l.skills], n = l.at(Part.sand), cost = l.costOf(Part.sand);
+    l
+      ..range = {'hole': 3, 'place': 'deep', 'marks': [2, 2], 'sure': {'sand': cost + .5}, 'pot': <String, num>{}, 'hits': {'sand': 2}, 'arts': <String>[], 'over': false}
+      ..practice(); // 3球に足りなければ、まだ終わらない
+    expect((l.range == null, l.did), (false, null));
+    expect(again(l).range, l.range);
+    l
+      ..range = {...l.range!, 'marks': [2, 2, 2, 0], 'over': true}
+      ..practice();
+    expect((l.at(Part.sand), l.seeds[Part.sand.index], l.range, l.hits['sand']), (n + 1, .5, null, 2));
+    expect([for (final p in Part.values) if (p != Part.sand) l.at(p) >= was[p.index]], everyElement(isTrue));
+    // いっぱいなら、止まる
+    l
+      ..skills.fillRange(0, 36, 40)
+      ..slot = 0
+      ..step = Step.month;
+    expect((l.room, l.dose), (0, 0));
+    practiceAs(l, Random(1), 'good', Area.far, more: 3, art: 'low');
+    expect(l.skills, everyElement(40));
+    expect(l.waza['low'], 1);
+    // 0.63 までの人生は、能力が下がらず、続きも伸びる
+    final old = Life.fromJson((jsonDecode(jsonEncode(l.toJson())) as Map<String, dynamic>)..remove('seeds')..remove('wide'));
+    expect(old.skills, l.skills);
+    expect(old.room, greaterThan(40));
+    expect(again(old).room, old.room);
   });
 
   test('プロの大会では、相手が優勝争いにいる。世界ツアーの成績が悪い年は、70位より下にもなる', () {
@@ -136,18 +155,38 @@ void main() {
     expect(w.money, lessThan(w.seatLine));
   });
 
-  testWidgets('練習で打った球の出来が、振れる点に足される。2度は打てない', (tester) async {
-    final web = FakeWeb([])..marks = [3, 1, 2];
+  testWidgets('練習場で打ち終えると、月が進む。途中で抜けると、続きから', (tester) async {
+    final web = FakeWeb([])..rangeEnd = false;
     WebViewPlatform.instance = web;
     final l = pro(28)..step = Step.month;
-    await tester.pumpWidget(MaterialApp(home: LifeScreen(l, pick: Act.train)));
-    expect(find.text(ptsLeft(l.dose)), findsOneWidget);
-    await tap(tester, find.text(lessonHit(l.lesson)));
-    expect((web.plays.last['balls'], web.plays.last['drill']), (3, l.lesson));
-    expect(l.tried, [3, 1, 2]);
-    expect(find.text(ptsLeft(l.gain)), findsOneWidget);
-    expect(find.text(lessonGot(l.bonus)), findsOneWidget);
-    expect(find.text(lessonHit(l.lesson)), findsNothing);
+    await tester.pumpWidget(MaterialApp(home: LifeScreen(l)));
+    await tester.pump(const Duration(seconds: 1));
+    await tap(tester, find.text(actTexts[0].$1));
+    expect(web.plays.last['range'], isNotNull);
+    await tap(tester, find.text(backLabel));
+    expect([l.range!['marks'], l.did], [[2], null]);
+    final was = l.at(Part.stop);
+    expect(find.text(rangeGo), findsOneWidget);
+    expect(find.text(actTexts[1].$1), findsNothing); // 打ち始めたら、任せられない
+    web.rangeEnd = true;
+    await tap(tester, find.text(rangeGo));
+    expect((web.plays.last['range'] as Map)['at'], isNotNull);
+    expect(l.range, null);
+    expect(l.at(Part.stop), greaterThan(was));
+    expect(find.text(practiceDone), findsOneWidget);
+  });
+
+  testWidgets('任せる分野を1つ押すと、月が進む', (tester) async {
+    WebViewPlatform.instance = FakeWeb([]);
+    final l = pro(28)
+      ..step = Step.month
+      ..tired = 3;
+    await tester.pumpWidget(MaterialApp(home: LifeScreen(l)));
+    await tester.pump(const Duration(seconds: 1));
+    await tap(tester, find.text(actTexts[1].$1));
+    await tap(tester, find.text(areaTexts[3]));
+    expect(l.tired, 1);
+    expect(find.text(practiceDone), findsOneWidget);
   });
 
   test('クラブの歩みが残り、熟練度5で名前を付けると、最後のホールに強くなる。子に渡しても残る', () {
@@ -278,10 +317,13 @@ void main() {
   });
 
   test('立体の試合の側にも、練習の種目と、相棒の効き目がある', () {
-    final js = File('assets/golf/phys.js').readAsStringSync() + File('assets/golf/game.js').readAsStringSync();
-    for (final k in lessons) {
-      expect(js, contains('$k:'));
-    }
+    final js = File('assets/golf/phys.js').readAsStringSync() + File('assets/golf/game.js').readAsStringSync(), range = File('assets/golf/range.js').readAsStringSync();
+    // 練習で伸びる能力と、ひらめく技の名前は、アプリと同じ
+    final aims = range.split('function rAims')[1].split('function rGrade')[0], arts = range.split('const R_ART = {')[1].split('};')[0];
+    final parts = {for (final m in RegExp("'([a-z]+)'").allMatches(aims)) m[1]}..removeAll(const ['rough', 'sand', 'wind', 'rain', 'dawn', 'dusk', 'snow']);
+    expect(Part.values.map((p) => p.name), containsAll(parts));
+    expect({...parts, 'rough', 'sand', 'wind'}, Part.values.map((p) => p.name).toSet());
+    expect({for (final m in RegExp(r'(\w+): o =>').allMatches(arts)) m[1]}, wazas.toSet());
     expect(js, contains('.last'));
     // 風の効き目は、打つときと狙いを探すときの両方が通る shot の1か所だけ（0.51 は打つときだけで、すすめどおりに狙うと外れた）
     expect(RegExp(r'\bg\.wind').allMatches(js), hasLength(1));

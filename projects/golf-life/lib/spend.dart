@@ -8,17 +8,13 @@ import 'wrap.dart';
 
 /// 点を振る。上の札で分野を選び、能力ごとに ＋ − で決める。[budget] は振れる点、[done] には能力ごとに上げる数が届く。
 class SpendView extends StatefulWidget {
-  const SpendView(this.life, {super.key, required this.heading, required this.budget, required this.done, this.note, this.warn = false, this.back, this.extra});
+  const SpendView(this.life, {super.key, required this.heading, required this.budget, required this.done, this.note, this.back});
   final Life life;
   final String heading;
   final String? note;
-  final bool warn;
   final int budget;
   final void Function(List<int> add) done;
   final VoidCallback? back;
-
-  /// 見出しのすぐ下に置くもの（練習の3球）。
-  final Widget? extra;
 
   @override
   State<SpendView> createState() => _SpendViewState();
@@ -29,12 +25,13 @@ class _SpendViewState extends State<SpendView> {
   var _area = Area.far;
   var _add = List.filled(36, 0);
   int get _left => widget.budget - life.priceOf(_add);
+  int get _wide => life.room - life.weightOf(_add);
   int _now(Part p) => life.at(p) + _add[p.index];
 
   /// [by] だけ動かす。点が足りないか、上限なら、そこで止まる。
   void _move(Part p, int by) => setState(() {
         for (var i = 0; i < by.abs(); i++) {
-          if (by < 0 ? _add[p.index] == 0 : _now(p) >= Life.top || life.costOf(p, _now(p)) > _left) return;
+          if (by < 0 ? _add[p.index] == 0 : _now(p) >= Life.top || life.costOf(p, _now(p)) > _left || Life.weightAt(_now(p)) > _wide) return;
           _add[p.index] += by.sign;
         }
       });
@@ -50,14 +47,13 @@ class _SpendViewState extends State<SpendView> {
               Text(ptsLeft(_left), style: bold(20, gold)),
             ]),
             Row(children: [
-              Expanded(child: Text(widget.note ?? '', style: widget.warn ? bold(13, clay) : small)),
+              Expanded(child: Text(widget.note ?? '', style: small)),
               TextButton(
                 style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                 onPressed: () => setState(() => _add = life.suggest(widget.budget, null, _add)),
                 child: Text(spendAll, style: bold(14, turf)),
               ),
             ]),
-            ?widget.extra,
             for (final row in [Area.values.take(3), Area.values.skip(3)])
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -130,7 +126,7 @@ class _SpendViewState extends State<SpendView> {
             ]),
           ),
           knob(Icons.remove_circle_outline, -1, up > 0, '−'),
-          knob(Icons.add_circle, 1, !full && cost <= _left, '＋'),
+          knob(Icons.add_circle, 1, !full && cost <= _left && Life.weightAt(n) <= _wide, '＋'),
         ]),
       ),
     );
@@ -149,7 +145,7 @@ class SpendScreen extends StatelessWidget {
           child: SpendView(
             life,
             heading: spendTitle,
-            note: spendHow,
+            note: '$capHeading　${capLeft(life.room)}',
             budget: life.pts,
             back: () => Navigator.of(context).pop(),
             done: (add) {
