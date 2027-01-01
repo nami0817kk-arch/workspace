@@ -31,7 +31,7 @@ header:
   tag: 源実朝と、北条義時
   title: 義時は、《なぜ》いなかった
 now:
-- {at: 1219年, text: 1219年　正月二十七日, point: 0}
+- {at: 1219年, text: 正月27日, point: 0}
 - {at: 幕府の側, text: 幕府の側の本, point: 1}
 - {at: 京都の僧, text: 京都の僧の本, point: 2}
 timeline:
@@ -70,7 +70,7 @@ lines:
   tone: 強調
   pause: 0.12
   # fact: snA-22, snA-23
-- 語り: "義時は、残って、生きのびた。代わりに、まちがえられた人が、殺された。"
+- 語り: "義時は、残って、生きのびた。まちがえられた人が、代わりに殺された。"
   shot: C7
   tone: 重い
   pause: 0.12

@@ -31,7 +31,7 @@ header:
   tag: 八甲田山の、二つの隊
   title: 電報は、《別の隊》
 now:
-- {at: 1902年, text: 1902年　一月二十六日, point: 0}
+- {at: 1902年, text: 1月26日, point: 0}
 - {at: 青森の隊は, text: 二つの隊, point: 1}
 - {at: 同じ冬, text: 同じ山, point: 2}
 timeline:

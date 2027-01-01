@@ -31,7 +31,7 @@ header:
   tag: 源実朝と、雪の夜
   title: よろいを、《着ていたら》
 now:
-- {at: 1219年, text: 1219年　正月二十七日, point: 0}
+- {at: 1219年, text: 正月27日, point: 0}
 - {at: 京都から来た, text: 出かける前, point: 1}
 - {at: その夜, text: 八幡宮, point: 2}
 timeline:
@@ -39,7 +39,7 @@ timeline:
 - {label: "止めた人"}
 - {label: "雪の夜"}
 shots:
-  C1: {kind: film, film: ep-sanetomo-if, cut: 119, text_y: 0.8}
+  C1: {kind: film, film: ep-sanetomo-if, cut: 119, x: 0.33, text_y: 0.8}
   C2: {kind: film, film: ep-sanetomo-if, cut: 113, text_y: 0.8}
   C3: {kind: film, film: ep-sanetomo-if, cut: 121, text_y: 0.8}
   C4: {kind: film, film: ep-sanetomo-if, cut: 122, text_y: 0.8}

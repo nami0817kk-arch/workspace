@@ -32,7 +32,7 @@ header:
   title: 《天に》、勝て
 now:
 - {at: 1902年, text: 連隊の報告, point: 0}
-- {at: 一月二十七日, text: 1902年　一月二十七日, point: 1}
+- {at: 一月二十七日, text: 1月27日, point: 1}
 - {at: 青森の隊も, text: 四日前, point: 2}
 timeline:
 - {label: "有名な言葉"}

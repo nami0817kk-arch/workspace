@@ -13,7 +13,7 @@ description: |-
   本編では、この先の「もしも」を、記録からたどっています。本編は概要欄のリンクからどうぞ。
 hashtags: ['#源実朝', '#鎌倉時代', '#承久の乱', '#もしも', '#日本史']
 ai_images: true
-ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
 art_dir: out/story/sanetomo_if
 header_style: B
 cta: 本編は概要欄から
@@ -31,15 +31,15 @@ header:
   tag: 源実朝の、次の将軍
   title: 次の将軍は、《二歳》
 now:
-- {at: 1219年, text: 1219年　二月, point: 0}
-- {at: かわりに, text: 1219年, point: 1}
+- {at: 1219年, text: 1219年, point: 0}
+- {at: かわりに, text: 同じ年の夏, point: 1}
 - {at: 三十三年, text: 1252年, point: 2}
 timeline:
 - {label: "上皇への願い"}
 - {label: "二歳の子"}
 - {label: "三十三年後"}
 shots:
-  C1: {kind: film, film: ep-sanetomo-if, cut: 166, text_y: 0.8}
+  C1: {kind: film, film: ep-sanetomo-if, cut: 167, text_y: 0.8}
   C2: {kind: film, film: ep-sanetomo-if, cut: 150, text_y: 0.8}
   C3: {kind: film, film: ep-sanetomo-if, cut: 151, text_y: 0.8}
   C4: {kind: film, film: ep-sanetomo-if, cut: 153, text_y: 0.8}

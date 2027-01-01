@@ -31,7 +31,7 @@ header:
   tag: 八甲田山、青森の隊
   title: 救援隊が、《来た》
 now:
-- {at: 1902年, text: 1902年　一月二十五日, point: 0}
+- {at: 1902年, text: 1月25日, point: 0}
 - {at: ところが, text: 一時間後, point: 1}
 - {at: そのころ, text: 青森の兵営, point: 2}
 timeline:
