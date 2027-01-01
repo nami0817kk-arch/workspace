@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -575,7 +576,7 @@ class _LogRow extends StatelessWidget {
               Text('${line.text}', style: first ? bold(17, color).copyWith(height: 1.3) : TextStyle(fontSize: 14, height: 1.35, color: color)),
               if (line.last case final s?)
                 if (s.ball case final b?)
-                  Text('${s.call(double: line.double)}${tr('・', ' · ')}${s.mine ? tr('あなたの', 'your ') : tr('相手の', 'their ')}${s.name ?? b.kind.label}  ${b.kmh} km/h  ${b.spin} ${b.turns}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.35, color: _softColor)),
+                  Text('${line.double ? '' : '${s.call()}${tr('・', ' · ')}'}${s.mine ? tr('あなたの', 'your ') : tr('相手の', 'their ')}${s.name ?? b.kind.label}  ${b.kmh} km/h  ${b.spin} ${b.turns}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.35, color: _softColor)),
             ]),
           ),
           if (line.score.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 8), child: Text(line.score, style: digits(first ? 17 : 14, _softColor))),
@@ -890,6 +891,47 @@ class _Scoreboard extends StatelessWidget {
   }
 }
 
+/// 何が何点分効いたか。棒は真ん中から、右が自分・左が相手。
+List<Widget> _worth(TennisMatch m) {
+  final top = m.worth.map((v) => v.abs()).reduce(max), lit = m.lit.keys.toList()..sort((a, b) => m.lit[b]! - m.lit[a]!);
+  final plans = [for (final e in m.plans.entries) if (e.value.abs() >= .05) e]..sort((a, b) => b.value.abs().compareTo(a.value.abs()));
+  return [
+    Head(tr('何が効いたか', 'What made the difference'), tr('点に直した分', 'in points')),
+    for (final (p, name, note) in [
+      (Part.ability, tr('能力', 'Abilities'), tr('総合 ${m.hero.overall.round()} 対 ${m.foe.overall.round()}', 'Overall ${m.hero.overall.round()} vs ${m.foe.overall.round()}')),
+      (Part.skill, tr('スキル', 'Skills'), lit.isEmpty ? tr('出る場面が無かった', 'None came into play') : tr('「${lit.first.label}」が${m.lit[lit.first]}点で出た', '${lit.first.label}: in play on ${m.lit[lit.first]} points')),
+      (Part.art, tr('必殺技と決め技', 'Specials'), m.shown == null ? tr('必殺技は出していない', 'No special used') : tr('「${m.shown!.arts[m.stageOf(m.shown!)]}」を決めた', 'Landed ${m.shown!.arts[m.stageOf(m.shown!)]}')),
+      (Part.tactic, tr('作戦', 'Tactics'), [for (final e in plans.take(2)) '${e.key} ${signed(e.value)}'].join(tr('・', ' · '))),
+      (Part.body, tr('体・調子・コート', 'Body, form, court'), null),
+      (Part.foe, tr('相手の得意と必殺技', 'Their strengths'), null),
+      (Part.luck, tr('流れと運', 'Momentum and luck'), null),
+    ])
+      Item(name, key: ValueKey('worth_${p.name}'), note: note, tail: [
+        SizedBox(
+          width: 96,
+          height: 8,
+          child: Row(children: [
+            for (final mine in const [false, true])
+              Expanded(
+                child: Align(
+                  alignment: mine ? Alignment.centerLeft : Alignment.centerRight,
+                  child: FractionallySizedBox(
+                    widthFactor: m.worth[p.index] > 0 == mine ? m.worth[p.index].abs() / top : 0,
+                    heightFactor: 1,
+                    child: ColoredBox(color: mine ? blueColor : redColor),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+        Cell(signed(m.worth[p.index]), 46, strong: true, color: m.worth[p.index] >= .05 ? blueColor : m.worth[p.index] <= -.05 ? redColor : null),
+      ]),
+  ];
+}
+
+/// 小数1桁の、符号付きの数。
+String signed(double v) => v.abs() < .05 ? '0.0' : '${v > 0 ? '+' : '−'}${v.abs().toStringAsFixed(1)}';
+
 Widget _summary(BuildContext context, TennisMatch m) {
   final won = m.winner == Side.me;
   Widget rate(String name, (int, int)? c) => c == null
@@ -917,6 +959,7 @@ Widget _summary(BuildContext context, TennisMatch m) {
     ),
     bottom: [NextButton(tr('大会へ戻る', 'Back to the event'), () => Navigator.of(context).pop())],
     children: [
+      if (m.worth.any((v) => v != 0)) ..._worth(m),
       if (!m.tally.empty) ...[
         Head(tr('試合の数字', 'Match numbers')),
         TallyTable(m.tally, '${m.hero.name}', '${m.foe.name}'),

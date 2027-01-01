@@ -64,6 +64,9 @@ class Moment {
   final Shot? shot;
 }
 
+/// 1点の取りやすさを作るもの。試合のあとに、何点分効いたかを見せる。
+enum Part { ability, skill, art, tactic, body, foe, luck }
+
 /// 3セットの試合1つ。ラリーは操作せず、相手を読んで [my] の作戦を替える。
 /// [drawPoint] と [settle] を繰り返すと1点ずつ進み、ベンチ（[bench]）と大事な1点（[moment]）で止まる。
 class TennisMatch {
@@ -349,6 +352,51 @@ class TennisMatch {
   /// 組み立ての読みで取った点と、外して失った点。
   int readWon = 0, readLost = 0;
 
+  /// 何が何点分効いたか。全部を足すと、取った点と半分との差になる。
+  final List<double> worth = List.filled(Part.values.length, 0);
+
+  /// スキルごとの、出た点の数と、この試合で決めた必殺技。
+  final Map<Skill, int> lit = {};
+
+  /// 作戦の中身ごとの分。
+  final Map<Say, double> plans = {};
+  Shot? shown;
+
+  /// [_chance] の中身を、この1点の分だけ [worth] に足す。計算を変えたら、ここも合わせる。
+  void _weigh(Point p) {
+    final foeArtNow = moment?.foe ?? false, parts = _parts();
+    double of(bool skill) => parts.where((e) => (e.$1 == Why.skill) == skill).fold(0.0, (a, e) => a + e.$2) * _weight;
+    double here(Player x) => (x.style.on(surface) + (trait?.on(x.style) ?? 0)) * .3;
+    final v = {
+      Part.ability: (hero.overall - foe.overall) * perLevel + _detail(),
+      Part.skill: of(true) + _scenes,
+      Part.art: artsOf(signatures, stages, skills) + max(surge.sign, 0) * .1 + (p.went ? _goGain(moment!.shot!) : 0) + (p.special ? 1 - _chance(go: true) : 0),
+      Part.tactic: of(false) + _lift,
+      Part.body: (here(hero) - here(foe) + (foeFatigue - fatigue) * .12 + form * .8 + edge * .25 - min(exposure, 4) * .7) * perLevel,
+      Part.foe: -opponent.polish * perLevel - foeKnacks.fold(0.0, (v, k) => v + _knack(k, Side.foe)) + min(surge.sign, 0) * .1 - (foeArtNow ? (foeRead ? .04 : .09) : 0),
+    };
+    v.forEach((k, x) => worth[k.index] += x);
+    for (final (why, x, _) in parts) {
+      final name = switch (why) {
+        Why.scheme => const Say('組み立ての読み', 'Game plan'),
+        Why.fit => const Say('合う組み立て', 'Plan fit'),
+        Why.prep => const Say('対策練習', 'Match prep'),
+        Why.focus => const Say('弱い所への練習', 'Focused training'),
+        Why.habit => const Say('癖', 'Habits'),
+        Why.serve => const Say('サーブの打ち方', 'Serve choice'),
+        Why.ret => const Say('リターンの位置', 'Return position'),
+        Why.skill => null,
+        _ => const Say('ねらう所', 'Aim'),
+      };
+      if (name != null) plans[name] = (plans[name] ?? 0) + x * _weight;
+    }
+    worth[Part.luck.index] += (p.won ? .5 : -.5) - v.values.fold(0.0, (a, x) => a + x);
+    for (final k in _cued) {
+      lit[k] = (lit[k] ?? 0) + 1;
+    }
+    if (p.special) shown = moment!.shot;
+  }
+
   /// 続けて使った組み立て（35点ごとに1つ）。型の寄り方と、才能の見え方に効く。
   final List<Scheme> leaned = [];
   int _points = 0;
@@ -562,7 +610,7 @@ class TennisMatch {
     final cause = ace ? (Why.ace, 0.0, null) : fault ? (Why.fault, 0.0, null) : _cause(won);
     final text = _textOf(cause, won);
     return Point(server, advantage, won, cause.$1, text,
-        _dress(pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving), winner: endingOf(text, won)), lob: text.ja.contains(RegExp('頭の上')), short: text.ja.contains(RegExp('短く|前に落とし|ゆるく落とし|軽く落とされ'))),
+        _dress(pointOf(won, serving, _rng, ace: ace, fault: fault, length: my.scheme.length + foePlan.length, miss: _missRate(serving ? my.serve : opponent.pace, won == serving), winner: endingOf(text, won)), lob: text.ja.contains(RegExp('頭の上')), short: text.ja.contains(RegExp('短く触|前に落とし|ゆるく落とし|軽く落とされ'))),
         habit: cause.$1 == Why.habit ? cause.$3! as Habit : null);
   }
 
@@ -577,7 +625,7 @@ class TennisMatch {
   double faultRate(Side s) => (s == Side.me ? const [.03, .07, .13][my.serve] : const [.05, .06, .1][opponent.pace]) * exp((66 - (s == Side.me ? arm : foeArm).v(Facet.serveSecond)) / 20).clamp(.3, 1.6);
 
   /// 1本目のサーブを外す割合。攻めるほど外れ、取られた点ほど2本目になっている。勝ち負けは先に決まっていて、変わらない。
-  static double _missRate(int serve, bool held) => const [.24, .37, .47][serve] + (held ? -.08 : .13);
+  static double _missRate(int serve, bool held) => const [.24, .37, .47][serve] + (held ? -.03 : .06);
 
   /// 大事な1点を決める。[go] なら決め技で勝負をかける。
   Point drawKey({required bool go, bool special = false}) {
@@ -667,6 +715,7 @@ class TennisMatch {
 
   /// 見せ終えた1点を得点に入れ、相手の動きの変化などを返す。
   List<Say> settle(Point p) {
+    _weigh(p);
     final news = <Say>[], s = my.scheme, by = p.won ? 1 : 0;
     void tick(Object key) => count[key] = ((count[key]?.$1 ?? 0) + 1, (count[key]?.$2 ?? 0) + by);
     if (p.won) {

@@ -5,6 +5,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/people.dart';
 import 'package:tennis_life/game/tactic.dart';
+import 'package:tennis_life/game/tally.dart';
 import 'package:tennis_life/game/tour.dart';
 import 'package:tennis_life/l10n.dart';
 
@@ -23,6 +24,48 @@ void main() {
     }
     for (final h in heroes) {
       expect(h.abilities.reduce((a, b) => a + b), 488);
+    }
+  });
+
+  test('何が効いたかの内訳は、全部足すと取った点に合う。スキルと必殺技を持つと、その分が出る', () {
+    (double, double) of(Map<Skill, int> skills, Map<Shot, int> stages) {
+      var skill = 0.0, art = 0.0, luck = 0.0;
+      for (var i = 0; i < 300; i++) {
+        final m = TennisMatch(heroes[i % 4], opponents[i % opponents.length], random: Random(i), skills: skills, signatures: stages.keys.toList(), stages: stages);
+        final (p, _, _) = playBy(m, best);
+        expect(m.worth.fold(0.0, (a, b) => a + b), closeTo(m.tally.at(Side.me, Stat.points) - p / 2, 1e-6));
+        luck += m.worth[Part.luck.index] / 300;
+        if (i >= 60) continue;
+        skill += m.worth[Part.skill.index] / 60;
+        art += m.worth[Part.art.index] / 60;
+      }
+      // 運の分は、ならせば0に近い。大きく寄るなら、内訳が試合の計算と合っていない
+      // ignore: avoid_print
+      print('流れと運の平均 $luck');
+      expect(luck.abs(), lessThan(1));
+      return (skill, art);
+    }
+
+    final none = of(const {}, const {}), full = of({for (final k in Skill.values) k: 3}, {Shot.values.firstWhere((s) => s.signature): 2});
+    // ignore: avoid_print
+    print('スキル・必殺技の分: なし $none 全部 $full');
+    expect(none.$1, 0);
+    expect(full.$1, greaterThan(1));
+    expect(full.$2, greaterThan(none.$2 + .5));
+  });
+
+  test('2本目のサーブで取る割合は、実際のテニスに近い', () {
+    final t = MatchStats();
+    for (var i = 0; i < 400; i++) {
+      final m = TennisMatch(heroes[i % 4], opponents[i % opponents.length], random: Random(i));
+      playBy(m, i.isEven ? best : loose);
+      t.merge(m.tally);
+    }
+    for (final s in Side.values) {
+      // ignore: avoid_print
+      print('$s 1本目 ${t.firstWon(s).toStringAsFixed(2)} 2本目 ${t.secondWon(s).toStringAsFixed(2)}');
+      expect(t.secondWon(s), inInclusiveRange(.42, .56));
+      expect(t.firstWon(s), greaterThan(t.secondWon(s) + .1));
     }
   });
 
