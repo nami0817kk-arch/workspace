@@ -52,6 +52,6 @@ void main() {
     print('装備なし 1位 ${ones(plain)} 勝率 ${rate(plain).toStringAsFixed(3)} / 装備あり 1位 ${ones(rich)} 勝率 ${rate(rich).toStringAsFixed(3)}');
     expect(rate(rich), greaterThan(rate(plain)));
     expect(rate(rich) - rate(plain), lessThan(.05));
-    expect(ones(rich), lessThan(.4));
+    expect(ones(rich), lessThan(.06));
   }, timeout: const Timeout(Duration(minutes: 8)));
 }
