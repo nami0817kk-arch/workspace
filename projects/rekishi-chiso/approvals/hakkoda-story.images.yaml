@@ -1,0 +1,662 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+HK_HEIEI.jpg:
+  when: 1902年1月の兵営の門（行0・8・19・21・87・137・164）。冬
+  lines: 0,8,19,21,87,137,164
+  seen: 石の門柱と石塀、黒い無地の板、木造兵舎、軒の灯、雪、人なし
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: d80eae0ac21a35dca30000491effff1b383e7f1ed6bb333436b0886a337711eb
+HK_DENPO.jpg:
+  when: 1902年1月の兵営の電報（行0・2・96・136）。冬
+  lines: 0,2,96,136
+  seen: 将校の両手と白紙、灯油ランプ、木の机、寝台、雪の見えるガラス窓
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 2d53ac19460b7eb875426b8c23b1fe0b9a9a3a7d64b15e6f647ada703dd45b0a
+HK_YAKUIN.jpg:
+  when: 1902年1月の兵営・村の将校の協議（行1・87・133・135・147）。冬
+  lines: 1,87,133,147
+  seen: 軍服の将校6人、吊りランプ、線だけの地図（字なし）、障子、ガラス窓
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 510331efadc8c445586ef2fe0fc47119774bf26bf8a84049ebbbf05dccaa97e4
+HK_TAIRETSU.jpg:
+  when: 1902年1月23日、青森の隊210人の行軍（行1・3・35・38・41・154・168）。冬
+  lines: 1,35,38,41
+  seen: 背嚢の外套の兵の長い列（100人以上）、雪の山道、案内人なし
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 07c6e6be63ba0d298c03ecd143d6067d0877181aba94b16e4418717886706bb3
+HK_KOTAI.jpg:
+  when: 1902年1月、弘前の隊の行軍（行2・4・13・14・27・28・71・72・96・97・110・154・168）。冬
+  lines: 2,4,13,14,23,27,28,71,96,97,110,154,161,168
+  seen: 菅笠と蓑の案内人が先頭、小銃の兵30人ほど、雪の斜面
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 86612e695226a68fc21278e93b7237b6da2273687fee1b35b3a275717f9ec385
+HK_YAMA.jpg:
+  when: 八甲田の冬の遠景（行3・5・7ほか）。冬
+  lines: 3,13,14,32,56,90,137,150,153,167
+  seen: 雪の山並みと林、霧
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: e8a2765181736b1316c777b5c9d2dc29704585f38fe4a91c572e8bd68ae78595
+HK_KOERU.jpg:
+  when: 1902年1月、弘前の隊の尾根越え（行4・124〜131・160・165）。冬
+  lines: 4,124,125,127,160,165
+  seen: 軍帽と外套と小銃の兵の列20人ほど、風にしなる木、吹雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 4ab5be32ea89b1846c79ead192147defbb9b9e628eecbb3b5793d4db065ad90c
+HK_YAMI.jpg:
+  when: 1902年1月の青森の隊の夜の出発（行5・54・56・61・75・76・122・130・159・172）。冬
+  lines: 5,54,56,61,75,76,122,130,159,172
+  seen: 提灯を先頭に吹雪の闇を歩く外套の兵の列
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: e03ebfffb3f627499e137aaa727096add0658e2f0a0b86767c77876b26c1ab76
+HK_TATSU.jpg:
+  when: 1902年1月27日、立っていた後藤伍長（行6・99・100・170）。冬
+  lines: 6,99,100,170
+  seen: 雪に膝上まで埋まって立つ兵の後ろ姿、雪の山
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: ea5677acc37d0c3aef97b030a5e83aff060eb83aaeab6dfdb125dc747e3a6985
+HK_NIKKI.jpg:
+  when: 1902年1月、福島大尉の日記。冬
+  lines: 6,7,68,71,105,121,132
+  seen: 無地の帳面と鉛筆を持つ手、灯油ランプ、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f0a8f512231abf955966cac329cd1e21de77e02b65558849c3db4f0d8fd93502
+HK_TASHIRO.jpg:
+  when: 1902年1月の田代（行8・11・12・108・109・145・172）。冬
+  lines: 8,11,12,108,109,145
+  seen: 雪に埋もれた小屋1軒、地吹雪の平原
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: adc99718a108358b8deb6b946fe81371ad311edba740d8e30321cbb161e6eb2a
+HK_ASA.jpg:
+  when: 1902年1月23日朝、青森の兵営の出発（行9・32・33・35・36）。冬
+  lines: 9,10,32,33,35,36
+  seen: 石の門柱2本、軍帽・紺の外套・小銃の兵の長い列、雪野と低い山
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 1f6fceec69950620d7399f3e37a7a9e1c3b056477994c54508aac938b47ac9d1
+HK_YU.jpg:
+  when: 田代の湯元（行10・142・143）。冬
+  lines: 10,142,143
+  seen: 雪の谷の木造の湯小屋、湯気、沢
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: e880461e147a632b17a1eb7ff27ee0cb896f13bca58e1a6095a4927ad7453880
+HK_HOKOKU.jpg:
+  when: 連隊の報告を述べる場面（行11・34・75・94・127・149・151・157）
+  lines: 11,34,75,94,127
+  seen: 厚い無地の洋装本4冊、丸眼鏡、木の机、雪の見える窓
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: a16b08658bb5635905b43fa81854bf43fc18d023ac061398b1e774185b99ed86
+HK_MURABITO.jpg:
+  when: 1902年1月のふもとの村の年配の村人（行12・25・42・44）。冬
+  lines: 12,25,42,44,167
+  seen: 菅笠と蓑の後ろ姿、雪の家、遠い雪山
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 13968407eea73c9015667c46b734fbb157ff538e6fd99b4b2f60161026deac3c
+HK_FUKU.jpg:
+  when: 弘前の隊の福島大尉（行15〜17・29・72・98・105・111・117・157・162・165）。冬
+  lines: 15,16,29,72,98,105,111,117,157,162,165
+  seen: 軍帽、頭巾つき紺外套、口ひげ、降る雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 7126d7446883f11d440c12c02070f78ebd030fc0d6f9c65ebc056db37864da35
+HK_GENYA.jpg:
+  when: 1900年冬、岩木山麓の原野の夜営（行15・16・162）。冬
+  lines: 15,16,162
+  seen: 外套と頭巾と背嚢の兵9人ほどが寄り合って立つ、吹雪の夜、火なし
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 42318d1783e9766544f3dc35e53cf7b0f1f7e1abe3cd43568dcc19ca174f29d9
+HK_IWAKI.jpg:
+  when: 1901年冬、岩木山の行軍（行17・162）。冬
+  lines: '17'
+  seen: 雪の三角の山、背嚢と小銃の兵の長い列（60人ほど）
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: b8c6647d509aca43167f3f0c05f87b70c25b54a06c7e3d0fbca43819d749fedc
+HK_CHIZU.jpg:
+  when: 夏の十和田の下見（行18）
+  lines: '18'
+  seen: 夏の白い軍服と軍帽の将校、帳面と鉛筆、緑の山と青い湖、革靴
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 9cd8ffd0fc35bf2969cb45a6f3e1e1cf9d17eea83c43ca7873df9605cdcbd2fd
+HK_YOKO.jpg:
+  when: 1902年1月18日、青森の隊の予行（行19〜21）。冬
+  lines: '20'
+  seen: 青空、そり1台を引く外套の兵10人ほど
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 0df5bbe9ff6d659c40026304be4188a8d478cfd4fcbd8306cf11dc5755ab0d4a
+HK_SORI.jpg:
+  when: 1902年1月23日、青森の隊のそり（行22・35・38・157）。冬
+  lines: 22,35,38
+  seen: 俵と釜を積んだ木のそりの列、綱をかける兵
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 0aa064a771cba7c60008da03f1d4e30ee76783270958a8c6ed0f7fb0dfe2a157
+HK_YOAKE.jpg:
+  when: 1902年1月20日午前5時、弘前の出発（行23）。冬
+  lines: '23'
+  seen: 瓦と板の町並み、提灯を先頭に兵の列（40〜60人）
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 1318e16559cb76e8e10a8a8b5f9db396e3ecf9f7072e4b7d6e4bb34f46184f5e
+HK_TEGAMI.jpg:
+  when: 1901年の冬支度、村への手紙（行24・25）
+  lines: 24,25
+  seen: 筆を持つ手、白い巻紙、硯、灯油ランプ
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 94dd41dad9ea9b01a3f612b624ffc016c0aa2828a3522542477b81ef58ba5bc0
+HK_SONCHO.jpg:
+  when: 1902年1月21日、村長が弘前の隊を案内（行26）。冬
+  lines: '26'
+  seen: 笠と綿入れの村長、布団と樽を背負う蓑の男、後ろに兵の列、茅葺きの村
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: a93b6aba5fbced90708247ea221a904db2507028a2019168ea12678ccb9a6283
+HK_ANNAI.jpg:
+  when: 1902年1月、弘前の隊の村の案内人（行27・66・130・155・160・168）。冬
+  lines: 27,66,130,160
+  seen: 菅笠、蓑、手袋、藁沓にかんじき、木の杖、雪の林
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 6d2da0282c3afa5a781799ff7845d6783534ae1275af4e46dd28c60a8f3f0235
+HK_SUBERU.jpg:
+  when: 1902年1月22日、弘前の隊の尻すべり（行28・31）。冬
+  lines: 28,31
+  seen: 尻で雪の斜面をすべる兵、藁沓、雪けむり
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 1fa5e0ff1252eadaec0371357795310cc7eb9c434ff49df10b0e6f7ac012e904
+HK_TOWADA.jpg:
+  when: 1902年1月の十和田湖（行29・30）。冬
+  lines: 29,30
+  seen: 雪の山に囲まれた暗い湖、曇り空
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: efa5abad87e48bd5de24f77baa2106110a0514eae0d52e96437a7e7539354513
+HK_IRORI.jpg:
+  when: 1902年1月、十和田湖畔の村の夜（行30・31）。冬
+  lines: '30'
+  seen: 屋内の板の間、いろり、外套と頭巾の若い兵7人、灰色の厚い靴下、むしろ（1/1に FLUX で描き直し）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: ac51d5bcbbd25357fad74f226b4994bfcfa7147c45649b15ecaeeee4d21bcecf
+HK_YAMA_S.jpg:
+  when: 山口少佐（行33・34・46・139・140・149・151・152）。冬
+  lines: 33,34,139,149,151,152
+  seen: 軍帽と外套、口ひげの年配の将校、板壁の部屋、ガラス窓の雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: ae621df3ea9937b766c0d4fbcc41bfca62164ad64d708cb5e841b2f27ad72cf5
+HK_KAN.jpg:
+  when: 神成大尉（行33・60・101・103・167）。冬
+  lines: 33,103
+  seen: 軍帽、頭巾つき外套、口ひげ、木造兵舎、線のない木の柱1本、雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 049ff30be6b22858079a5c06cbc7f790a471d32daa52a9f9dae65df5e4c72159
+HK_HAYASHI.jpg:
+  when: 1902年1月の八甲田の夜の林（行35・46・49・54・57・74・85・110）。冬
+  lines: 35,46,49,57,74,85,110
+  seen: 雪の裸の林、遠くの小さな灯、人の姿なし
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: df14e0e03a9a4b46a5b4a8bb4329794616846b3fd85aeb667bffb4375fbc4c0c
+HK_HIKU.jpg:
+  when: 1902年1月23日、青森の隊のそり引き（行37・39・47）。冬
+  lines: 37,39,47
+  seen: 兵4人が綱で荷を積んだ木のそりを引く、外套、頭巾、藁沓、雪の坂
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: a2794e4e863d13e1ce70af73bec58b28fe0ce6a903ffc1c13565d9751137b4d9
+HK_KOTOGE.jpg:
+  when: 1902年1月23日の小峠（行40）。冬
+  lines: '40'
+  seen: 吹雪の中、頭巾を押さえて休む外套の兵6、7人
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 84fce09fa7513cb119aed142906dcd4520cc60b9f71a1f2208290fc7734f6863
+HK_SHINBUN.jpg:
+  when: 1902年2月の東京で新聞を読む（行43・152・167）。冬
+  lines: 43,152
+  seen: 着物の男の後ろ姿、ぼけた新聞紙面、障子、ガラス窓の外の雪、火鉢、畳
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: e3804a5d32c00b410309bb9af94f4cf3b8e72f5f90a930362fbb42167f64d08b
+HK_HOKOKU2.jpg:
+  when: 報告・本を述べる場面（行20・44・84・104・133・134・150・152・164）
+  lines: 44,84,104,133,134,150,152,164
+  seen: 開いた活字本（字はかすれて読めない）、灯油ランプ、雪の窓辺
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 840647fa3d78d60112829ce876ba24887e437d45017ce128c74740781c80c7d2
+HK_MAYOU.jpg:
+  when: 1902年1月23〜25日、青森の隊が林で迷う（行45・58・60・73・76）。冬
+  lines: 45,58,60,73,76
+  seen: 雪の林に立つ外套の兵30人ほど、吹雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 63420a8b580348b434d671aee588e6751a5455eed423bcc26cef3a1e12c78163
+HK_MODORU.jpg:
+  when: 1902年1月23日夕、青森の隊の最後尾（行45〜47）。冬
+  lines: 45,46,47,48
+  seen: 振り返る兵、前を行く外套の兵の列と後ろの一団、雪の林道
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: a5e07e9a4fdf3513158fae1ccfff4b05cd5e66c01c06eae7731f190df1099dbf
+HK_ANA.jpg:
+  when: 1902年1月23日夜、八甲田の露営の雪穴。冬
+  lines: 50,55
+  seen: 四角い雪穴に外套の兵が50人前後、中央に小さな炭火、白い息
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 60f9533ece8156a846fec66da5b2fcf35037eb40c8bf9f1afa46c31c07ccd0e9
+HK_KAMA.jpg:
+  when: 1902年1月23日夜の炊事（行51・59）。冬
+  lines: '51'
+  seen: 雪の上の大きな鉄釜、薪の火、湯気、雪の壁
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: c839b27d6e32ba2b4bbfa7e819526682a7a9b57511332eaa13ce4eecdb8c129a
+HK_MESHI.jpg:
+  when: 1902年1月23日夜の飯（行51・52・59）。冬
+  lines: 51,52,59
+  seen: 手袋の手、飯の入った金属の飯ごう、灯油のカンテラ、雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 203ea5f9fcde35e9810e4938a9604b6a833f54557c9480b652fbea3be43d66fc
+HK_SODAN.jpg:
+  when: 1902年1月の青森の隊の将校の相談（行53・55・161）。冬
+  lines: 53,55,161
+  seen: 雪穴で灯油カンテラを囲む軍帽の将校4人
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: fad9ba21827a56cb6e58d92cb7a29dfd9e49ce491850b49a605dfed8d6edde46
+HK_KOGEN.jpg:
+  when: 1902年1月の八甲田の高原（行58・85・89・106・107・109・135・156）。冬
+  lines: 58,85,89,107,109,135,156
+  seen: 白い雪原を進む背嚢と小銃の兵の列
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: e4cdc1191f9242fd25d5e1cfd70cc7a4814c4ccc9a686aa61afee7a9c77b6b9b
+HK_MACHI.jpg:
+  when: 1902年1月の青森の町と港（行36・62・82・131・156）。冬
+  lines: 62,82,131,156
+  seen: 雪の木造の家並み、帆船と蒸気船、灰色の海
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 82582a6f8fdf3ce1a91de088c30954af51bbc26dd23db47320fae8c6b4bca5a7
+HK_TOGE.jpg:
+  when: 1902年1月24日、弘前の隊の峠越え（行63〜65）。冬
+  lines: 63,64,65
+  seen: 崖道を登る背嚢の兵の列（奥は吹雪にかすむ）、吹雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 3df18ab61cd466f2a71aba4a16902c07fcd925f9166a2485b5f6abf64e8e5dbc
+HK_SUITO.jpg:
+  when: 1902年1月24日、凍った水筒（行65）。冬
+  lines: '65'
+  seen: ふたの開いた金属の水筒、口からはみ出す氷、雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: fb4031b17fd1b8ca4e884400b1b74668677961248d330a836e7bcf5d544d9098
+HK_ONNA.jpg:
+  when: 1902年1月、弘前の隊の後を追う3人（行67・68）。冬
+  lines: 67,68
+  seen: 格子の角巻の女と背負い袋の男2人の後ろ姿、前方に兵の列
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: d8f42b5b94851e1a5f42778584dc71c220bfc6d9371e3034251c1beac5519eb7
+HK_MUKAE.jpg:
+  when: 1902年1月、弘前の隊が峠を下りた村（行69）。冬
+  lines: '69'
+  seen: 無地の提灯を持ち椀を差し出す着物の女と蓑の村人、軍帽の兵、茅葺き
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: f815980657e87f31fe2afbfe22fbe85bd3b4c6160e1f121b0087f7237006ee09
+HK_KISHA.jpg:
+  when: 1902年1月の駅、弘前へ帰る伍長（行70・72）。冬
+  lines: 70,72
+  seen: 蒸気機関車、木の客車、木の駅舎と長椅子、杖の兵が乗車、線路沿いの柱
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: ce67d0e27ae6ba4cfb461f6d967d857c84ba86329e6940c00c9e07291a99f1f7
+HK_AKARUMI.jpg:
+  when: 1902年1月25日午前3時ごろ、八甲田の青森の隊。冬
+  lines: '74'
+  seen: 軍帽と紺の外套と背嚢、藁の雪沓の兵10人ほど、雪原、雲の切れ目の薄明かり
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 4ba20a8c8345dbf09654023cc5cb1e8aea87cec39f269a6935a8919cd1a880b5
+HK_RETSU.jpg:
+  when: 1902年1月25日、救援隊の幻（行77・78・80）。冬
+  lines: 77,78,80
+  seen: 手を上げる兵の後ろ姿、尾根の人の列のような影、吹雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 640fe9a73415d5d5db3793bd1656881aa8854d2ae4602d7c6470f4859c962aa5
+HK_RAPPA.jpg:
+  when: 1902年1月25日の青森の隊のラッパ手（行79）。冬
+  lines: '79'
+  seen: 軍帽と外套の若い兵、真鍮のラッパ、手袋
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 5572c4daab53fdf545785c70ebada5c26d63fa3c362258226544e17bad2472e2
+HK_KI.jpg:
+  when: 1902年1月24・25日の八甲田の木々（行80・81・84・156）。冬
+  lines: 80,81,84
+  seen: 雪をかぶった針葉樹の列、灰色の空、人なし
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: b3b1952659178a0277e29ee5b03e39cbf92dbc3c092f12e0270a45f2f57cb5ec
+HK_ONDO.jpg:
+  when: 1902年1月の寒さ（行82・84ほか）。冬
+  lines: 82,83,84
+  seen: 雪の上の木枠の棒温度計（数字なし）
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 37c00c6f4e031839f11bb1faf600a10cb9c57b86c6961c5adba58551a8ae80a6
+HK_KAYU.jpg:
+  when: 1902年1月のふもとの村の炊き出し（行86・131）。冬
+  lines: 86,131
+  seen: 大鍋とかまどの火、湯気、外套の兵と村人、茅葺きの家、藁沓
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: d6f8c1dc779e8698525d160ec394265d166a28dc7ec6967fe3c30c957b175052
+HK_UMI.jpg:
+  when: 1902年1月26日朝、青森の海が見える（行88・168）。冬
+  lines: '88'
+  seen: 雪の山から見る湾と海沿いの町、雲間の光
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 735a0a2f6c9eab94c76a80bbb01aaf5eae1dcc42767a8b13b8653a592fd2d92c
+HK_YOROKOBU.jpg:
+  when: 1902年1月26日朝、海が見えて喜ぶ（行88・89）。冬
+  lines: 88,89
+  seen: 指さして笑う軍帽と頭巾の兵、背嚢、白い息
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 8a23a5036b8793f0daa87e9201ea61fd91aeb890772de65f656b0b889c5a71bf
+HK_WAKARE.jpg:
+  when: 1902年1月26日、青森の隊が二手に分かれる（行90）。冬
+  lines: '90'
+  seen: 二列に分かれて歩く背嚢の兵数十人、吹雪の高原
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: c0c57ebe87885bdd5cb0ee331cd9499d98340988287329469c6330a5d37a3c6a
+HK_KYUEN.jpg:
+  when: 1902年1月26日朝、青森の救援隊（行91・141）。冬
+  lines: 91,141
+  seen: 菅笠と蓑の村人3人が先頭、軍帽の兵の列、雪の山道
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 680670e84d4eb7adc37524d0eb5ea5891b84b1deb15ac8e874d0bbf5146b0df1
+HK_NAMIDA.jpg:
+  when: 1902年1月26日、小峠の先で村人が救援隊を止める（行92〜94）。冬
+  lines: 92,93,94
+  seen: 涙ぐむ蓑笠の老人が両手を広げる、外套と軍帽の若い将校、雪の峠
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 08adf97fb0158261f84ffdf7aa6d812496b0440895a93524766b809432fda6ef
+HK_TSUSHIN.jpg:
+  when: 1902年1月26・28日の電報（行95・135）。冬
+  lines: 95,135
+  seen: 電鍵に手をかける男、白紙、インク壺、灯油ランプ、凍ったガラス窓
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 6f6883f188f0d2e2bf21f9b6ae239b5691a3450889cd4b6246854ab1d761eef2
+HK_MASUZAWA.jpg:
+  when: 1902年1月、弘前の隊のふもとの村（行96・106）。冬
+  lines: 96,106
+  seen: 茅葺きの家、椀で食べる兵と蓑の村人、鍋の火、小銃
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 748da2eeb70325e217663a39417bacc93662ba3c4ee311cf903ff1f6c7e98e8f
+HK_SAGASU.jpg:
+  when: 1902年1〜2月の捜索（行99・101・138〜142・171）。冬
+  lines: 99,101,138,139,142,171
+  seen: 長い棒を雪に差す兵と蓑笠の村人の横列
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: f5f3a6e50c1a50116b9fedaaff3d4676661fbb2db0eac970d55ca92186ad8998
+HK_TENTO.jpg:
+  when: 1902年1月27日以降の救援の天幕（行100〜102）。冬
+  lines: '100'
+  seen: 白い天幕と灯、外套の兵2人、藁沓、雪山の夕方
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: ed3d4b0f76ee7dfca0fa7e9f5ae628b3c11cb33dd52799a4987bae0df8ce544d
+HK_BYOIN.jpg:
+  when: 1902年の病院の病室（行102・148・149）。冬
+  lines: 102,148,149
+  seen: 白い鉄の寝台2つ、格子のガラス窓と外の雪、腰板の壁、人なし
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: e409db4274b7732e75d51edee97ff6d30666747915bcf714b9fa079dce7947df
+HK_KATARU.jpg:
+  when: 1964年ごろ、生き残りが語る部屋（行103・104）。冬
+  lines: 103,104
+  seen: 白髪の老人と和服、畳、障子、引き違いのガラス窓、外の雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 7793c3ae95b8b6685678953c9b3dbfe72223d62576d5f5cf672ee95c2bc5da17
+HK_SHICHININ.jpg:
+  when: 1902年1月27日朝、案内の村の若者7人（行106・112・118・128・134・155）。冬
+  lines: 106,112,118,128,134,155
+  seen: 菅笠・蓑・かんじきの若い男7人、茅葺きの家
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 63d8e5fee9de18f3affbd34e5ef836e9444f1e5862d9085c7d852b44d1e39e4f
+HK_KAREKI.jpg:
+  when: 1902年1月27日夕の田代の立ち枯れの木（行112・158・172）。冬
+  lines: 112,158
+  seen: 葉のない大木、吹雪、夕暮れの雪原
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 82ee0a4cc60f95f9d5e35a7f2b128c4768ff0a29229c65357b540c24e2c4733b
+HK_TEN.jpg:
+  when: 1902年1月27日夜、福島が枯れ木の下で語る。冬
+  lines: 113,118
+  seen: 手を上げる将校と兵の後ろ姿、雪をかぶった枯れ木
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 5c8465c6841b03f617f25de4e42d1a8271795f676b8ce90d1cb0617472699ed3
+HK_KIRU.jpg:
+  when: 1902年1月27日、弘前の隊の薪切り（行114）。冬
+  lines: '114'
+  seen: 手斧と手のこで枯れ枝を切る外套の兵2人、藁沓
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: ce2435cfd531b810a1b51eac84c70115579f6b6f993c990b844af12c0bbd8bcf
+HK_HORU.jpg:
+  when: 1902年1月27日夕、弘前の隊が雪穴を掘る（行114・115・120）。冬
+  lines: 114,115,120
+  seen: シャベルで掘る外套の兵5人、藁沓、青い夕暮れ
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: c5454d748cbbb8e8d53911f66f61353e7224192abbbc7d570a4e78a706ef8fdc
+HK_HI.jpg:
+  when: 1902年1月27日夜、弘前の隊の田代の雪穴（行115〜172）。冬
+  lines: 115,117,119,122,123,154,159,169,172
+  seen: 丸い深い雪穴、立ち枯れの太い木、大きなたき火、外套の兵14人ほど
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: bffd545130f3ac6ee454ef03a384e98b0a362e450114f8250a51ed7ffcbbcffd
+HK_MOCHI.jpg:
+  when: 1902年1月27日夜の餅焼き（行116・117・161）。冬
+  lines: 116,161
+  seen: 手袋の手、枝に刺した餅、たき火、藁沓
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 6973de4714152c7c747ae61a312015b0eb3c9910b763e9689e5f2f5c5453e2d7
+HK_ASANOANA.jpg:
+  when: 1902年1月28日朝、弘前の隊が出た後の田代の雪穴。冬
+  lines: '121'
+  seen: 焼け残った枯れ木と細い煙、空の雪穴、降る雪、山
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: c593c2673f274d3e8487f92f8059abd1384a6db32c1141c11bed52b5ae599832
+HK_JU.jpg:
+  when: 1902年1月28日、八甲田の雪中の二丁の銃（行125〜127・132）。冬
+  lines: 125,126,127
+  seen: 雪に立てた小銃2丁、負い革、灰色の空、人なし
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: ebd535212da3a44daf23f61a4007bc403e35eab67319ba29ffe3ef5ae962785b
+HK_KOE.jpg:
+  when: 1902年1月28日夕、弘前の隊の福島が声をかける（行127・129）。冬
+  lines: 127,129
+  seen: 軍帽と外套の将校が口に手を当てる、前に兵の列、吹雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 7a988ffe78d13569090bae7a0fe2b03f78d7bc910d7946f403dded6267a6dd25
+HK_MIZU.jpg:
+  when: 1902年1月の谷底の川（行140）。冬
+  lines: '140'
+  seen: 素手で川の水をすくう両手、外套の袖、雪の岩
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 0a6bc1a37fe34e941e54b95e5129a5c0b6eaf364352d6f7caeb2ecd7d78ccc7b
+HK_YUMOTO.jpg:
+  when: 1902年2月2日ごろ、田代の湯小屋の伍長（行142〜145）。冬
+  lines: 144,145
+  seen: 板囲いの湯船、湯気、腰掛けに座る外套の兵の後ろ姿
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 702c7561de0d3c7f12b3aebc2e1253ca16c78ed35483d2efb2534a253b57d965
+HK_HARU.jpg:
+  when: 1902年5月の八甲田（行146・147・174）
+  lines: 146,174
+  seen: 残雪の山、若葉、雪どけの川、青空
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: ff70f3dc07d8c4fa37236de366de194fa046e4e895f8a0a98edfc5a591222a84
+HK_KAZOKU.jpg:
+  when: 1902年、青森の隊の兵の家族（行163）。冬
+  lines: '163'
+  seen: 茅葺きの家の縁側、老夫婦と若い妻と子、綿入れと着物、草履と足袋、雪道
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: d07e014078221b8b376f7b2e4761f7f7950d5434d0c3385159c786256ba6bc96
+HK_HIBUN.jpg:
+  when: 現代の碑（行166、1931年の建立の話）
+  lines: '166'
+  seen: 苔むした古い石碑（字は見えない）、杉木立、しだ
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 3778f1cde013b17faed27669efcd1bfd9bf64b166349e52b1a3643e27603c61f
+HK_DOZO.jpg:
+  when: 現代の八甲田の銅像（行170・171・174）
+  lines: 170,171,174
+  seen: 外套と軍帽で銃剣つきの小銃を持つ銅像の後ろ姿、石の台座（無地）、枯れ草、青空、遠い山
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 2b27d60e77d6234b2182142ea9324070069a3bf8c55ea4c7e063994c003d05f7
+HK_BOCHI.jpg:
+  when: 現代の墓地（行173）
+  lines: '173'
+  seen: 緑の芝と木立、同じ形の白い墓標の列、字なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 055e928a31ad404310ad0fdee5e080e5b175b9d536db4c8a2bf781e443f31a6f

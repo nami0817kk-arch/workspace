@@ -663,3 +663,10 @@ def test_text_swap_never_shows_two_captions_at_once():
     """替わり目で前の字と次の字が同時に見えない（2027-01-01 秀吉の手紙のショートで0.2秒重なった）。"""
     pairs = [S._swap(u / 100) for u in range(101)]
     assert all(min(p) == 0 for p in pairs) and pairs[0] == (1, 0) and pairs[-1] == (0, 1)
+
+
+def test_long_date_breaks_after_year_and_names_stay_whole():
+    """1/5 八甲田・実朝のショート：「1902年一月二十六／日」「わが／子同然」と割れていた。"""
+    rows = lambda t: ["".join(u.text for u in r) for b in S.blocks_of(t) for r in b.rows]
+    assert rows("1902年、一月二十六日。") == ["1902年", "一月二十六日"]
+    assert "わが子同然の" in rows("幼いころは、わが子同然の立場だった。")

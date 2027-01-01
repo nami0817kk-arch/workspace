@@ -1,0 +1,85 @@
+# ショート 北条義時は、なぜいなかった（2027-01-01）。本編 scripts/sanetomo-if-story.yaml の第五章（二つの本が書く、義時のこと）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第四章（公暁が襲ったわけ）。
+title: 北条義時は、なぜいなかった
+yt_title: 源実朝が襲われた夜、北条義時はなぜ助かったのか　二つの本で、話が違う
+description: |-
+  源実朝が襲われた夜、刀を持って付き添うはずの北条義時は、そばにいませんでした。
+
+  幕府の側の『吾妻鏡』は「急に具合を悪くした」、京都の僧が書いた『愚管抄』は「実朝が、とどまれと言った」と伝えます。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、この先の「もしも」を、記録からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#源実朝', '#鎌倉時代', '#承久の乱', '#もしも', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/sanetomo_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: sanetomo_if_story_s2
+header:
+  tag: 源実朝と、北条義時
+  title: 義時は、《なぜ》いなかった
+now:
+- {at: 1219年, text: 正月27日, point: 0}
+- {at: 幕府の側, text: 幕府の側の本, point: 1}
+- {at: 京都の僧, text: 京都の僧の本, point: 2}
+timeline:
+- {label: "雪の夜"}
+- {label: "白い犬"}
+- {label: "ここで、とどまれ"}
+shots:
+  C1: {kind: film, film: ep-sanetomo-if, cut: 123, text_y: 0.8}
+  C2: {kind: film, film: ep-sanetomo-if, cut: 110, text_y: 0.8}
+  C3: {kind: film, film: ep-sanetomo-if, cut: 124, text_y: 0.8}
+  C4: {kind: film, film: ep-sanetomo-if, cut: 125, text_y: 0.8}
+  C5: {kind: film, film: ep-sanetomo-if, cut: 127, text_y: 0.8}
+  C6: {kind: film, film: ep-sanetomo-if, cut: 128, text_y: 0.8}
+  C7: {kind: film, film: ep-sanetomo-if, cut: 133, text_y: 0.8}
+  C8: {kind: film, film: ep-sanetomo-if, cut: 92, text_y: 0.8}
+  C9: {kind: film, film: ep-sanetomo-if, cut: 97, text_y: 0.8}
+lines:
+  # fact: snA-22, snA-23
+- 語り: "将軍が襲われた夜、そばにいるはずの、北条義時が、《いなかった》。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: snA-21, snA-24
+- 語り: "1219年、正月。雪の、鶴岡八幡宮で、源実朝が、襲われて死ぬ。"
+  shot: C2
+  tone: 重い
+  pause: 0.12
+  # fact: snA-22
+- 語り: "幕府の側の本は、こう書く。義時は、急に、具合が悪くなった。｜夢のように、《白い犬》が、見えたからだ、と。"
+  shots: [C3, C4]
+  tone: 重い
+  pause: 0.12
+  # fact: snA-23
+- 語り: "京都の僧が書いた本では、話が違う。実朝が、自分で、言ったのだ。｜《ここで、とどまれ》。"
+  shots: [C5, C6]
+  tone: 強調
+  pause: 0.12
+  # fact: snA-22, snA-23
+- 語り: "義時は、残って、生きのびた。まちがえられた人が、代わりに殺された。"
+  shot: C7
+  tone: 重い
+  pause: 0.12
+  # fact: snA-21
+- 語り: "襲ったのは、公暁。実朝には、兄の息子、甥にあたる。"
+  shot: C8
+  tone: しみじみ
+  pause: 0.12
+- 語り: "幼いころは、わが子同然の立場だった。その甥が、《なぜ》、将軍を、襲ったのか。"
+  shot: C9
+  tone: 疑問
+  pause: 0.12

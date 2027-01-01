@@ -1,0 +1,84 @@
+# ショート 救援隊が、来た（2027-01-01）。本編 scripts/hakkoda-story.yaml の第六章（救援隊が、来た）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第六章の終わり（兵営は、どう考えていたか）。
+title: 救援隊が、来た
+yt_title: 「救援隊が来た」と叫んだ八甲田山の兵たち　一時間たっても近づいてこない、その正体
+description: |-
+  1902年1月25日の朝、八甲田山で迷った青森の隊に「救援隊が来た」という声が上がりました。列を作った兵に見えたのは、木でした。生き残った人の話として、連隊の報告などに残っています。
+
+  同じ日、北海道の旭川では零下四十一度を記録しています。亡くなった方々に、心から哀悼の意を表します。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、二つの隊の一日一日を、当時の報告と日記からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#八甲田山', '#雪中行軍', '#明治時代', '#青森', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/hakkoda
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hakkoda_story_s2
+header:
+  tag: 八甲田山、青森の隊
+  title: 救援隊が、《来た》
+now:
+- {at: 1902年, text: 1月25日, point: 0}
+- {at: ところが, text: 一時間後, point: 1}
+- {at: そのころ, text: 青森の兵営, point: 2}
+timeline:
+- {label: "兵の列"}
+- {label: "近づかない"}
+- {label: "兵営では"}
+shots:
+  C1: {kind: film, film: ep-hakkoda, cut: 144, text_y: 0.8}
+  C2: {kind: film, film: ep-hakkoda, cut: 141, text_y: 0.8}
+  C3: {kind: film, film: ep-hakkoda, cut: 143, text_y: 0.8}
+  C4: {kind: film, film: ep-hakkoda, cut: 145, text_y: 0.8}
+  C5: {kind: film, film: ep-hakkoda, cut: 146, text_y: 0.8}
+  C6: {kind: film, film: ep-hakkoda, cut: 148, text_y: 0.8}
+  C7: {kind: film, film: ep-hakkoda, cut: 156, text_y: 0.8}
+  C8: {kind: film, film: ep-hakkoda, cut: 162, text_y: 0.8}
+lines:
+  # fact: hkA-15
+- 語り: "《救援隊が、来た》。吹雪の山で、誰かが叫んだ。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: hkA-14
+- 語り: "1902年、一月二十五日。八甲田で迷った、青森の隊。｜もう、歩けるのは、三分の一だけだった。"
+  shots: [C2, C3]
+  tone: 重い
+  pause: 0.12
+  # fact: hkA-15
+- 語り: "向こうの高い所に、雪をかき分けてくる、兵の列が見える。泣いて、喜ぶ人もいた。"
+  shot: C4
+  tone: しみじみ
+  pause: 0.12
+  # fact: hkA-15
+- 語り: "ラッパを吹こうとすると、くちびるに、凍りついた。"
+  shot: C5
+  tone: 重い
+  pause: 0.12
+  # fact: hkA-15
+- 語り: "ところが、一時間たっても、近づいてこない。｜よく見ると、それは、《木》だった。"
+  shots: [C4, C6]
+  tone: 強調
+  pause: 0.12
+  # fact: hkA-24
+- 語り: "この日、北海道の旭川で、零下四十一度。気象庁の記録で、日本の、いちばん低い気温だ。"
+  shot: C7
+  tone: 重い
+  pause: 0.12
+- 語り: "そのころ、青森の兵営は、まだ、救援隊を、出していない。《なぜ》なのか。"
+  shot: C8
+  tone: 疑問
+  pause: 0.12

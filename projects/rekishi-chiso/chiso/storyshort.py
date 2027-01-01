@@ -234,7 +234,7 @@ def _bunsetsu(piece: str) -> list[int]:
 
 
 NOSPLIT = ("北ノ庄城", "小谷城", "北ノ庄", "大坂城", "高野山", "徳川秀忠", "京極高次", "柴田勝家", "浅井長政", "織田信長",
-           "『東照宮御実紀附録』", "「景勝が怖いのか」", "「一世の大慶」", "『忠直卿行状記』", "釜ゆで")   # 行の途中で割らない名前（12-04 秀康ifのショートで書名・引用を足した）
+           "わが子同然", "『東照宮御実紀附録』", "「景勝が怖いのか」", "「一世の大慶」", "『忠直卿行状記』", "釜ゆで")   # 行の途中で割らない名前（12-04 秀康ifのショートで書名・引用を足した）
 
 
 def _protect(piece: str, sizes: list[int]) -> list[int]:
@@ -284,11 +284,15 @@ def _clause_blocks(s: str, m: list[bool], row_max: int | None = None) -> list[tu
             st += 1
     sizes = [n for n in sizes if n]
     fixed = []
-    for n in sizes:                                         # 10字を超える文節は10字で切る
+    at = 0
+    for n in sizes:                                         # 10字を超える文節は10字で切る（日付は「年」のあと。1/5 八甲田：「1902年一月二十六／日」）
         while n > ROW:
-            fixed.append(ROW)
-            n -= ROW
+            k = s[at:at + ROW].rfind("年") + 1 or ROW
+            fixed.append(k)
+            n -= k
+            at += k
         fixed.append(n)
+        at += n
     sizes = fixed
     total = len(s)
 
@@ -1679,6 +1683,8 @@ def stills(path, config: dict, out: Path) -> Path:
     lines = lines_of(doc)
     _v, blocks, spans, total = plan(lines, estimate_seconds(lines), None, float(doc.get("min_block", MIN_BLOCK)))
     r = Renderer(blocks, spans, doc, config, assets_dir(config), art_dir_of(doc, path), total, voice_end=_v[-1][1])
+    for bad in r.clashes():                                 # 本番の書き出しでは止まる重なりを、絵を見る段階で知らせる
+        print(f"× 字の重なり：{bad}")
     ims = []
     for b in blocks:
         n = int(((b.start + b.end) / 2) * FPS)

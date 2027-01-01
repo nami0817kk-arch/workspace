@@ -1,0 +1,402 @@
+# 動画は dev/output の film-kit-next/ep-sanetomo-if で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/sanetomo-if-story.yaml
+prebuilt: true
+out: sanetomo_if_story_main
+art_dir: out/story/sanetomo_if/main
+main_art_dir: out/story/sanetomo_if/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 中門に、とどまれ
+    now: null
+    dates: {}
+  1:
+    label: 第1章 実朝という名は
+    now: null
+    dates: {}
+  2:
+    label: 第2章 源氏は、わたしで終わる
+    now: null
+    dates: {}
+  3:
+    label: 第3章 子が、いない。それなら
+    now: null
+    dates: {}
+  4:
+    label: 第4章 親の、かたき
+    now: null
+    dates: {}
+  5:
+    label: 第5章 よろいを、お召しください
+    now: null
+    dates: {}
+  6:
+    label: 第6章 一人は、必ず
+    now: null
+    dates: {}
+  7:
+    label: 第7章 将軍が、幼いのをいいことに
+    now: null
+    dates: {}
+  8:
+    label: 第8章 もしも、実朝が帰ってきたら
+    now: null
+    dates: {}
+  9:
+    label: 第9章 三歳と、十三歳、どちらがよいか
+    now: null
+    dates: {}
+  10:
+    label: 第10章 三人が、いなくなるころ
+    now: null
+    dates: {}
+  11:
+    label: まとめ もしも、雪の夜を越えていたら
+    now: null
+    dates: {}
+references: [『愚管抄 巻6』, 『史料綜覧 巻4』, 『コトバンク「頼仁親王」』, 『コトバンク「雅成親王」』, 『吾妻鏡』, 『承久記 上』, 『源実朝の奇策…後鳥羽上皇の親王将軍推戴構想』, 『後鳥羽・実朝・義時それぞれの利害が一致？「親王将軍擁立工作」とは』, 『源実朝暗殺の真の黒幕は誰か！？』, 『大日本史料 第4編之7 所収「猪隈関白記」』, 『源実朝覚書─青年将軍の心にさした光─』, 『源実朝は、なぜ「唐船」を建造したのか』, 『百錬抄 巻12』, 『鎌倉物語』, 『新編鎌倉志』, 『サライ.jp の記事』, 『読史余論』, 『源実朝暗殺事件…「黒幕説」の真相に迫る』, 『鎌倉時代史』, 『コトバンク「貞暁」』, 『国史大系 第14巻』, 『群書類従 第2輯』, 『吾妻鏡 吉川本 中巻』, 『承久記』, 『承久殉難の五忠臣』, 『坂井孝一の講義』, 『承久の乱とは何だったのか？「暗記」の歴史から「考える」歴史へ』, 『承久の乱とは何だったのか？』, 『増鏡』, 『吾妻鏡 嘉禄2年正月』, 『吾妻鏡 吉川本 下巻』, 『改訂新版 世界大百科事典「宗尊親王」』, 『デジタル大辞泉「惟康親王」「久明親王」「守邦親王」』, 『改訂新版 世界大百科事典「藤原頼嗣」』, 『吾妻鏡 嘉禄元年6月10日条』, 『サライ.jp「西八条禅尼」の記事』, 『日本人名大辞典「西八条禅尼」』, 『しまね文学マップ「後鳥羽院」』, 『地域観光資源の多言語解説文データベース「大銀杏と大石段」』, 『源実朝公御首塚、大聖山 金剛寺』, 『寿福寺【歴旅コラム】』, 『デジタル大辞泉「源実朝」』, 『精選版 日本国語大辞典「源実朝」』, 『ウィキペディア日本語版「源実朝」』, 『デジタル大辞泉「修禅寺」』, 『百科事典マイペディア「源頼家」』, 『日本大百科全書』, 『旺文社日本史事典 三訂版「源頼家」』, 『デジタル大辞泉「六波羅探題」』, 『旺文社日本史事典 三訂版「六波羅探題」』, 『改訂新版 世界大百科事典「承久の乱」』, 『山川 日本史小辞典 改訂新版「新補地頭」』, 『デジタル大辞泉「新補地頭」』, 『デジタル大辞泉「金槐和歌集」』, 『精選版 日本国語大辞典「金槐和歌集」』, 『精選版 日本国語大辞典「公暁」』, 『公暁の読み方について』, 『Web NDL Authorities「公暁」』,
+  『デジタル版 日本人名大辞典+Plus「頼仁親王」』, 『デジタル版 日本人名大辞典+Plus「雅成親王」』, 『デジタル版 日本人名大辞典+Plus「六条宮」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  RE_FUDE:
+    scene: 筆を持つ手、白い和紙と墨のしみ、硯、行灯、机、畳
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  RE_HON:
+    scene: 挿絵入りの和本を持つ両手、行灯、畳、台
+    pan: h
+    crops: *id001
+  RE_SHOMOTSU:
+    scene: 積んだ和本、虫眼鏡、白手袋、洋書の棚、ガラス窓
+    pan: h
+    crops: *id001
+  SN_AMA2:
+    scene: 京都の静かな寺の縁側に座る、80代の小柄な尼の後ろ姿。秋の庭。
+    pan: h
+    crops: *id001
+  SN_CHAKU:
+    scene: 春の鎌倉の大通りを、皇子の輿の華やかな行列が進む。武士と町の人が道ばたにならぶ。
+    pan: h
+    crops: *id001
+  SN_FUFU:
+    scene: 秋の庭をならんで見ている、実朝と、若い妻（長い黒髪、淡い紅の袿）の後ろ姿。静か。
+    pan: h
+    crops: *id001
+  SN_FUNE:
+    scene: 由比ヶ浜の砂浜に組み上がった、大きな木の海の船。夕方。まわりに小さな人々。
+    pan: h
+    crops: *id001
+  SN_GYORETSU:
+    scene: 京都の大通りを進む、飾られた牛車と輿の、華やかな嫁入りの行列。道ばたに見物の人。
+    pan: h
+    crops: *id001
+  SN_HAYAUMA:
+    scene: 春の東海道を、馬で駆ける使いの武士。海と松。
+    pan: h
+    crops: *id001
+  SN_HIKU:
+    scene: 浜で、数百人の男たちが、太い綱で大きな木の船を海へ引いている。船は動かない。
+    pan: h
+    crops: *id001
+  SN_HIROMOTO:
+    scene: 大江広元（72歳、やせた知的な老人、白いひげ、黒い立烏帽子、茶色の狩衣）の顔から胸まで。心配そうな目。
+    pan: h
+    crops: *id001
+  SN_HYOJO:
+    scene: 鎌倉の板の間で、政子を上座に、義時、広元、武士たちが、暗い顔で話し合う。
+    pan: h
+    crops: *id001
+  SN_ICHO:
+    scene: 雪の石段のわきに立つ、葉の無い、とても大きな銀杏の木。夜明けの青い光。
+    pan: h
+    crops: *id001
+  SN_IMA:
+    scene: 舞台は現代の日本。 朱塗りの神社の本殿へ登る、長い石段。青空、若葉。人はいない。
+    pan: h
+    crops: *id001
+  SN_JIEN:
+    scene: 京都の寺の一室で、60代の位の高い僧（剃った頭、灰色のまゆ、墨色の衣と袈裟）が、机で筆を持つ横顔。紙は白い。
+    pan: h
+    crops: *id001
+  SN_JITO:
+    scene: 東国の武士の一家が、荷を積んだ馬を引いて、西国の海辺の村に着いたところ。朝。
+    pan: h
+    crops: *id001
+  SN_JOKO:
+    scene: 上皇の顔から胸まで。御所の部屋で、かすかにほほえむ。
+    pan: h
+    crops: *id001
+  SN_KAGE:
+    scene: 雪の夜の石段のわきの暗がりに、白い頭巾の人影が、ひそんでいる。顔は見えない。
+    pan: h
+    crops: *id001
+  SN_KAMAKURA:
+    scene: 山と海にかこまれた13世紀の鎌倉の町の広い眺め。板ぶきの屋根、まっすぐな大通り。冬の朝。
+    pan: h
+    crops: *id001
+  SN_KAMI:
+    scene: 実朝の手が、細い一本の黒い髪を、家来の両手にのせている大写し。
+    pan: h
+    crops: *id001
+  SN_KAO:
+    scene: 実朝の顔から胸まで。うす暗い廊下で、まっすぐこちらを見ている。
+    pan: h
+    crops: *id001
+  SN_KARA:
+    scene: だれもいない広い板の間の、三つの空いた円座。朝の斜めの光。
+    pan: h
+    crops: *id001
+  SN_KAWA:
+    scene: 雨で水かさの増した広い川を、騎馬の武士たちが、渡ろうとしている。矢が飛ぶ。遠景。
+    pan: h
+    crops: *id001
+  SN_KIKU:
+    scene: 御簾の奥に座る政子の影と、そのひざの前の幼い子。手前に、平伏する武士たち。
+    pan: h
+    crops: *id001
+  SN_KODOMO:
+    scene: 12歳の少年の実朝が、黒い立烏帽子と白い狩衣で、板の間の高い座に、緊張した顔で座る。左右に大人の武士たち。
+    pan: h
+    crops: *id001
+  SN_KOMORU:
+    scene: 雪の夜、灯明が一つだけの暗い御堂で、公暁が一人、祈っている後ろ姿。
+    pan: h
+    crops: *id001
+  SN_KOSHI:
+    scene: 夏の夕方、質素な女用の輿が、ひっそりと、御所の門を出ていく。見送る人は、わずか。
+    pan: h
+    crops: *id001
+  SN_KUCHIRU:
+    scene: 砂に傾いて、板がはがれ、朽ちていく木の船。曇り空、静かな波。人はいない。
+    pan: h
+    crops: *id001
+  SN_KUGYO:
+    scene: 公暁（20歳の若い僧、白い衣と墨色の袈裟、剃らずに伸びた短い黒い髪、思いつめた目）の顔から胸まで。
+    pan: h
+    crops: *id001
+  SN_KURA:
+    scene: 大きな木の蔵の前で、武士たちが、やせた農民たちに、米俵を分けている。
+    pan: h
+    crops: *id001
+  SN_KYO:
+    scene: 山にかこまれた13世紀の京都の広い眺め。板ぶきと檜皮ぶきの屋根、寺の塔。春の朝もや。
+    pan: h
+    crops: *id001
+  SN_KYONI:
+    scene: 卿二位（64歳の公家の女の人、白髪まじりの長い髪、濃い紫の袿、自信のある顔）が、十代後半の若い皇子の肩ごしに、ほほえむ。
+    pan: h
+    crops: *id001
+  SN_MASAKO:
+    scene: 政子の顔から胸まで。
+    pan: h
+    crops: *id001
+  SN_MEBAE:
+    scene: 舞台は現代の日本。 古い大きな切り株のそばから伸びる、若い銀杏の木。明るい緑の葉、朝の光。
+    pan: h
+    crops: *id001
+  SN_MEIREI:
+    scene: 黒い束帯の公家の手が、白い大きな紙に、筆をおろす大写し。紙は白いまま。
+    pan: h
+    crops: *id001
+  SN_MIKO:
+    scene: 二十歳ほどの二人の若い皇子（黒い立烏帽子、白と淡い緑の直衣）が、御所の庭に面した縁に座る。
+    pan: h
+    crops: *id001
+  SN_MISU:
+    scene: 御簾ごしの上皇の影。手前に、床に伏した使者の背中。うす暗い御所。
+    pan: h
+    crops: *id001
+  SN_MITORA:
+    scene: 京都から鎌倉へ向かう輿の中で、乳母に抱かれた、まだ一歳半ほどの男の子が、外をのぞいている。
+    pan: h
+    crops: *id001
+  SN_MITORA2:
+    scene: 輿の中で幼い子を抱く女、御簾、緑の木、土の道
+    pan: h
+    crops: *id001
+  SN_MIURA:
+    scene: 三浦義村（50代、がっしりした武士、黒い折烏帽子、茶色の直垂、本心の見えない目）の顔から胸まで。夜、片側だけ灯に照らされる。
+    pan: h
+    crops: *id001
+  SN_MUNETAKA:
+    scene: 11歳の皇子（黒い髪を結った少年、白い直衣）が、御所の座で、不安そうにこちらを見る。
+    pan: h
+    crops: *id001
+  SN_M_FUTARI:
+    scene: 実朝と、20歳の皇子（白い直衣）が、海の見える縁側に、ならんで座り、話している。明るい光。
+    pan: h
+    crops: *id001
+  SN_M_IKI:
+    scene: 夜明けの雪の光の中で、実朝が、黒い束帯の胸元をゆるめ、下に着た腹巻の鎧に、手を当てて、座って息をついている。
+    pan: h
+    crops: *id001
+  SN_M_MANNAKA:
+    scene: 広い板の間の真ん中に実朝が座り、左に公家たち、右に武士たちが、にらみ合う。
+    pan: h
+    crops: *id001
+  SN_M_NIRAMI:
+    scene: 板の間で、実朝と、北条泰時（42歳、誠実な顔、短い黒ひげ、深緑の直垂）が、黙って向かい合う。間に一つの灯。
+    pan: h
+    crops: *id001
+  SN_M_SANJUYON:
+    scene: 34歳の実朝（少し濃くなったひげ、落ち着いた目、濃い青の狩衣）が、だれもいない広間に、一人で座る。
+    pan: h
+    crops: *id001
+  SN_M_TAIMEN:
+    scene: 30歳の実朝が、高い座で、京都から来た公家の使者と、向かい合って、おだやかに話す。
+    pan: h
+    crops: *id001
+  SN_M_TORAE:
+    scene: 雪の朝、縄をかけられた公暁が、武士たちにかこまれて、ひざをついている。
+    pan: h
+    crops: *id001
+  SN_NAGORI:
+    scene: 40代の武士が、御簾のそばに座りこみ、顔をふせて泣いている。
+    pan: h
+    crops: *id001
+  SN_NAKAAKIRA:
+    scene: 源仲章（40代、色白の学者、黒い冠と黒い束帯、得意げな顔）が、片手を上げて、さえぎる。
+    pan: h
+    crops: *id001
+  SN_NEZUMI:
+    scene: 25歳の若い親王（白い直衣、やつれた顔）が、うす暗い部屋で一人、庭を見ている。
+    pan: h
+    crops: *id001
+  SN_NIKKI:
+    scene: 黒い冠と束帯の公家が、灯明のそばで、白い巻紙に筆をおろす手もと。紙は白いまま。
+    pan: h
+    crops: *id001
+  SN_OKI:
+    scene: 日本海の荒い海を、小さな木の舟が、島へ向かう。舟に、白い衣の上皇の後ろ姿。
+    pan: h
+    crops: *id001
+  SN_OKI2:
+    scene: 島の岬の上で、白髪の老いた上皇が、墨色の衣で、夕方の海を見ている後ろ姿。
+    pan: h
+    crops: *id001
+  SN_OKORU:
+    scene: 実朝が、立ち上がって、厳しい顔で、下座の使者に言葉を投げている。
+    pan: h
+    crops: *id001
+  SN_ONMYO:
+    scene: 陰陽師たち（黒い冠、白い狩衣）が、うつむいて、御所の門を出ていく。
+    pan: h
+    crops: *id001
+  SN_OSANAI:
+    scene: 政子が、幼い男の子（7歳、白い童の着物）の手を引いて、廊下を歩く。
+    pan: h
+    crops: *id001
+  SN_SAKASA:
+    scene: 雨の中、粗末な板の輿のそばに、武士たちが、冷たい顔で立つ。
+    pan: h
+    crops: *id001
+  SN_SENKI:
+    scene: 街道をうめて、西へ進む、千騎の武士の列。無地の白い旗。
+    pan: h
+    crops: *id001
+  SN_SHIMO:
+    scene: 夏の緑の田に、白い霜がおりている。呆然と立つ農民の後ろ姿。朝。
+    pan: h
+    crops: *id001
+  SN_SHISHA:
+    scene: 雪の残る街道を、京都へ向かう、立派な身なりの使者と供の馬の列。
+    pan: h
+    crops: *id001
+  SN_SHOEN:
+    scene: 川と田の広がる、13世紀の荘園の眺め。わらぶきの家、働く農民。春。
+    pan: h
+    crops: *id001
+  SN_SHOKUNIN:
+    scene: 宋の職人（50代、長い灰色のひげ、中国の長い衣と頭巾）が、実朝の前で、床に手をついて涙を流している。
+    pan: h
+    crops: *id001
+  SN_SHOSHIN:
+    scene: 黒い冠と黒い束帯の実朝が、笏を手に、板の間の儀式の座に座る。公家たちがならぶ。
+    pan: h
+    crops: *id001
+  SN_SHUTSUJIN:
+    scene: 初夏の海ぞいの街道を、西へ攻めのぼる、数えきれない騎馬の武士。広い眺め。
+    pan: h
+    crops: *id001
+  SN_SHUTTATSU:
+    scene: 雪の夕方、黒い束帯の実朝が牛車のそばに立ち、大鎧の武士の長い列が従う。広い眺め。
+    pan: h
+    crops: *id001
+  SN_SOTO:
+    scene: 神社の鳥居の外で、おおぜいの武士が、雪の中、かがり火のそばで、何も知らずに待っている。
+    pan: h
+    crops: *id001
+  SN_TAIDAN:
+    scene: 京都の屋敷の、御簾と几帳のある部屋で、政子と卿二位が、向かい合って、静かに話している。
+    pan: h
+    crops: *id001
+  SN_TAIMATSU:
+    scene: 雪の降る夜、松明を持つ者を先頭に、束帯の行列が、神社の石段の下を進む。
+    pan: h
+    crops: *id001
+  SN_TAORE:
+    scene: 舞台は現代の日本。 神社の石段のわきに、根もとから折れて倒れた、とても大きな銀杏の幹。早春の曇り空。人はいない。
+    pan: h
+    crops: *id001
+  SN_TODOMARU:
+    scene: 雪の夜の木の門の前に、義時が、太刀を持って、一人残って立っている。行列の灯が奥へ遠ざかる。
+    pan: h
+    crops: *id001
+  SN_TOKIYORI:
+    scene: 北条時頼（26歳、細面の落ち着いた武士、黒い折烏帽子、紺の直垂）が、灯明のそばで、自分で筆をとっている。紙は白い。
+    pan: h
+    crops: *id001
+  SN_TOU:
+    scene: 夜の屋敷で、大鎧の39歳の北条泰時（誠実な顔、短い黒ひげ）が、父の義時の前に、片ひざをついて尋ねている。
+    pan: h
+    crops: *id001
+  SN_TSUKA:
+    scene: 舞台は現代の日本。 田園の中の、木にかこまれた小さな塚と、古い石の塔。秋の光。
+    pan: h
+    crops: *id001
+  SN_UME:
+    scene: 雪のつもった板ぶきの軒先の、咲きはじめた紅い梅。夕方のうす青い光。
+    pan: h
+    crops: *id001
+  SN_UTA:
+    scene: 実朝が、庭に面した縁側で、短い白い紙と筆を手に、海のほうを見ている。
+    pan: h
+    crops: *id001
+  SN_UTTAE:
+    scene: 板の間で、実朝が高い座に座り、庭にひざまずく農民と武士の訴えを聞いている。
+    pan: h
+    crops: *id001
+  SN_YAKERU:
+    scene: 夜の京都の御所の大きな建物が燃え、火の粉が上がる。遠景。
+    pan: h
+    crops: *id001
+  SN_YONIN:
+    scene: 夜、閉めきった部屋で、四人の武士が、一つの灯明をかこみ、声をひそめて話す。
+    pan: h
+    crops: *id001
+  SN_YOROI:
+    scene: 広元が、両手で、古い腹巻の鎧を、実朝の前に差し出している。
+    pan: h
+    crops: *id001
+  SN_YOSHITOKI:
+    scene: 義時が、雪の門の前に立ち、両手で、飾りのついた太刀をささげ持っている。
+    pan: h
+    crops: *id001
+  SN_YUKI:
+    scene: 1219年の冬の夜。大雪の中の、木立にかこまれた朱塗りの神社（鶴岡八幡宮）。石段と楼門、かがり火。広い眺め。
+    pan: h
+    crops: *id001
+shots: ['0 ai:SN_YUKI wide', '0.1 ai:SN_KAMAKURA wide', '1 ai:SN_SHUTTATSU wide', '1.1 ai:SN_KAO wide', '1.3 ai:SN_KUGYO wide', '2 ai:SN_TAIMATSU wide', '2.1 ai:SN_KAO face', '3 ai:SN_TODOMARU wide', '4 ai:SN_KYO wide', '5 ai:SN_SHUTSUJIN wide', '5.2 ai:SN_KAWA wide', '6 ai:SN_YUKI left', '7 ai:SN_KARA wide', '7.1 ai:SN_CHAKU wide', '8 ai:SN_KAMAKURA left', '8.1 ai:SN_KODOMO wide', '9 ai:SN_NAGORI right', '10 ai:SN_KAO wide', '10.1 ai:SN_JOKO wide', '10.2 ai:SN_NIKKI wide', '11 ai:SN_JOKO left', '11.2 ai:SN_GYORETSU left', '12 ai:SN_UTA wide', '13 ai:SN_UTA left', '13.1 ai:SN_HYOJO wide', '14 ai:SN_UTTAE wide', '14.2 ai:SN_UTTAE right', '15 ai:SN_FUNE wide', '15.1 ai:SN_YOSHITOKI wide', '16 ai:SN_SHOKUNIN wide', '16.1 ai:SN_SHOKUNIN left', '17 ai:SN_KAO face', '17.2 ai:SN_UTA left', '18 ai:SN_FUNE left', '18.1 ai:SN_HIKU wide', '18.2 ai:SN_KUCHIRU wide', '19 ai:SN_UTTAE wide', '19.1 ai:SN_KAO left', '20 ai:SN_FUFU wide', '21 ai:SN_SHOSHIN wide', '21.2 ai:SN_HIROMOTO wide', '22 ai:SN_KAO
+    right', '23 ai:SN_KAMAKURA wide', '23.2 ai:SN_SHOSHIN left', '24 ai:SN_KAO left', '24.1 ai:RE_HON wide', '24.2 ai:RE_HON left', '25 ai:SN_FUFU right', '25.1 ai:SN_FUFU wide', '26 ai:SN_KAO right', '27 ai:SN_SHOSHIN left', '27.1 ai:SN_SHOSHIN wide', '28 ai:SN_JOKO face', '28.2 ai:RE_SHOMOTSU left', '29 ai:SN_JIEN wide', '29.1 ai:SN_HAYAUMA wide', '29.2 ai:SN_HAYAUMA left', '30 ai:SN_JOKO wide', '30.1 ai:SN_JOKO right', '31 ai:SN_OKORU wide', '32 ai:SN_OKORU left', '32.2 ai:SN_KAO wide', '33.1 ai:SN_MASAKO wide', '34 ai:SN_KYONI wide', '34.1 ai:SN_KYONI left', '34.2 ai:SN_KYONI right', '35 ai:SN_TAIDAN left', '35.3 ai:SN_JIEN wide', '36 ai:SN_MIKO wide', '36.1 ai:SN_KYONI wide', '37 ai:SN_KYONI left', '38 ai:SN_KAO left', '38.1 ai:SN_MIKO wide', '39 ai:SN_KAO right', '40 ai:SN_UTA wide', '40.2 ai:SN_KAMAKURA left', '41 ai:SN_MASAKO face', '41.1 ai:SN_MASAKO right', '41.2 ai:SN_TAIDAN wide', '42 ai:SN_MISU wide', '42.2 ai:SN_MASAKO left', '43 ai:RE_HON wide', '43.1 ai:SN_NIKKI left', '44
+    ai:RE_HON right', '45 ai:SN_KOMORU wide', '46 ai:SN_KUGYO wide', '46.2 ai:SN_KUGYO face', '47 ai:SN_OSANAI wide', '48 ai:SN_KOMORU left', '48.1 ai:SN_MIURA wide', '48.2 ai:SN_MIURA left', '49 ai:SN_KOMORU wide', '49.2 ai:SN_KUGYO left', '50 ai:SN_KUGYO right', '50.2 ai:SN_MIKO left', '51 ai:SN_YOSHITOKI left', '51.2 ai:SN_MIURA right', '52 ai:SN_KOMORU right', '53 ai:SN_MIURA wide', '53.2 ai:SN_KUGYO face', '54 ai:SN_MIURA face', '54.1 ai:SN_YOSHITOKI left', '54.2 ai:SN_KAGE right', '55 ai:SN_HYOJO left', '55.1 ai:SN_YUKI wide', '56 ai:SN_SHUTTATSU wide', '56.1 ai:SN_SHOSHIN face', '56.2 ai:SN_SHUTTATSU right', '57 ai:SN_KAMI wide', '58 ai:SN_UME wide', '58.1 ai:SN_UME left', '58.2 ai:SN_UME right', '59 ai:RE_FUDE wide', '60 ai:SN_YOROI wide', '60.2 ai:SN_YOROI left', '61 ai:SN_NAKAAKIRA wide', '61.1 ai:SN_NAKAAKIRA left', '62 ai:SN_YOSHITOKI right', '62.1 ai:SN_NAKAAKIRA right', '63 ai:SN_YOSHITOKI face', '63.2 ai:RE_FUDE left', '64 ai:SN_JIEN right', '64.2 ai:SN_KAO face', '65 ai:SN_TAIMATSU
+    wide', '66 ai:SN_SOTO right', '67 ai:RE_HON right', '67.2 ai:SN_YOSHITOKI right', '67.3 ai:SN_NAKAAKIRA wide', '68 ai:SN_SOTO wide', '68.1 ai:SN_SOTO left', '69 ai:SN_ICHO wide', '69.1 ai:RE_SHOMOTSU wide', '69.2 ai:SN_ICHO left', '70 ai:SN_SOTO wide', '70.3 ai:SN_YUKI left', '71 ai:SN_YUKI right', '72 ai:SN_HYOJO wide', '72.2 ai:SN_OSANAI right', '72.3 ai:SN_HYOJO right', '73 ai:SN_SENKI left', '73.1 ai:SN_MASAKO wide', '74 ai:SN_KYO wide', '75 ai:SN_ONMYO wide', '75.2 ai:SN_ONMYO right', '76 ai:SN_SHISHA wide', '76.2 ai:SN_MIKO left', '76.3 ai:SN_HYOJO face', '77 ai:SN_JOKO left', '77.2 ai:SN_MIKO left', '78 ai:SN_JIEN right', '78.1 ai:SN_MISU wide', '79 ai:SN_JIEN right', '79.1 ai:SN_JIEN face', '80 ai:SN_TAIDAN wide', '80.2 ai:SN_KAO wide', '81 ai:SN_MISU left', '81.2 ai:SN_SHOEN left', '82 ai:SN_SENKI wide', '82.1 ai:SN_SENKI left', '82.2 ai:SN_SENKI right', '83 ai:SN_JOKO right', '83.3 ai:SN_MITORA2 right', '84 ai:SN_MITORA2 wide', '84.1 ai:SN_GYORETSU right', '85 ai:SN_KIKU left',
+  '85.1 ai:SN_KIKU wide', '86 ai:SN_YAKERU wide', '86.2 ai:RE_HON left', '87 ai:SN_YAKERU right', '88 ai:SN_KARA wide', '89 ai:SN_JOKO wide', '89.1 ai:SN_HAYAUMA wide', '89.2 ai:SN_MEIREI wide', '90 ai:SN_KIKU wide', '91 ai:SN_MITORA left', '92 ai:RE_HON wide', '92.1 ai:SN_SHOEN wide', '92.2 ai:SN_YOSHITOKI face', '93 ai:SN_JOKO face', '93.2 ai:SN_HYOJO right', '94 ai:RE_FUDE wide', '94.2 ai:SN_JOKO left', '95 ai:SN_HYOJO left', '96 ai:SN_SHUTSUJIN wide', '96.1 ai:SN_SHUTSUJIN left', '97 ai:SN_TOU wide', '97.2 ai:SN_TOU right', '98 ai:SN_MISU right', '98.3 ai:SN_KAWA left', '99 ai:RE_SHOMOTSU right', '99.1 ai:SN_JOKO right', '100 ai:SN_OKI left', '100.2 ai:SN_MIKO face', '101 ai:SN_SHOEN left', '101.1 ai:SN_JITO wide', '102 ai:SN_JITO left', '102.2 ai:SN_JITO right', '103 ai:SN_KIKU right', '103.2 ai:SN_YUKI right', '104 ai:SN_KAO left', '105 ai:SN_YUKI wide', '105.1 ai:SN_YOROI wide', '105.3 ai:SN_M_IKI wide', '106 ai:SN_M_TORAE left', '106.1 ai:SN_YOSHITOKI wide', '107 ai:SN_M_IKI right',
+  '107.1 ai:SN_M_IKI right', '107.2 ai:SN_M_IKI face', '108 ai:SN_SHOEN wide', '108.1 ai:SN_MEIREI wide', '109 ai:SN_M_TAIMEN wide', '109.1 ai:SN_M_TAIMEN left', '110 ai:SN_JOKO face', '110.1 ai:SN_GYORETSU wide', '111 ai:SN_OKORU wide', '111.1 ai:SN_M_TAIMEN wide', '112 ai:SN_M_TAIMEN left', '112.1 ai:SN_M_MANNAKA left', '113 ai:SN_M_TAIMEN face', '114 ai:SN_JOKO wide', '114.1 ai:SN_MIKO left', '115 ai:SN_KYO left', '116 ai:SN_JOKO left', '116.2 ai:SN_KYO left', '117 ai:SN_M_MANNAKA left', '117.1 ai:SN_SHOEN right', '117.2 ai:SN_M_MANNAKA wide', '118 ai:SN_MIKO face', '119 ai:SN_KAMAKURA right', '119.1 ai:SN_TOKIYORI right', '119.2 ai:SN_TOKIYORI wide', '120 ai:SN_MISU left', '121 ai:SN_TOKIYORI left', '121.1 ai:SN_MUNETAKA wide', '121.2 ai:SN_MUNETAKA face', '122 ai:SN_CHAKU wide', '123 ai:SN_KAMAKURA left', '123.1 ai:SN_YONIN wide', '123.2 ai:SN_KOSHI wide', '124 ai:SN_KARA left', '124.2 ai:RE_HON left', '125 ai:SN_NEZUMI wide', '126 ai:SN_NEZUMI right', '126.1 ai:SN_NEZUMI right', '126.2
+    ai:SN_NEZUMI face', '127 ai:SN_KOSHI wide', '128 ai:SN_MIKO wide', '128.1 ai:SN_SAKASA wide', '128.2 ai:SN_SAKASA left', '128.3 ai:SN_SAKASA right', '129 ai:SN_KIKU left', '129.1 ai:SN_YONIN left', '130 ai:SN_NAGORI wide', '131 ai:SN_MITORA wide', '132 ai:SN_M_FUTARI wide', '133 ai:SN_CHAKU left', '133.1 ai:SN_M_FUTARI right', '134 ai:SN_M_FUTARI wide', '134.2 ai:SN_M_FUTARI right', '135 ai:SN_MASAKO right', '135.2 ai:SN_KAMAKURA wide', '136 ai:SN_M_FUTARI left', '136.2 ai:SN_UTTAE left', '137 ai:SN_KARA right', '137.1 ai:SN_KARA left', '138 ai:SN_KARA right', '138.1 ai:SN_M_SANJUYON wide', '139 ai:SN_M_SANJUYON left', '139.2 ai:SN_M_SANJUYON right', '140 ai:SN_M_SANJUYON face', '141 ai:SN_M_NIRAMI wide', '141.1 ai:SN_SHIMO wide', '141.2 ai:SN_SHIMO right', '142 ai:RE_HON right', '143 ai:SN_KURA wide', '143.1 ai:SN_UTTAE left', '143.2 ai:SN_UTTAE face', '144 ai:SN_M_FUTARI face', '144.2 ai:SN_M_NIRAMI wide', '145 ai:SN_KOSHI left', '145.1 ai:SN_M_NIRAMI right', '145.2 ai:SN_M_NIRAMI
+    left', '146 ai:SN_KYO right', '146.1 ai:SN_M_NIRAMI left', '146.2 ai:SN_M_SANJUYON wide', '147 ai:SN_YUKI left', '148 ai:SN_KAWA wide', '149 ai:SN_KIKU right', '149.1 ai:SN_M_FUTARI left', '150 ai:SN_JITO wide', '150.1 ai:SN_KAMAKURA right', '151 ai:SN_SHUTTATSU left', '151.1 ai:SN_UTA face', '152 ai:SN_AMA2 left', '152.2 ai:SN_AMA2 wide', '152.3 ai:SN_AMA2 right', '153 ai:SN_OKI2 wide', '154 ai:SN_TSUKA wide', '154.1 ai:SN_TSUKA right', '155 ai:SN_TAORE wide', '155.1 ai:SN_KAGE wide', '155.2 ai:SN_TAORE left', '156 ai:SN_MEBAE wide', '156.1 ai:SN_MEBAE left', '157 ai:SN_M_FUTARI face', '157.1 ai:SN_KAMAKURA wide', '158 ai:SN_KAO right', '159 ai:SN_IMA wide', '159.1 ai:SN_MEBAE wide']
