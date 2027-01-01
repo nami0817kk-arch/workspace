@@ -121,7 +121,7 @@ void main() {
       final l = cup(named(1)..step = Step.home, [[5, 4], [3, 4], [5, 4]], 2)
         ..year = 6
         ..step = Step.month
-        ..asks = [0];
+        ..guest = Guest.coach;
       await tester.pumpWidget(MaterialApp(home: LifeScreen(l)));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(tabTexts[2]), findsNothing);

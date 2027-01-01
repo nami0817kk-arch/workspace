@@ -75,7 +75,7 @@ class _LifeScreenState extends State<LifeScreen> {
     _warmUp();
   }
 
-  Object get _key => (life.year, life.age, life.leg, life.slot, life.step, life.past, life.told);
+  Object get _key => (life.year, life.age, life.leg, life.slot, life.step, life.past);
 
   void _do(VoidCallback act) {
     if (_wait?.isActive ?? false) return;
@@ -119,9 +119,9 @@ class _LifeScreenState extends State<LifeScreen> {
           StatusBar(
             [
               ageLabel(life.age),
-              if (life.step == Step.month || life.step == Step.daily) monthLabel(life.months[life.slot]) else if (!const [Step.end, Step.tale, Step.draft].contains(life.step)) ...[monthLabel(cupMonthOf(life)), cupName(life)],
-              if (life.step == Step.month || life.step == Step.daily) life.tour && life.places.isNotEmpty ? '$rankHeading ${rankLabel(life.money)}' : life.tour ? tierNames[life.tier] : schoolLabel(life.age),
-              if (life.step == Step.month || life.step == Step.daily) yen(life.cash),
+              if (life.step == Step.month) monthLabel(life.months[life.slot]) else if (!const [Step.end, Step.tale, Step.draft].contains(life.step)) ...[monthLabel(cupMonthOf(life)), cupName(life)],
+              if (life.step == Step.month) life.tour && life.places.isNotEmpty ? '$rankHeading ${rankLabel(life.money)}' : life.tour ? tierNames[life.tier] : schoolLabel(life.age),
+              if (life.step == Step.month) yen(life.cash),
               if (const [Step.end, Step.tale, Step.draft].contains(life.step)) life.name,
             ],
             walked: life.walked,
@@ -138,7 +138,6 @@ class _LifeScreenState extends State<LifeScreen> {
                 key: ValueKey((_key, _tab, _pick)),
                 child: _tabbed && _tab > 0 ? _views[_tab - 1]() : switch (life.step) {
                   Step.month => _month(),
-                  Step.daily => _daily(),
                   Step.home => _home(),
                   Step.board => _board(),
                   Step.result => _result(),
@@ -154,7 +153,7 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   /// 札を出す所。会話と、順位表のあいだは出さない。
-  bool get _tabbed => const [Step.month, Step.daily, Step.home, Step.result].contains(life.step);
+  bool get _tabbed => const [Step.month, Step.home, Step.result].contains(life.step);
   late final _views = <Widget Function()>[() => AbilityView(life, kit: _kit()), () => ShopView(life, changed: () => setState(() {})), () => ScheduleView(life, changed: _replan), () => CareerView(life)];
 
   Widget _tabs() => DecoratedBox(
@@ -346,7 +345,7 @@ class _LifeScreenState extends State<LifeScreen> {
       ]);
 
   /// ホーム。次の大会までの月ごとに、過ごし方を1つ選ぶ。
-  Widget _month() => _pick == Act.trust ? _trust() : _hub();
+  Widget _month() => _pick == Act.trust ? _trust() : _pick == Act.meet && life.guest != null ? _visit(life.guest!) : _hub();
 
   Widget _hub() {
     // これから出る大会。任せた大会は、先に終わっていく
@@ -397,15 +396,15 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.spent) Text(tiredFull, style: bold(13, clay)),
       for (final a in Act.values)
         // 打ち始めた月は、その練習を終えるまで、ほかのことはできない
-        if (a == Act.train || life.range == null && (a != Act.meet || life.asks.isNotEmpty))
+        if (a == Act.train || life.range == null && (a != Act.meet || life.guest != null))
           Panel(
             padding: const EdgeInsets.fromLTRB(14, 7, 8, 8),
-            onTap: a == Act.meet ? () => _do(life.meet) : () => _open(pick: a),
+            onTap: () => _open(pick: a),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(a == Act.meet ? actMeet(life) : life.range != null ? rangeGo : actTexts[a.index].$1, style: bold(17, navy)),
-                  if (!slim) Text(a == Act.meet ? actMeetNote : life.range != null ? rangeLeft : actTexts[a.index].$2, style: small),
+                  Text(a == Act.meet ? guestHere(life) : life.range != null ? rangeGo : actTexts[a.index].$1, style: bold(17, navy)),
+                  if (!slim) Text(a == Act.meet ? guestTexts[life.guest!.index].$1 : life.range != null ? rangeLeft : actTexts[a.index].$2, style: small),
                 ]),
               ),
               Text(actCosts[a.index], style: bold(13, turf)),
@@ -425,14 +424,15 @@ class _LifeScreenState extends State<LifeScreen> {
     });
     if (g != null) Save.update(life);
     if (pick == Act.train) _range();
+    if (pick == Act.meet) _hold();
   }
 
   /// 練習場へ。終えると、月が進んでいる。
   Future<void> _range() async {
-    final had = [...life.skills], done = await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => MatchScreen(life, drill: 'near', lesson: true)));
+    final had = [...life.skills], met = life.joined, done = await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => MatchScreen(life, drill: 'near', lesson: true)));
     if (!mounted) return;
     setState(() {});
-    if (done == true) await _grew(had);
+    if (done == true) await _grew(had, met: met);
     if (!mounted) return;
     _hold();
     _warmUp();
@@ -474,10 +474,10 @@ class _LifeScreenState extends State<LifeScreen> {
         const SizedBox(height: 6),
       ];
 
-  Widget _back() => TextButton(onPressed: () => setState(() => _pick = null), child: Text(backLabel, style: bold(15, turf)));
+  Widget _back() => TextButton(onPressed: () => _wait?.isActive ?? false ? null : setState(() => _pick = null), child: Text(backLabel, style: bold(15, turf)));
 
   /// 練習で伸びた能力。このあとすぐ大会へ進むことがあるので、先に見せる。
-  Future<void> _grew(List<int> had) => showModalBottomSheet<void>(
+  Future<void> _grew(List<int> had, {bool met = false}) => showModalBottomSheet<void>(
         context: context,
         backgroundColor: paper,
         isScrollControlled: true,
@@ -486,6 +486,7 @@ class _LifeScreenState extends State<LifeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
               Text(practiceDone, style: title(24)),
+              if (met) Text(guestDone(life), style: bold(16, gold)),
               ...wokeCards(life, life.woke),
               if (life.fresh case final id?) Text(wazaLearned(wazaTexts[id]!.$1, life.waza[id] == 2), style: bold(16, gold)),
               if (grewFrom(life, had) case final t when t.isNotEmpty) Items(t, bold(16, turf)) else const Text(practiceSlow),
@@ -523,37 +524,26 @@ class _LifeScreenState extends State<LifeScreen> {
         _back(),
       ]);
 
-  /// 出かけた先の出来事。どの能力が伸びたかは、選んだあとに見せる。
-  Widget _daily() {
-    final d = life.daily, told = life.told;
-    final head = [
-      Text(dailyHeading, style: bold(14, turf)),
-      Text(d.title, style: title(28)),
-      const Rule(),
-    ];
-    final art = dailies[life.asks[life.asked]].$2;
-    if (told == null) {
-      return _page(art, [...head, Text(dailyText(life))], [
-        for (final (i, c) in d.choices.indexed)
-          Panel(
-            onTap: () => _do(() => life.answer(i)),
-            child: Row(children: [
-              Expanded(child: Text(say(c.say, life), style: bold(16, navy))),
-              const Icon(Icons.chevron_right, color: turf),
-            ]),
-          ),
+  /// 練習場に来ている人。お題とごほうびを見て、いっしょに打つか決める。
+  Widget _visit(Guest g) => _page(guestArt(life, g), [
+        Text(guestName(life, g), style: title(28)),
+        const Rule(),
+        Text('「${guestSays(life, g)}」', style: bold(18, navy)),
+        const SizedBox(height: 10),
+        Text(guestTexts[g.index].$1),
+        Text(guestTexts[g.index].$4, style: bold(14, gold)),
+        if (guestPast(life, g) case final t when t.isNotEmpty) Text(t, style: small),
+      ], [
+        FilledButton(onPressed: _join, child: const Text(guestGo)),
+        _back(),
       ]);
-    }
-    final c = d.choices[told];
-    return _page(art, [
-      ...head,
-      Text(say(c.after, life)),
-      const SizedBox(height: 14),
-      Items(partsGrew(life), bold(16, gold)),
-      if (life.topUp case final p?) Text(effectGrew(life, p), style: small),
-    ], [
-      FilledButton(onPressed: () => _do(life.leaveDaily), child: const Text(continueLabel)),
-    ]);
+
+  Future<void> _join() async {
+    if (_wait?.isActive ?? false) return;
+    _do(() => life.joined = true);
+    await _range();
+    // 1球も打たずに戻ったら、まだ決めていない
+    if (mounted && life.joined && life.range == null) _do(() => life.joined = false);
   }
 
   /// 持ち物の札。押すと、クラブ・必殺技・技を替えられる。

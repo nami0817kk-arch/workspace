@@ -60,7 +60,7 @@ void main() {
     final spent = Life(family: '高橋', given: '樹', female: girl)..year = 13..old = 45..leg = 3..tired = 3..leaveTale();
     spent
       ..step = Step.month
-      ..asks = [40];
+      ..guest = Guest.father;
     spent.waza.addAll({'low': 1, 'slope': 2, 'sand': 1, 'read': 2, 'last': 1});
     spent.carry.addAll(['slope', 'read', 'last']);
     await shot('month_tired', LifeScreen(spent));
@@ -134,7 +134,7 @@ void main() {
     final first = Life(family: '高橋', given: '樹', female: girl)
       ..year = 6
       ..step = Step.month
-      ..asks = [0]
+      ..guest = Guest.kid
       ..results.add([12, 11, 2, 1, 0, 0]);
     await shot('new_guide', LifeScreen(first));
     final second = Life.fromJson(first.toJson())
@@ -181,16 +181,11 @@ void main() {
       switch (l.step) {
         case Step.month:
           turn++;
-          if (turn % 4 == 2 && l.asks.isNotEmpty) {
-            l.meet();
-          } else {
+          l.joined = turn.isEven && l.guest != null;
+          {
             l.spend(l.suggest(l.pts));
             practiceAs(l, Random(turn), 'usual', Area.values[turn % 6], more: l.tired > 1 ? 0 : 2, art: turn % 4 == 0 ? wazas[turn ~/ 4 % wazas.length] : null);
           }
-        case Step.daily:
-          l.answer(turn % 3);
-          await now();
-          l.leaveDaily();
         case Step.tale:
           l.leaveTale();
         case Step.home when l.year == 0:
@@ -235,13 +230,15 @@ void main() {
       }
     }
     await shot('heir_home', LifeScreen(kid..leaveTale()));
-    for (final i in heirDailies) {
+    for (final g in Guest.values) {
       final k = Life.heirOf(l, given: '光', female: !girl)
-        ..year = [6, 9, 11][dailies[i].$1]
-        ..step = Step.daily
-        ..asks = [i];
-      await shot('heir_daily_$i', LifeScreen(k));
-      await shot('heir_daily_${i}_told', LifeScreen(k..answer(i % 3)));
+        ..year = 11
+        ..old = 30
+        ..step = Step.month
+        ..guest = g;
+      if (g.index.isOdd) k.bonds[k.bondOf(g)] = [3, 2, 1];
+      if (g == Guest.amano) await shot('guest_home', LifeScreen(k));
+      await shot('guest_${g.name}', LifeScreen(k, pick: Act.meet));
     }
     Save.update(kid);
     Save.records

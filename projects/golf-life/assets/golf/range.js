@@ -49,8 +49,24 @@ const R_ALL = () => true, R_TRAIT = {
 };
 const rDim = s => s === 'rain' || s === 'snow' || s === 'dawn' || s === 'dusk';
 const rGifts = () => (cfg.range.traits ?? []).map(t => ({ ...t, ...R_TRAIT[t.id] })); // いま付いている特性
+// 勝負の相手の、i 球目。旗までの残り（ティーからは、飛んだ距離）。腕がふつうの人と五分で、こちらが勝つほど手ごわくなる
+function rFoe(i) {
+  const g = rGuest(), z = g.rolls[i], k = 1 - .05 * g.level;
+  if (g.place === 'tee') return z < -.8 ? 0 : CLUBS[0].d * farK(cfg.me, 0, 'tee') * (1.05 + .05 * z + .006 * g.level); // 0 は、道を外した
+  if (g.place === 'putt') return z > -.15 + .06 * g.level ? round((.35 + .7 * (z + .15)) * k * 10) / 10 : 0;
+  return round((42 + i * 12) * .07 * Math.exp(z * 1.1) * k * 10) / 10;
+}
+// お題の、この球の結果。1 勝ち・できた、-1 負け、0 引き分け
+function rDuel(o, m, i) {
+  const g = rGuest(); if (g.kind === 'good') return m > 1 ? 1 : -1; if (g.kind === 'order') return m && o[['high', 'low', 'curve'][g.orders[i]]] ? 1 : -1;
+  const foe = rFoe(i); return Math.sign(g.place === 'tee' ? o.run - foe : foe - o.left);
+}
+// 止まった球 t の、残りと飛んだ距離を、球の中身に足す
+const rEnd = (o, t, sunk, wet) => ({ ...o, left: wet ? 99 : sunk ? 0 : round(dPin(t) * 10) / 10, run: wet || surf(t.x, t.f) === 'rough' || surf(t.x, t.f) === 'sand' ? 0 : hypot(t.x, t.f) });
 const rRule = (key, o, m) => rGifts().filter(t => t[key]?.[0](o, m)).map(t => t[key][t.up ? 2 : 1]); // 条件に合う決まりの強さ
-const rNew = () => ({ hole: pick(HOLES.flatMap((h, i) => h.par > 3 && !h.ice ? [i] : [])), place: 'near', marks: [], sure: {}, pot: {}, hits: cfg.range.hits, arts: [], over: false, from: [], clubs: [], fits: {}, free: 0, saved: false });
+const rNew = () => ({ hole: pick(HOLES.flatMap((h, i) => h.par > 3 && !h.ice ? [i] : [])), place: 'near', marks: [], sure: {}, pot: {}, hits: cfg.range.hits, arts: [], over: false, from: [], clubs: [], fits: {}, free: 0, saved: 0, score: [0, 0], won: null });
+const rGuest = () => cfg.range.guest; // いっしょに打つ人
+const rFirst = (r = R) => rGuest() && r.marks.length < 3 && rGuest().kind !== 'save'; // いま、お題の球か
 // 打つ前から分かっている、次の球のこと。place は選んでいる場所
 const rKnown = (r = R) => ({ place: r.place, tee: r.place === 'tee', putt: r.place === 'putt', deep: r.place === 'deep', slope: r.place === 'slope', sky, tired: cfg.range.tired, n: r.marks.length, prev: r.marks.at(-1) ?? 1, behind: r.marks.slice(0, 3).some(m => m < 2), swap: r.from.length > 0 && r.from.at(-1) !== r.place });
 let R = null, rShot = null;
@@ -79,21 +95,22 @@ function rGrade(o, t, sunk, wet) {
 }
 // この出来を、進み具合へ入れる。大きく外すと、「もう1球」で増えた分だけが消えて、終わる
 function rJudge(r0, o, m) {
-  const r = JSON.parse(JSON.stringify(r0)), ex = r.marks.length > 2, mult = rMult(r, o), got = [], fits = rGifts().filter(t => t.fit(o, m)), rate = fits.reduce((a, t) => a + t.rate * (t.r ?? 1), 1); let lost = 0, art = null; r.marks.push(m); r.from.push(r.place); if (!r.clubs.includes(o.club)) r.clubs.push(o.club); if (ex) r.free += min(1, total(rRule('free', o, m)));
+  const r = JSON.parse(JSON.stringify(r0)), ex = r.marks.length > 2, mult = rMult(r, o), got = [], fits = rGifts().filter(t => t.fit(o, m)), rate = fits.reduce((a, t) => a + t.rate * (t.r ?? 1), 1); let lost = 0, art = null, duel = null; if (rFirst(r)) { duel = rDuel(o, m, r.marks.length); if (duel) r.score[duel > 0 ? 0 : 1]++; if (r.marks.length === 2) r.won = rGuest().kind === 'duel' ? r.score[0] > r.score[1] : r.score[0] >= (rGuest().need ?? 2); }
+  r.marks.push(m); r.from.push(r.place); if (!r.clubs.includes(o.club)) r.clubs.push(o.club); if (ex) r.free += min(1, total(rRule('free', o, m)));
   if (ex && !m) {
-    if (!r.saved && rGifts().some(t => t.save)) { r.saved = true; return { r, got, lost, art, fits: [], saved: true }; } // 負けずぎらい。月に1度だけ、何も消えずに続く
+    if (r.saved < rGifts().some(t => t.save) + (rGuest()?.kind === 'save')) { r.saved++; return { r, got, lost, art, fits: [], saved: true }; } // 負けずぎらいと、父。どちらも月に1度だけ、何も消えずに続く
     const k = max(0, ...rRule('keep', o)); lost = total(Object.values(r.pot)) * (1 - k); for (const e in r.pot) r.pot[e] *= k; if (!k) r.pot = {}; r.over = true; return { r, got, lost, art, fits: [] };
   }
   for (const [k, w] of rAims(o)) { const n = R_PT[m] * cfg.range.unit * mult * rate * w, to = ex ? r.pot : r.sure; to[k] = (to[k] ?? 0) + n; got.push([k, n]); }
   if (m > 1) for (const t of fits) r.fits[t.id] = (r.fits[t.id] ?? 0) + round(t.r ?? 1);
   if (m > 1) for (const k in R_ART) if (R_ART[k](o)) r.hits[k] = (r.hits[k] ?? 0) + 1;
   if (ex && !o.q) art = Object.keys(R_ART).filter(k => { const lv = (cfg.range.waza[k] ?? 0) + (r.arts.includes(k) ? 1 : 0); return R_ART[k](o) && lv < 2 && (r.hits[k] ?? 0) >= cfg.range.need[lv]; }).sort((a, c) => (r.hits[a] ?? 0) - (r.hits[c] ?? 0))[0] ?? null;
-  if (art) r.arts.push(art); return { r, got, lost, art, fits };
+  if (art) r.arts.push(art); return { r, got, lost, art, fits, duel };
 }
 
 /* ---------- 流れ ---------- */
 function startRange() {
-  R = { ...rNew(), ...cfg.range.at };
+  R = { ...rNew(), ...(rGuest()?.place ? { place: rGuest().place } : {}), ...cfg.range.at }; R.saved = +R.saved;
   cfg.me = { ...cfg.me }; const tight = cfg.me.tight ?? 1; Object.defineProperty(cfg.me, 'tight', { get: () => tight * rWindow(), enumerable: true }); players[0] = cfg.me;
   $('card').hidden = false; $('card').innerHTML = '<p>練習場を用意しています</p>'; tell('making');
   later(40, () => { born = true; cup.order = [R.hole]; setUp(R.hole); drill = R.marks; pin = pick(PINS); placeFlag(); playTune(TUNES[floor(R.hole / 3)]); run(true); rangeOn(); });
@@ -102,19 +119,31 @@ const pick = a => a[floor(Math.random() * a.length)];
 const rangeOn = () => R.over ? rangeEnd() : R.marks.length > 2 ? rangeAsk() : R.marks.length ? rangeBall() : rangeMenu();
 function rangeBall() {
   const i = R.marks.length, tee = R.place === 'tee', near = rGifts().find(t => t.near); $('card').hidden = true; pin = pick(PINS); wind = newWind(sky === 'wind' ? 7 : 4); placeFlag(); b = rangeSpot(R.place, i, pin, i > 2 && near ? near.near[near.up ? 1 : 0] : 1); shots = tee ? 0 : 1; P = [{ b, shots, done: false }, { b, shots: 0, done: true }]; turn = 0; snap = true; cfg.drill = tee ? 'tee' : 'near'; ready();
-  if (rExtra()) hint(`もう1球：決めれば${rMult().toFixed(1)}倍\n外すと、増えた分が消える`); else if (!i && cfg.range.first) hint('画面を下へ引いて、輪が重なったら離す\n右下の球で、高さと曲がりが決まる');
+  if (rExtra()) hint(`もう1球：決めれば${rMult().toFixed(1)}倍\n外すと、増えた分が消える`); else if (rFirst()) hint(rAsk(i)); else if (!i && cfg.range.first) hint('画面を下へ引いて、輪が重なったら離す\n右下の球で、高さと曲がりが決まる');
 }
 // 打った瞬間に、球の中身と、止まる所まで計算した出来を控える。飛んでいる間に抜けても、その1球は打ったことになる
 function rangeShot() {
   const L = from.lie, putt = club === PUTT, d = dPin(from), up = putt ? abs(height(...pin) - height(from.x, from.f)) : 0;
   rShot = { ...rKnown(), club, putt, tee: R.place === 'tee', lie: L, d, p: sw.p, q: sw.q, sink: from.sink ?? 0, low: !putt && sw.back < -.35, high: !putt && sw.back > .35, curve: !putt && abs(sw.side) > .35, slope: !putt && L !== 'tee' && (R.place === 'slope' || hypot(...slope(from.x, from.f)) > .09), deep: L === 'rough' || L === 'sand', woods: !putt && L !== 'tee' && TREES.some(t => hypot(t.x - from.x, t.f - from.f) < 11), climb: up > .25, fresh: cfg.range.fresh.includes(floor(R.hole / 3)), sky, other: R.clubs.length > 0 && !R.clubs.includes(club) };
-  const t = JSON.parse(JSON.stringify(s)), e = settle(t, pin); tell('range', { at: rJudge(R, rShot, rGrade(rShot, t, e === 'cup', e === 'water' || e === 'ob')).r });
+  const t = JSON.parse(JSON.stringify(s)), e = settle(t, pin); tell('range', { at: rJudge(R, rEnd(rShot, t, e === 'cup', e === 'water' || e === 'ob'), rGrade(rShot, t, e === 'cup', e === 'water' || e === 'ob')).r });
 }
 function rangeNext() {
-  const m = rGrade(rShot, b, b.in, shots > (rShot.tee ? 1 : 2)), { r, got, lost, art, fits, saved } = rJudge(R, rShot, m); R = r; drill = R.marks; tell('range', { at: R });
+  const wet = shots > (rShot.tee ? 1 : 2), m = rGrade(rShot, b, b.in, wet), end = rEnd(rShot, b, b.in, wet), { r, got, lost, art, fits, saved, duel } = rJudge(R, end, m); R = r; drill = R.marks; tell('range', { at: R });
   if (m > 1) snd('clap'); if (r.over) snd('aww'); const good = fits.map(t => t.name).join('・');
-  say(r.over || saved ? '外した' : good && m > 1 ? `${R_MARK[m]}　${good}` : R_MARK[m], saved ? 'まだ終われない。何も消えていない' : r.over ? lost ? '増えた分が、消えた' : 'ここまで' : got.sort((a, c) => c[1] - a[1]).slice(0, 2).map(([k, n]) => `${cfg.range.names[k]}＋${rUp(k, n)}`).join('　'), m > 1 ? 'gold' : '');
-  later(1500, () => { if (!art) return rangeOn(); snd('cheer'); const two = (cfg.range.waza[art] ?? 0) + R.arts.filter(k => k === art).length > 1; card(`<p class="mem mid">${two ? '技を極めた' : '技がひらめいた'}</p><h1 class="win">${cfg.range.arts[art][0]}</h1><p class="mid">${cfg.range.arts[art][two ? 2 : 1]}</p><button class="go" id="go">つづける</button>`, rangeOn); });
+  say(duel != null && rGuest().kind !== 'good' ? rTold(duel, end) : r.over || saved ? '外した' : good && m > 1 ? `${R_MARK[m]}　${good}` : R_MARK[m], saved ? 'まだ終われない。何も消えていない' : r.over ? lost ? '増えた分が、消えた' : 'ここまで' : got.sort((a, c) => c[1] - a[1]).slice(0, 2).map(([k, n]) => `${cfg.range.names[k]}＋${rUp(k, n)}`).join('　'), m > 1 ? 'gold' : '');
+  later(1500, () => { if (rGuest() && R.won !== null && R.marks.length === 3) return rangeWon(); if (!art) return rangeOn(); snd('cheer'); const two = (cfg.range.waza[art] ?? 0) + R.arts.filter(k => k === art).length > 1; card(`<p class="mem mid">${two ? '技を極めた' : '技がひらめいた'}</p><h1 class="win">${cfg.range.arts[art][0]}</h1><p class="mid">${cfg.range.arts[art][two ? 2 : 1]}</p><button class="go" id="go">つづける</button>`, rangeOn); });
+}
+// 打つ前に出す、お題の中身
+function rAsk(i) {
+  const g = rGuest(); if (g.kind === 'good') return `お題：上手い球を${g.need}つ（いま${R.score[0]}つ）`;
+  if (g.kind === 'order') return `「${g.balls[g.orders[i]]}、見せて！」\n右下の球の、${['下', '上', '横'][g.orders[i]]}を打つ`;
+  const v = rFoe(i); return `${g.name}：${g.place === 'tee' ? v ? `${round(v)}ヤード。道に残して、こえれば勝ち` : '道を外した。道に残せば勝ち' : v ? `あと${v.toFixed(1)}ヤード。もっと近ければ勝ち` : 'カップに入れた。入れれば引き分け'}`;
+}
+const rTold = (duel, o) => rGuest().kind === 'order' ? duel > 0 ? '見せられた！' : 'ちがう球だった' : `${duel > 0 ? 'この球は勝ち' : duel ? 'この球は負け' : '引き分け'}　${rGuest().place === 'tee' ? o.run ? round(o.run) + 'ヤード' : '道の外' : o.left ? o.left > 90 ? '池か外' : `あと${o.left.toFixed(1)}` : 'カップイン'}`;
+// 3球の勝負が終わった
+function rangeWon() {
+  const g = rGuest(), [w, l] = R.score; snd(R.won ? 'cheer' : 'aww');
+  card(`<p class="mem mid">${g.name}　${g.kind === 'duel' ? `${w}勝${l}敗` : `3球のうち${w}つ`}</p><h1 class="win">${g.kind === 'duel' ? R.won ? '勝った！' : w === l ? '引き分け' : '負けた' : R.won ? g.kind === 'good' ? '合格！' : '大喜び！' : 'また今度'}</h1><p class="mid">「${R.won ? g.win : g.lose}」</p>${R.won ? `<p class="mid"><b>${g.prize.split('と、')[1]}</b></p>` : ''}<button class="go" id="go">つづける</button>`, rangeOn);
 }
 function rangeEnd() { const k = max(0, ...rGifts().map(t => t.calm?.[t.up ? 1 : 0] ?? 0)); if (k && R.marks.length === 3) { R = { ...R, sure: { ...R.sure } }; for (const e in R.sure) R.sure[e] *= k; } run(false); whoosh(0); if (AC) stopTune(); tell('range', { at: R, end: true }); }
 
@@ -127,7 +156,7 @@ const rWire = () => $('card').querySelectorAll('[data-p]').forEach(e => e.onclic
 const rGo = () => `もう1球　${rMult().toFixed(1)}倍`;
 const rHow = grow => `<div class="gifts">${rGifts().map(t => `<p><b class="${t.up ? 'up' : ''}">${t.name}</b>${grow ? `<span>${t.grow}が伸びる</span>` : ''}<span>${t.rule}</span></p>`).join('')}</div>`;
 function rangeMenu() {
-  card(`<h1>${cfg.range.month}月の練習</h1><p class="mid">${cfg.range.room < 1 ? '伸ばせる量が、いっぱい。技は、ひらめく' : `${cfg.range.sky}。打った球のとおりに、能力が伸びる`}</p>${rHow(true)}${rTired()}${rPlaces()}<button class="go" id="go">3球打つ</button><button class="go sub" id="quit">もどる</button>`, rangeBall); rWire();
+  card(`<h1>${cfg.range.month}月の練習</h1><p class="mid">${cfg.range.room < 1 ? '伸ばせる量が、いっぱい。技は、ひらめく' : `${cfg.range.sky}。打った球のとおりに、能力が伸びる`}</p>${rHow(true)}${rTired()}${rFirst() ? `<p class="mid ask">${rGuest().name}「${rGuest().says}」<br>${rGuest().ask}</p>` : rPlaces()}<button class="go" id="go">3球打つ</button><button class="go sub" id="quit">もどる</button>`, rangeBall); rWire();
   $('quit').onclick = () => { snd('tap'); run(false); whoosh(0); if (AC) stopTune(); tell('quit'); };
 }
 function rangeAsk() {
@@ -135,7 +164,7 @@ function rangeAsk() {
   card(`<p class="balls">${R.marks.map((m, i) => `<i class="m${m}${i > 2 ? ' ex' : ''}"></i>`).join('')}</p><div class="two"><div><small>入った分</small><div class="got">${rList(R.sure) || 'なし'}</div></div><div class="pot"><small>増えた分${some ? '（まだ）' : ''}</small><div class="got">${rList(R.pot) || 'これから'}</div></div></div>${rHow(false)}${rTired()}${rPlaces()}<button class="go hotgo" id="go">${rGo()}</button><button class="go sub" id="stop">${some ? '増えた分をもらって、やめる' : 'ここでやめる'}</button>`, rangeBall); rWire();
   $('stop').onclick = () => { snd('tap'); rangeEnd(); };
 }
-function rangeHud() { const n = R.marks.length + 1; $('no').textContent = n; $('lie').textContent = `${cfg.range.month}月・${R_PLACE[R.place][0]}`; $('score').innerHTML = rExtra() ? `<tr class="on"><td>もう1球<td>${rMult().toFixed(1)}倍</tr>` : `<tr><td>はじめの3球<td>${n}/3</tr>`; }
+function rangeHud() { const n = R.marks.length + 1; $('no').textContent = n; $('lie').textContent = `${cfg.range.month}月・${R_PLACE[R.place][0]}`; $('score').innerHTML = rExtra() ? `<tr class="on"><td>もう1球<td>${rMult().toFixed(1)}倍</tr>` : rFirst() ? `<tr><td>${rGuest().name}<td>${rGuest().kind === 'duel' ? `${R.score[0]}勝${R.score[1]}敗` : `${R.score[0]}つ`}</tr><tr><td>球<td>${n}/3</tr>` : `<tr><td>はじめの3球<td>${n}/3</tr>`; }
 
 /* ---------- 球を置く ---------- */
 function rangeSpot(kind, i, pin, close = 1) {

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/game/gear.dart';
 import 'package:golf_life/game/life.dart';
+import 'package:golf_life/game/peer.dart';
 import 'package:golf_life/game/tour.dart';
 import 'package:golf_life/game/records.dart';
 import 'package:golf_life/life_screen.dart';
@@ -159,21 +160,25 @@ void main() {
   });
 
   testWidgets('続けて2回押しても、次の画面の選択肢は選ばれない', (tester) async {
+    WebViewPlatform.instance = FakeWeb([])..rangeEnd = false;
     Save.update(Life(family: '高橋', given: '樹', female: false)
       ..year = 6
-      ..asks = [2]
+      ..guest = Guest.himuro
       ..step = Step.month);
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
-    final at = tester.getCenter(find.text(actMeet(Save.read()!)));
-    for (var i = 0; i < 6; i++) {
+    final at = tester.getCenter(find.text(guestHere(Save.read()!)));
+    for (var i = 0; i < 2; i++) {
       await tester.tapAt(at);
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pump(const Duration(seconds: 1));
-    expect((Save.read()!.step, Save.read()!.told), (Step.daily, null));
-    await tap(tester, find.byType(Panel).first);
-    expect(Save.read()!.told, 0);
+    expect(find.text(guestTexts[0].$1), findsOneWidget);
+    expect(Save.read()!.joined, isFalse);
+    await tap(tester, find.text(guestGo));
+    await tap(tester, find.text(backLabel));
+    expect([Save.read()!.joined, Save.read()!.range!['marks']], [true, [2]]); // 打ち始めたら、最後まで
+    expect(find.text(guestHere(Save.read()!)), findsNothing);
   });
 
   testWidgets('ほかの選手が優勝すると、順位とその名前が出る', (tester) async {
@@ -585,44 +590,65 @@ void main() {
     expect((one.gifts.single, one.awake(mud)), (mud, true));
   });
 
-  test('前に会った人の続きは、会った人生にだけ出る。2代目からは、親とのことが先に出る', () {
-    for (var n = 0; n < 40; n++) {
-      final l = Life(family: 'a', given: 'b', female: false, random: Random(n))
-        ..gen = n < 20 ? 1 : 2
-        ..year = 11;
-      final met = n.isEven;
-      if (met) l.kept[kidDaily] = 1;
-      cup(l, [[4, 4], [4, 4], [5, 4]], 2).leaveResult();
-      while (l.step != Step.month) {
-        pass(l);
+  test('練習場に来る人は、歳と話に合う人だけ。勝つとごほうびが入り、次は手ごわい。教えた子は、あとの大会に出てくる', () {
+    final came = <Guest, int>{};
+    var none = 0;
+    for (var n = 0; n < 12; n++) {
+      final l = Life(family: 'a', given: 'b', female: false, random: Random(n))..gen = 1 + n % 2;
+      while (l.step != Step.end) {
+        if (l.step == Step.month) {
+          final g = l.guest;
+          g == null ? none++ : came[g] = (came[g] ?? 0) + 1;
+          if (l.gen == 1 && l.age > 20 && l.age < 23) expect(g, isNot(anyOf(Guest.himuro, Guest.father)));
+          if (g == Guest.senior) expect(l.tour, isTrue);
+          if (g?.foe case final foe? when l.tour) expect(l.peersAt(l.age), contains(foe));
+        }
+        l.step == Step.home && l.isStory ? cup(l, [[4, 4], [4, 4], [5, 4]], 2).leaveResult() : pass(l);
       }
-      expect(l.asks, met ? [31] : l.gen > 1 ? contains(isIn(heirDailies)) : isNot(contains(isIn({...heirDailies, ...sequels.keys}))));
-      expect(l.rivals.toSet(), hasLength(6));
-      if (met) expect(dailyText(l), contains(kidOf(l.gen)));
     }
-  });
+    expect(came.keys.toSet(), Guest.values.toSet());
+    expect(none / (none + came.values.fold(0, (a, c) => a + c)), closeTo(.4, .12));
 
-  test('出かけた先のことは、1つの人生で2度は出ない', () {
-    final l = Life(family: 'a', given: 'b', female: false, random: Random(2))..leaveTale();
-    cup(l, [[4, 4], [4, 4], [5, 4]], 2);
-    l.leaveResult();
-    while (l.step != Step.end) {
-      if (l.step == Step.month && l.asks.isNotEmpty) {
-        l.meet();
-        final was = '${l.skills} ${l.pts}';
-        l
-          ..answer(0)
-          ..leaveDaily();
-        if (l.age < 40) expect('${l.skills} ${l.pts}', isNot(was));
-      } else if (l.step == Step.home && l.isStory) {
-        cup(l, [[4, 4], [4, 4], [5, 4]], 2);
-        l.leaveResult();
-      } else {
-        pass(l);
-      }
+    Life host(Guest g) => Life(family: 'a', given: 'b', female: false)
+      ..year = 6
+      ..wide = 500
+      ..tired = 3
+      ..step = Step.month
+      ..guest = g
+      ..joined = true;
+    void month(Life l, bool won) => l
+      ..range = {'marks': [2, 2, 2], 'sure': const {}, 'pot': const {}, 'hits': const {}, 'arts': const [], 'won': won}
+      ..practice();
+    for (final g in Guest.values) {
+      final lost = host(g), won = host(g), cfg = (won.rangeMatch()['range'] as Map)['guest'] as Map;
+      expect([cfg['kind'], cfg['level'], (won.rangeMatch()['range'] as Map)['guest'].toString()], [g.kind, 0, cfg.toString()]); // 開き直しても、相手の球は同じ
+      month(lost, false);
+      month(won, true);
+      int sum(Life l) => l.skills.fold(0, (a, b) => a + b);
+      expect(sum(won) > sum(lost), g.area != null || g == Guest.coach, reason: g.name);
+      expect([won.visited, won.bonds[won.bondOf(g)], guestDone(won) == guestDone(lost)], [(g, true), [1, 1, 1], g == Guest.father]);
+      expect(won.hits.length, g == Guest.kid ? wazas.length : 0);
+      expect(won.tired, g == Guest.senior ? 0 : 1);
+      won
+        ..step = Step.month
+        ..slot = 0
+        ..guest = g
+        ..joined = true;
+      expect([((won.rangeMatch()['range'] as Map)['guest'] as Map)['level'], guestSays(won, g)], [1, guestTexts[g.index].$2[1]]);
+      final back = Life.fromJson(jsonDecode(jsonEncode(won.toJson())) as Map<String, dynamic>);
+      expect([back.guest, back.joined, back.bonds, back.visited], [g, true, won.bonds, won.visited]);
     }
-    expect(l.seen.toSet(), hasLength(l.seen.length));
-    expect(l.seen.length, greaterThan(20));
+    // 0.65 までの「出かける」の途中は、月の初めから
+    final old = host(Guest.kid).toJson()..addAll({'step': 'daily', 'asks': [3], 'told': 1, 'kept': {'3': 1}})..remove('guest')..remove('joined');
+    final back = Life.fromJson(jsonDecode(jsonEncode(old)) as Map<String, dynamic>);
+    expect([back.step, back.guest, back.joined], [Step.month, null, false]);
+    final young = Life(family: 'a', given: 'b', female: false)
+      ..year = 6
+      ..step = Step.month
+      ..guest = Guest.kid
+      ..joined = true;
+    month(young, true);
+    expect(young.kept.keys, [kidDaily]);
   });
 
   test('氷室は、こちらの型に備えた力を伸ばしてくる', () {
