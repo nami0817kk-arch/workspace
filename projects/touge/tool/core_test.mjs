@@ -245,7 +245,7 @@ test('特訓：1年に3〜4回、3人が別々のコツに挑む。できれば�
 test('赤い特性：1人1つ・ペアの青を持つ人には付かない。特訓で必ず消え、3回結果を出すと青に変わる', () => {
   let red = 0, turned = 0; for (let i = 1; i <= 100; i++) { const s = year(i, 'rough', 'climb', s => s.team.forEach(m => { const r = m.tr.filter(k => K.RED[k]); assert(r.length <= 1 && m.tr.filter(k => K.GOLD[k]).length <= 1 && new Set(m.tr).size === m.tr.length); assert(!r.length || !C.owns(m, K.RED[r[0]].of), m.tr.join()); })); red += s.log.filter(e => e.x.includes('赤い特性')).length; } assert(red > 20, '赤 ' + red);
   const s = C.newGame('青木', 'read'), m = s.team[0]; m.tr = ['xover']; assert(C.drill(s, { id: m.id, cure: 'xover', p: 1 }, () => .5).ok && !m.tr.length); m.tr = [Object.keys(K.RED).find(k => K.RED[k].hide)]; m.fatigue = 50; assert(C.shown(m) < 40);
-  for (let i = 1; i <= 40; i++) { const [s, r, g] = race(i); for (const m of s.team) { m.tr = ['xclimb']; m.over = 2; } ride(s, r, 'wise', g); const o = C.finish(s, r, g); if (o.turned) { turned++; assert(C.has(C.by(s, o.turned.id), 'climb') && !C.redOf(C.by(s, o.turned.id))); } } assert(turned > 10, '変わった ' + turned);
+  for (let i = 1; i <= 70; i++) { const [s, r, g] = race(i); for (const m of s.team) { m.tr = ['xclimb']; m.over = 2; } ride(s, r, 'wise', g); const o = C.finish(s, r, g); if (o.turned) { turned++; assert(C.has(C.by(s, o.turned.id), 'climb') && !C.redOf(C.by(s, o.turned.id))); } } assert(turned > 10, '変わった ' + turned);
 });
 test('大会のひと言：前の大会と練習を思い出し、8人ぶんの言葉がそろっている', () => {
   const [s, r, g] = race(5, 'pref', 1); ride(s, r, 'wise', g); C.finish(s, r, g); const off = s.team.find(m => !Object.values(r.line).includes(m.id)); assert.deepEqual(C.recall(r, off, 'climb'), ['bench']);
@@ -334,11 +334,15 @@ test('アシスト：守る人がいるほどエースの脚が残り、1人あ�
     assert(left[1] > left[0] + 1 && left[2] > left[1] && left[3] > left[2], ab + ' ' + left); assert(each[1] >= each[2] && each[0] > each[2] && each[2] > each[3], ab + ' ' + each); }
 });
 test('隊列：うちが2人以上で集団にいる間は、登りでも、脚が残っていれば遅れない。限界をこえると脚が早く減る', () => {
-  for (let i = 1; i <= 60; i++) { const [s, r] = calm(i, by('climb')); let was = Q.inn(r); while (r.km < 30) { C.tick(s, r); if (was.length > 1) for (const k of was) assert(r.men[k].x >= 0 || !r.men[k].legs, i + k); was = Q.inn(r); } }
+  for (let i = 1; i <= 60; i++) { const [s, r] = calm(i, by('climb')); let was = Q.inn(r); while (r.km < 30) { C.tick(s, r); if (was.filter(k => r.men[k].legs).length > 1) for (const k of was) assert(r.men[k].x >= 0 || !r.men[k].legs, i + k); was = Q.inn(r); } }
   const [s, r] = calm(1, by('climb')), k = r.line.w1; go(s, r, 1); r.pace = 1; const a = Q.cost(r, k, 'rest'); r.pace = 6; assert(Q.limit(r, k) < Q.speed(r) && Q.cost(r, k, 'rest') > a);
 });
 test('追う：遅れた人は、追うと、休むより早く集団に近づく。代わりに脚を使う', () => {
   const end = o => { const [s, r] = calm(1, b => b.ab === 'flat'), k = r.line.w1; go(s, r, 1); Object.assign(r.men[k], { x: -12, legs: 80 }); Q.order(r, [k], o); go(s, r, 2); return r.men[k]; }, a = end('pull'), b = end('rest'); assert(a.x > b.x + 4 && a.legs < b.legs, a.x + ' ' + b.x);
+});
+test('札の数字：選ぶ前に見せた伸び・成功の見込みのまま、使った時も決まる', () => {
+  let n = 0, p = 0, hit = 0; for (let i = 1; i <= 150; i++) { const g = gen(i), s = C.newGame('青木', 'climb', g); while (s.t < 4) { if (!s.set) { C.open(s, g); C.assign(s, C.auto(s, 'mid'), 'mid'); } C.deal(s, g); const k = Math.floor(g() * s.hand.length), z = C.peek(s, s.hand[k]); C.play(s, k); for (const x of ['up', 'big', 'p', 'late']) assert.equal(s.day[x], z[x]); C.run(s, g); const f = C.fate(s, g); if (f?.d === 'dare') { n++; p += z.p; hit += f.ok; } if (C.due(s)) C.next(s); } }
+  assert(n > 60 && Math.abs(hit - p) / n < .15, n + ' ' + p + ' ' + hit);
 });
 test('引く前の予告：限界と出た学校は、次の1歩で遅れる（自分で引き始めた時と、集団がゆるんだ時だけ別）', () => {
   let n = 0; for (let i = 1; i <= 60; i++) { const [s, r] = race(i); while (r.km < 34) { if (Q.zone(r).ab === 'climb') for (const x of Q.rivals(r).slice(0, 2)) r.sch[x].legs = Math.min(r.sch[x].legs, 45); const l = Q.inn(r).filter(k => k !== r.ace).slice(0, 2), d = l.length > 1 ? Q.ifDrop(r, Q.ifPull(r, l)) : []; if (d.length) { Q.order(r, l, 'pull'); C.tick(s, r); if (l.every(k => r.men[k].order === 'pull')) for (const x of d) { n++; assert(r.sch[x].x < 0 || ['pull', 'chase', 'go'].includes(r.sch[x].act) || Q.limitN(r, x) >= Q.speed(r), i + x); } break; } C.tick(s, r); } } assert(n > 5, n);

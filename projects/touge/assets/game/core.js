@@ -195,7 +195,7 @@
     for (let t = s.t - s.t % 2; t < s.t - s.t % 2 + 2; t++) if (!s.road[t]) {
       const two = !raceDay(t) && (s.y > 1 || t > 1) && rng() < .5; if (two) s.fork[t] = [lane(s, t, 1, rng), lane(s, t, 2, rng)]; const x = two ? s.fork[t][0] : lane(s, t, 0, rng); s.road[t] = x.d; s.host[t] = x.h; // 最初の月は、分かれ道を出さない
     }
-    s.hand = s.hand.filter(c => by(s, c.who) && !by(s, c.who).hurt); while (s.hand.length < hands(s)) { const n = 1 + Math.floor(rng() * 3), on = s.team.filter(m => !m.hurt), l = on.filter(m => !s.hand.some(c => c.who === m.id)), m = pickOf(rng, l.length ? l : on.length ? on : s.team), ks = AIM[m.aim].plan.filter(k => !s.hand.some(c => c.k === k)); s.hand.push({ n: s.hand.filter(c => c.n === n).length > 1 ? n % 3 + 1 : n, k: pickOf(rng, ks.length ? ks : AIM[m.aim].plan), who: m.id }); }
+    s.hand = s.hand.filter(c => by(s, c.who) && work(by(s, c.who)) !== 'rest'); /* 休む子は、札の主役にならない */ while (s.hand.length < hands(s)) { const n = 1 + Math.floor(rng() * 3), on = s.team.filter(m => work(m) !== 'rest'), l = on.filter(m => !s.hand.some(c => c.who === m.id)), m = pickOf(rng, l.length ? l : on.length ? on : s.team), ks = AIM[m.aim].plan.filter(k => !s.hand.some(c => c.k === k)); s.hand.push({ n: s.hand.filter(c => c.n === n).length > 1 ? n % 3 + 1 : n, k: pickOf(rng, ks.length ? ks : AIM[m.aim].plan), who: m.id }); }
   }
   /* まだ選んでいない、今月の次の分かれ道（半月の番号） */
   const forkAt = s => { const t = s.t - s.t % 2; return s.p < 1 && s.fork[t] ? t : s.p < 4 && s.fork[t + 1] ? t + 1 : null; };
@@ -203,7 +203,7 @@
   function land(s, c, w = 0) { const t = s.t - s.t % 2, to = Math.min(s.p + c.n, s.p < 3 && raceDay(t) ? 3 : 6), u = t + (to > 3 ? 1 : 0), i = (to - 1) % 3, x = s.fork[u]?.[w]; return { to, u, n: to - s.p, d: x ? x.d[i] : s.road[u][i], who: x ? x.h[i] : s.host[u][i], race: to % 3 === 0 && raceDay(u) }; }
   /* 札を使う。止まった日のことが起きる。v=札の番号（川の道へ行くなら+10） */
   function play(s, v) {
-    const i = v % 10, w = v > 9 ? 1 : 0, c = s.hand[i], { to, u, n, d, who } = land(s, c, w), D = DAY[d], x = s.fork[u]?.[w]; if (x) { s.road[u] = x.d; s.host[u] = x.h; delete s.fork[u]; } s.hand.splice(i, 1); s.p = to; s.day = { n, k: c.k, d, lead: c.who, ...peek(s, c, w) }; if (who) meet(s, s.left.find(x => x.id === who));
+    const i = v % 10, w = v > 9 ? 1 : 0, c = s.hand[i], { to, u, n, d, who } = land(s, c, w), D = DAY[d], x = s.fork[u]?.[w], z = peek(s, c, w); /* zは進む前に数える。進んだあとだと、別の日の数字になる */ if (x) { s.road[u] = x.d; s.host[u] = x.h; delete s.fork[u]; } s.hand.splice(i, 1); s.p = to; s.day = { n, k: c.k, d, lead: c.who, ...z }; if (who) meet(s, s.left.find(x => x.id === who));
     for (const m of s.team) { if (D.rest) m.fatigue = clamp(m.fatigue - D.rest); if (D.mood) lift(m, 'mood', D.mood); } if (d === 'scout') s.f.scout = 1; return s.day;
   }
   /* 特訓：3人が、別々のコツに挑むと名乗り出る。赤い特性のある子は、それを直すこともある（必ず直る。消えるだけ） */
@@ -223,7 +223,7 @@
   }
   /* 続けて進めるときの札 */
   /* 札には、主役の部員が1人いる（c.who）。進んだ日数ぶん、主役がその練習で大きく伸び、止まった日の運命も主役に起きる */
-  const LEADK = 5, BIG = 26, WIDE = .3, spread = (m, k, n) => { for (const x in m.base) if (x !== k) grow1(m, x, n * WIDE); grow1(m, k, n); }, dareP = m => clamp(.86 - m.fatigue * .008 + (m.mood - 50) * .004, .15, .95), fallP = m => clamp(.25 + m.fatigue * .012, .2, .9);
+  const LEADK = 5, BIG = 16, WIDE = .3, spread = (m, k, n) => { for (const x in m.base) if (x !== k) grow1(m, x, n * WIDE); grow1(m, k, n); }, dareP = m => clamp(.86 - m.fatigue * .008 + (m.mood - 50) * .004, .15, .95), fallP = m => clamp(.25 + m.fatigue * .012, .2, .9);
   const boost = (s, m, k, n) => n * Math.max(.6, m.sp || 1) * clamp((108 - m.base[k]) / 55, .3, 1.1), leadUp = (s, c, n, d) => { const m = by(s, c.who); return m && !m.hurt ? boost(s, m, c.k, LEADK * n * (DAY[d].own ?? DAY[d].gain ?? 1)) : 0; };
   /* 札を選ぶ前に見せる数字。使う時も、この数字のまま決める。up=主役の伸び big=大きく伸びる日のぶん p=挑戦の成功か、落車のけがの見込み late=けがをすると県予選に間に合わない */
   function peek(s, c, w = 0) {
@@ -234,7 +234,7 @@
   /* 札で進んだあとに1度だけ。from→mid=主役の伸び、mid→to=止まった日の大きな伸び。返すのは、画面に出すもの */
   function fate(s, rng) {
     const d = s.day.d, c = { n: s.day.n, k: s.day.k, who: s.day.lead }, m = by(s, c.who); if (!m || m.hurt) return null; const a = m.base[c.k], on = s.team.filter(x => !x.hurt), { up, big, p, late } = s.day, out = { d, id: m.id, k: c.k, from: a, p, late };
-    const hurt = () => { m.hurt = OUT; m.ache = 0; s.cards = s.cards.filter(x => x.id !== m.id); lift(m, 'mood', -10); s.log.push({ t: s.t, x: T.PEOPLE[m.id].call + 'がけがをした' }); };
+    const hurt = () => { out.hurt = 1; m.hurt = OUT; m.ache = 0; s.cards = s.cards.filter(x => x.id !== m.id); lift(m, 'mood', -10); s.log.push({ t: s.t, x: T.PEOPLE[m.id].call + 'がけがをした' }); };
     spread(m, c.k, up); out.mid = m.base[c.k];
     if (d === 'spark') { spread(m, c.k, big); lift(m, 'mood', 10); out.ok = true; }
     if (d === 'dare') { out.ok = rng() < p; if (out.ok) { spread(m, c.k, big); lift(m, 'mood', 12); lift(m, 'trust', 6); } else hurt(); }
@@ -484,8 +484,8 @@
   function wakeUp(s, m) { m.style = nextSpell(s, m); s.f.woke = 1; lift(m, 'mood', 12); lift(m, 'trust', 5); s.log.push({ t: s.t, x: T.PEOPLE[m.id].call + 'の必殺「' + styleOf(m).n + '」が目覚めた', big: 1 }); }
   /* 布陣の前の見くらべ。場面ごとの、うちのいちばん強い人と、いちばん強い学校 */
   function versus(s, id, pre) {
-    const C = course(s, id), F = field(C, pre.power), line = Object.values(lineup(s, id)).filter(Boolean).map(x => by(s, x)), avg = a => line.reduce((x, m) => x + eff(m, a), 0) / (line.length || 1), us = {}, foe = {};
-    for (const a in AB) { const m = line.reduce((p, x) => !p || eff(x, a) > eff(p, a) ? x : p, null); us[a] = { id: m && m.id, v: clamp(avg(a)) }; foe[a] = clamp(Object.values(F.sch).reduce((x, q) => x + q.ab[a], 0) / SIX + F.mid); }
+    const C = course(s, id), F = field(C, pre.power), line = Object.values(lineup(s, id)).filter(Boolean).map(x => by(s, x)), us = {}, foe = {}; // うちは、その力がいちばん高い人で比べる（大会で前を引くのは、その人）
+    for (const a in AB) { const m = line.reduce((p, x) => !p || eff(x, a) > eff(p, a) ? x : p, null); us[a] = { id: m && m.id, v: m ? clamp(eff(m, a)) : 0 }; foe[a] = clamp(Object.values(F.sch).reduce((x, q) => x + q.ab[a], 0) / SIX + F.mid); }
     return { six: Object.entries(F.sch).map(([n, q]) => ({ n, style: R.STYLE[q.style].n, v: clamp(Object.values(q.ab).reduce((a, b) => a + b, 0) / 7 + F.mid) })), us, foe, spots: [...pre.beats.filter((b, i) => pre.known[i]), { ti: R.FINAL[C.end].ti, ab: C.end, last: 1 }].map(b => ({ ti: b.ti, last: b.last, ab: b.ab, d: us[b.ab].v - foe[b.ab] })) };
   }
   function finish(s, r, rng) {
