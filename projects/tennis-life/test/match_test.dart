@@ -69,9 +69,9 @@ void main() {
     final plain = play(Ability.serve, 0), serve = play(Ability.serve, 30), back = play(Ability.returning, 30), fore = play(Ability.forehand, 30);
     expect(serve.at(s, Stat.aces), greaterThan(plain.at(s, Stat.aces) * 1.7));
     expect(serve.at(s, Stat.doubles), lessThan(plain.at(s, Stat.doubles)));
-    expect(serve.served(s), greaterThan(plain.served(s) + .04));
+    expect(serve.served(s), greaterThan(plain.served(s) + .03));
     expect(serve.returned(s), closeTo(plain.returned(s), .03));
-    expect(back.returned(s), greaterThan(plain.returned(s) + .03));
+    expect(back.returned(s), greaterThan(plain.returned(s) + .025));
     expect(back.at(Side.foe, Stat.aces), lessThan(plain.at(Side.foe, Stat.aces) * .6));
     expect(fore.wonOn(s, Stat.onFore), greaterThan(plain.wonOn(s, Stat.onFore) + .05));
     expect(fore.wonOn(s, Stat.onBack), closeTo(plain.wonOn(s, Stat.onBack), .04));

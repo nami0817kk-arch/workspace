@@ -534,7 +534,8 @@ class TennisMatch {
 
   /// 1点の中で、どの能力がどれだけものを言うか（[Ability] の順。足すと1）。自分のサーブの点と、受ける点。
   /// 8つを同じだけ伸ばしたときの効き目は、どちらの点でも [perLevel] になる。
-  static const _serving = [.38, 0.0, .14, .12, .08, .10, .08, .10], _returning = [0.0, .38, .14, .12, .08, .10, .08, .10];
+  /// サーブとリターンは半分の点でしか効かないので、ほかの倍ほど。1試合で均すと8つがほぼ並び、どの型も損をしない。
+  static const _serving = [.28, 0.0, .13, .12, .1, .12, .12, .13], _returning = [0.0, .28, .13, .12, .1, .12, .12, .13];
 
   /// いまの1点での、[p] の力。
   double _power(Player p, Side s) {
@@ -650,7 +651,7 @@ class TennisMatch {
     final c = _chance(), p = s == Side.me ? c : 1 - c, speed = s == Side.me ? my.serve : opponent.pace;
     final miss = (const [.27, .38, .47][speed] - ((s == Side.me ? arm : foeArm).v(Facet.servePlace) - 64) * .002).clamp(.18, .55), gap = .2 * 4 * p * (1 - p), p1 = p + gap * miss, p2 = p - gap * (1 - miss);
     final court = switch (surface) { Surface.grass => .04, Surface.hard => 0.0, Surface.clay => -.05 };
-    final free = .27 + const [-.05, 0.0, .05][speed] + court + _serveEdge(s) * _serving[0] * perLevel * 1.7;
+    final free = .27 + const [-.05, 0.0, .05][speed] + court + _serveEdge(s) * _serving[0] * perLevel * 2.3;
     final first = min(free * 1.25, p1 * .75).clamp(.03, .7), second = min(free * .45, p2 * .6).clamp(.01, .5);
     final fault = min(faultRate(s), (1 - p2) * .6);
     return (miss: miss, first: first, second: second, ace: aceRate(s), fault: fault, rallyFirst: (p1 - first) / (1 - first), rallySecond: ((p2 - second) / (1 - second - fault)).clamp(0, 1));
