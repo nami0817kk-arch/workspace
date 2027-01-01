@@ -2570,9 +2570,12 @@ class Season {
     if (old == null || old.kind == Memory.settled || old.slot < 0 && !junior || kind.index > old.kind.index) marks[town] = Mark(kind, now, foe);
   }
 
+  /// スキルと必殺技の分の強さ。能力の総合と同じ目盛り（[Opponent.polish] とくらべる）。
+  double get polish => junior ? 0 : (TennisMatch.skillsOf(skills) + TennisMatch.artsOf(signatures, stages)) / TennisMatch.perLevel;
+
   /// 強さ [strength] の相手（[Tier.main] などの目盛り）に、大会 [e] で当たるときの見込み。1 有利・0 五分・-1 不利。
   int oddsOf(Event e, int strength) {
-    final gap = hero.overall - _lift + style.on(e.surface) - strength;
+    final gap = hero.overall + polish - _lift + style.on(e.surface) - strength - (junior ? 0 : Pro.polishAt(strength));
     return gap >= 3 ? 1 : gap > -3 ? 0 : -1;
   }
 
@@ -2816,7 +2819,9 @@ class Season {
   /// 引退試合の相手は、10歳下の若手。力は、いまの自分に合わせてくれる。
   Opponent get sendoffFoe {
     final p = roster.star(year);
-    return p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
+    final o = p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
+    // 最後の相手は、自分と同じだけ技を磨いた人
+    return Opponent(o.player, o.surface, o.round, o.intro, id: o.id, habits: o.habits, polish: polish);
   }
 
   TennisMatch sendoffMatch() => TennisMatch(_geared(hero, groundSurface), sendoffFoe, random: _rng, form: 1, stages: stages, foeArt: artOf(sendoffFoe)?.$1, foeStage: artOf(sendoffFoe)?.$2 ?? 0, foeRead: seenArts.contains(sendoffFoe.id), signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id]);

@@ -1396,7 +1396,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 対戦の前。上に相手、下に自分。
   Widget _versusView(Season s) {
     final r = s.run!, foe = s.opponent, past = s.met[foe.id];
-    final gap = foe.player.overall - s.hero.overall;
+    final gap = foe.player.overall + foe.polish - s.hero.overall - s.polish;
     const shadow = [Shadow(color: Color(0xff0c1012), blurRadius: 10), Shadow(color: Color(0xff0c1012), blurRadius: 4)];
     return poster(
       key: ValueKey('versus${s.slot}${r.played.length}'),

@@ -114,6 +114,11 @@ Future<void> openPro(BuildContext context, Season s, Pro p, {List<Widget> more =
             Cell('${s.hero.overall.round()}', 34, strong: s.hero.overall >= o.player.overall),
             Cell('${o.player.overall.round()}', 34, strong: o.player.overall > s.hero.overall),
           ]),
+          if (!s.junior)
+            Item(tr('スキルと必殺技', 'Skills and specials'), strong: true, note: tr('総合に足される分。磨くほど増える', 'Added to overall. Grows as you train them'), tail: [
+              Cell('+${s.polish.round()}', 34, strong: s.polish >= o.polish),
+              Cell('+${o.polish.round()}', 34, strong: o.polish > s.polish),
+            ]),
           for (final a in Ability.values)
             if ((s.abilities[a.index], o.player[a]) case (final mine, final theirs))
               Item('${a.label}', tail: [

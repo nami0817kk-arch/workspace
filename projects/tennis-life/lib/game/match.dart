@@ -464,7 +464,11 @@ class TennisMatch {
 
   /// 必殺技を持つ分。相手は技を警戒して、ふだんの打ち合いでも引いてしまう。いちばん進化した技の段と、始めの1つより多く覚えた数（2つまで）で決まる。
   static const _stagePar = .004, _artPar = .002;
-  double get _arts => signatures.isEmpty ? 0 : signatures.map(stageOf).reduce(max) * _stagePar + min(signatures.length - 1, 2) * _artPar;
+  static double artsOf(List<Shot> own, Map<Shot, int> stages) => own.isEmpty ? 0 : own.map((s) => stages[s] ?? 0).reduce(max) * _stagePar + min(own.length - 1, 2) * _artPar;
+  static double skillsOf(Map<Skill, int> skills) => skills.entries.fold(0, (n, e) => n + (e.key.knack == null ? e.value : 0)) * _skillPar;
+
+  /// 能力の総合1つ分の、1点の取りやすさ。
+  static const perLevel = .0058;
 
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分（狙いの練習 [focus] がたまたま当たる分は引いてある）。
   static const _weight = .52, _lift = -.0043;
@@ -521,11 +525,11 @@ class TennisMatch {
     double strength(Player p, Side s) => p.overall + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
     return .5 +
-        (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 + edge * .25 - min(exposure, 4) * .7) * .0058 +
+        (strength(hero, Side.me) - strength(foe, Side.foe) - opponent.polish + form * .8 + edge * .25 - min(exposure, 4) * .7) * perLevel +
         (server == Side.me ? serveEdge : -serveEdge) +
         momentum * .03 +
         surge.sign * .1 +
-        _arts +
+        artsOf(signatures, stages) +
         _scenes -
         foeKnacks.fold(0.0, (v, k) => v + _knack(k, Side.foe));
   }
@@ -623,7 +627,8 @@ class TennisMatch {
     var best = (Why.none, .012, null as Object?);
     for (final p in [..._parts(), (Why.legs, legs, null)]) {
       if (p.$2 > 0 != won) continue;
-      final size = p.$2.abs() * (.5 + _rng.nextDouble());
+      // スキルの言葉が多すぎないように、少し引いて選ぶ
+      final size = p.$2.abs() * (p.$1 == Why.skill ? .6 : 1) * (.5 + _rng.nextDouble());
       if (size > best.$2) best = (p.$1, size, p.$3);
     }
     return best;
@@ -763,7 +768,7 @@ class TennisMatch {
         serve: top(const [Facet.serveSecond, Facet.servePlace, Facet.servePace]),
         ret: top(const [Facet.returnBlock, Facet.returnReact, Facet.returnAttack]));
     // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
-    final own = skills.entries.fold(0, (n, e) => n + (e.key.knack == null ? e.value : 0)) * _skillPar +
+    final own = skillsOf(skills) +
         switch (hero.style) { Style.power => .0005, Style.grinder => -.0115, Style.net => .009, Style.allRound => .011 };
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _detail() + (fitOf(my.scheme) + _prepped(opponent.usual) * .25 + (hitsSoft ? focusGain : 0)) * _weight + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
