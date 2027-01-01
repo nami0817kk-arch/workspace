@@ -1,0 +1,137 @@
+# 取材メモ（2026年12月6日）久保建英、2試合続けて出番なし。ソシエダはビジャレアルに1-3で公式戦5連敗。最後の交代で呼ばれたのは、Bチームの20歳FWダニ・ディアス（ニュースのショート。見せ方 X＝強い一言から始める。久保本人の言葉は見つからなかった）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（summary event=401882777、12/5 17:30 UTC、エスタディオ・デ・ラ・セラミカ）: ビジャレアル 3-1 レアル・ソシエダ。
+#       57分 カルロス・ロメロ／62分 ソシエダが3人交代（サール←ジョン・マルティン、フォルト←アランブル、ザハリャン←パブロ・マリン）／67分 ミカウタゼ（速攻）
+#       75分 オスカルソン←トゥリエンテス／78分 スチッチ（オヤルサバルのアシスト）で1-2／89分 アジョセ・ペレス（CKの流れ）で1-3／90分 ダニ・ディアス←ゲデス。
+#       ソシエダの交代は5人（使い切り）。久保建英は控えの名簿にあり、出場なし。
+#   ・ESPN の選手データ: ダニ・ディアス（Daniel Díaz）2006年6月22日生まれ、20歳、FW。
+#   ・ESPN のソシエダの日程（12/6 取得）: 11/22 ラシン 3-2 負け（久保は68分から）／11/26 EL クリスタル・パレス 2-1 負け（久保は出場なし）／11/29 セビージャ 4-2 負け（久保は先発、73分にダニ・ディアスと交代。ダニ・ディアスは90分にゴール）
+#       ／12/2 レアル・マドリード 4-0 負け（出場なし）／12/5 ビジャレアル 3-1 負け（出場なし）。→ 公式戦5連敗、失点は 3+2+4+4+3＝16。
+#   ・ESPN 順位表（12/6 取得）: ソシエダ 16試合 勝ち点22 6位。
+#   ・フットボールチャンネル 1061158（入口）: 前節から先発5人を変更。2点を追う状況でも若手の起用が優先。公式戦5連敗、計16失点。久保は今季公式戦8度目の未出場（この数は ESPN で数え切れていないので台本では使わない）。
+#   ・レアル・ソシエダ公式（試合レポート）: ダニ・ディアスの交代は「min.89」と書く（ESPN は90分）。
+#   ・Diario Vasco（全文）: 5連敗は、2011年4月（ラサルテ監督のころ）以来のいちばん悪い流れに並んだ。本文は「2週間で15失点」と書く（→ ESPN で数えると16。16を採る）。
+#   ・Diario Vasco 1x1（採点、全文）: ダニ・ディアス「Por delante de Kubo. Debió salir mucho antes.」別の欄に「Díaz tuvo que entrar muchísimo antes」。
+#   ・Mundo Deportivo（試合記事、全文）: 先発はレアル戦から5人を変更。「Se quedó un día más en el banquillo Kubo.」パブロ・マリンが右で先発、「De la nada, a dos titularidades en cuatro días」。
+#   ・AS（マタラッツォ監督の会見、全文）: 「Sí, y esta racha no va a cambiar a menos que nosotros la cambiemos. … Nadie más va a cambiarla por nosotros, no nos van a regalar nada」
+#       「Metimos una alineación completamente ofensiva, teníamos a todos nuestros jugadores de ataque en el campo —obviamente uno o dos podrían haber sido distintos—」（後ろの言葉は誰のことか言っていないので使わない）
+#   ・MARCA（全文）: 次は木曜、ホームでヨーロッパリーグのトレンセ戦（「un partido importantísimo」）。
+#   ・MARCA 11/29「Dani Díaz demuestra estar en su 'prime'」: カンタブリア出身のウイング、Sanse（Bチーム）とラ・リーガ2部で「sensación」。セビージャ戦で73分から出て、1部での初ゴール。
+# 本人の言葉: 久保建英の試合後の言葉は見つからなかった（MARCA・AS・Mundo Deportivo・Diario Vasco・クラブ公式を当たった）。→ X。
+# 気をつけた食い違い:
+#   ・ダニ・ディアスが入った分: ESPN は90分、クラブ公式は89分。台本は「3点目を失った直後」とだけ言う（フットボールチャンネルも「失点直後」）。
+#   ・失点の数: Diario Vasco は15、フットボールチャンネルと Diario Vasco の別記事は16、ESPN で数えて16 → 16。
+#   ・ダニ・ディアスの位置: ESPN は FW、MARCA は「extremo（ウイング）」。台本は「前線の選手」「FW」（入口の記事と ESPN に合わせる）。
+#   ・「5連敗は2011年4月以来」は Diario Vasco の数え方（公式戦）。台本では「2011年の春以来」。
+#   ・前の回 20261203_kubo_real_no_minutes（レアル戦。先発6人入れ替え・オチエング・5人の交代でも呼ばれず・「心配はしていない」）と言い回しを重ねない。今回の新しい事実は、20歳のダニ・ディアス・地元紙の「久保より先」・5連敗と16失点・2011年以来・パブロ・マリンの先発・監督の「私たちが変える」。
+# 写真（目で見た）: 01・04・05＝ゲキサカの日本代表フォト 463287（11/14 ブラジル戦、©Koki NAGAHAMA/GEKISAKA）の 5・8・4枚目。久保本人（背番号20）。12/3 の回で使った 2・7・11・18枚目とは別。この試合の写真ではないので、台本で「この試合の写真」とは言わない。
+#   02＝MARCA 11/29 の主写真（説明「Dani Díaz, durante el partido de la Real contra el Sevilla en Anoeta. REAL SOCIEDAD」）、03＝MARCA 12/5 の主写真（マタラッツォ監督、ラ・セラミカ。説明の表記は REAL SOCIEDAD）。
+#   監督の言葉の行は 03（左）＋04（右）を並べた assets/images/20261206_kubo_pair/01.jpg。
+#   外したもの: ゲキサカ1枚目（親指を立てて笑う。出番なしの回に合わない）、AS の監督の写真（出どころの表記なし）、Diario Vasco の2枚（AFP／表記なしの集合写真）、Mundo Deportivo（EFE）。
+#   ゲキサカの画像は webp。pressphoto の包み（scratchpad）で取り込んだ。
+#   写真の記事: https://web.gekisaka.jp/photonews/japan/detail/?463287-463287-pn
+#             https://www.marca.com/futbol/real-sociedad/2026/12/05/matarazzo-mejorar-ataque-defensa-hoy-primer-minuto-hubo-penalti-sobre-oyarzabal-pitaron.html
+#             https://www.marca.com/futbol/real-sociedad/2026/11/29/dani-diaz-demuestra-prime.html
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [久保建英, レアル・ソシエダ, ビジャレアル, マタラッツォ監督, ダニ・ディアス, パブロ・マリン, スチッチ]
+
+short_style: X
+short_hook_word: 20歳が先に呼ばれた
+short_photos:
+  - assets/images/20261206_kubo_two_games_bench/01_v.jpg
+  - assets/images/20261206_kubo_two_games_bench/02_v.jpg
+  - assets/images/20261206_kubo_two_games_bench/04_v.jpg
+  - assets/images/20261206_kubo_two_games_bench/03_v.jpg
+short_question: 久保建英は、次のトレンセ戦でピッチに立つと思いますか。
+short_telops: []
+
+theme:
+  id: kubo_two_games_bench
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: 久保建英、2試合続けて出番なし。最後の交代で呼ばれた20歳は誰か
+  hook: ""
+  question: 2点を追う終盤、マタラッツォ監督は久保ではなく誰を呼んだのか
+  takeaway: 最後の交代枠で入ったのは、Bチームの20歳ダニ・ディアス。地元紙は「久保より先」と書いた。ソシエダは公式戦5連敗、5試合で16失点
+thumbnail:
+  layout: face
+  line1: 久保建英 2試合出番なし
+  line2: 先に呼ばれた20歳
+  tags: [久保建英, レアル・ソシエダ]
+  photo: assets/images/20261206_kubo_two_games_bench/01_w.jpg
+  short_photo: assets/images/20261206_kubo_two_games_bench/01_v.jpg
+
+answer: Bチームの20歳FWダニ・ディアス。11月29日のセビージャ戦で久保と代わって入り、1部で初ゴールを決めていた
+watch: 木曜、ホームでのヨーロッパリーグ、トレンセ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 1対3の終盤、マタラッツォ監督は誰を呼んだのか
+    tier: 報道
+    telop: マタラッツォ監督「私たちが変えない限り変わらない」
+    say:
+      - text: 久保建英は2試合連続で出番なし。ソシエダは1対3で負けて公式戦5連敗、監督はこう話しました。
+      - voice: マタラッツォ監督
+        text: この流れは、私たちが変えない限り変わりません。
+        image: assets/images/20261206_kubo_pair/01.jpg
+      - voice: マタラッツォ監督
+        text: 誰も代わりに変えてはくれない。
+        cont: true
+      - text: 試合を振り返ると、敵地のビジャレアル戦は0対0で折り返し、後半に2点を失います。
+        image: assets/images/20261206_kubo_two_games_bench/01_w.jpg
+      - text: 78分にスチッチが1点を返しますが、89分に3点目を失いました。
+      - text: 2点を追う終盤でも、久保の名前は呼ばれません。
+      - text: その直後、最後の交代枠で呼ばれたのは、20歳のFWダニ・ディアス。
+        emph: true
+        image: assets/images/20261206_kubo_two_games_bench/02_w.jpg
+      - text: ふだんはBチームでプレーする、下部組織の選手です。
+      - text: 11月29日のセビージャ戦では、久保と代わって入り、1部で初めてのゴールを決めていました。
+      - text: ビジャレアル戦の採点で、地元の新聞はダニ・ディアスにこう書きました。
+      - text: 「久保より先。もっと早く出るべきだった」。
+        emph: true
+        image: assets/images/20261206_kubo_two_games_bench/04_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882777
+      - https://www.espn.com/soccer/match/_/gameId/401882788
+      - https://www.footballchannel.jp/2026/12/06/post1061158/
+      - https://www.diariovasco.com/real-sociedad/1x1-jugadores-real-sociedad-ante-villarreal-nota-20261205223533-nt.html
+      - https://www.marca.com/futbol/real-sociedad/2026/11/29/dani-diaz-demuestra-prime.html
+      - https://www.realsociedad.eus/es/noticias/detalle/no-llega-la-reaccion
+  - id: coach
+    heading: 久保建英のソシエダの5連敗は、どれほど悪い流れなのか
+    tier: 報道
+    telop: 公式戦5連敗、5試合で16失点
+    say:
+      - text: 久保建英のソシエダは、この5試合で16点を失いました。
+        image: assets/images/20261206_kubo_two_games_bench/03_w.jpg
+        card: {type: stats, title: レアル・ソシエダ 直近の公式戦, items: [["5", 連敗, 2011年の春以来], ["16", 失点, 5試合で]], focus: 0}
+      - text: 5連敗は、2011年の春以来。15年ぶりの悪い流れです。
+    official: false
+    sources:
+      - https://as.com/futbol/primera/matarazzo-esta-racha-no-va-a-cambiar-a-menos-que-nosotros-la-cambiemos-f202612-n/
+      - https://www.diariovasco.com/real-sociedad/real-sociedad-iguala-peor-racha-abril-2011-20261205205147-nt.html
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/89/schedule?season=2026
+  - id: view
+    viewpoint: true
+    heading: 5連敗のあいだ、久保建英の出番はどう変わったのか
+    tier: 報道
+    telop: 右のサイドの先発は、4日で2度目のパブロ・マリン
+    say:
+      - text: 見立てです。5連敗の中で久保建英が出場したのは、ラシン戦とセビージャ戦。
+      - text: セビージャ戦のあとは、レアル戦、ビジャレアル戦と出番がありません。
+      - text: そのビジャレアル戦で、久保が主に入る右のサイドで先発したのはパブロ・マリン。4日で2度目の先発です。
+        image: assets/images/20261206_kubo_two_games_bench/05_w.jpg
+      - text: 次は木曜、ホームでのヨーロッパリーグ。監督が「とても大事な試合」と呼ぶトレンセ戦です。
+    official: false
+    sources:
+      - https://www.mundodeportivo.com/futbol/real-sociedad/20261205/1004259607/real-sociedad-pierde-quinto-partido-seguido-villarreal-mejor.html
+      - https://www.marca.com/futbol/real-sociedad/2026/12/05/matarazzo-mejorar-ataque-defensa-hoy-primer-minuto-hubo-penalti-sobre-oyarzabal-pitaron.html
+      - https://www.espn.com/soccer/match/_/gameId/401882788

@@ -1,0 +1,124 @@
+# 取材メモ（2026年12月10日）CL第6節 アーセナル2対4レアル。エムバペの2点目をモウリーニョ監督が試合後に語った（ニュースのショート。見せ方 Y＝監督の言葉から始める）
+# 取材: 2026-12-10。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 当たった出どころ:
+#   ・レアル・マドリード公式 会見「Mourinho: "Los jugadores han hecho un partido extraordinario"」（12/9、エミレーツの会見室。スペイン語）原文:
+#       "Ha sido un gol increíble. Konsa no es lento y Kylian le ha hecho parecerlo. Después del último regate y del tiro al palo más distante es un gol espectacular y se merece ser el hombre del partido."
+#       "Los jugadores son los que ganaron diez partidos seguidos, ... y el equipo que por primera vez en este nuevo formato no jugará el playoff. Estoy muy orgulloso del trabajo que han hecho los jugadores"
+#       "Gracias, pero no quiero. Cuando ganan son ellos." / "Agradezco recordar mi partido 200 con el Real Madrid"
+#   ・レアル公式「Mbappé, MVP del partido ante el Arsenal」: MVP。今季のCL6節すべてで得点。2点目は大きく運んでヒールのかわしから左足。
+#   ・レアル公式 選手の話（チュアメニ）: "No me sorprende porque es el mejor del mundo y cuando juega a este nivel es increíble"
+#   ・ESPN 試合データ（uefa.champions event=401915367）: アーセナル2-4レアル。2分エムバペ／4分ディオマンデ／13分ウーデゴーア／19分エムバペ（速攻、バルベルデのアシスト）／38分ギェケレシュ／45+3分ベリンガム。
+#   ・ESPN 順位表（12/10取得）: レアル6戦6勝18点で1位。アーセナルは3勝2分1敗11点で9位。
+#   ・アーセナルのCL今季初黒星・公式戦6戦勝ちなしはサッカーキング 2236471（報道）。
+# 気をつけた点: コンサを小さく見せない。監督の言葉は「コンサは遅くない」を必ず先に置いて切らない。会見の判定・ヴィニシウスの話は入れない。「得点ランキング首位」は数えていないので言わない。
+# 写真: レアル公式の試合写真（会見・MVP・選手の話の記事の主写真）。
+# 本人（監督）の言葉: あり。Y。反応: 0件。
+slot: europe
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [モウリーニョ監督, エムバペ, レアル・マドリード, アーセナル, コンサ]
+
+short_style: Y
+short_hook_quote: コンサは遅い選手ではない。
+short_photos:
+  - assets/images/20261210_mbappe_two_goals_arsenal/01_v.jpg
+  - assets/images/20261210_mbappe_two_goals_arsenal/02_v.jpg
+  - assets/images/20261210_mbappe_two_goals_arsenal/04_v.jpg
+short_question: エムバペの2点目、あなたはどこがいちばんすごいと思いますか。
+short_telops: []
+
+theme:
+  id: mbappe_two_goals_arsenal
+  league: spain
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: エムバペの2点目に、モウリーニョ監督が使った言葉とは
+  hook: ""
+  question: エムバペのゴールについて、モウリーニョ監督は試合後に何を語ったのか
+  takeaway: エムバペは2得点でマン・オブ・ザ・マッチ。レアルはCL6戦全勝の勝ち点18で首位に立ち、プレーオフなしでの16強入りを決めた
+
+thumbnail:
+  layout: face
+  line1: エムバペ2発
+  line2: モウリーニョ監督の言葉
+  tags: [エムバペ, レアル]
+  photo: assets/images/20261210_mbappe_two_goals_arsenal/01_w.jpg
+  short_photo: assets/images/20261210_mbappe_two_goals_arsenal/01_v.jpg
+
+answer: コンサは遅くないのに、キリアンが遅く見せた。信じられないゴールだ
+watch: レアルは次の1月、ホームでLASKと対戦
+
+sections:
+  - id: what
+    main: true
+    heading: エムバペのゴールを、モウリーニョ監督はどう語ったのか
+    tier: 確定
+    telop: モウリーニョ監督「キリアンが、遅く見せた」
+    say:
+      - text: レアルがアーセナルのホームで4対2の勝利。エムバペは2得点です。
+        image: assets/images/20261210_mbappe_two_goals_arsenal/04_w.jpg
+      - text: 2点目は長い距離を運び、DFのコンサをかわして左足で決めました。
+      - voice: モウリーニョ監督
+        text: コンサは遅い選手ではない。
+        image: assets/images/20261210_mbappe_two_goals_arsenal/02_w.jpg
+        emph: true
+      - voice: モウリーニョ監督
+        text: それなのに、キリアンが遅く見せたんです。
+        cont: true
+      - voice: モウリーニョ監督
+        text: 信じられないゴールでした。
+      - voice: モウリーニョ監督
+        text: 最後の切り返しと、遠いほうの隅へのシュート。
+      - voice: モウリーニョ監督
+        text: この試合の主役にふさわしい選手です。
+        cont: true
+      - text: エムバペは最優秀選手。今季のCLは、6試合すべてで得点しています。
+        image: assets/images/20261210_mbappe_two_goals_arsenal/01_w.jpg
+      - text: 味方のチュアメニも、こう話しました。
+      - voice: チュアメニ
+        text: 驚きません。彼は世界一の選手ですから。
+        image: assets/images/20261210_mbappe_two_goals_arsenal/03_w.jpg
+      - voice: チュアメニ
+        text: このレベルでプレーすれば、信じられない選手です。
+        cont: true
+    official: true
+    sources:
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/mourinho-arsenal-real-madrid-09-12-2026
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/mbappe-mvp-del-partido-ante-el-arsenal-09-12-2026
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/declaraciones-jugador-2-real-madrid-arsenal-j6-ucl-09-12-2026
+      - https://www.espn.com/soccer/match/_/gameId/401915367
+  - id: game
+    heading: 前半だけで6点が入った試合の流れ
+    tier: 報道
+    telop: アーセナル 2-4 レアル。前半で6点
+    say:
+      - text: 得点はすべて前半。レアルは開始2分と4分で、いきなり2点を先行しました。
+        card: {type: table, title: アーセナル 2-4 レアル, columns: [分, 得点], rows: [[2分, エムバペ], [4分, ディオマンデ], [13分, ウーデゴーア（アーセナル）], [19分, エムバペ], [38分, ギェケレシュ（アーセナル）], [45分+3, ベリンガム]], highlight_row: 3}
+      - text: アーセナルも2度返しましたが、レアルが前半終了間際に突き放しました。
+        card: none
+      - voice: モウリーニョ監督
+        text: 前半だけで6点が入るのは、普通ではありません。
+      - voice: モウリーニョ監督
+        text: でも、試合を読み取った選手たちの手柄です。
+        cont: true
+      - voice: モウリーニョ監督
+        text: 勝つのは選手たちです。私たちは手助けするためにいます。
+    official: true
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915367
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/mourinho-arsenal-real-madrid-09-12-2026
+  - id: view
+    viewpoint: true
+    heading: 6戦全勝のレアルは、いまどこにいるのか
+    tier: 背景
+    telop: レアルは6戦全勝、勝ち点18で首位
+    say:
+      - text: 見立てです。モウリーニョ監督のレアルは6戦全勝で首位。
+      - text: 上位8クラブは決勝トーナメントの16強に直接進めます。
+      - text: 今の方式で、レアルが直行を決めたのは初めてです。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915367
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/el-real-madrid-se-clasifica-matematicamente-para-los-octavos-de-la-champions-09-12-2026
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/mourinho-arsenal-real-madrid-09-12-2026

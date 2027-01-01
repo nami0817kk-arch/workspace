@@ -1,0 +1,142 @@
+# 取材メモ（2026年12月6日）セリエA フロジノーネ 4-4 インテル。前半1-4から、途中出場のピオ・エスポージトの2点などで追いついた（ニュースのショート。見せ方 Y＝キヴ監督本人の言葉から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは各社の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401875023、スタディオ・ベニート・ストゥイルポ、12/5 17:00 UTC）: フロジノーネ 4-4 インテル。
+#       2分 ゲジェミス。9分 テュラム（インテル）。23分 オヨノ（VARで確認）。30分 ボブチェク。45+2分 ゼルビン（頭、CKから）→ 前半 4-1。
+#       56分 ディマルコ→ピオ・エスポージト、ジエリンスキ→カーティス・ジョーンズの交代（インテルの最初の交代）。
+#       73分 ピオ・エスポージト（ラウタロのアシスト）。90分 ルイス・エンリケ（83分に入った）。90+1分 ピオ・エスポージト（頭、ディウフのクロス）。
+#   ・Football Italia「Serie A | Frosinone 4-4 Inter: Epic comeback from 4-1 down」（全文）: フロジノーネは6位で、ホームで6連勝中だった。
+#       昇格したチームに前半で4点取られたのは、インテルの歴史で初めて。両チームとも今季2度目の4-4（もう1つはどちらもアタランタ戦）。
+#   ・Football Italia「Chivu: 'I saw a reaction from Inter at half-time…'」（全文、DAZN）と fcinter1908（イタリア語の原文、DAZN）:
+#       「c'era da mettere gli stessi perché avevo visto una reazione da parte loro in spogliatoio」（ハーフタイムに交代しなかった理由）
+#       「Poteva finire peggio, bisogna accettarlo con umiltà dando merito al Frosinone」
+#       「I respect opinions, but I think this is a bit exaggerated.」（取り組み方が良くないという指摘に。見出しの「Critiche esagerate」）
+#       今季4失点はこれで3度目（Football Italia）。
+#   ・Football Italia「Alvini: 'Frosinone threw away deserved victory…'」（全文、DAZN Italia）:
+#       「We threw away a deserved victory today at the end of a wonderful match.」「for 75-80 minutes we played at such a high level」
+#       「I've been coaching for 26 years, I know what I need to do and the path I want to take」（守備の選手を足さなかった理由）
+#       フロジノーネは昨季セリエBで2位、今季昇格。14節で32点はセリエA3位。
+#   ・Football Italia「Esposito: 'The important thing is the reaction, Alvini deserves it'」（全文）: 試合の最優秀選手。アルヴィーニはスペツィアでエスポージトをプロデビューさせた監督。
+#       エスポージト「It's not okay to concede four goals, but still, the important thing is the reaction and the fact that we didn't lose」
+#   ・ESPN 順位表（12/6 取得）: インテル 14試合 勝ち点33の3位（首位ラツィオは13試合で35）。フロジノーネは勝ち点24の6位。次はインテルが12/13 ホームでトリノ戦。
+# 本人の言葉: あり（キヴ監督・アルヴィーニ監督・エスポージト。どれも DAZN。台本の言葉はイタリア語・英語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・ゼルビンの4点目: Football Italia は「45+1分」、ESPN は「45+2分」→ 台本は「前半の終わり」と言い、分は言わない。
+#   ・エスポージトの2点目: Football Italia は「91分」、ESPN は「90+1分」→ 台本は「アディショナルタイム」。
+#   ・「批判は慎重に」の元は「I respect opinions, but I think this is a bit exaggerated」（意見は尊重するが、少し大げさ）。台本はこの訳で言う。
+#   ・前の回 20261123_atalanta_inter_44（アタランタ 4-4 インテル、エスポージトの3点）と重ならないよう、アタランタ戦には触れない（流れの点検で「抜いても変わらない」と出たので、今季2度目の4-4の行は落とした）。
+# 写真（目で見た）: 01＝Corriere dello Sport のキヴの記事の主写真（ページに ANSA の表記。キヴの顔の大写し）、04＝TMW の主写真（imagephotoagency。叫ぶキヴ）、06＝Corriere dello Sport のアルヴィーニの記事の主写真（撮影の表記なし。両手を広げるアルヴィーニ）、07＝Corriere dello Sport の試合の記事の主写真（撮影の表記なし。シュートを打つエスポージト、背番号94）。
+#   06・07 は顔が検出できず、手で真ん中を決めて切った。
+#   外したもの: Football Italia の写真（キャプションが Getty の書式「FROSINONE, ITALY – DECEMBER 05: …」）、fcinter1908 の写真（Getty の表記・DAZN の放送の1コマ）。
+# 反応: 0件（作らない）。
+slot: seriea
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [キヴ監督, インテル, フロジノーネ, ピオ・エスポージト, アルヴィーニ監督, テュラム, ルイス・エンリケ]
+
+short_style: Y
+short_hook_quote: ロッカールームで、選手たちの反応が見えたんです。
+short_photos:
+  - assets/images/20261206_inter_frosinone_four_four/04_v.jpg
+  - assets/images/20261206_inter_frosinone_four_four/07_v.jpg
+  - assets/images/20261206_inter_frosinone_four_four/01_v.jpg
+  - assets/images/20261206_inter_frosinone_four_four/06_v.jpg
+short_question: 1対4からの4対4。インテルは褒めるべき？それとも心配するべき？
+short_telops: []
+
+theme:
+  id: inter_frosinone_four_four
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  title: インテル、1対4から追いついた夜。キヴ監督がハーフタイムに見たもの
+  hook: ""
+  question: 前半1対4のインテルは、どうやって追いついたのか
+  takeaway: ハーフタイムに交代しなかったキヴ監督は、後半に替えた選手で3点を返した。それでも今季4失点は3度目で、監督自身が守備の課題を認めた
+
+thumbnail:
+  layout: face
+  line1: キヴ監督 1対4から
+  line2: 4対4の夜
+  tags: [キヴ監督, インテル]
+  photo: assets/images/20261206_inter_frosinone_four_four/04_w.jpg
+  short_photo: assets/images/20261206_inter_frosinone_four_four/04_v.jpg
+
+answer: ハーフタイムは交代せず、後半に入れたエスポージトとルイス・エンリケで3点を返した
+watch: 12月13日、ホームのトリノ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 1対4から追いついたキヴ監督は、ハーフタイムに何を見ていたのか
+    tier: 報道
+    telop: キヴ監督「ロッカールームで反応が見えた」
+    say:
+      - text: 昇格したばかりのフロジノーネに前半4点を取られながら、引き分けたインテル。
+      - voice: キヴ監督
+        text: ロッカールームで、選手たちの反応が見えたんです。
+        emph: true
+      - voice: キヴ監督
+        text: だから、同じ選手のまま後半に入りました。
+        cont: true
+      - text: 昇格したチームに前半だけで4点取られたのは、インテルの歴史で初めてでした。
+      - text: 最初の交代は56分。そこで入ったピオ・エスポージトが73分に決めて、2点差に。
+        image: assets/images/20261206_inter_frosinone_four_four/07_w.jpg
+      - text: 90分、途中から入ったルイス・エンリケが決めて、1点差。
+      - text: そしてアディショナルタイム、エスポージトが頭で決めて同点です。
+        emph: true
+      - voice: キヴ監督
+        text: もっと悪い終わり方もありえました。
+        image: assets/images/20261206_inter_frosinone_four_four/01_w.jpg
+      - voice: キヴ監督
+        text: 謙虚に受け止めないといけません。
+        cont: true
+    official: false
+    sources:
+      - https://football-italia.net/chivu-i-saw-a-reaction-from-inter-at-half-time/
+      - https://www.fcinter1908.it/news/interviste/chivu-critiche-esagerate-ce-chi-sta-peggio-0-cambi-al-45-perche-in-spogliatoio-ho-visto-e-sentito/
+      - https://football-italia.net/serie-a-frosinone-4-4-inter-epic-comeback/
+      - https://www.espn.com/soccer/match/_/gameId/401875023
+      - https://football-italia.net/esposito-the-important-thing-is-the-reaction/
+      - https://www.tuttomercatoweb.com/serie-a/inter-chivu-merito-frosinone-buona-reazione-tempo-2300851
+      - https://www.corrieredellosport.it/news/calcio/serie-a/inter/2026/12/05-153069051/chivu_difende_l_inter_noi_presuntuosi_si_sta_esagerando_c_chi_sta_peggio_di_noi_/
+      - https://www.corrieredellosport.it/news/calcio/serie-a/2026/12/05-153062362/inter_che_rimonta_da_4-1_a_4-4_chivu_ringrazia_pio_esposito_e_aggancia_la_roma_al_secondo_posto/
+  - id: alvini
+    heading: 3点差を追いつかれたアルヴィーニ監督は、何を悔やんだのか
+    tier: 報道
+    telop: アルヴィーニ監督「勝って当然の試合を手放した」
+    say:
+      - text: キヴ監督のインテルに追いつかれたフロジノーネのアルヴィーニ監督は、こう話しています。
+        image: assets/images/20261206_inter_frosinone_four_four/06_w.jpg
+      - voice: アルヴィーニ監督
+        text: すばらしい試合の最後に、勝って当然の勝利を手放しました。
+        image: assets/images/20261206_inter_frosinone_four_four/08_w.jpg
+      - text: 守備の選手を増やさなかったことを聞かれると、こう返しました。
+        image: assets/images/20261206_inter_frosinone_four_four/06_w.jpg
+      - voice: アルヴィーニ監督
+        text: 監督を26年やっています。
+        image: assets/images/20261206_inter_frosinone_four_four/08_w.jpg
+      - voice: アルヴィーニ監督
+        text: 自分がやるべきことは、分かっています。
+        image: assets/images/20261206_inter_frosinone_four_four/06_w.jpg
+        cont: true
+    official: false
+    sources:
+      - https://football-italia.net/alvini-frosinone-threw-deserved-victory-inter/
+      - https://www.corrieredellosport.it/news/calcio/serie-a/frosinone/2026/12/05-153074322/alvini_non_si_d_pace_per_il_4-4_con_l_inter_restano_delusione_e_rabbia/
+  - id: view
+    viewpoint: true
+    heading: 追いついたキヴ監督のインテルに、残った課題は何か
+    tier: 報道
+    telop: 今季4失点は3度目。インテルは3位
+    say:
+      - text: 見立てです。キヴ監督のインテルが1試合で4点を取られたのは、今季これで3度目。
+        image: assets/images/20261206_inter_frosinone_four_four/04_w.jpg
+      - text: 勝ち点33で3位のインテルは、次は12月13日、ホームでトリノと戦います。
+    official: false
+    sources:
+      - https://football-italia.net/chivu-i-saw-a-reaction-from-inter-at-half-time/
+      - https://football-italia.net/serie-a-frosinone-4-4-inter-epic-comeback/
+      - https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/110/schedule?fixture=true
