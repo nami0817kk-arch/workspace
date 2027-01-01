@@ -17,14 +17,7 @@ class GrewPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final all = Part.values.where((p) => life.upOf(p) > 0).toList()..sort((a, b) => life.upOf(b) != life.upOf(a) ? life.upOf(b) - life.upOf(a) : a.index - b.index);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
-      for (final t in life.stirred.where(life.awake))
-        Panel(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Tag(wakeHeading, gold),
-            Text(traitName(life, t), style: title(28, navy)),
-            Text(traitNote(life, t), style: bold(15)),
-          ]),
-        ),
+      ...wokeCards(life, life.stirred.where(life.awake)),
       if (life.rose.isNotEmpty)
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -60,6 +53,17 @@ class GrewPanel extends StatelessWidget {
     ]);
   }
 }
+
+/// 目覚めた特性と、ひらめいた組の技。
+List<Widget> wokeCards(Life life, Iterable<Trait> woke) => [
+      for (final (tag, name, note) in [
+        for (final t in woke) (wakeHeading, traitName(life, t), traitNote(life, t)),
+        for (final c in life.mixed) ('$comboGot（${comboTexts[c].$1}）', comboTexts[c].$2, comboUp(life, c)),
+      ])
+        Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Tag(tag, gold), Text(name, style: title(28, navy)), Text(note, style: bold(15))]),
+        ),
+    ];
 
 /// 節目に届いたときだけ、覚えた技を出す。
 class Learned extends StatelessWidget {

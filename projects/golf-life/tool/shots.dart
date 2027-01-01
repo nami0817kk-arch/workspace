@@ -145,7 +145,9 @@ void main() {
     spent.hurt = true;
     await shot('hurt', LifeScreen(spent));
     await shot('title', const TitleScreen());
-    await shot('name', const NameScreen());
+    for (var i = 0; i < 4; i++) {
+      await shot('name$i', const NameScreen(), down: i * 90); // 特性は引くたびに変わる
+    }
     final l = Life(family: '高橋', given: girl ? '凛' : '樹', female: girl, gifts: [traits[girl ? 8 : 3], traits[girl ? 14 : 17], traits[30]], random: Random(5));
     var turn = 0;
     while (l.step != Step.end) {

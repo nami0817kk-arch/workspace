@@ -25,6 +25,7 @@ class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
   bool _female = false;
   late List<Trait> _traits = drawTraits(_rng, widget.parent?.gifts ?? const []);
+  int? _alias;
   late String? _art = widget.parent?.mastered.lastOrNull;
   late String? _club = widget.parent?.heirlooms.lastOrNull;
   late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
@@ -41,6 +42,7 @@ class _NameScreenState extends State<NameScreen> {
   void _begin() {
     final given = _given.text.trim(), parent = widget.parent;
     final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female, gifts: _traits) : Life.heirOf(parent, given: given, female: _female, club: _club, art: _art, gifts: _traits);
+    life.alias = _alias;
     Save.update(life);
     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)), (r) => r.isFirst);
   }
@@ -85,6 +87,7 @@ class _NameScreenState extends State<NameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final mixes = mixOf(_traits);
     final parent = widget.parent, ok = _family.text.trim().isNotEmpty && _given.text.trim().isNotEmpty;
     return PageFrame(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -111,19 +114,35 @@ class _NameScreenState extends State<NameScreen> {
                 Row(children: [
                   Text(traitLabel, style: title(17)),
                   const Spacer(),
-                  TextButton(onPressed: () => setState(() => _traits = drawTraits(_rng, parent?.gifts ?? const [])), child: Text(traitOther, style: bold(13.5, turf))),
+                  TextButton(onPressed: () => setState(() {
+                        _traits = drawTraits(_rng, parent?.gifts ?? const []);
+                        _alias = null;
+                      }), child: Text(traitOther, style: bold(13.5, turf))),
                 ]),
                 for (final t in _traits) ...[
                   Panel(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(traitTexts[t.id]!.$1, style: title(20, navy)),
                       Text(traitTexts[t.id]!.$2, style: bold(14)),
+                      Text(drillHow(t), style: small.copyWith(color: turf)),
                       Text(wakeHow(traitTexts[t.id]!.$3), style: small),
                     ]),
                   ),
                   const SizedBox(height: 8),
                 ],
-                const SizedBox(height: 6),
+                if (_traits.length == 1) Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(soleName, style: title(20, gold)), const Text(soleHow, style: small)])),
+                if (mixes.length > 1) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(comboPick, style: bold(14))),
+                for (final c in mixes) ...[
+                  Panel(
+                    selected: mixes.length > 1 && c == (_alias ?? mixes.first),
+                    onTap: mixes.length > 1 ? () => setState(() => _alias = c) : null,
+                    child: Text(comboTexts[c].$1, style: title(20, gold)),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (mixes.isNotEmpty) const Text(comboHow, style: small),
+                const Text(wakeToo, style: small),
+                const SizedBox(height: 12),
                 if (parent == null) _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
                 _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),
                 if (parent != null && _art != null) ...[

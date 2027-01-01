@@ -48,12 +48,17 @@ class _AbilityViewState extends State<AbilityView> {
           Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(traitLabel, style: bold(13, gold)),
+              Text(mixedName(life), style: title(20, navy)),
+              if (life.sole) const Text(soleHow, style: small),
+              for (final c in life.combos) Text(life.combos.length > 1 ? '${comboTexts[c].$1}：${comboLine(life, c)}' : comboLine(life, c), style: small),
               for (final t in life.gifts) ...[
                 const SizedBox(height: 4),
                 Text(traitName(life, t), style: bold(16, navy)),
                 Text(traitNote(life, t), style: small),
+                Text(drillHow(t), style: small),
                 if (!life.awake(t)) Text(wakeLeft(traitTexts[t.id]!.$3, Life.wakeAt - (life.xp[t.id] ?? 0)), style: small.copyWith(color: turf)),
               ],
+              if (!life.gifts.every(life.awake)) const Text(wakeToo, style: small),
             ]),
           ),
           const SizedBox(height: 8),
