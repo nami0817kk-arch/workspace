@@ -233,7 +233,7 @@
   const OUT = 3; // けがで休む半月の数
   /* 札で進んだあとに1度だけ。from→mid=主役の伸び、mid→to=止まった日の大きな伸び。返すのは、画面に出すもの */
   function fate(s, rng) {
-    const d = s.day.d, c = { n: s.day.n, k: s.day.k, who: s.day.lead }, m = by(s, c.who); if (!m || m.hurt) return null; const a = m.base[c.k], on = s.team.filter(x => !x.hurt), { up, big, p, late } = s.day, out = { d, id: m.id, k: c.k, from: a, p, late };
+    const d = s.day.d, c = { n: s.day.n, k: s.day.k, who: s.day.lead }, m = by(s, c.who); if (!m || m.hurt || s.day.big === undefined) return null; /* 札を使った時にけがだった子には、何も起きない */ const a = m.base[c.k], on = s.team.filter(x => !x.hurt), { up, big, p, late } = s.day, out = { d, id: m.id, k: c.k, from: a, p, late };
     const hurt = () => { out.hurt = 1; m.hurt = OUT; m.ache = 0; s.cards = s.cards.filter(x => x.id !== m.id); lift(m, 'mood', -10); s.log.push({ t: s.t, x: T.PEOPLE[m.id].call + 'がけがをした' }); };
     spread(m, c.k, up); out.mid = m.base[c.k];
     if (d === 'spark') { spread(m, c.k, big); lift(m, 'mood', 10); out.ok = true; }
