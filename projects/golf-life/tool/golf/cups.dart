@@ -26,7 +26,7 @@ void main(List<String> args) {
   // 腕ごとの、優勝の割合と、優勝を逃したときに5位までに入る割合（measure.js で測った値）。力の伸び・クラブ・相手の備えが、これで変わる
   for (final (who, wins, tops) in [('good', .5, .75), ('usual', .37, .65), ('new', .2, .5)]) {
     for (var n = 0; n < lives; n++) {
-      final k = n % 3, l = Life(family: 'a', given: 'b', female: args.length > 2, trait: traits[n % traits.length], random: Random(n));
+      final k = n % 3, l = Life(family: 'a', given: 'b', female: args.length > 2, gifts: drawTraits(Random(n + 999)), random: Random(n));
       if (args.length > 1) l.gen = int.parse(args[1]);
       var turn = n;
       while (l.step != Step.end) {

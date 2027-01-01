@@ -17,12 +17,12 @@ class GrewPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final all = Part.values.where((p) => life.upOf(p) > 0).toList()..sort((a, b) => life.upOf(b) != life.upOf(a) ? life.upOf(b) - life.upOf(a) : a.index - b.index);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
-      if (life.stir == 2)
+      for (final t in life.stirred.where(life.awake))
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Tag(wakeHeading, gold),
-            Text(traitName(life), style: title(28, navy)),
-            Text(traitTexts[life.trait!.id]!.$5, style: bold(15)),
+            Text(traitName(life, t), style: title(28, navy)),
+            Text(traitNote(life, t), style: bold(15)),
           ]),
         ),
       if (life.rose.isNotEmpty)
@@ -53,7 +53,8 @@ class GrewPanel extends StatelessWidget {
             ],
             if (all.length > 3) Text(grewRest(all.length - 3), style: small),
             if (life.met case final t?) Text(taskMet(partTexts[tasks[t]!.index]), style: bold(14, gold)),
-            if (life.stir == 1) Text(wakeNear(traitTexts[life.trait!.id]!.$3, Life.wakeAt - life.xp), style: bold(13, turf)),
+            for (final t in life.stirred)
+              if (!life.awake(t)) Text(wakeNear(traitName(life, t), traitTexts[t.id]!.$3, Life.wakeAt - life.xp[t.id]!), style: bold(13, turf)),
           ]),
         ),
     ]);

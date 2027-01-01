@@ -24,20 +24,13 @@ class NameScreen extends StatefulWidget {
 class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
   bool _female = false;
-  late List<Trait> _traits = _someTraits();
-  late Trait _trait = _traits.first;
+  late List<Trait> _traits = drawTraits(_rng, widget.parent?.gifts ?? const []);
   late String? _art = widget.parent?.mastered.lastOrNull;
   late String? _club = widget.parent?.heirlooms.lastOrNull;
   late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
   late final _family = TextEditingController(text: widget.parent?.family ?? _families.first), _given = TextEditingController(text: _givens.first);
 
   List<String> _some(List<String> all) => ([...all]..shuffle(_rng)).take(6).toList();
-
-  /// 特性の候補を3つ。子には、2回に1回、親と同じ特性が入る。
-  List<Trait> _someTraits([List<Trait> but = const []]) {
-    final own = widget.parent?.trait, all = [for (final t in traits) if (t != own && !but.contains(t)) t]..shuffle(_rng);
-    return [if (own != null && _rng.nextBool()) own, ...all].take(3).toList();
-  }
 
   void _gender(bool female) => setState(() {
         _female = female;
@@ -47,7 +40,7 @@ class _NameScreenState extends State<NameScreen> {
 
   void _begin() {
     final given = _given.text.trim(), parent = widget.parent;
-    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female, trait: _trait) : Life.heirOf(parent, given: given, female: _female, club: _club, art: _art, trait: _trait);
+    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female, gifts: _traits) : Life.heirOf(parent, given: given, female: _female, club: _club, art: _art, gifts: _traits);
     Save.update(life);
     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)), (r) => r.isFirst);
   }
@@ -118,16 +111,14 @@ class _NameScreenState extends State<NameScreen> {
                 Row(children: [
                   Text(traitLabel, style: title(17)),
                   const Spacer(),
-                  TextButton(onPressed: () => setState(() => _trait = (_traits = _someTraits(_traits)).first), child: Text(traitOther, style: bold(13.5, turf))),
+                  TextButton(onPressed: () => setState(() => _traits = drawTraits(_rng, parent?.gifts ?? const [])), child: Text(traitOther, style: bold(13.5, turf))),
                 ]),
                 for (final t in _traits) ...[
                   Panel(
-                    selected: t == _trait,
-                    onTap: () => setState(() => _trait = t),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(traitTexts[t.id]!.$1, style: title(20, navy)),
                       Text(traitTexts[t.id]!.$2, style: bold(14)),
-                      if (t == _trait) Text(wakeHow(traitTexts[t.id]!.$3), style: small),
+                      Text(wakeHow(traitTexts[t.id]!.$3), style: small),
                     ]),
                   ),
                   const SizedBox(height: 8),

@@ -36,10 +36,6 @@ class _AbilityViewState extends State<AbilityView> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(styleTexts[life.style?.index ?? 3], style: bold(17, navy)),
-              if (life.trait case final t?) ...[
-                Text(traitLine(traitName(life)), style: bold(13, gold)),
-                Text(life.awake ? traitTexts[t.id]!.$5 : traitTexts[t.id]!.$2, style: small),
-              ],
               const SizedBox(height: 4),
               Text(youLabel, style: bold(13, turf)),
               Text('$foeHeading　${life.foeName}', style: bold(13, clay)),
@@ -48,6 +44,20 @@ class _AbilityViewState extends State<AbilityView> {
           ),
         ]),
         const SizedBox(height: 8),
+        if (life.gifts.isNotEmpty) ...[
+          Panel(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(traitLabel, style: bold(13, gold)),
+              for (final t in life.gifts) ...[
+                const SizedBox(height: 4),
+                Text(traitName(life, t), style: bold(16, navy)),
+                Text(traitNote(life, t), style: small),
+                if (!life.awake(t)) Text(wakeLeft(traitTexts[t.id]!.$3, Life.wakeAt - (life.xp[t.id] ?? 0)), style: small.copyWith(color: turf)),
+              ],
+            ]),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (life.pts > 0) ...[PointsPanel(life, changed: () => setState(() {})), const SizedBox(height: 8)],
         if (life.opens(Guide.flair)) ...[FlairPanel(life, changed: () => setState(() {})), const SizedBox(height: 8)],
         const Text(talentHow, style: small),

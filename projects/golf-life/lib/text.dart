@@ -10,7 +10,7 @@ import 'game/flair.dart';
 import 'game/gear.dart';
 import 'game/notes.dart';
 import 'game/peer.dart';
-import 'game/life.dart' show Act, Area, Guide, Life, Part, Power, crowd, missedCut, rivalFoe, route, toolCut, years;
+import 'game/life.dart' show Act, Area, Guide, Life, Part, Power, crowd, missedCut, rivalFoe, route, toolCut, years, Trait;
 import 'game/tour.dart';
 
 const appTitle = 'ゴルフ人生';
@@ -72,7 +72,6 @@ const traitTexts = {
   'shop': ('顔がきく', '店の物が、2割安い', '5位までに入った', 'みんなの人気者', '店の物が、3割5分安い'),
   'tank': ('鉄の体', '疲れたまま練習しても、点が少し減るだけで、けがをしない。1年に出られる大会も1つ増える', '5位までに入った', '止まらない体', '疲れたまま練習しても、点が少し減るだけで、けがをしない。1年に出られる大会も2つ増える'),
 };
-String traitLine(String name) => '特性　$name';
 /// 日々の過ごし方で決まる、選手の型。飛距離・間合い・回転・どれでもない。
 const styleTexts = ['飛ばし屋', '乱れない人', '寄せの職人', '何でも打つ人'];
 const nameDone = 'この選手で始める';
@@ -1234,9 +1233,11 @@ String slipText(List<int> slips) => slips[4] > 0
 String missText(Life l, double yards) => '惜しかったのは${playedHoles(l)[l.missAt > 3 ? 3 : l.missAt]}。穴まで、あと${yards.toStringAsFixed(1)}ヤード';
 
 // 特性の目覚め
-String traitName(Life l) => l.trait == null ? '' : l.awake ? traitTexts[l.trait!.id]!.$4 : traitTexts[l.trait!.id]!.$1;
+String traitName(Life l, Trait t) => l.awake(t) ? traitTexts[t.id]!.$4 : traitTexts[t.id]!.$1;
+String traitNote(Life l, Trait t) => l.awake(t) ? traitTexts[t.id]!.$5 : traitTexts[t.id]!.$2;
 const wakeHeading = '特性が目覚めた';
-String wakeNear(String how, int left) => '特性に合った働きだった。あと$left回で目覚める（$how）';
+String wakeNear(String name, String how, int left) => '特性「$name」に合った働きだった。あと$left回で目覚める（$how）';
+String wakeLeft(String how, int left) => '$how大会が、あと$left回で目覚める';
 String wakeHow(String how) => '$how大会が2回あると、目覚める';
 
 /// 氷室が、こちらの型に備えていること。型（飛距離・間合い・回転）ごと。
