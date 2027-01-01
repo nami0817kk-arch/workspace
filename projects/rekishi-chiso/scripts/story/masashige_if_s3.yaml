@@ -1,0 +1,86 @@
+# ショート 京都に入って、飢えた（2027-01-01）。本編 scripts/masashige-if-story.yaml の第七章（京都と比叡山のがまん比べ）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第七章の後半（先に山を下りたわけ）。
+title: 京都に入って、飢えた
+yt_title: 京都を取った足利尊氏の軍が、飢えた　馬を売り、武具を売った夏　死んだ楠木正成の読みのとおりに
+description: |-
+  1336年の夏、京都に入った足利尊氏の軍は、四方の出口をふさがれ、兵糧に困りました。尊氏の側の武将の息子が、六十六年後に『難太平記』に書き残しています。
+
+  馬や武具を売った話は、軍記物語の『太平記』によります。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、もしも楠木正成の策が選ばれていたらをたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#楠木正成', '#足利尊氏', '#南北朝時代', '#太平記', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/masashige_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: masashige_if_story_s3
+header:
+  tag: 足利尊氏と、1336年の京都
+  title: 京都に入って、《飢えた》
+now:
+- {at: 1336年, text: 1336年　五月, point: 0}
+- {at: 天皇の側は, text: 1336年　夏, point: 1}
+- {at: 四か月, text: 十月十日, point: 2}
+timeline:
+- {label: "京都へ"}
+- {label: "兵糧が絶える"}
+- {label: "山を下りる"}
+shots:
+  C1: {kind: film, film: ep-masashige-if, cut: 217, text_y: 0.8}
+  C2: {kind: film, film: ep-masashige-if, cut: 202, text_y: 0.8}
+  C3: {kind: film, film: ep-masashige-if, cut: 200, text_y: 0.8}
+  C4: {kind: film, film: ep-masashige-if, cut: 211, text_y: 0.8}
+  C5: {kind: film, film: ep-masashige-if, cut: 213, text_y: 0.8}
+  C6: {kind: film, film: ep-masashige-if, cut: 218, text_y: 0.8}
+  C7: {kind: film, film: ep-masashige-if, cut: 219, text_y: 0.8}
+  C8: {kind: film, film: ep-masashige-if, cut: 205, text_y: 0.8}
+  C9: {kind: film, film: ep-masashige-if, cut: 223, text_y: 0.8}
+lines:
+  # fact: kmB-07
+- 語り: "京都を取った軍が、《飢えた》。馬を売り、武具まで、売ったという。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: kmB-05
+- 語り: "1336年。足利尊氏が、京都に入る。｜後醍醐天皇は、比叡山へ、移った。"
+  shots: [C2, C3]
+  tone: 重い
+  pause: 0.12
+  # fact: kmB-08
+- 語り: "天皇の側は、京都の出口を、《四方とも》ふさぐ。食べ物の道が、絶えた。"
+  shot: C4
+  tone: 重い
+  pause: 0.12
+  # fact: kmB-08
+- 語り: "味方は、兵糧に困った。尊氏の側の武将の息子が、六十六年後に、書き残している。"
+  shot: C5
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmB-07
+- 語り: "兵たちは、しまいに、町の家や、寺に、押し入った。太平記は、そう書く。"
+  shot: C6
+  tone: 重い
+  pause: 0.12
+  # fact: kmB-07, kmB-08, kmA-16
+- 語り: "京都を渡せば、敵は飢える。そう言ったと伝わる、楠木正成は、｜もう、湊川で、死んでいた。"
+  shots: [C7, C8]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmB-13
+- 語り: "なのに、四か月あまりで、先に山を下りたのは、天皇の側だった。《なぜ》なのか。"
+  shot: C9
+  tone: 疑問
+  pause: 0.12

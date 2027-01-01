@@ -1,0 +1,686 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+MS_KYO.jpg:
+  when: 1336年の京都（行20は1334年ごろ、行25・26・30は正月、行145・149・157は南北朝のころと、もしも）
+  lines: 0,2,4,47,70,101,144,145,149,157
+  seen: 山にかこまれた町、板ぶきと瓦の家並み、川と木の橋、朝もや、緑の木
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 2343e9d5c66539496779df0f7a49342b754baeb9b17693a0ff162b3fb0c08a7d
+MS_KAO.jpg:
+  when: 1336年を中心に、正成が主語の所（行4〜8は紹介、行126〜183はもしもとまとめ）
+  lines: 0,5,8,25,32,37,46,53,71,87,112,126,132,160,168,183
+  seen: 正成の正面の顔、折烏帽子、ひげ、深緑の直垂、うす暗い廊下
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 89be3fc1a3d252532fc0d52b29ba062f2d954554fd5e120ffe064d77f90a0293
+MS_TAIGUN.jpg:
+  when: 1336年5月、海沿いを東へ進む尊氏の軍。夏
+  lines: 1,44,65
+  seen: 大鎧の騎馬の武士、足軽、弓、無地の旗、沖の木の船、海、岩、草
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 6d15b597bef0133399b3a8da78105ff5a2524e6ed272671f0dea58c46bf9de7c
+MS_TAKAUJI.jpg:
+  when: 1333年から1336年の尊氏（行97・98は湊川のあと、行141はもしも）
+  lines: 1,19,24,34,97,98,141
+  seen: 紺の直垂に折烏帽子の尊氏の顔、口ひげ、館の縁側、夕方の庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fe29af8b17451eb433b8f819b8d3e4954c11dc741cee6134ace5a68ad78751cc
+MS_FUNADE.jpg:
+  when: 1336年4〜5月、九州から瀬戸内海を東へ進む尊氏の船団。夏
+  lines: 1,61,64,159
+  seen: 無地の帆の木の船が数十そう、武士、島、海
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8deb5145661f68c0d05d397f1cae9d54e06059c9c3db9837ccbc48f94ee3dc6f
+MS_UETA.jpg:
+  when: 1333年の幕府の陣（行11・13・130）。行2は策の説明、行151は1353年の京都
+  lines: 2,11,13,130,151
+  seen: 座りこむ武士9人ほど、空の椀4つ、むしろ、たき火、陣幕、無地の旗
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: be9b1d77b38c06c81c72d68b2d3094cc92a293235e8eae36bce02c977cce8df3
+MS_KUDARU.jpg:
+  when: 1336年5月、京都から兵庫へ。夏
+  lines: 3,81,82
+  seen: 雨のぬかるみ道、馬に乗る緑の大鎧の正成、騎馬の武士、笠と蓑の足軽、無地の旗、青葉
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 4d2b5a943f05fd7511ad790d81fa96ad8142585871c2813da3e54d7e913d5382
+MS_YAMAUE.jpg:
+  when: 1336年7〜10月の比叡山の堂の中
+  lines: 5,115,122,125,143
+  seen: やせた武士8人、木の椀、箸、大鎧、折烏帽子、板の間、格子戸、外の緑
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 537078f0e7723c8e7fdbf431eabe1ecbaab124288798cd1d2910ea7b22d813c8
+MS_KAWACHI.jpg:
+  when: 1330年代の河内（行67・87・139は正成が帰るはずだった河内）
+  lines: 6,8,17,67,139
+  seen: 山と谷、段々の田、わらぶきの家、川、夕方の光
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1c3c7f73662500160fa8f71458d959b4c983731dda8f2df4e95013371095a659
+MS_AKUTO.jpg:
+  when: 1330年代、幕府と戦う前の河内あたりの荘園の門前
+  lines: 6,7
+  seen: 胴丸の男11人、折烏帽子・鉢巻、長刀2本、木の門、先のとがった柵、わらぶき屋根、杉の山
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 1e16d006c0a9462baac5c67ee9cd4ca2bcae09d38d6a9f3741c7d556bc406e46
+MS_KUBI.jpg:
+  when: 1333年ごろの京都（行9）と1336年正月末の京都（行28）。冬
+  lines: 9,28
+  seen: 冬の朝の川原、字の無い高札、見上げる烏帽子の人たち、葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: f5a0dcb651db4bb23269c28ac8481e3087bec8774fec69783d4d9ac7f71edcf4
+MS_CHIHAYA.jpg:
+  when: 1333年、河内の千早城。春
+  lines: 10,130
+  seen: 尾根の上の木の柵と櫓の山城、無地の白い旗、岩、山桜、深い谷
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 7807606b2104389f9ff8af61545847ca6fa31e195fb23f7167c74e9fbab84a3e
+MS_KAKOMU.jpg:
+  when: 1333年、千早城のふもとの幕府の陣。春
+  lines: 10,14
+  seen: 白い陣幕、三角の布の小屋、無地の旗、おおぜいの武士、かまどの煙、芽ぶいた山
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: f869b5141cc39fc135422143bcf06367e408be31eca878a791836f719ddc4f45
+MS_KATARI.jpg:
+  when: 太平記の説明（行11・35・76・79・97・110・147・151）
+  lines: 11,35,76,79,110,147,151
+  seen: 寺の一室で本を手に語る年配の僧、輪になって聞く烏帽子の人たち、灯明
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 18edbbf7c249f5adf1128fcc3c7c3cd3e79d8818911d2114110ccbf41c4eb13e
+MS_TANI.jpg:
+  when: 1333年、千早城のまわりの谷（行85は1336年5月のふり返り）。春
+  lines: 12,85
+  seen: 笠をかぶり長刀を持って隠れる男5〜6人、荷を積んだ馬と騎馬の武士、無地の旗、落ち葉、若い緑
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: abd5c77563810584fe0d2bf468b403126b11bc1f0be1752ebb03ce215196f870
+MS_UE.jpg:
+  when: 1333年の千早城（行13・130）。行62・132・135は1336年の正成の考えともしも。春
+  lines: 13,62,135
+  seen: 深緑の直垂で腕を組む正成の後ろ姿、太刀、木の柵、無地の旗、下の陣と煙、芽ぶいた山
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: 47215026dfd78de6666b9d2ca9e8f9dc791cdb8afdcad802e28dfb545703d1cc
+MS_GODAIGO.jpg:
+  when: 1333年から1336年の御所。行145は南朝の流れの説明、行181はまとめ
+  lines: 14,15,145,181
+  seen: 黒い冠に黄土色の袍でひげの天皇、御簾、房、一段高い畳、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 48f2dffd043dc3e0570af1470b243d3297d383ddb5b3dcf4dbffbc8c596a28c5
+MS_GOI.jpg:
+  when: 1333年から1335年の御所の廊下
+  lines: '15'
+  seen: 深緑の直垂で手をつく正成、黒い束帯の公家4人、板の縁側、格子、庭、石灯籠
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 65bd12be2d7422d210d4cb517ecb21c5dc558510f8eb0781c99f16b504318d72
+MS_TATAKAU.jpg:
+  when: 1336年5月25日の湊川（行16は1334年ごろの紀伊、行113は同年8月、行141はもしも）。夏
+  lines: 16,92,93,113,141
+  seen: 深緑の直垂に大鎧の正成が太刀を下げて駆ける、兜の騎馬の武士、土ぼこり、夏草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: ca26a95da3d7b209d4daefcf215d3132202c557ce780ac2ee8c21bd016107a1c
+RE_FUDE.jpg:
+  when: 本や記録の説明の所（奈良の神社の記録、尊氏の側の本、太平記、命令書など）
+  lines: 17,36,49,80,83,109
+  seen: 白い和紙に筆を持つ手、硯、木枠の行灯、木の机、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78c96366988d9c3dc598ef65feb2a3256762ff503995b7f807b9bab3e83814cc
+MS_KUGE.jpg:
+  when: 1336年春〜5月の御所（行18は1330年代、行155は1361年の南朝の公家）
+  lines: 18,72,74,76,155
+  seen: 黒い冠と束帯の公家8人、向かい合って話す、御簾、畳、格子窓
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 30dc85bd0455956bc0195cbd4c9dd87e6aeef6dcf9bee995f6ce355d19fc17bf
+MS_HYOJO.jpg:
+  when: 1336年5月の御所の話し合い（行18は1330年代、行30は正月、行164・172はふり返り）。夏
+  lines: 18,30,64,65,164,172
+  seen: 手をつく正成、奥に黒い束帯の公家6人、御簾、房、板の間、庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ce0d47df9f654ec429f44ce657e9cde96a88862f3b1257d53a5f8db6a3b32074
+MS_RAKUGAKI.jpg:
+  when: 1334年ごろの京都の河原
+  lines: '20'
+  seen: 裏側の見える高い板、笑う町の人、指さす胴丸の武士、川原の石、霜、葉の落ちた木、朝もや
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 9faa01dcd1bfd7f10a81cf1e0418238a326048f02f255f66fd055ee995ab3c23
+MS_KYO_IRU.jpg:
+  when: 1336年正月の京都（行21・23）と、冬の京都のふり返り（行68・150・174）。冬
+  lines: 21,68,150,174
+  seen: 紺の直垂に大鎧の尊氏、馬、騎馬の武士、無地の旗、見る町の人、ぬかるみ、葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: ec7324fd01ca40787804ead4719bdfdc4aacebc19f2a640ca88419468a21dea7
+MS_UJI.jpg:
+  when: 1336年正月の宇治。冬
+  lines: '21'
+  seen: 冬の朝もやの川、橋板をはがした木の橋、葉の落ちた木
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 80d16f627db0cd800288bac069bc458e1c34a453339b3eb7202bdc93872700c8
+MS_BYODO.jpg:
+  when: 1336年正月の宇治の火事。冬の夜
+  lines: 22,51,149
+  seen: 夜、川の向こうで燃える瓦屋根の寺、見る武士たちの後ろ姿
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 3e7bbbb22713aa935d1456a8c56e883fcadbab78288a1e5ceb05f427ca6d7a2a
+MS_YAMANOBORU.jpg:
+  when: 1336年5月27日の比叡山（行23は同年正月、行131はもしも）
+  lines: 23,102,131
+  seen: 杉の森の石段を登る輿と供の列の後ろ姿、烏帽子、狩衣、無地の旗、朝もや、しだ
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 7235a248419b81dc1fc6f5c470e6f270933583fd248f726ecfdc1b7433d522dc
+MS_AKIIE.jpg:
+  when: 1336年正月の京都へ向かう道（行24〜32・63）と、ふり返り（行140・162）。冬
+  lines: 24,29,32,63,140,162
+  seen: 立烏帽子に赤と白の大鎧の若い武将、馬、後ろに騎馬の武士、無地の旗、雪の残る道、葉の落ちた林
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 267b614474f3af5ec0251ca819e16090fb1ad5f75c07b20460064d4bfde9001f
+MS_FUYU.jpg:
+  when: 1336年正月の京都（行25・26・30）。冬
+  lines: 25,26,30
+  seen: うすい雪の残る京都の町の遠景、板屋根、築地塀、葉の落ちた木
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 6688252ea6ea963b2bf430a8497c4b7555874fe063d20e4f1d07b9ec9a2b248f
+MS_FUTARI.jpg:
+  when: 1336年春、もしもの和睦の場面とふり返り（行79・98・164〜181）。春
+  lines: 26,50,52,79,98,164,165
+  seen: 深緑の直垂の正成と紺の直垂の尊氏、折烏帽子、火鉢と炭、畳、障子、青葉の庭
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: b40b736b43c94e306e18f17bf007600d8446c20d5cb058a664066c6c8ee34e03
+MS_SO.jpg:
+  when: 1336年正月末の京都の町はずれ。冬
+  lines: '27'
+  seen: 墨色の衣の僧が二十人ほど列で歩く後ろ姿、わらぶきの家、雪、葉の落ちた木、竹
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 50945acb3127de412f0fa9cb58ba466e4ec469388a8d8ebcf0a7d39bfd8cec92
+MS_SAGASU.jpg:
+  when: 1336年正月末、京都の戦場。冬
+  lines: '27'
+  seen: 墨色の衣の僧5人、兜、鎧、折れた矢、雪の残る枯れ野
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: b6123d5ed74d1d727131689574c296179cc1b7c98bac9d7e54a971701b402764
+MS_NIGERU.jpg:
+  when: 1336年正月末〜2月、京都から西へ（行29〜33・158）と、1361年12月（行156）。冬
+  lines: 29,31,156,158
+  seen: 旗を巻いた騎馬の武士の後ろ姿、大鎧、枯れすすき、雪の残る山道、夕方の空
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: ad967991240e30c4d85d5c615f92cc8d4ac496c0b32ff374e9493be0a66e44a6
+RE_SHOMOTSU.jpg:
+  when: 本や写本を比べる現代の調べの場面
+  lines: 31,37,45,49,79,86,109,124
+  seen: 本棚、和とじの本の山、虫めがね、白い手袋、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 02d779213c1ec847e12ad9ab0ff26fd893ae7e3e2693d07ea42d085d46995d5b
+MS_HAMA.jpg:
+  when: 1336年2月の西宮の浜。冬
+  lines: 33,35
+  seen: 曇った海、砂浜、弓を引く騎馬の武士6人、兜の徒歩の兵、無地の黒と白の旗
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 53edda61ee19a503d6e678c1da87ad55a7d8bf2af1502cf069a2dff71f7a33c6
+MS_KYUSHU.jpg:
+  when: 1336年春の九州の陣（行34は2月の兵庫、行118は同年夏の京都）
+  lines: 34,54,57,58,118
+  seen: 陣幕の中、床几に座る尊氏、立つ武将5人、大鎧、折烏帽子、机の上の字の無い絵図
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e0b366eb6fe307dd2fbd800019c860011b7a88e1157bf4c15a65c095c2c9c622
+MS_SHOGUN_FUNE.jpg:
+  when: 1336年2月、西へ行く船
+  lines: 38,55
+  seen: 紺の直垂に折烏帽子の男の後ろ姿、木の船、帆、縄、灰色の海、陸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 18aa3bc5c3f122d22de5481a9923f56837ab4292b0f6cfee7578c7e065e1165f
+MS_IU.jpg:
+  when: 1336年2〜3月の御所（行65・71・78は同年5月、行152・159はふり返り）
+  lines: 38,39,42,46,65,71,78,152,159
+  seen: 深緑の直垂の正成が板の間に手をついて口を開ける横顔、折烏帽子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1702823aa0798eced278de105b8586d366de81facaad4fc9a6fbad29d335b9c3
+MS_YOSHISADA.jpg:
+  when: 1336年の義貞（行40は春、行60は播磨、行66は5月、行128・133はもしも、行162は2年後の話）
+  lines: 40,51,60,66,128,162
+  seen: 濃い眉とひげの武将、折烏帽子、朱色の大鎧、無地の旗、布の小屋、山
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 64ccd1537c74020ffe8648625a3568e4db1be1ff9ecb013fa07ecbd8a1e8e6d9
+MS_WARAU.jpg:
+  when: 1336年2〜3月の御所。春
+  lines: '41'
+  seen: 黒い冠と束帯の公家、扇、笑う顔、烏帽子の供、御簾、畳
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: be5d89e628b45bff70acf5bc994a290e601d286858ad21ca23c8dd023bfadaf3
+MS_ATOMONO.jpg:
+  when: 1336年春の京都（行43）と、武士が尊氏について行く話のふり返り・まとめ。春
+  lines: 43,159,163,174
+  seen: 荷をかつぐ武士と供の列、胴丸、折烏帽子、天秤棒、無地の旗、わらぶきの家、木の柵、もや、葉の落ちた木
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0827a1ef2b65a1bc99ba8d43e05ddeeedff066d9d6233b7b6fad6e70eac401d9
+MS_TADAYOU.jpg:
+  when: 1336年春の京都（行47・165）と、ふり返り（行152・175）。春
+  lines: 47,152,175
+  seen: 深緑の直垂の正成が門の外でうつむく、桜、散った花びら、瓦屋根の門と塀
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 592286fbabfdcf8b94c32a169bd972428e4b49fa789efef0f2e9d8f7fbd711e4
+RE_HON.jpg:
+  when: 太平記などの本や写本の説明
+  lines: 48,75,99,124,148
+  seen: 和とじの本（戦の挿絵と字）をめくる老いた手、行灯、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+MS_MINATO.jpg:
+  when: 1336年5月25日の湊川（行53はもしも、行177はふり返り）。夏
+  lines: 53,90,101,177
+  seen: 海と緑の山、細長い浜の軍勢、沖の木の船の群れ、川、田
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 2ba7a39961aabc52f0815bf4d1c8ee90ef9b868009d364664965b418a5cc99cb
+MS_INZEN.jpg:
+  when: 1336年2月、西へ行く船の中
+  lines: '55'
+  seen: 紺の直垂の尊氏、剃髪の僧、巻いた書状、木の船、帆、縄、緑の岸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fbf64c167eb9278224998d05467681ace775bc10c92d3507408813d81e568b69
+MS_TOMO.jpg:
+  when: 1336年2月、瀬戸内の港
+  lines: '56'
+  seen: 浜に並ぶ木の舟、船頭、武士、島、静かな海、朝の光
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 4249a461302f00163bc1ab32d1bd67caecffb1d93210327c0fe4a96b52d66535
+MS_AOTA.jpg:
+  when: 1336年3〜4月の九州、秋の米を待つかの相談（行57〜62）と1353年夏の京都（行151）。夏
+  lines: 57,62,151
+  seen: 苗を植えたばかりの田、笠で田植えをする人、馬の武士、あぜ道、山
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 37b95815aaf67ecb4e25183d720c142ab4ab56f9c70f122931628daeed1a99f5
+MS_SHIRO.jpg:
+  when: 1336年春、播磨の城。春
+  lines: 59,60
+  seen: 低い山の上の柵と櫓の城、ふもとの武士の大軍、無地の旗、かがり火、煙、夕方の空
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d8c49a26ba9b90d18ddceb4131e91a90809ba64a543b8ffd238ffce5757e0754
+MS_KOME.jpg:
+  when: 1336年の播磨の城（行59）と京都の兵糧不足（行108〜142）、1355年の京都（行147）
+  lines: 59,108,109,131
+  seen: うす暗い蔵、米俵4つ、底に米の残った木の箱、大鎧の武士、木の格子窓
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 3bd0c14db4ad10425a2bd6990bb372008faa153d5bc1cd008dfca7588eacd792
+MS_AKIIE2.jpg:
+  when: 1336年4月の終わり、いまの神奈川県（行63）。春の終わり
+  lines: '63'
+  seen: 若葉の街道を、赤い大鎧の若い北畠顕家が騎馬の軍勢を率いて進む、遠くに海
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 59df6b9d162d4f9f58cba10c31f6e27509daf99a561575fc33692d5029071440
+MS_HIEI.jpg:
+  when: 1336年5〜9月の京都と比叡山（行146だけ1355年）
+  lines: 66,103,106,107,123,128
+  seen: 大きな緑の山と雲、板ぶきの家並み、瓦屋根の寺、煙、通りの人
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 2db02ab2984b8d060742b77e67488bb04bc69c5cbc9ff0cb017830a1adf32bbe
+MS_YAMASAKU.jpg:
+  when: 1336年5月の正成の策
+  lines: 68,104,106,127,137,175
+  seen: 絵図の川を指さす緑の直垂の手、見る二人の武士（衣の丸い模様は消した）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e30c560e657904c981e0ae263055bbdf054d949aec6dbd023d99dab7eec350b1
+MS_KAWAFUNE.jpg:
+  when: 1336年夏の京都の南の川（行129・135はもしも）。夏
+  lines: 69,114,129
+  seen: 米俵を積んだ木の舟5そう、笠の船頭、柳、わらぶきの家、緑の山
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 7c17c09906fdb0aaea4f0095b23332fa427f816c452f026224531cd649086f90
+MS_UBAU.jpg:
+  when: 1183年の京都の町はずれ
+  lines: 69,70
+  seen: 荷車の米俵を運び出す武士、折烏帽子、ひれ伏す農民、わらぶきの家、竹やぶ
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 62c1cddad84fd9b5526987c21108049cbe0b947ed2f5c22230242ff3e2821617
+MS_KIZOKU.jpg:
+  when: 1183年、京都の貴族の屋敷
+  lines: '69'
+  seen: 黒い烏帽子に白い直衣の貴族、筆、硯、字の無い巻紙、机、畳、障子、青葉の庭
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 84d642def2da9feb06adfd19f1ff1a1c37e16c01a192abec9eb4e9d497d1f3da
+MS_KIYOTADA.jpg:
+  when: 1336年5月の御所。夏
+  lines: 73,75
+  seen: ふっくらした顔の50代の公家、黒い冠と束帯、木の笏、御簾、庭の緑
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 54b9b765cb147559352d0a91daa1cd22619a2d824f4a56ac7e338a7e33a073da
+MS_HEIFUKU.jpg:
+  when: 1336年5月の御所。夏
+  lines: 77,78
+  seen: 深緑の直垂で板の間に手をつく正成、黒い束帯の公家2人のすそ、庭の緑
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 9fe0b9cb7a20db91201493b9e32b13cc5f40b844916e6a2e127ce83732ae716d
+MS_AMAGASAKI.jpg:
+  when: 1336年5月、尼崎の宿の夜（行139はもしもの心配）。夏
+  lines: 84,85,86,139
+  seen: 深緑の直垂に折烏帽子の正成、筆、硯、白い紙、灯明皿の炎、板壁、障子、暗い海の見える窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1fd01c79ca5e92b0a786b974f86a1250efc656d95e7b635c362d6995ea9a953c
+MS_SAKURAI.jpg:
+  when: 1336年5月、桜井の宿。夏
+  lines: 88,89,170
+  seen: 大鎧の正成、ひざをつく水色の直垂の子（髪は後ろで結ぶ）、馬、松、若葉の木、土の道
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: df9940c878d6bb022d4fdd4041bc944df6e4798c0cc2dbcdaab52053ba4da4fa
+MS_MASATSURA.jpg:
+  when: 1336年5月、桜井の宿。夏
+  lines: 88,170
+  seen: 水色の直垂で髪を後ろで結んだ少年の後ろ姿、遠ざかる騎馬の列、無地の旗、青葉、土の道
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 787256791061d8b6507f443104a4c13a15cba1e753242143ab5855d9c819e078
+MS_FUNEUGOKU.jpg:
+  when: 1336年5月25日、湊川の沖。夏
+  lines: '91'
+  seen: 無地の帆の木の船の列、兵がおおぜい、緑の山、海
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: ce119e51351bb34be770ea53f68fb2c1d2abe4a048e12121a90b758de8f87fbc
+MS_HASAMU.jpg:
+  when: 1336年5月25日の湊川。夏
+  lines: 91,92,96
+  seen: 馬の上でふり返る正成、折烏帽子、深緑の直垂に大鎧、浜と道の軍勢、土ぼこり、青い海、夏草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 231a11c782ef9ad16edaa28a30cca37bcaa139d415c6331f839c443543bf31c0
+MS_IE.jpg:
+  when: 1336年5月25日の湊川の村はずれの家。夏
+  lines: 94,105
+  seen: わらぶきの農家、屋根からの煙、竹やぶ、木の柵、畑、夕方の空。人はいない
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: be5a1947951b5780a012fbb0ce8707fb8e12faeabc93c6dbaf8302c98b7f9ca9
+MS_SHIRASE.jpg:
+  when: 1336年5月〜8月の尊氏の書状・寄進・命令書
+  lines: 95,100,116
+  seen: 紺の直垂の手が白い紙に筆をおろす手もと、灯明、机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 37a1278b9b18565b8c5ccba1ff4ca516a45c59bbdc0034f771ab04cd7521bd9b
+MS_OKURU.jpg:
+  when: 1336年5〜6月、河内の館の門前。夏
+  lines: '97'
+  seen: 小袖の女の人、水色の着物の少年、大鎧の使いの武士、白い布をかけた木の箱、わらぶきの門、青葉
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 2907565fe0e95dc1563763c84685a3ce88589f64b8920ebbd0507b9463ab77ad
+MS_KIFU.jpg:
+  when: 1336年6月の京都の寺。夏
+  lines: '100'
+  seen: 大鎧の使いの武士、剃髪の僧、折りたたんだ白い紙、瓦屋根の門、石段、青もみじ
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: b189b192f4dffc9537eac05e8ddbcaa765706e1865ec48f3638460d555561704
+MS_NATSU.jpg:
+  when: 1336年6月〜8月の京都（行104・141）。夏
+  lines: 104,141
+  seen: 夏の京都の道を馬で進む尊氏と騎馬の列、緑の木、板屋根の家、無地の旗
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 6715ee1194e41fd150e5939ddfe3c2a6142ae6ab8b13eaad4ec818432bf06850
+MS_SEMERU.jpg:
+  when: 1336年6月、比叡山（行134はもしも）。夏
+  lines: 107,134
+  seen: 森の急な坂、木の盾で登る武士、上の柵から弓を引く兵、しだ
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 8c4c75a4743e4eacd40dfe5b4bc43ddbe837bb1f83f41c06fa83a64ceef2d1c5
+MS_TOMERU.jpg:
+  when: 1336年7〜9月、近江の湖のほとり（行142はもしも）
+  lines: 108,116,117,120,142
+  seen: 大鎧の武士6人、竹の横棒、木の柵、天秤棒でかごをかつぐ人2人、無地の旗、湖、夏草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: c83568c13d6ca71786f7712bb630bc739c1127159cc9cf24b767fc87e3793376
+MS_UMAURU.jpg:
+  when: 1336年6〜9月の京都の町（行133・135・173はもしもをふくむ）。夏
+  lines: 110,133,135,173
+  seen: やせた武士と大鎧、馬、手綱を受けとる折烏帽子の商人、板ぶきと瓦の町家、青葉
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: e6f7515325e59c205e01804c910aa91fae4bc56c8a4067a69baa9a313333ba94
+MS_YABURU.jpg:
+  when: 1336年夏の京都の夜。夏
+  lines: '111'
+  seen: 松明を持つ武士、木の戸をこじ開ける男、大鎧、長刀、瓦屋根の町家
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d47217f2a024a19c7c816ace13de37e0c085d3db7ce250861e9f5ea89abf5274
+MS_KOJIAKE.jpg:
+  when: 1336年8月末ごろ、京都の東の山（行135はもしもの前の現実）。秋
+  lines: 113,118,119,135
+  seen: 木の柵を引き倒す武士、大鎧、折烏帽子、無地の旗、緑の山、夕方の空
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 19aba4795f93eec36b29e0f234bf031236a5c7ad0b2e156e1e72e4951857e23b
+MS_BIWAKO.jpg:
+  when: 1336年7〜10月の近江と琵琶湖（行145だけ1355年）
+  lines: 120,121,125,142,145
+  seen: 湖、米俵を積んだ木の舟、笠の船頭3人、桟橋、わらぶきの小屋、無地の旗、山のもや
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 534a394350a8c6f5decff6fcc3e9a0175a7bfdd7283a30a8317f8984b7515823
+MS_ORIRU.jpg:
+  when: 1336年10月10日（旧暦）、比叡山。秋
+  lines: '123'
+  seen: 紅葉の石段、黒と金の輿、烏帽子の供、大鎧の武士、無地の旗
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: d8b382cea6e542013c12cab1159f84464c6bc6a6fe5631ad9a97eb0a2314f07c
+MS_KAWASEKI.jpg:
+  when: もしもの話で、京都の南の川を守る正成（行127〜142）。夏
+  lines: 127,129,133,135
+  seen: 川の中の木の柵、つないだ舟、無地の旗、岸に立つ大鎧の正成、青葉
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: d217988f69741885e8b889c5ad07054064ae311abb2366ecd88e16360bb3ac51
+MS_MOSHI_SEME.jpg:
+  when: もしもの1336年7〜8月、京都の南の川の土手（想像）。夏
+  lines: 136,137
+  seen: 深緑の直垂に大鎧の正成、騎馬の武士5人、無地の旗、川、夏草、遠くの家並み、夕方
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 06224cc1773d3dc7a1a1ad77eccb0aa19f5b23ead1365566df9180b07486fa00
+MS_MOSHI_KIRU.jpg:
+  when: もしもの1336年夏、京都を出る尊氏（想像）。夏
+  lines: 138,144,157,160,173
+  seen: 紺の直垂に大鎧の尊氏、馬、兜の騎馬の列、無地の旗、土塀の門、夕方の空
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 88e616ecdc137848a2d6e639aaa60d0f69d446c9c3001ea8fdcd747e70bc4fd5
+MS_1355.jpg:
+  when: 1355年（旧暦1〜3月ごろ）、比叡山の側の尊氏の陣。冬
+  lines: 146,147
+  seen: 白髪まじりのひげの武将、黒い折烏帽子、紺の直垂に大鎧、太刀、木の柵、無地の旗、三角の布の小屋、雪、遠くの町と山
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 5d8072a09a606b8bac3f8f73b7b917ade0ac8058eb364cf442ea1fdbc325d454
+MS_MASANORI.jpg:
+  when: 1361年の南朝の御所（行153〜155）、1369年（行166）
+  lines: 153,154,166
+  seen: 茶色の直垂に折烏帽子の正儀、板の間に手をつく、木の戸、枯れ木と緑の庭
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 604390f5343b368640625f12103edf2c37483f1bd89089b4b16a03bb4029903b
+MS_YOSHINO.jpg:
+  when: 1336年の暮れの吉野（行161）、1361年の南朝の御所（行155）、行163はもしも。冬
+  lines: 155,161,163
+  seen: 杉の山の中の板ぶきの建物と門、木の塀、もや、雪、葉の落ちた木
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 3d12c015ff2453d457cb9a650c26a998c2fbb32d51186cb71b3d28fa54d6cdea
+MS_MITO.jpg:
+  when: 1369年、河内の正儀の館
+  lines: 166,167
+  seen: 茶色の直垂に折烏帽子の男の後ろ姿、縁側、石の庭、葉の落ちた木、障子、夕方の空
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 8271f01f9140a23f1b4aa1f02329d672b6563002c075afa223cdb6cf2cd68927
+MS_MASATSURA2.jpg:
+  when: 1348年正月、四條畷。冬
+  lines: '169'
+  seen: 水色の直垂に大鎧の若い武将、葦毛の馬、騎馬の武士、無地の旗、雪の野、葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: a0ff8957bbf8e96f2c2c84ce13ffb762f5cc396b71b3b9b75408d5544bdc4a4f
+MS_YURUSU.jpg:
+  when: 1559年の京都の御所
+  lines: '171'
+  seen: 黒い束帯の公家が字の無い白い紙を持つ、手をつく鎧の武士（髪は結い、月代なし）、畳、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: c5d16acfd82598996e8a1e65f7c3d0779e371608d0ab1246701535048b353dc8
+MS_KUBIZUKA.jpg:
+  when: 現代の観心寺の境内
+  lines: 176,182
+  seen: 苔のついた石の塔、石の柵、石段、木立、木もれ日
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cd3596305184f7b41347031be792d0a5fee582cfe7c103e46936871c99ea34af
+MS_TO.jpg:
+  when: 現代の観心寺の建掛塔
+  lines: 177,178,179,180,183
+  seen: 四角いかやぶき屋根の一階だけの堂、白い壁、木の戸、石の土台、青空、木立
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d599e4f65ec5206b33565698af1831a6ada783d29f9ee4ccd2bcb886eeb89646

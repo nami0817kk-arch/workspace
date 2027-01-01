@@ -1,0 +1,85 @@
+# ショート 京都を、わざと渡す（2027-01-01）。本編 scripts/masashige-if-story.yaml の序章と第五章（京都を渡す策）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第八章から第九章（もしも策が選ばれていたら、勝てたのか）。
+title: 京都を、わざと渡す
+yt_title: 楠木正成「京都を、敵に渡してしまいましょう」　足利尊氏を飢えさせる作戦は、退けられた
+description: |-
+  1336年五月、足利尊氏の大軍が京都へ向かっていたとき、楠木正成は「京都を空けて、敵の食べ物の道を断つ」策を出したと、軍記物語の『太平記』は伝えます。
+
+  同じ時代の日記や手紙では、確かめられていない話です。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、もしも楠木正成の策が選ばれていたらをたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#楠木正成', '#足利尊氏', '#南北朝時代', '#太平記', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/masashige_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: masashige_if_story_s1
+header:
+  tag: 楠木正成と、京都
+  title: 京都を、《わざと渡す》
+now:
+- {at: 1336年, text: 1336年　五月, point: 0}
+- {at: 天皇は, text: 正成の策, point: 1}
+- {at: 必ず, text: 五月二十五日　湊川, point: 2}
+timeline:
+- {label: "尊氏が来る"}
+- {label: "策"}
+- {label: "湊川"}
+shots:
+  C1: {kind: film, film: ep-masashige-if, cut: 124, text_y: 0.8}
+  C2: {kind: film, film: ep-masashige-if, cut: 3, text_y: 0.8}
+  C3: {kind: film, film: ep-masashige-if, cut: 6, text_y: 0.8}
+  C4: {kind: film, film: ep-masashige-if, cut: 131, text_y: 0.8}
+  C5: {kind: film, film: ep-masashige-if, cut: 133, text_y: 0.8}
+  C6: {kind: film, film: ep-masashige-if, cut: 142, text_y: 0.8}
+  C7: {kind: film, film: ep-masashige-if, cut: 143, text_y: 0.8}
+  C8: {kind: film, film: ep-masashige-if, cut: 161, text_y: 0.8}
+  C9: {kind: film, film: ep-masashige-if, cut: 245, text_y: 0.8}
+lines:
+  # fact: kmA-16
+- 語り: "京都を、敵に渡してしまいましょう。楠木正成は、《そう言った》と伝わる。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: kmA-16, kmD-02
+- 語り: "1336年、五月。足利尊氏の大軍が、九州から、京都へ向かっていた。"
+  shot: C2
+  tone: 重い
+  pause: 0.12
+  # fact: kmA-16
+- 語り: "天皇は、比叡山へ。尊氏を、からっぽの京都に、入れてしまう。｜そして、川をふさぎ、《食べ物の道を、断つ》。"
+  shots: [C3, C4]
+  tone: 強調
+  pause: 0.12
+  # fact: kmB-14
+- 語り: "京都の食べ物は、外から、運んでくる。京都を取ることは、飢える場所を、取ることだった。"
+  shot: C5
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmA-17
+- 語り: "けれど、公家が、止めた。｜一年に二度も、京都を捨てては、天皇の位が、軽くなる。"
+  shots: [C6, C7]
+  tone: 重い
+  pause: 0.12
+  # fact: kmA-17, kmD-01, kmA-15
+- 語り: "正成は、必ず負ける、と言い残した戦場、湊川へ向かい、死んだ。"
+  shot: C8
+  tone: しみじみ
+  pause: 0.12
+- 語り: "《もしも》、この策が、選ばれていたら。正成は、勝てたのか。"
+  shot: C9
+  tone: 疑問
+  pause: 0.12

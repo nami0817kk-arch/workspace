@@ -748,6 +748,11 @@ def _ease(u: float) -> float:
     return u * u * (3 - 2 * u)
 
 
+def _swap(u: float) -> tuple[float, float]:
+    """字の入れ替え（前の字の濃さ, 次の字の濃さ）。前が消えきってから次を出す（2027-01-01 替わり目の0.2秒に字が重なって見えた）"""
+    return _ease(1 - 2 * u), _ease(2 * u - 1)
+
+
 def motion(move: str, u: float, zoom: float = ZOOM, ease: str = "") -> tuple[float, float, float]:
     """絵の進み u（0〜1）から (寄り倍率, 窓の横ずれ, 縦ずれ)。ずれは窓の幅・高さに対する割合。
     ゆっくり一定の速さ（線形）。in/out＝寄り・引き、left/right/up/down＝絵が左・右・上・下へ流れるパン。"""
@@ -1517,9 +1522,8 @@ class Renderer:
         j = max([i for i, b in enumerate(self.blocks) if b.start - BLOCK_FADE / 2 <= t + 1e-9] or [0])
         b = self.blocks[j]
         if j > 0 and t < b.start + BLOCK_FADE / 2:                      # ブロックの替わり目：前の全体が消え、次の最初の文節が現れる
-            e = _ease((t - (b.start - BLOCK_FADE / 2)) / BLOCK_FADE)
-            prev = self.blocks[j - 1]
-            return [(j - 1, 0, 1 - e), (j, 0, e)]
+            gone, come = _swap((t - (b.start - BLOCK_FADE / 2)) / BLOCK_FADE)
+            return [(j - 1, 0, gone), (j, 0, come)]
         return [(j, 0, 1.0)]
 
     def frame(self, n: int) -> Image.Image:
@@ -1528,7 +1532,7 @@ class Renderer:
         t = (n + 0.5) / FPS
         if t > self.total - LOOP_FADE:
             if self._first is None:
-                self._first = self._render(0)
+                self._first = self._render(0, text=False)        # 字は入れない：最後の字と最初の字が重なるため
             img = Image.blend(img, self._first, _ease((t - (self.total - LOOP_FADE)) / LOOP_FADE))
         return img
 
@@ -1577,7 +1581,7 @@ class Renderer:
             out.append(f"{t:.1f}秒：締めの札 と 最後の字幕")
         return list(dict.fromkeys(out))
 
-    def _render(self, n: int) -> Image.Image:
+    def _render(self, n: int, text: bool = True) -> Image.Image:
         t = (n + 0.5) / FPS
         ramp = 1.0 if self.hook_clear <= 0 else min(1.0, max(0.0, (t - self.hook_clear) / 0.4))     # 見出し帯・ラベル・出典は掴みのあとから（hook_clear: 0 なら0秒から）
         k = max([i for i, sp in enumerate(self.spans) if sp.start <= t + 1e-9] or [0])
@@ -1616,13 +1620,14 @@ class Renderer:
             e = _ease((t - self.now[j][0]) / 0.2) if j > 0 else 1.0
             cur, prv = self.now[j], self.now[j - 1] if j > 0 else None
             if prv is not None and e < 1.0:
-                _over(img, prv[1], (1 - e) * ramp)
+                gone, come = _swap((t - self.now[j][0]) / 0.2)
+                _over(img, prv[1], gone * ramp)
                 if self.bars:
                     _over(img, self.bars[prv[2]], (1 - e) * ramp)
-            _over(img, cur[1], e * ramp)
+            _over(img, cur[1], (e if prv is None or e >= 1.0 else come) * ramp)
             if self.bars:
                 _over(img, self.bars[cur[2]], e * ramp)
-        for j, u, a in self.text_state(t):
+        for j, u, a in self.text_state(t) if text else []:
             self._put(img, j, u, a)
         if t >= self.cta_start:
             _over(img, self.cta)

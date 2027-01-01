@@ -657,3 +657,9 @@ def test_title_rows_do_not_split_the_red_mark():
     assert S._title_rows("敵の屋敷に《逃げていない》", F) == ["敵の屋敷に", "《逃げていない》"]
     assert S._title_rows("《逃げていない》石田三成の話", F) == ["《逃げていない》", "石田三成の話"]
     assert S._title_rows("信長の跡継ぎは、《3歳》の子だ", F) == ["信長の跡継ぎは、", "《3歳》の子だ"]
+
+
+def test_text_swap_never_shows_two_captions_at_once():
+    """替わり目で前の字と次の字が同時に見えない（2027-01-01 秀吉の手紙のショートで0.2秒重なった）。"""
+    pairs = [S._swap(u / 100) for u in range(101)]
+    assert all(min(p) == 0 for p in pairs) and pairs[0] == (1, 0) and pairs[-1] == (0, 1)

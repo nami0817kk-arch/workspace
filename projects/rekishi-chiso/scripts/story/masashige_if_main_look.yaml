@@ -1,0 +1,419 @@
+# 動画は dev/output の film-kit-next/ep-masashige-if で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/masashige-if-story.yaml
+prebuilt: true
+out: masashige_if_story_main
+art_dir: out/story/masashige_if/main
+main_art_dir: out/story/masashige_if/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 敵に、京都を渡してしまえ
+    now: null
+    dates: {}
+  1:
+    label: 第1章 悪党、楠木
+    now: null
+    dates: {}
+  2:
+    label: 第2章 せっかくの京都を、空けて帰ろう
+    now: null
+    dates: {}
+  3:
+    label: 第3章 尊氏を、呼び戻しましょう
+    now: null
+    dates: {}
+  4:
+    label: 第4章 秋まで、待つべきか
+    now: null
+    dates: {}
+  5:
+    label: 第5章 山へ、お移りください
+    now: null
+    dates: {}
+  6:
+    label: 第6章 今度は、必ず負けます
+    now: null
+    dates: {}
+  7:
+    label: 第7章 馬を売り、武具を売り
+    now: null
+    dates: {}
+  8:
+    label: 第8章 山へ行く米を、止めよ
+    now: null
+    dates: {}
+  9:
+    label: 第9章 もしも、正成がふさいでいたら
+    now: null
+    dates: {}
+  10:
+    label: 第10章 十九年後、山にいたのは
+    now: null
+    dates: {}
+  11:
+    label: 第11章 笑われた策のほうが
+    now: null
+    dates: {}
+  12:
+    label: まとめ もしも、策が選ばれていたら
+    now: null
+    dates: {}
+references: [『富田林市史 第二巻』, 『太平記史観』, 『同上』, 『山川 日本史小辞典 改訂新版「楠木正成」』, 『太平記 巻第七』, 『楠木合戦注文』, 『玉英記抄』, 『建武記』, 『雑訴決断所結番交名』, 『梅松論 下』, 『「『梅松論』における足利尊氏」日本文学誌要 86』, 『春日神主祐賢記』, 『建武二年六月記』, 『元弘日記裏書』, 『宝簡集・高野山文書』, 『略年代記抄出』, 『天野文書』, 『太平記 巻14』, 『太平記 巻第十五』, 『太平記 巻15』, 『近世日本における楠正成伝説の出現と展開』, 『真乗院文書』, 『太平記 巻第十六』, 『太平記 巻第三』, 『参考太平記 巻第十六』, 『Wikipedia「坊門清忠」』, 『Wikipedia「楠木正成」』, 『深堀系図証文記録』, 『和田文書』, 『朝舜書状』, 『太平記 巻16』, 『東寺文書』, 『大日本史料 第6編之2 所収「公卿補任」』, 『大日本史料 第6編之2 所収「園太暦 観応2年10月条の先例注進」』, 『史料綜覧 巻6』, 『大日本史料 第6編之3 所収「元弘日記裏書」』, 『大日本史料 第6編之3 所収「園太暦 観応2年10月条の先例注進」』, 『大日本史料 第6編之3 所収「梅松論」』, 『大日本史料 第6編之3 所収「神皇正統記」』, 『大日本史料 第6編之3 所収「太平記裏書」』, 『大日本史料 第6編之3 所収「岡本文書』, 『大日本史料 第6編之3 所収「萩藩閥閲録』, 『大日本史料 第6編之3 所収「太平記17」』, 『大日本史料 第6編之3 所収「編者の注」』, 『大日本史料 第6編之3 所収「難太平記」』, 『大日本史料 第6編之3 所収「榊原家所蔵文書』, 『大日本史料 第6編之3 所収「三刀屋文書』, 『大日本史料 第6編之3 所収「小笠原古文書』, 『大日本史料 第6編之3 所収「田代文書』, 『大日本史料 第6編之3 所収「建武三年以来記」』, 『大日本史料 第6編之3 所収「公卿補任」』, 『大日本史料 第6編之3 所収「鶴岡社務記録」』, 『玉葉 第2』, 『太平記 下』, 『建武年間記』, 『大日本史料 第6編之3 所収「綱文」』, 『大日本史料 第6編之3 所収「相馬岡田文書」』, 『大日本史料 第6編之3 所収「太平記16」』,
+  『太平記 上』, 『楠木正虎』, 『湊川神社 公式年表』, 『観心寺 歴史』, 『通俗日本論の研究③：渡部昇一『日本史から見た日本人 鎌倉篇』, 『デジタル大辞泉「楠木正成」』, 『デジタル大辞泉「足利尊氏」』, 『デジタル大辞泉「後醍醐天皇」』, 『改訂新版世界大百科事典「後醍醐天皇」』, 『デジタル大辞泉「新田義貞」』, 『改訂新版世界大百科事典「新田義貞」』, 『日本大百科全書』, 『百科事典マイペディア「建武新政」』, 『デジタル大辞泉「千早城」』, 『世界大百科事典』, 『日本大百科全書「観心寺」』, 『ニッポン旅マガジン「観心寺」』, 『Wikipedia「観心寺」』, 『大日本史料 第6編之3』, 『コトバンク「公卿」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  MS_1355:
+    scene: 舞台は14世紀後半の日本。 1355年、50歳の尊氏（白髪まじりのひげ、やつれた顔、黒い折烏帽子、紺の直垂に大鎧）が、湖に近い山の陣から、遠くの京都の町を見下ろしている。
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  MS_AKIIE:
+    scene: 舞台は1336年の正月。 19歳の若い公家の武将（細面で美しい顔、黒い立烏帽子、白と赤の華やかな大鎧）が、雪の残る道を、馬で先頭に立って進む。
+    pan: h
+    crops: *id001
+  MS_AKIIE2:
+    scene: 1336年四月の終わり、若葉の街道を北畠顕家が騎馬の軍勢を率いて進む。
+    pan: h
+    crops: *id001
+  MS_AKUTO:
+    scene: 舞台は1330年代の日本。 山のふもとの荘園の門の前で、不ぞろいな胴丸と長刀の男たち十人ほどが、腕を組んで立ちふさがっている。
+    pan: h
+    crops: *id001
+  MS_AMAGASAKI:
+    scene: 舞台は1336年の5月。 海辺の小さな宿場の家で、正成が、夜の灯明の横で、手紙を書く手を止めて、暗い窓を見ている。
+    pan: h
+    crops: *id001
+  MS_AOTA:
+    scene: 舞台は1336年の初夏。 植えたばかりの青い苗の田が広がる、九州の野。遠くに山。
+    pan: h
+    crops: *id001
+  MS_ATOMONO:
+    scene: 舞台は1336年の春。 夜明けの京都の道を、荷をかついだ武士たちが、町を出て西へ歩いていく。何人かが振り返る。
+    pan: h
+    crops: *id001
+  MS_BIWAKO:
+    scene: 舞台は1336年の夏から秋。 山にかこまれた大きな湖（琵琶湖）。米俵を積んだ木の舟が、岸の小さな港へ向かう。朝の光。
+    pan: h
+    crops: *id001
+  MS_BYODO:
+    scene: 夜、川の向こうで寺が燃える。
+    pan: h
+    crops: *id001
+  MS_CHIHAYA:
+    scene: 舞台は1333年の春の河内の山。 けわしい山の尾根の上に、木の柵と板の櫓だけの小さな山城。まわりは深い谷。
+    pan: h
+    crops: *id001
+  MS_FUNADE:
+    scene: 舞台は1336年の初夏。 瀬戸内海をうめつくす、おおぜいの木の軍船が、帆を上げて東へ進む広い眺め。帆は無地。
+    pan: h
+    crops: *id001
+  MS_FUNEUGOKU:
+    scene: 舞台は1336年5月25日の湊川。 海の上の木の軍船の列が、岸に沿って東へ動いていく。帆は無地。
+    pan: h
+    crops: *id001
+  MS_FUTARI:
+    scene: 舞台は1336年の春。 館の座敷で、正成と尊氏が、向かい合って座り、おだやかに話している。間に火鉢。
+    pan: h
+    crops: *id001
+  MS_FUYU:
+    scene: 冬の京都の町。うすい雪の板屋根。
+    pan: h
+    crops: *id001
+  MS_GODAIGO:
+    scene: 舞台は1333年から1335年。 48歳の威厳のある天皇（豊かな黒いひげ、黒い冠、黄みがかった茶色の袍）が、御簾の上がった奥の座に座っている。顔はやや影。
+    pan: h
+    crops: *id001
+  MS_GOI:
+    scene: 舞台は1333年から1335年。 御所の庭に近い廊下で、正成が、通りすぎる黒い束帯の公家たちに、頭を下げて道をゆずっている。
+    pan: h
+    crops: *id001
+  MS_HAMA:
+    scene: 舞台は1336年の2月から3月。 冬の砂浜で、二つの騎馬の武士の軍が弓を射合う、広い眺め。海が灰色。
+    pan: h
+    crops: *id001
+  MS_HASAMU:
+    scene: 舞台は1336年5月25日の湊川。 丘の上で、大鎧の正成が馬の上から振り返る。後ろの浜にも前の道にも、敵の軍勢の土ぼこり。
+    pan: h
+    crops: *id001
+  MS_HEIFUKU:
+    scene: 舞台は1183年と1336年の京都。 正成が、板の間に深く手をついて、頭を下げている。前に、公家たちの束帯のすそだけが見える。
+    pan: h
+    crops: *id001
+  MS_HIEI:
+    scene: 舞台は1330年代の日本。 京都の町の向こうにそびえる、大きな緑の山（比叡山）。山の上に雲。
+    pan: h
+    crops: *id001
+  MS_HYOJO:
+    scene: 舞台は1336年の5月。 御所の板の間。正成が一人、下座に両手をついて座り、奥の一段高い所に、黒い冠と黒い束帯の公家たちが並ぶ。奥に御簾。
+    pan: h
+    crops: *id001
+  MS_IE:
+    scene: 舞台は1336年の5月から6月。 夕方の村はずれの、小さなわらぶきの農家。戸口に傷だらけの武士たちの影。静かで、煙がひとすじ。
+    pan: h
+    crops: *id001
+  MS_INZEN:
+    scene: 1336年の春、木の船の中で、尊氏が、僧から、巻いた書状を、両手でうやうやしく受け取っている。
+    pan: h
+    crops: *id001
+  MS_IU:
+    scene: 舞台は1336年の2月から3月。 正成が、板の間に両手をついたまま、顔を上げて、必死に何かを言おうとしている横顔。
+    pan: h
+    crops: *id001
+  MS_KAKOMU:
+    scene: 舞台は1333年の春の河内の山。 山のふもとを埋めつくす、おおぜいの武士の陣と、白い布の陣幕、かまどの煙。広い眺め。
+    pan: h
+    crops: *id001
+  MS_KAO:
+    scene: 舞台は1336年の5月。 正成の顔から胸まで。うす暗い御所の廊下で、まっすぐこちらを見ている。
+    pan: h
+    crops: *id001
+  MS_KATARI:
+    scene: 寺の一室で、年配の僧がとじた本を手に語り、烏帽子の人々が輪になって聞く。
+    pan: h
+    crops: *id001
+  MS_KAWACHI:
+    scene: 舞台は1330年代の日本。 山と谷と小さな村の続く、河内の国の広い眺め。段々の田、夕方の光。
+    pan: h
+    crops: *id001
+  MS_KAWAFUNE:
+    scene: 舞台は1336年の初夏。 京都の南の広い川を、米俵を積んだ木の舟が、何そうもさかのぼってくる。岸に柳。
+    pan: h
+    crops: *id001
+  MS_KAWASEKI:
+    scene: 1336年の夏、京都の南の広い川の両岸に、木の柵と船をつないだ関。大鎧の正成が、川岸に立って上流を見ている。
+    pan: h
+    crops: *id001
+  MS_KIFU:
+    scene: 舞台は1336年の5月から6月。 京都の大きな寺の門前。使いの武士が、僧に、折りたたんだ書きつけを渡している。
+    pan: h
+    crops: *id001
+  MS_KIYOTADA:
+    scene: 舞台は1183年と1336年の京都。 50代の公家（ふっくらした白い顔、薄いひげ、黒い冠と黒い束帯、手に笏）が、不機嫌そうに横を向いている。
+    pan: h
+    crops: *id001
+  MS_KIZOKU:
+    scene: 1183年の京都の屋敷の一室で、黒い烏帽子と直衣の中年の貴族が、机で日記に筆を走らせている。夏の昼の光。
+    pan: h
+    crops: *id001
+  MS_KOJIAKE:
+    scene: 舞台は1336年の夏から秋。 京都の東の山で、武士たちが、木の柵を引き倒して進む。夕方の光。血は描かない。
+    pan: h
+    crops: *id001
+  MS_KOME:
+    scene: 舞台は1336年の春。 うす暗い蔵の中。空になった米俵と、底に少しだけ残った米の入った木の箱を、武士が見つめている。
+    pan: h
+    crops: *id001
+  MS_KUBI:
+    scene: 冬の朝の川原の、何も書かれていない高い札を、烏帽子の町の人と武士が見上げる。
+    pan: h
+    crops: *id001
+  MS_KUBIZUKA:
+    scene: 現代の大阪の古い寺の境内。木立の中の、石の柵にかこまれた小さな古い石の塔の墓。木もれ日。人はいない。
+    pan: h
+    crops: *id001
+  MS_KUDARU:
+    scene: 舞台は1336年の5月。 雨の街道を西へ進む、五百ほどの騎馬と足軽の列。先頭に大鎧の正成。
+    pan: h
+    crops: *id001
+  MS_KUGE:
+    scene: 舞台は1183年と1336年の京都。 御所の広間で、黒い束帯の公家たちが、向かい合って座り、言い合っている。
+    pan: h
+    crops: *id001
+  MS_KYO:
+    scene: 舞台は1336年の5月。 山にかこまれた14世紀の京都の広い眺め。板ぶきと瓦の低い家並み、寺の屋根、川。朝もや。
+    pan: h
+    crops: *id001
+  MS_KYO_IRU:
+    scene: 舞台は1335年から1336年の正月の京都。 冬の京都の大路を、紺の直垂に大鎧の尊氏が、馬で進む。後ろに騎馬の武士の列。
+    pan: h
+    crops: *id001
+  MS_KYUSHU:
+    scene: 舞台は1336年の春。 尊氏が、陣幕の中で、床几に座り、立っている武将たちと相談している。
+    pan: h
+    crops: *id001
+  MS_MASANORI:
+    scene: 舞台は14世紀後半の日本。 30歳ほどの武将（正成に似た日に焼けた顔、短いひげ、黒い折烏帽子、茶色の直垂）が、板の間に手をついて、訴えるように顔を上げている。
+    pan: h
+    crops: *id001
+  MS_MASATSURA:
+    scene: 舞台は1336年の5月。 11歳の少年（水色の直垂）が、道のまん中で、遠ざかる騎馬の列を見送る後ろ姿。
+    pan: h
+    crops: *id001
+  MS_MASATSURA2:
+    scene: 1348年の冬の野。若い武将（20代前半、りりしい顔、水色の直垂に大鎧）が、馬の上で前を見つめる。後ろに騎馬の武士たち。
+    pan: h
+    crops: *id001
+  MS_MINATO:
+    scene: 舞台は1336年5月25日の湊川。 海と山にはさまれた細長い平野と川。浜に軍勢の列、沖をうめる木の軍船。広い眺め、朝の光。
+    pan: h
+    crops: *id001
+  MS_MITO:
+    scene: 舞台は14世紀後半の日本。 夕方の館の縁側に、一人で座って庭を見る、35歳ほどの武将（茶色の直垂）の後ろ姿。
+    pan: h
+    crops: *id001
+  MS_MOSHI_KIRU:
+    scene: 夕暮れ、京都の町を出て西へ去っていく、大鎧の尊氏と疲れきった騎馬の列。
+    pan: h
+    crops: *id001
+  MS_MOSHI_SEME:
+    scene: 夏の夕方、大鎧の正成と騎馬の武士たちが、川の岸の土手を、京都の町へ向かって駆けていく。
+    pan: h
+    crops: *id001
+  MS_NATSU:
+    scene: 1336年の夏、京都の道を馬の尊氏と騎馬の列が進む。
+    pan: h
+    crops: *id001
+  MS_NIGERU:
+    scene: 舞台は1336年の正月。 夕暮れの山道を、旗を巻いた騎馬の武士たちが、西へ急いで逃げていく後ろ姿。
+    pan: h
+    crops: *id001
+  MS_OKURU:
+    scene: 舞台は1336年の5月から6月。 河内の館の門の前で、女の人と少年が、白い布で包んだ木の箱を持つ使いの武士を迎え、頭を下げている。箱の中は見えない。
+    pan: h
+    crops: *id001
+  MS_ORIRU:
+    scene: 1336年の秋、紅葉の山の石段を、天皇の輿が、静かに下りてくる。供の人たちはうつむく。
+    pan: h
+    crops: *id001
+  MS_RAKUGAKI:
+    scene: 舞台は1335年から1336年の正月の京都。 朝の川原で、町人たちが、立てられた高い板を指さして笑ったり、ひそひそ話したりしている。板は裏側から見える。
+    pan: h
+    crops: *id001
+  MS_SAGASU:
+    scene: 舞台は1336年の正月。 戦のあとの冬の野で、僧たちが腰をかがめて、地面に散らばった兜や折れた矢のあいだを歩いて捜している。遺体は描かない。
+    pan: h
+    crops: *id001
+  MS_SAKURAI:
+    scene: 舞台は1336年の5月。 大きな松と桜の若葉の街道で、馬から下りた大鎧の正成が、ひざをついた11歳の息子（髪を後ろで結んだ少年、水色の直垂）の肩に手を置いている。
+    pan: h
+    crops: *id001
+  MS_SEMERU:
+    scene: 舞台は1336年の夏の京都と比叡山。 比叡山の急な坂で、よじ登る武士たちに、上から石と矢が降る。血は描かない。
+    pan: h
+    crops: *id001
+  MS_SHIRASE:
+    scene: 紺の直垂の手が白い紙に筆をおろす手もと。
+    pan: h
+    crops: *id001
+  MS_SHIRO:
+    scene: 舞台は1336年の春。 低い山の上の、木の柵と櫓の山城。ふもとを、おおぜいの武士が囲んでいる。夕方。
+    pan: h
+    crops: *id001
+  MS_SHOGUN_FUNE:
+    scene: 舞台は1336年の2月から3月。 冬の海を西へ行く木の軍船。船べりに立って、遠ざかる陸を見る尊氏の後ろ姿。
+    pan: h
+    crops: *id001
+  MS_SO:
+    scene: 舞台は1336年の正月。 冬の朝、京都の町はずれを、墨色の衣の僧たちが二十人ほど、列になって歩いていく後ろ姿。
+    pan: h
+    crops: *id001
+  MS_TADAYOU:
+    scene: 舞台は1336年の春。 正成が一人、夕方の御所の門の外に立ち、花の散った桜の木の下で、うつむいている。
+    pan: h
+    crops: *id001
+  MS_TAIGUN:
+    scene: 舞台は1336年の5月。 海沿いの道を東へ進む、数えきれない騎馬の武士と足軽の列。沖に多くの木の舟。
+    pan: h
+    crops: *id001
+  MS_TAKAUJI:
+    scene: 舞台は1333年から1335年。 尊氏の顔から胸まで。夕方の館の縁側。おだやかで、どこか悲しそうな目。
+    pan: h
+    crops: *id001
+  MS_TANI:
+    scene: 舞台は1333年の春の河内の山。 谷の細い道で、わらの笠の男たちが、木かげにひそみ、荷をつんだ馬の列を待ちぶせている。
+    pan: h
+    crops: *id001
+  MS_TATAKAU:
+    scene: 舞台は1336年5月25日の湊川。 大鎧の正成と騎馬の武士たちが、土ぼこりの中を、敵の列へ駆けこんでいく。血は描かない。
+    pan: h
+    crops: *id001
+  MS_TO:
+    scene: 現代の古い寺の境内に建つ、四角い平面で、厚いかやぶきの一枚の四角い屋根をのせた、一階だけの古い木の仏堂。白い漆喰と木の柱、低い石の基壇。青空。人はいない。
+    pan: h
+    crops: *id001
+  MS_TOMERU:
+    scene: 舞台は1336年の夏から秋。 湖のほとりの道に、木の柵と武士の一団。荷をかついだ人たちが、足止めされている。
+    pan: h
+    crops: *id001
+  MS_TOMO:
+    scene: 舞台は1336年の春。 瀬戸内の小さな港。島と静かな海、岸に木の舟が並ぶ。朝の光。
+    pan: h
+    crops: *id001
+  MS_UBAU:
+    scene: 舞台は1183年と1336年の京都。 1183年、京都の町はずれの道で、荷車の米俵を、荒っぽい武士たちが奪い、農民がひれ伏している。
+    pan: h
+    crops: *id001
+  MS_UE:
+    scene: 舞台は1333年の春の河内の山。 山城の柵のそばで、正成が、はるか下の敵の陣を、腕を組んで見下ろしている後ろ姿。朝の光。
+    pan: h
+    crops: *id001
+  MS_UETA:
+    scene: 舞台は1333年から1335年。 陣の地面に座りこみ、空の椀を前に、やせて疲れきった武士たち。
+    pan: h
+    crops: *id001
+  MS_UJI:
+    scene: 冬の宇治川、橋板をはがした木の橋。
+    pan: h
+    crops: *id001
+  MS_UMAURU:
+    scene: 舞台は1336年の夏の京都と比叡山。 京都の町の道ばたで、やせた武士が、自分の馬の手綱を、商人の手に渡している。悲しい顔。
+    pan: h
+    crops: *id001
+  MS_WARAU:
+    scene: 舞台は1336年の2月から3月。 御所の一室で、黒い冠と束帯の公家たちが、扇で口元をかくして、あざけるように笑っている。
+    pan: h
+    crops: *id001
+  MS_YABURU:
+    scene: 舞台は1336年の夏の京都と比叡山。 夜の京都の町家の戸を、松明を持った武士たちが、こじ開けようとしている。
+    pan: h
+    crops: *id001
+  MS_YAMANOBORU:
+    scene: 1336年の夏、比叡山の深い杉の森の石段を、天皇の輿と、供の公家と武士の列が、上へ向かって登っていく。全員の後ろ姿。朝もや。
+    pan: h
+    crops: *id001
+  MS_YAMASAKU:
+    scene: 舞台は1336年の初夏。 御所の板の間に広げた絵図（字の無い、川と山の絵）の川の下流のあたりを、正成の指がさしている大写し。
+    pan: h
+    crops: *id001
+  MS_YAMAUE:
+    scene: 舞台は1336年の夏から秋。 比叡山の寺の堂の中で、やせた武士たちが、うすい粥の椀を、両手で大事そうに持っている。秋の光。
+    pan: h
+    crops: *id001
+  MS_YOSHINO:
+    scene: 舞台は14世紀後半の日本。 桜の咲く、深い山の中の寺と小さな御所（吉野）。朝もや。
+    pan: h
+    crops: *id001
+  MS_YOSHISADA:
+    scene: 舞台は1336年の春。 36歳の武将（がっしりした顔、濃い眉、黒いひげ、黒い折烏帽子、朱色の大鎧）の顔から胸まで。
+    pan: h
+    crops: *id001
+  MS_YURUSU:
+    scene: 1559年の京都の御所の一室。黒い束帯の公家が、白い紙を、ひざまずく武士に渡している。
+    pan: h
+    crops: *id001
+  RE_FUDE:
+    scene: 白い和紙に筆を持つ手、硯、木枠の行灯、木の机、畳
+    pan: h
+    crops: *id001
+  RE_HON:
+    scene: 和とじの本（戦の挿絵と字）をめくる老いた手、行灯、木の机
+    pan: h
+    crops: *id001
+  RE_SHOMOTSU:
+    scene: 本棚、和とじの本の山、虫めがね、白い手袋、木の机
+    pan: h
+    crops: *id001
+shots: ['0 ai:MS_KYO wide', '0.2 ai:MS_KAO wide', '1 ai:MS_TAIGUN wide', '1.1 ai:MS_TAKAUJI wide', '1.2 ai:MS_FUNADE wide', '2 ai:MS_KYO left', '2.3 ai:MS_UETA wide', '3 ai:MS_KUDARU wide', '4 ai:MS_KYO right', '5 ai:MS_KAO left', '5.1 ai:MS_YAMAUE wide', '6 ai:MS_KAWACHI wide', '6.1 ai:MS_AKUTO wide', '7 ai:MS_AKUTO left', '7.1 ai:MS_AKUTO right', '8 ai:MS_KAO wide', '8.3 ai:MS_KAWACHI right', '9 ai:MS_KUBI wide', '9.1 ai:MS_KUBI left', '10 ai:MS_CHIHAYA wide', '10.1 ai:MS_CHIHAYA left', '10.3 ai:MS_KAKOMU wide', '11 ai:MS_UETA wide', '11.1 ai:MS_KATARI wide', '12 ai:MS_TANI wide', '13 ai:MS_UETA left', '13.2 ai:MS_UE wide', '14 ai:MS_KAKOMU right', '14.1 ai:MS_GODAIGO wide', '15.1 ai:MS_GOI wide', '16 ai:MS_TATAKAU wide', '16.1 ai:MS_TATAKAU left', '17 ai:MS_KAWACHI left', '17.2 ai:RE_FUDE wide', '18 ai:MS_KUGE wide', '18.2 ai:MS_HYOJO left', '19 ai:MS_TAKAUJI wide', '20 ai:MS_RAKUGAKI wide', '20.1 ai:MS_RAKUGAKI left', '21 ai:MS_KYO_IRU left', '21.3 ai:MS_UJI left', '22 ai:MS_BYODO wide',
+  '23 ai:MS_YAMANOBORU wide', '24 ai:MS_TAKAUJI right', '24.1 ai:MS_AKIIE wide', '25 ai:MS_FUYU left', '25.2 ai:MS_KAO right', '26 ai:MS_FUTARI wide', '26.1 ai:MS_FUYU right', '27 ai:MS_SO wide', '27.2 ai:MS_SAGASU left', '27.4 ai:MS_SAGASU right', '28 ai:MS_KUBI right', '28.1 ai:MS_KUBI wide', '29 ai:MS_AKIIE right', '29.3 ai:MS_NIGERU right', '30 ai:MS_FUYU wide', '30.1 ai:MS_HYOJO left', '31 ai:RE_SHOMOTSU wide', '31.1 ai:MS_NIGERU wide', '31.2 ai:RE_SHOMOTSU left', '32 ai:MS_AKIIE wide', '32.1 ai:MS_KAO face', '33 ai:MS_HAMA wide', '33.2 ai:MS_HAMA left', '34 ai:MS_TAKAUJI right', '34.1 ai:MS_KYUSHU wide', '35 ai:MS_HAMA right', '35.1 ai:MS_KATARI left', '35.2 ai:MS_HAMA wide', '36 ai:RE_FUDE left', '37 ai:MS_KAO left', '37.1 ai:RE_SHOMOTSU wide', '38 ai:MS_SHOGUN_FUNE wide', '38.2 ai:MS_IU wide', '39 ai:MS_IU left', '40 ai:MS_YOSHISADA wide', '40.1 ai:MS_YOSHISADA left', '41 ai:MS_WARAU face', '42 ai:MS_IU face', '43 ai:MS_ATOMONO wide', '43.2 ai:MS_ATOMONO right', '44 ai:MS_TAIGUN
+    wide', '44.1 ai:MS_TAIGUN left', '45 ai:RE_SHOMOTSU left', '46 ai:MS_IU right', '46.1 ai:MS_KAO right', '47 ai:MS_KYO left', '47.3 ai:MS_TADAYOU wide', '48 ai:RE_HON right', '49 ai:RE_SHOMOTSU right', '49.1 ai:RE_FUDE right', '50 ai:MS_FUTARI wide', '51 ai:MS_YOSHISADA face', '51.2 ai:MS_BYODO right', '52 ai:MS_FUTARI left', '53 ai:MS_MINATO wide', '53.1 ai:MS_KAO face', '54 ai:MS_KYUSHU left', '55 ai:MS_SHOGUN_FUNE left', '55.2 ai:MS_INZEN wide', '56 ai:MS_TOMO left', '57 ai:MS_KYUSHU wide', '57.2 ai:MS_AOTA wide', '58 ai:MS_KYUSHU left', '59 ai:MS_SHIRO wide', '59.2 ai:MS_KOME wide', '60 ai:MS_YOSHISADA left', '60.1 ai:MS_SHIRO right', '61 ai:MS_FUNADE wide', '62 ai:MS_AOTA right', '62.1 ai:MS_UE wide', '63 ai:MS_AKIIE right', '63.1 ai:MS_AKIIE2 left', '64 ai:MS_FUNADE right', '64.2 ai:MS_HYOJO wide', '65 ai:MS_TAIGUN left', '65.1 ai:MS_IU wide', '65.2 ai:MS_HYOJO left', '66 ai:MS_YOSHISADA wide', '66.1 ai:MS_HIEI wide', '67 ai:MS_KAWACHI wide', '68 ai:MS_KYO_IRU wide', '68.2 ai:MS_YAMASAKU
+    right', '69 ai:MS_KAWAFUNE wide', '69.1 ai:MS_UBAU wide', '69.2 ai:MS_KIZOKU wide', '70 ai:MS_UBAU left', '70.1 ai:MS_KYO right', '71 ai:MS_IU left', '71.1 ai:MS_KAO wide', '72 ai:MS_KUGE wide', '72.1 ai:MS_KUGE left', '73 ai:MS_KIYOTADA wide', '73.1 ai:MS_KIYOTADA left', '74 ai:MS_KUGE left', '75 ai:MS_KIYOTADA face', '75.1 ai:RE_HON wide', '76 ai:MS_KUGE face', '76.2 ai:MS_KATARI right', '77 ai:MS_HEIFUKU wide', '77.1 ai:MS_HEIFUKU left', '78 ai:MS_HEIFUKU face', '78.1 ai:MS_IU face', '79 ai:MS_KATARI wide', '79.1 ai:RE_SHOMOTSU wide', '79.2 ai:MS_FUTARI left', '80 ai:RE_FUDE wide', '81 ai:MS_KUDARU wide', '82 ai:MS_KUDARU right', '82.2 ai:MS_KUDARU right', '83 ai:RE_FUDE left', '84 ai:MS_AMAGASAKI wide', '84.1 ai:MS_AMAGASAKI left', '85 ai:MS_TANI right', '85.1 ai:MS_AMAGASAKI face', '86 ai:RE_SHOMOTSU left', '86.1 ai:MS_AMAGASAKI right', '87 ai:MS_KAO left', '88 ai:MS_SAKURAI wide', '88.1 ai:MS_MASATSURA wide', '89 ai:MS_SAKURAI left', '90 ai:MS_MINATO wide', '90.3 ai:MS_MINATO right',
+  '91 ai:MS_FUNEUGOKU wide', '91.1 ai:MS_FUNEUGOKU left', '91.2 ai:MS_HASAMU wide', '92 ai:MS_HASAMU left', '92.1 ai:MS_TATAKAU wide', '93 ai:MS_TATAKAU right', '94 ai:MS_IE wide', '94.1 ai:MS_IE left', '95 ai:MS_SHIRASE wide', '95.2 ai:MS_SHIRASE left', '96 ai:MS_HASAMU face', '97 ai:MS_OKURU wide', '97.2 ai:MS_TAKAUJI right', '97.3 ai:MS_OKURU left', '98 ai:MS_TAKAUJI face', '98.1 ai:MS_FUTARI face', '98.2 ai:MS_FUTARI left', '99 ai:RE_HON wide', '100 ai:MS_SHIRASE right', '100.1 ai:MS_KIFU wide', '101 ai:MS_MINATO left', '101.1 ai:MS_KYO wide', '102 ai:MS_YAMANOBORU wide', '102.1 ai:MS_YAMANOBORU left', '103 ai:MS_HIEI right', '104 ai:MS_NATSU left', '104.2 ai:MS_YAMASAKU left', '105 ai:MS_IE right', '106 ai:MS_HIEI wide', '106.1 ai:MS_YAMASAKU wide', '107 ai:MS_SEMERU left', '107.2 ai:MS_SEMERU right', '107.3 ai:MS_HIEI left', '108 ai:MS_TOMERU wide', '108.2 ai:MS_KOME wide', '109 ai:RE_FUDE right', '109.1 ai:RE_SHOMOTSU right', '109.2 ai:MS_KOME right', '110 ai:MS_KATARI right', '110.2
+    ai:MS_UMAURU wide', '111 ai:MS_YABURU wide', '112 ai:MS_KAO right', '113 ai:MS_TATAKAU left', '113.2 ai:MS_KOJIAKE right', '114 ai:MS_KAWAFUNE left', '115 ai:MS_YAMAUE wide', '115.1 ai:MS_YAMAUE face', '116 ai:MS_SHIRASE wide', '116.1 ai:MS_SHIRASE left', '116.3 ai:MS_TOMERU wide', '117 ai:MS_TOMERU left', '118 ai:MS_KYUSHU face', '118.2 ai:MS_KOJIAKE right', '119 ai:MS_KOJIAKE wide', '119.1 ai:MS_KOJIAKE right', '120 ai:MS_TOMERU left', '120.1 ai:MS_BIWAKO left', '121 ai:MS_BIWAKO right', '122 ai:MS_YAMAUE left', '123 ai:MS_ORIRU wide', '123.1 ai:MS_ORIRU left', '123.2 ai:MS_HIEI wide', '124 ai:RE_SHOMOTSU wide', '124.1 ai:RE_HON left', '125 ai:MS_YAMAUE left', '125.2 ai:MS_BIWAKO wide', '126 ai:MS_KAO face', '127 ai:MS_YAMASAKU right', '127.1 ai:MS_KAWASEKI wide', '128 ai:MS_YOSHISADA right', '128.2 ai:MS_HIEI right', '129 ai:MS_KAWASEKI right', '129.2 ai:MS_KAWAFUNE left', '129.3 ai:MS_KAWASEKI wide', '130 ai:MS_CHIHAYA left', '130.2 ai:MS_UETA left', '131 ai:MS_YAMANOBORU left',
+  '131.2 ai:MS_KOME right', '132 ai:MS_KAO wide', '133 ai:MS_UMAURU wide', '133.1 ai:MS_KAWASEKI right', '134 ai:MS_SEMERU left', '135 ai:MS_KAWASEKI right', '135.2 ai:MS_UMAURU left', '135.3 ai:MS_KOJIAKE wide', '135.4 ai:MS_UE face', '136 ai:MS_MOSHI_SEME wide', '137 ai:MS_MOSHI_SEME left', '137.1 ai:MS_YAMASAKU left', '138 ai:MS_MOSHI_KIRU wide', '139 ai:MS_AMAGASAKI left', '139.2 ai:MS_KAWACHI left', '140 ai:MS_AKIIE right', '141 ai:MS_TAKAUJI right', '141.1 ai:MS_NATSU left', '141.2 ai:MS_TATAKAU face', '142 ai:MS_BIWAKO wide', '142.2 ai:MS_TOMERU left', '143 ai:MS_YAMAUE left', '144 ai:MS_MOSHI_KIRU right', '144.1 ai:MS_KYO wide', '145 ai:MS_BIWAKO left', '145.2 ai:MS_KYO left', '145.3 ai:MS_GODAIGO right', '146 ai:MS_1355 right', '146.2 ai:MS_1355 face', '147 ai:MS_KATARI left', '147.2 ai:MS_1355 wide', '148 ai:RE_HON right', '149 ai:MS_KYO right', '149.1 ai:MS_KYO wide', '149.2 ai:MS_BYODO wide', '150 ai:MS_KYO_IRU left', '151 ai:MS_AOTA wide', '151.1 ai:MS_UETA face', '151.2 ai:MS_KATARI
+    face', '152 ai:MS_TADAYOU left', '152.1 ai:MS_IU right', '153 ai:MS_MASANORI wide', '153.2 ai:MS_MASANORI right', '154 ai:MS_MASANORI face', '155 ai:MS_YOSHINO wide', '155.1 ai:MS_KUGE left', '156 ai:MS_NIGERU wide', '157 ai:MS_KYO left', '157.1 ai:MS_MOSHI_KIRU left', '158 ai:MS_NIGERU right', '159 ai:MS_ATOMONO wide', '159.1 ai:MS_IU wide', '159.2 ai:MS_FUNADE left', '160 ai:MS_MOSHI_KIRU right', '160.3 ai:MS_KAO left', '161 ai:MS_YOSHINO wide', '161.2 ai:MS_YOSHINO right', '162 ai:MS_YOSHISADA right', '162.1 ai:MS_AKIIE face', '163 ai:MS_YOSHINO left', '163.1 ai:MS_ATOMONO right', '164 ai:MS_HYOJO wide', '164.1 ai:MS_FUTARI left', '165 ai:MS_FUTARI face', '166 ai:MS_MITO wide', '166.2 ai:MS_MITO left', '166.3 ai:MS_MASANORI left', '167 ai:MS_MITO right', '167.2 ai:MS_MITO wide', '168 ai:MS_KAO right', '169 ai:MS_MASATSURA2 wide', '170 ai:MS_SAKURAI wide', '170.1 ai:MS_MASATSURA left', '171 ai:MS_YURUSU wide', '171.2 ai:MS_YURUSU left', '172 ai:MS_HYOJO left', '173 ai:MS_UMAURU left',
+  '173.1 ai:MS_MOSHI_KIRU wide', '174 ai:MS_ATOMONO right', '174.1 ai:MS_KYO_IRU wide', '175 ai:MS_YAMASAKU wide', '175.1 ai:MS_TADAYOU wide', '176 ai:MS_KUBIZUKA wide', '176.1 ai:MS_KUBIZUKA left', '177 ai:MS_TO wide', '177.1 ai:MS_MINATO right', '178 ai:MS_TO left', '179 ai:MS_TO right', '179.1 ai:MS_TO wide', '179.2 ai:MS_TO left', '180 ai:MS_TO right', '181 ai:MS_GODAIGO wide', '182 ai:MS_KUBIZUKA right', '183 ai:MS_KAO face', '183.1 ai:MS_TO wide']

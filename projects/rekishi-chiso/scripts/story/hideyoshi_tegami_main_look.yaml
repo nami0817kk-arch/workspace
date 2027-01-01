@@ -1,0 +1,401 @@
+# 動画は dev/output の film-kit-next/ep-tegami で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/hideyoshi-tegami-story.yaml
+prebuilt: true
+out: hideyoshi_tegami_story_main
+art_dir: out/story/hideyoshi_tegami/main
+main_art_dir: out/story/hideyoshi_tegami/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 国を一つ、やる
+    now: null
+    dates: {}
+  1:
+    label: 第1章 城が、舟のように浮いた
+    now: null
+    dates: {}
+  2:
+    label: 第2章 国を二つ、やろう
+    now: null
+    dates: {}
+  3:
+    label: 第3章 境目にいる妹が、心配だ
+    now: null
+    dates: {}
+  4:
+    label: 第4章 決戦のほかない
+    now: null
+    dates: {}
+  5:
+    label: 第5章 朱印状は、もらって送る
+    now: null
+    dates: {}
+  6:
+    label: 第6章 三日の晩か、四日か
+    now: null
+    dates: {}
+  7:
+    label: 第7章 誰にも、会わせるな
+    now: null
+    dates: {}
+  8:
+    label: 第8章 舟の上の、最後の舞
+    now: null
+    dates: {}
+  9:
+    label: 第9章 上様は、ご無事である
+    now: null
+    dates: {}
+  10:
+    label: 第10章 知っていて、書いたとしたら
+    now: null
+    dates: {}
+  11:
+    label: 第11章 六日まで、高松にいた
+    now: null
+    dates: {}
+  12:
+    label: 第12章 これほど、めでたいことはない
+    now: null
+    dates: {}
+  13:
+    label: 第13章 五つの国を、早く渡せ
+    now: null
+    dates: {}
+  14:
+    label: まとめ 備後は、もらえなかった
+    now: null
+    dates: {}
+references: [『「本能寺の変」翌日付の誓約状　豊臣秀吉、織田信長の死知らずに作成か』, 『朝日新聞の記事』, 『東京大学 学内広報 No.1604 features』, 『秀吉の希少文書を初公開　水戸市〔地域〕』, '『豊臣兄弟！コラム #27』', 『起請文』, 『惟任退治記』, 『吉備郡史 巻中』, 『大日本史料 第11編之1』, 『梅林寺文書 6月5日付 岡本良勝宛 羽柴秀吉書状。服部英雄『ほらの達人 秀吉・「中国大返し」考』, 『温故私記』, 『中国兵乱記』, 『吉田物語 下』, 『楢崎正員先生伝』, 『芳林春香』, 『毛利家文書之三』, 『岡山県 古代吉備文化財センターのサイトの頁』, 『史料綜覧 巻11 コマ144』, 『プレジデントオンライン 116254 page=4』, 『プレジデントオンライン 116254 page=2』, 『熊本日日新聞』, 『中国新聞デジタル』, 『茨城県立歴史館の知らせ』, 『高松城の紹介』, 『羽柴秀吉書簡』, 『豊臣秀吉文書集 一 424号の書き下し』, 『史料綜覧 巻11』, 『大日本古文書 浅野家文書』, 『史籍集覧 第13』, 『史籍集覧 第19』, 『国史読本 下』, 『大阪府全志 巻之3』, 『デイリースポーツ online』, 『信長公記 下』, 『日本偉人伝』, 『史籍集覧 第6』, 『岡山県史蹟名勝天然記念物調査報告 第1冊』, 『額田雅裕 2018』, 『備中高松城水攻めに関する水文学的研究』, 『PRESIDENT Online』, 『岡山市埋蔵文化財センターの資料』, 『現代ビジネス』, 『ウィキペディア「本能寺の変」羽柴秀吉黒幕説』, 『日本大百科全書』, 『デジタル大辞泉「織田信忠」』, 『デジタル大辞泉「清水宗治」』, 『百科事典マイペディア「毛利輝元」』, 『改訂新版世界大百科事典「備中国」』, 『改訂新版世界大百科事典「山崎の戦」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  RE_FUDE:
+    scene: 白い和紙に筆を持つ手、硯、木枠の行灯、木の机、畳
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  RE_FUMI:
+    scene: 白い髷とひげの老人（紺の羽織）が寝床の上で帳面に書く姿、障子、木の馬の玩具、茶碗、障子のすきまの外に雪
+    pan: h
+    crops: *id001
+  RE_GUNGI:
+    scene: 夜の畳の座敷、行灯を囲む髷の武士8人、刀、障子、襖
+    pan: h
+    crops: *id001
+  RE_HIROMA:
+    scene: 誰もいない大広間、金の松の障壁画、燭台のろうそく7本、畳、障子
+    pan: h
+    crops: *id001
+  RE_HON:
+    scene: 和とじの本（戦の挿絵と字）をめくる老いた手、行灯、木の机
+    pan: h
+    crops: *id001
+  RE_SHOMOTSU:
+    scene: 本棚、和とじの本の山、虫めがね、白い手袋、木の机
+    pan: h
+    crops: *id001
+  TG_ANI:
+    scene: 舞台は1582年の梅雨。 40代の武将（日に焼けた顔、口ひげ、茶色の着物）が、館の机で手紙を書く手を止め、心配そうに庭を見ている。
+    pan: h
+    crops: *id001
+  TG_ATO:
+    scene: 現代の岡山。水田のそばの、草の生えた低い土の盛り上がりと、木の生えた小さな公園。青空。看板も人も無い。
+    pan: h
+    crops: *id001
+  TG_CHIKAI:
+    scene: 舞台は1582年6月3日の昼から夕方。備中の山の陣。 小さな神棚と灯明の前で、秀吉が目を閉じて、手紙を額の前にささげている。
+    pan: h
+    crops: *id001
+  TG_EKEI:
+    scene: 舞台は1582年6月4日の朝。 45歳ほどの僧（剃った頭、鋭く賢そうな目、墨色の衣に茶の袈裟）の顔から胸まで。陣屋の中。
+    pan: h
+    crops: *id001
+  TG_ENGUN:
+    scene: 舞台は1582年の備中の国（天守の無い描き直し）。 雨の山の上から、広い濁った水に囲まれた遠くの城を見下ろす、鎧の武士たちの後ろ姿。
+    pan: h
+    crops: *id001
+  TG_FUDE:
+    scene: 舞台は1582年の夏の備中の国、山の陣。 秀吉の手が筆を持ち、巻いた白い紙に書こうとしている大写し。横に硯と灯明。
+    pan: h
+    crops: *id001
+  TG_FUKUZUMI:
+    scene: 舞台は1582年6月5日。 燃える御殿の門の前で、鎧の武士が一人、槍を構えて踏みとどまる後ろ姿。煙と火の粉。
+    pan: h
+    crops: *id001
+  TG_FUNE:
+    scene: 舞台は1582年の梅雨の備中の国。 水に囲まれた城の中。屋根の近くまで水が来て、人々が小さな木の舟で家のあいだを行き来する。
+    pan: h
+    crops: *id001
+  TG_GENDAI:
+    scene: 現代の日本の大学の部屋。机の上のうすい紙の古文書を、手袋の研究者が拡大鏡で見ている。顔は写らない。
+    pan: h
+    crops: *id001
+  TG_GUN:
+    scene: 舞台は1582年の6月、初夏。木はすべて濃い緑の葉。すすきや紅葉は無い。 夜明け前、青葉の山道を、鎧の武士と足軽の長い列が、無地の旗を立てて進んでいく。
+    pan: h
+    crops: *id001
+  TG_HAKKUTSU:
+    scene: 現代の発掘の現場。掘った溝の底に、黒い木の杭の列と俵の跡の土の形が並ぶ。人は写らない。
+    pan: h
+    crops: *id001
+  TG_HAKUBUTSU:
+    scene: 現代の博物館。暗い展示室のガラスの箱に、古い手紙が照らされ、見ている人たちの後ろ姿。
+    pan: h
+    crops: *id001
+  TG_HIBATA:
+    scene: 舞台は1582年の備中と備後の国。 低い山の上の、土塁と柵と板ぶきの櫓の小さな城。ふもとに田。くもり空。
+    pan: h
+    crops: *id001
+  TG_HIKYAKU:
+    scene: 舞台は1582年6月。 夜の山道を、松明を持った飛脚（すそをからげた着物、わらじ、汗だくの顔）が走ってくる。
+    pan: h
+    crops: *id001
+  TG_HIMEJI:
+    scene: 舞台は1582年6月。 低い丘の上の、白い壁と板ぶきの三層の小さな櫓のある城。ふもとに町。大きな天守は無い。
+    pan: h
+    crops: *id001
+  TG_HITOJICHI:
+    scene: 舞台は1582年6月6日の備中の国、毛利の陣。 陣の入口で、きちんとした着物の少年二人が、供の武士に付きそわれて立っている。
+    pan: h
+    crops: *id001
+  TG_HITORI:
+    scene: 1583年ごろ、播磨の国の粗末な館の部屋で、上原（やつれて、無精ひげ）が一人で座り、壁を見ている。
+    pan: h
+    crops: *id001
+  TG_HONNO:
+    scene: 1582年の京都。夜明け前の大きな寺の建物が炎に包まれ、煙が空へ立ちのぼる。人は小さい。
+    pan: h
+    crops: *id001
+  TG_JIN:
+    scene: 舞台は1582年の夏の備中の国、山の陣。 低い山の上の陣。竹の柵、藍と白の布の陣幕、板ぶきの小屋、夕方の光。
+    pan: h
+    crops: *id001
+  TG_KAERU:
+    scene: 舞台は1582年6月5日。 雨上がりの街道を東へ急ぐ、足軽と馬の長い列。道はぬかるむ。
+    pan: h
+    crops: *id001
+  TG_KAKU:
+    scene: 舞台は1582年6月3日の昼から夕方。備中の山の陣。 秀吉が、陣屋の机で背を丸めて、手紙を書いている横顔。昼の光が障子から入る。
+    pan: h
+    crops: *id001
+  TG_KAMI:
+    scene: 舞台は1582年の夏の備中の国、山の陣。 古い和紙の手紙が一枚、暗い木の机に置かれている。斜めからの大写しで、字はぼけて読めない。右端のはしが、まっすぐ切り取られている。
+    pan: h
+    crops: *id001
+  TG_KANBEE:
+    scene: 舞台は1582年の春の備中の国。 37歳の武将（理知的な細い目、黒い小袖に白い陣羽織）が、城の座敷で、向かいの相手に頭を下げずに話している。
+    pan: h
+    crops: *id001
+  TG_KAO:
+    scene: 舞台は1582年の夏の備中の国、山の陣。 秀吉の顔から胸まで。夕方の陣屋で、じっとこちらを見ている。
+    pan: h
+    crops: *id001
+  TG_KAODASU:
+    scene: 舞台は1582年6月3日の夜の陣屋。 陣幕を開けて外へ出る秀吉。いつもどおりの落ち着いた顔。両側で足軽が頭を下げる。
+    pan: h
+    crops: *id001
+  TG_KATANA:
+    scene: 舞台は1582年6月4日の朝。水に囲まれた城の前。 朝の水面に、扇が一つ浮かんでいる大写し。人はいない。
+    pan: h
+    crops: *id001
+  TG_KATARU:
+    scene: 舞台は1582年の梅雨。 上原が、夜の座敷で、年配の武将に顔を近づけて、小声で話しかけている。灯明の光。
+    pan: h
+    crops: *id001
+  TG_KIRU:
+    scene: 江戸時代、座敷の机で、年老いた手が、小さな刃物を白い紙の端に当てている大写し。
+    pan: h
+    crops: *id001
+  TG_KOBAYA:
+    scene: 舞台は1582年の春の備中の国。 50歳の武将（丸い穏やかな顔、口ひげ、紺色の肩衣）が、座敷で折りたたんだ手紙を手に、考えこんでいる。
+    pan: h
+    crops: *id001
+  TG_KOGU:
+    scene: 舞台は1582年の6月、初夏。木はすべて濃い緑の葉。すすきや紅葉は無い。 広い濁った水の上を、白い着物の武士六人を乗せた小さな木の舟が、手前の岸へ向かってこいでくる。後ろの遠くに、水に囲まれた低い土の城の板屋根。朝もや。
+    pan: h
+    crops: *id001
+  TG_KOMORU:
+    scene: 舞台は1582年6月。 窓のない板張りの小屋。疲れきった飛脚が壁にもたれて座り、戸のすきまから外の光。戸の外に見張りの影。
+    pan: h
+    crops: *id001
+  TG_KUI:
+    scene: 泥の中に、太い木の杭を大きな木づちで打ちこむ人夫の手元の大写し。
+    pan: h
+    crops: *id001
+  TG_KUNI:
+    scene: 舞台は1582年の備中と備後の国。 山と川と小さな村の続く、備後の国の広い眺め。朝の光、田の水が光る。人は小さい。
+    pan: h
+    crops: *id001
+  TG_KURA:
+    scene: 舞台は1582年6月。 土蔵の前で、秀吉が、箱に入った金と銀を、並んだ家来たちに両手で配っている。
+    pan: h
+    crops: *id001
+  TG_KYO:
+    scene: 舞台は1582年6月2日。 朝の京都。低い板ぶきの町並みの向こうに、大きな黒い煙が上がり、町の人たちが道に出て見上げている。
+    pan: h
+    crops: *id001
+  TG_MAI:
+    scene: 舞台は1582年の備中の国（天守の無い描き直し）。 清水宗治（白い着物）が、小さな舟の上に立ち、扇を開いて舞っている。
+    pan: h
+    crops: *id001
+  TG_MATSU:
+    scene: 舞台は1582年6月4日の朝。水に囲まれた城の前。 岸の堤に並んだ武士たちが、舟のほうを見つめて、静かに頭を下げている。
+    pan: h
+    crops: *id001
+  TG_MIKAWA:
+    scene: 1582年6月の夕暮れ、三河の国の平らな田の中の館。門へ、使いの男が馬で駆けこむ。
+    pan: h
+    crops: *id001
+  TG_MIMAWARI:
+    scene: 舞台は1582年6月4日の朝。 朝の土の堤の上を、秀吉が馬に乗って、供の武士たちとゆっくり進む。横に広い濁った水。
+    pan: h
+    crops: *id001
+  TG_MIRUUE:
+    scene: 舞台は1582年6月3日の昼から夕方。備中の山の陣。 上原が、灯明の横で、開いた手紙を両手で持って読みふけっている。字はこちらから見えない。
+    pan: h
+    crops: *id001
+  TG_MIZU:
+    scene: 舞台は1582年の梅雨の備中の国。 広い濁った水の真ん中に、低い土塁と板ぶきの櫓の小さな城が浮かぶように残る広い眺め。まわりは低い山。天守は無い。
+    pan: h
+    crops: *id001
+  TG_MOTOHARU:
+    scene: 舞台は1582年6月2日。 53歳の武将（いかめしい顔、白髪まじりの濃いひげ、黒い鎧に毛皮の陣羽織）の顔から胸まで。雨の陣屋。
+    pan: h
+    crops: *id001
+  TG_MOTOTE:
+    scene: 舞台は1582年6月2日。 同じ53歳の武将が、陣屋の小さな机で、筆を手に、険しい顔で手紙に向かっている。
+    pan: h
+    crops: *id001
+  TG_MUNE:
+    scene: 舞台は1582年の春の備中の国。 宗治の顔から胸まで。城の座敷で、静かにまっすぐ前を見ている。
+    pan: h
+    crops: *id001
+  TG_NAKAGAWA:
+    scene: 舞台は1582年6月5日。 41歳の武将（太い眉、力強い顔、黒いひげ、えんじ色の陣羽織）が、城の座敷で、手紙を手に、ほっとしたように笑っている。
+    pan: h
+    crops: *id001
+  TG_NAKU:
+    scene: 舞台は1582年6月3日の夜の陣屋。 秀吉が、床にひざをつき、片手で顔をおおって、声を殺して泣いている。灯明が一つ。
+    pan: h
+    crops: *id001
+  TG_NAWA:
+    scene: 舞台は1582年の梅雨の備中の国。 山積みの太い縄の束を、裸足の人夫たちが肩にかついで運んでいる。
+    pan: h
+    crops: *id001
+  TG_NIKKI:
+    scene: 小さな机で、30代の武士（丸顔、灰色の着物）が、帳面に筆で日記をつけている。夕方の光。字は見えない。
+    pan: h
+    crops: *id001
+  TG_NOBU:
+    scene: 48歳の織田信長（細面、鋭い目、細い口ひげ、黒い髷、白い小袖）の顔から胸まで。うす暗い座敷。
+    pan: h
+    crops: *id001
+  TG_NOBUTADA:
+    scene: 舞台は1582年6月2日。 26歳の若い武将（細面、白い小袖に鎧の胴）が、京都の御殿の庭で刀を抜いて立つ後ろ姿。奥に火の明かりと煙。
+    pan: h
+    crops: *id001
+  TG_NODONO:
+    scene: 舞台は1582年の6月、初夏。木はすべて濃い緑の葉。すすきや紅葉は無い。 小さな村の家の縁側に腰かけた秀吉が、ひざの上の板に紙を置いて、急いで筆を走らせている。馬はいない。
+    pan: h
+    crops: *id001
+  TG_ODAWARA:
+    scene: 1590年の夏、山の上の陣から、海に近い大きな城と町を見下ろす広い眺め。海が光る。
+    pan: h
+    crops: *id001
+  TG_ORIBE:
+    scene: 舞台は1582年6月。 39歳の武将（おだやかで目もとの涼しい顔、茶色の着物）が、座敷で茶碗を横に置き、折りたたんだ手紙を開こうとしている。
+    pan: h
+    crops: *id001
+  TG_OWANU:
+    scene: 舞台は1582年6月6日の備中の国、毛利の陣。 山の上の陣から、遠ざかっていく敵の列の土ぼこりを、武士たちがだまって見送る後ろ姿。
+    pan: h
+    crops: *id001
+  TG_SAKAZUKI:
+    scene: 舞台は1582年6月4日の朝。 小さな木の舟の上に、白木の盆にのせた酒のとっくりと盃、焼いた魚の肴。水面の光。
+    pan: h
+    crops: *id001
+  TG_SARU:
+    scene: 舞台は1582年の梅雨。 ぬれた山道を、荷をまとめて引き揚げていく武士と足軽の列の後ろ姿。
+    pan: h
+    crops: *id001
+  TG_SHIRASE:
+    scene: 舞台は1582年6月3日の夜の陣屋。 灯明の光の中、秀吉が、小さく折った手紙を開いて、目を見開いている。
+    pan: h
+    crops: *id001
+  TG_SHUIN:
+    scene: 舞台は1582年6月3日の昼から夕方。備中の山の陣。 漆の盆の上に、朱色の印肉の入った小さな壺と、木の印と、白い紙。大写し。印の面は見えない。
+    pan: h
+    crops: *id001
+  TG_TAKAKAGE:
+    scene: 舞台は1582年6月6日の備中の国、毛利の陣。 50歳の武将（丸い穏やかな顔、口ひげ、紺色の陣羽織）が、片手を上げて、立ち上がろうとする武将たちを止めている。
+    pan: h
+    crops: *id001
+  TG_TEGAMI:
+    scene: 舞台は1582年の春の備中の国。 宗治が、折りたたんだ白い手紙を、使いの若い武士の手に渡している。
+    pan: h
+    crops: *id001
+  TG_TENKA:
+    scene: 1590年の秀吉（54歳、しわの深い顔、金色のはでな羽織、薄いひげ）が、座敷で、家来たちに身ぶりを交えて得意そうに話している。
+    pan: h
+    crops: *id001
+  TG_TERUMOTO:
+    scene: 舞台は1582年6月6日の備中の国、毛利の陣。 30歳の武将（ふっくらした顔、細いひげ、紫の肩衣）が、陣屋で手紙を手に、おどろいて笑顔になっている。
+    pan: h
+    crops: *id001
+  TG_TSUMA:
+    scene: 舞台は1582年の6月、初夏。木はすべて濃い緑の葉。すすきや紅葉は無い。 緑の濃い庭の見える縁側で、30代の武家の妻（上品な顔、黒い垂れ髪、うす紫の小袖）が、不安そうに手紙をにぎっている。
+    pan: h
+    crops: *id001
+  TG_TSUTSUMI:
+    scene: 1582年、おおぜいの人夫が土の俵をかついで、長い土の堤を築いている広い眺め。くもり空。
+    pan: h
+    crops: *id001
+  TG_UEHARA:
+    scene: 舞台は1582年の備中と備後の国。 上原の顔から胸まで。暗い座敷、灯明の光が半分だけ当たる。目をそらしている。
+    pan: h
+    crops: *id001
+  TG_UMA:
+    scene: 舞台は1582年6月。 夜明け前の街道を、馬に乗った使いの男が、体を低くして駆けていく。土ぼこり。
+    pan: h
+    crops: *id001
+  TG_UTA:
+    scene: 舞台は1582年6月3日の夜の陣屋。 かがり火のまわりで、足軽たちが酒の椀を手に大笑いしている。
+    pan: h
+    crops: *id001
+  TG_UTAGAU:
+    scene: 舞台は1582年の梅雨。 雨の陣で、槍を持った足軽たちが、となりの仲間を横目で見ている。不安そうな顔。
+    pan: h
+    crops: *id001
+  TG_UTARE:
+    scene: 舞台は1582年の備中の国（天守の無い描き直し）。 山の城の庭で、年配の武士が、上原（深緑の着物）に、両手を広げてひきとめるように訴えている。
+    pan: h
+    crops: *id001
+  TG_WABOKU:
+    scene: 舞台は1582年6月4日の朝。 陣屋で、秀吉と墨色の衣の僧が、向かい合って座り、声をひそめて話している。
+    pan: h
+    crops: *id001
+  TG_YAMAZAKI:
+    scene: 舞台は1582年6月。 川と山にはさまれた野で、二つの軍の槍と旗（しるしの無い無地の旗）が向き合う、遠くからの広い眺め。くもり空。
+    pan: h
+    crops: *id001
+  TG_YORUMICHI:
+    scene: 舞台は1582年6月。 雨の夜の陣の入口。かがり火の横で、見張りの足軽二人が、ずぶぬれの使いの男を止めている。
+    pan: h
+    crops: *id001
+  TG_YUKA:
+    scene: 舞台は1582年の梅雨の備中の国。 城の中の粗末な家。床を高く上げた板の上に、家族が身を寄せて座り、床下の水を不安そうに見ている。
+    pan: h
+    crops: *id001
+shots: ['0 ai:TG_KAMI wide', '1 ai:TG_GENDAI left', '1.1 ai:TG_KAMI right', '1.3 ai:TG_KAO wide', '2 ai:TG_KAMI left', '2.1 ai:TG_HONNO wide', '3 ai:TG_NOBU wide', '3.1 ai:TG_KUNI wide', '4 ai:TG_KAO face', '5 ai:TG_JIN wide', '5.1 ai:TG_FUDE left', '6 ai:TG_KUNI left', '7 ai:TG_MIZU wide', '7.1 ai:TG_TSUTSUMI wide', '8 ai:TG_FUDE right', '8.1 ai:TG_NAWA wide', '9 ai:TG_NAWA left', '10 ai:TG_MIZU left', '10.2 ai:TG_FUNE left', '11 ai:TG_YUKA wide', '11.1 ai:TG_YUKA right', '11.2 ai:TG_YUKA right', '12 ai:TG_TSUTSUMI left', '12.1 ai:TG_KUI wide', '13 ai:RE_SHOMOTSU wide', '13.1 ai:RE_HON wide', '14 ai:TG_HAKKUTSU wide', '14.1 ai:TG_HAKKUTSU left', '15 ai:TG_ENGUN right', '16 ai:TG_JIN left', '16.1 ai:TG_NOBU left', '16.2 ai:TG_NOBU face', '17 ai:TG_GUN wide', '17.1 ai:TG_GUN left', '18 ai:TG_MIZU right', '18.1 ai:TG_KAO wide', '19 ai:TG_MIZU wide', '19.1 ai:TG_KANBEE wide', '20 ai:TG_KANBEE face', '22 ai:TG_MUNE wide', '23 ai:TG_MUNE face', '23.2 ai:TG_TEGAMI wide', '24 ai:TG_MUNE face',
+  '25 ai:RE_FUDE wide', '25.1 ai:RE_HON left', '26 ai:TG_TEGAMI left', '27 ai:TG_KUNI wide', '27.1 ai:TG_KAMI wide', '28 ai:TG_KUNI right', '29.1 ai:TG_UTAGAU wide', '30 ai:TG_KAO right', '31 ai:TG_KAMI right', '31.1 ai:TG_UEHARA wide', '32 ai:TG_UEHARA left', '32.1 ai:TG_TSUMA wide', '32.2 ai:TG_TERUMOTO wide', '33 ai:TG_HIBATA wide', '33.1 ai:TG_MIZU left', '34 ai:TG_HIBATA left', '35 ai:TG_ANI wide', '36 ai:TG_TSUMA face', '36.1 ai:TG_TSUMA right', '37 ai:TG_UEHARA right', '37.1 ai:RE_SHOMOTSU left', '37.2 ai:RE_HON right', '38 ai:TG_HIBATA right', '38.1 ai:TG_ENGUN left', '39 ai:TG_KUNI left', '40 ai:TG_KATARU left', '41 ai:TG_UTAGAU left', '41.2 ai:TG_UTAGAU right', '42 ai:TG_SARU wide', '43 ai:TG_UTAGAU wide', '43.1 ai:TG_SARU left', '44 ai:TG_JIN right', '45 ai:TG_KYO wide', '45.1 ai:TG_HONNO wide', '45.3 ai:TG_NOBUTADA wide', '46 ai:TG_MOTOTE wide', '46.1 ai:TG_MOTOHARU wide', '47 ai:TG_MIZU right', '48 ai:TG_MOTOTE left', '48.1 ai:TG_ENGUN wide', '49 ai:TG_KOBAYA left', '49.2 ai:TG_GENDAI
+    right', '50 ai:TG_MOTOHARU wide', '51 ai:TG_UMA wide', '52 ai:TG_JIN wide', '53 ai:TG_KAKU left', '54 ai:TG_SHUIN wide', '54.1 ai:TG_KAKU face', '55 ai:TG_SHUIN left', '55.1 ai:TG_NOBU left', '56 ai:TG_HONNO right', '57 ai:TG_KUNI right', '57.1 ai:TG_KUNI left', '58 ai:TG_MIRUUE right', '59 ai:TG_CHIKAI wide', '59.1 ai:TG_CHIKAI face', '60 ai:TG_GENDAI wide', '61 ai:TG_KAO left', '62 ai:TG_KAMI left', '63 ai:TG_KAKU right', '63.1 ai:TG_KAKU wide', '64 ai:TG_CHIKAI right', '64.1 ai:TG_KAO left', '65 ai:TG_KAO right', '66 ai:RE_HIROMA wide', '66.1 ai:RE_FUDE left', '67 ai:TG_TENKA wide', '67.2 ai:TG_TENKA face', '68 ai:TG_ODAWARA left', '68.1 ai:TG_TENKA left', '69 ai:TG_TENKA right', '70 ai:RE_HON left', '70.2 ai:RE_SHOMOTSU wide', '71 ai:TG_JIN right', '72 ai:TG_UMA wide', '72.1 ai:TG_KYO left', '73 ai:TG_HIKYAKU wide', '73.2 ai:TG_HIKYAKU left', '74 ai:TG_UMA left', '75 ai:TG_MIKAWA wide', '75.2 ai:TG_NIKKI wide', '75.3 ai:TG_NIKKI left', '77 ai:TG_JIN left', '77.1 ai:TG_SHIRASE left',
+  '78 ai:TG_KAODASU left', '79 ai:TG_YORUMICHI wide', '79.2 ai:TG_HIKYAKU wide', '80 ai:RE_GUNGI wide', '80.1 ai:RE_FUMI wide', '81 ai:TG_YORUMICHI wide', '81.1 ai:RE_GUNGI left', '82 ai:TG_KYO right', '82.2 ai:TG_UMA right', '83 ai:TG_KOMORU wide', '83.1 ai:TG_KOMORU right', '84 ai:TG_KOMORU right', '85 ai:TG_HIKYAKU left', '85.1 ai:TG_YORUMICHI right', '86 ai:TG_KOMORU wide', '86.1 ai:RE_HON wide', '87 ai:TG_SHIRASE wide', '88 ai:TG_NAKU face', '89 ai:TG_KAODASU left', '90 ai:TG_UTA wide', '90.1 ai:TG_UTA left', '91 ai:TG_UTA right', '91.1 ai:TG_KAODASU face', '92 ai:TG_SHIRASE face', '93 ai:TG_MIMAWARI wide', '94 ai:TG_MIMAWARI left', '94.1 ai:TG_MIMAWARI right', '95 ai:TG_EKEI wide', '96 ai:TG_WABOKU wide', '96.1 ai:TG_WABOKU left', '97 ai:RE_HON right', '97.1 ai:TG_WABOKU left', '98 ai:TG_WABOKU face', '99 ai:RE_GUNGI right', '99.1 ai:TG_KOBAYA right', '100 ai:TG_UEHARA face', '101 ai:TG_KANBEE wide', '101.1 ai:TG_UEHARA left', '102 ai:TG_EKEI face', '103 ai:TG_KAMI wide', '103.1 ai:RE_HON
+    wide', '104.1 ai:TG_MUNE wide', '105 ai:TG_MATSU wide', '105.1 ai:TG_KOGU wide', '106 ai:TG_SAKAZUKI wide', '107 ai:TG_MAI left', '108 ai:TG_MAI wide', '108.1 ai:TG_KATANA wide', '109 ai:TG_MAI face', '110 ai:RE_GUNGI wide', '110.1 ai:RE_HON left', '111 ai:TG_KATANA right', '112 ai:TG_ENGUN left', '112.1 ai:TG_KOGU right', '113 ai:TG_KAERU wide', '114 ai:TG_KAERU right', '114.1 ai:TG_NODONO wide', '115 ai:TG_NAKAGAWA wide', '115.2 ai:TG_NODONO left', '116 ai:TG_NODONO right', '117 ai:TG_FUKUZUMI wide', '118 ai:TG_HONNO left', '119 ai:TG_NAKU left', '119.2 ai:TG_NODONO face', '120 ai:TG_FUKUZUMI left', '120.1 ai:TG_KAERU right', '121 ai:TG_ORIBE wide', '121.1 ai:TG_ORIBE left', '122 ai:TG_NODONO left', '122.2 ai:TG_NAKAGAWA left', '123 ai:TG_NODONO face', '124 ai:TG_NOBU right', '124.1 ai:TG_KAERU wide', '125 ai:TG_NAKAGAWA face', '126 ai:TG_KAMI left', '127 ai:TG_NODONO right', '127.1 ai:TG_KAKU wide', '128 ai:RE_HON right', '128.1 ai:RE_FUDE wide', '129 ai:TG_KAODASU wide', '129.2 ai:TG_HIBATA
+    wide', '130 ai:TG_HIBATA left', '130.1 ai:TG_CHIKAI left', '131 ai:TG_KAO face', '132 ai:TG_KAODASU right', '132.1 ai:TG_UEHARA right', '132.2 ai:TG_KUNI wide', '133 ai:TG_CHIKAI face', '134 ai:RE_SHOMOTSU right', '134.1 ai:TG_UTARE wide', '134.2 ai:TG_JIN wide', '135 ai:TG_HITOJICHI left', '136 ai:TG_HIKYAKU right', '137 ai:TG_KAKU left', '137.2 ai:TG_GENDAI left', '138 ai:TG_CHIKAI wide', '138.2 ai:TG_KAODASU face', '139 ai:TG_KAKU right', '139.1 ai:TG_SHUIN right', '139.2 ai:TG_KAMI right', '140 ai:TG_KAO wide', '140.1 ai:RE_GUNGI left', '141 ai:TG_GUN right', '142 ai:TG_SHUIN left', '142.2 ai:TG_KAO left', '143 ai:TG_TENKA wide', '144 ai:RE_HIROMA left', '144.1 ai:TG_FUDE left', '144.2 ai:TG_MIZU wide', '145 ai:TG_NODONO wide', '146 ai:TG_HIMEJI wide', '147 ai:TG_HIMEJI left', '147.1 ai:TG_KAERU right', '148 ai:TG_TENKA left', '148.1 ai:TG_KOGU wide', '148.2 ai:TG_TENKA right', '149 ai:TG_KATANA wide', '150 ai:TG_TENKA face', '151 ai:RE_HON wide', '151.1 ai:RE_SHOMOTSU left', '152
+    ai:TG_NODONO wide', '152.1 ai:TG_NODONO left', '153 ai:TG_KAERU right', '154 ai:TG_HIMEJI right', '155 ai:TG_KURA left', '156 ai:TG_YAMAZAKI wide', '156.1 ai:TG_YAMAZAKI left', '157 ai:TG_NAKU wide', '158 ai:TG_OWANU wide', '159 ai:TG_TERUMOTO left', '159.1 ai:TG_OWANU left', '160 ai:TG_TAKAKAGE wide', '160.1 ai:TG_TAKAKAGE right', '161 ai:TG_GUN wide', '161.2 ai:TG_HIKYAKU face', '162 ai:TG_TERUMOTO wide', '162.1 ai:TG_TERUMOTO right', '163 ai:TG_TERUMOTO face', '164 ai:TG_NODONO right', '164.1 ai:TG_TERUMOTO left', '165 ai:RE_FUDE right', '165.1 ai:TG_OWANU right', '166 ai:TG_OWANU wide', '167 ai:TG_TAKAKAGE wide', '167.2 ai:RE_GUNGI right', '168 ai:RE_SHOMOTSU right', '168.1 ai:TG_TAKAKAGE face', '169 ai:RE_FUDE left', '169.1 ai:TG_MOTOHARU right', '169.2 ai:TG_TAKAKAGE right', '170 ai:TG_KOBAYA face', '171 ai:TG_OWANU left', '171.1 ai:TG_KAERU face', '172 ai:TG_OWANU right', '172.1 ai:TG_KAO right', '173 ai:TG_KAKU face', '173.1 ai:TG_HITOJICHI wide', '174 ai:RE_GUNGI face', '174.1
+    ai:TG_WABOKU wide', '174.2 ai:TG_WABOKU left', '175 ai:TG_KAERU face', '176 ai:TG_FUDE right', '176.1 ai:RE_HIROMA right', '177 ai:TG_KANBEE right', '178 ai:TG_SHIRASE right', '179 ai:TG_HITOJICHI left', '179.1 ai:TG_MIRUUE wide', '180 ai:TG_KUNI wide', '181 ai:TG_UTARE wide', '181.1 ai:TG_UTARE left', '181.2 ai:TG_UTARE left', '182 ai:TG_TSUMA wide', '183 ai:RE_HON left', '183.2 ai:TG_HITORI left', '184 ai:TG_HITORI left', '185 ai:RE_SHOMOTSU wide', '185.2 ai:TG_KUNI right', '186 ai:TG_MAI wide', '186.1 ai:TG_HITORI wide', '187 ai:TG_SHIRASE wide', '187.1 ai:TG_KAKU wide', '188 ai:TG_SHUIN right', '189 ai:TG_KAMI wide', '189.2 ai:TG_KIRU wide', '190 ai:TG_KIRU left', '190.1 ai:TG_KIRU right', '190.2 ai:TG_KAMI left', '191 ai:TG_HAKUBUTSU wide', '191.1 ai:TG_HAKUBUTSU left', '192 ai:TG_ATO wide', '192.2 ai:TG_ATO right', '193 ai:TG_MIRUUE right', '194 ai:TG_HAKUBUTSU right', '195 ai:TG_NOBU face']
