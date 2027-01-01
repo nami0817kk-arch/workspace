@@ -215,7 +215,7 @@ void main() {
     await shot('end', LifeScreen(l));
     await shot('end_down', LifeScreen(l), down: 900);
     for (final g in Guest.values) {
-      final k = Life.fromJson(l.toJson())
+      final k = Life(family: '高橋', given: '樹')
         ..year = 11
         ..old = 30
         ..step = Step.month
