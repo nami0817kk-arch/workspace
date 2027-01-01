@@ -13,8 +13,15 @@ const hands = {
 /// 分野 [area] を多めに、3球と、[more] 球までの「もう1球」を打って、月を終える。[art] は、ひらめいた技。
 void practiceAs(Life l, Random r, String who, Area area, {int more = 1, String? art}) {
   final (first, extra) = hands[who]!;
-  final unit = (l.rangeMatch()['range'] as Map)['unit'] as double, sure = <String, double>{}, pot = <String, double>{}, marks = <int>[];
+  final unit = (l.rangeMatch()['range'] as Map)['unit'] as double, sure = <String, double>{}, pot = <String, double>{}, marks = <int>[], fits = <String, int>{};
   void ball(Map<String, double> to, double n) {
+    // 狙って打つ特性は7割、ほかは3割ほど、伸びやすい打ち方に当たる（range_traits.js で測った得に合わせた）
+    final lead = l.gifts.isEmpty ? 0 : l.slot % l.gifts.length;
+    for (final (i, t) in l.gifts.indexed) {
+      if (r.nextDouble() > (i == lead ? .7 : .3)) continue;
+      n *= 1 + l.fitRate(t);
+      fits[t.id] = (fits[t.id] ?? 0) + 1;
+    }
     final own = [...area.parts]..shuffle(r), all = [...Part.values]..shuffle(r), parts = [...own.take(3), ...all.take(2), Area.body.parts[r.nextInt(6)]];
     for (final (i, p) in parts.indexed) {
       to[p.name] = (to[p.name] ?? 0) + n * unit * const [.25, .2, .15, .15, .1, .15][i];
@@ -33,6 +40,6 @@ void practiceAs(Life l, Random r, String who, Area area, {int more = 1, String? 
     over ? pot.clear() : ball(pot, n * (1.5 + .5 * i));
   }
   l
-    ..range = {'hole': 3, 'place': 'near', 'marks': marks, 'sure': sure, 'pot': pot, 'hits': l.hits, 'arts': [?art], 'over': over}
+    ..range = {'hole': 3, 'place': 'near', 'marks': marks, 'sure': sure, 'pot': pot, 'hits': l.hits, 'arts': [?art], 'over': over, 'fits': fits}
     ..practice();
 }

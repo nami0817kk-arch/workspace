@@ -504,11 +504,16 @@ void main() {
     final g = gearOf('d1');
     expect((born('shop').costFor(g), born(null).costFor(g)), ((g.price * .8).round(), g.price));
     // 鉄の体は、何球も打っても、疲れにくい
-    for (final (id, tired) in [('tank', 0), (null, 1)]) {
-      final l = born(id)
+    for (final (free, tired) in [(1, 0), (0, 1)]) {
+      final l = born('tank')
         ..year = 6
         ..step = Step.month;
       practiceAs(l, Random(1), 'good', Area.far, more: 2);
+      l
+        ..tired = 0
+        ..step = Step.month
+        ..range = {'marks': [2, 2, 2, 2, 2], 'sure': const {}, 'pot': const {}, 'hits': const {}, 'arts': const [], 'free': free}
+        ..practice();
       expect(l.tired, tired);
     }
     expect((roomy('late')..year = 12..old = 26).dose, greaterThan((roomy(null)..year = 12..old = 26).dose));
@@ -524,6 +529,40 @@ void main() {
     expect((l.match()['me'] as Map)['touch'], greaterThan(.4));
     expect(Life.heirOf(l, given: 'c', female: false, gifts: [traits.first, ...l.gifts]).xp, {'mud': 1});
     expect(Life.heirOf(l, given: 'c', female: false, gifts: [traits.first]).xp, isEmpty);
+  });
+
+  test('特性35種に、系統・練習での決まりがある。組は両方が目覚めると技がひらめき、伸ばせる量は減らない', () {
+    final js = File('assets/golf/range.js').readAsStringSync(), table = js.substring(js.indexOf('R_TRAIT = {'), js.indexOf('const rDim'));
+    final ids = [for (final t in traits) t.id]..sort();
+    expect([for (final m in RegExp(r'^  (\w+): \{', multiLine: true).allMatches(table)) m[1]!]..sort(), ids);
+    expect(traitDrills.keys.toList()..sort(), ids);
+    expect({for (final t in traits) kinOf(t)}, {0, 1, 2, 3, 4, 5});
+    expect((comboTexts.length, {for (final c in comboTexts) c.$1}.length), (kinPairs.length, 21));
+    Trait of(String id) => traits.firstWhere((t) => t.id == id);
+    expect([for (final ts in [['hill', 'mud'], ['spring', 'wind'], ['calm', 'stage']]) comboTexts[mixOf([for (final id in ts) of(id)]).single].$1], ['荒れ地の王', '嵐を裂く人', '針の穴を通す人']);
+    final l = Life(family: 'a', given: 'b', female: false, gifts: [of('spring'), of('wind'), of('calm')]);
+    expect((l.sole, l.combos.length, l.combo), (false, 3, l.combos.first));
+    l.alias = l.combos.last;
+    l.xp['wind'] = 2;
+    void month(Map<String, int> fits) => l
+      ..step = Step.month
+      ..range = {'marks': [2, 2, 2], 'sure': const {}, 'pot': const {}, 'hits': const {}, 'arts': const [], 'fits': fits}
+      ..practice();
+    final room = l.room, was = l.at(Part.driver), wet = l.at(Part.wet);
+    month({'spring': 9, 'wind': 5});
+    expect([l.awake(of('spring')), l.woke, l.mixes], [false, isEmpty, isEmpty]);
+    month({'spring': 11});
+    expect(l.woke, [of('spring')]);
+    expect([for (final c in l.mixed) comboTexts[c].$1], ['嵐を裂く人']);
+    expect([l.at(Part.driver), l.at(Part.wet)], [was + l.mixUp, wet + l.mixUp]);
+    expect(l.room, greaterThanOrEqualTo(room)); // 目覚めた分だけ広がる
+    month({'spring': 3});
+    expect([l.woke, l.mixed, l.at(Part.driver)], [isEmpty, isEmpty, was + l.mixUp]);
+    final back = Life.fromJson(jsonDecode(jsonEncode(l.toJson())) as Map<String, dynamic>);
+    expect([back.combo, back.mixes, back.reps], [l.alias, l.mixes, l.reps]);
+    // 1つだけの人は、早く目覚め、大きく伸びる
+    final one = Life(family: 'a', given: 'b', female: false, gifts: [of('spring')]);
+    expect((one.sole, one.repsFor < l.repsFor, one.fitRate(of('spring')) > l.fitRate(of('calm')), one.combos.length), (true, true, true, 0));
   });
 
   test('特性は1〜3個付き、全部が重なって効く。0.62 までの1つだけの保存も読める', () {

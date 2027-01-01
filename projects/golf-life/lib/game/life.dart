@@ -217,8 +217,23 @@ const traits = [
   Trait('ride'), // 優勝すると、余分に伸びる
   Trait('craft', worn: {'craft': 1.5}, awakeWorn: {'craft': 2}),
   Trait('shop', worn: {'shop': .8}, awakeWorn: {'shop': .65}),
-  Trait('tank', worn: {'cups': 1}, awakeWorn: {'cups': 2}), // 何球も打っても、疲れにくい（practice・rangeMatch）
+  Trait('tank', worn: {'cups': 1}, awakeWorn: {'cups': 2}), // 何球も打っても、疲れにくい（range.js の free）
 ];
+
+/// 特性の6つの系統（飛ばす・操る・荒れ地・空模様・勝負・体）。2つの特性の系統で、組の名前と技（text.dart の comboTexts）が決まる。
+const _kins = ['spring swing ruler hawk sky', 'bend calm thread finger nail bell voice green', 'hill mud wild wrist', 'rain wind trip', 'stage grudge chase lead bounce ride battle', 'late early study tank heart clock craft shop'];
+int kinOf(Trait t) => _kins.indexWhere((k) => k.split(' ').contains(t.id));
+
+/// 組の技で伸びる能力。系統ごとに2つ。
+const kinParts = [(Part.driver, Part.tee), (Part.curve, Part.pin), (Part.rough, Part.slope), (Part.wind, Part.wet), (Part.nerve, Part.rally), (Part.miss, Part.stamina)];
+
+/// 組の番号（0〜20）から、系統2つ。
+final kinPairs = [for (var a = 0; a < 6; a++) for (var c = a; c < 6; c++) (a, c)];
+
+/// 特性どうしの組。同じ系統が2つあると同じ組になるので、重なりは除く。
+List<int> mixOf(List<Trait> ts) => {
+      for (final (i, a) in ts.indexed) for (final c in ts.skip(i + 1)) kinPairs.indexOf((min(kinOf(a), kinOf(c)), max(kinOf(a), kinOf(c)))),
+    }.toList();
 
 /// 生まれたときに付く特性を、1〜3個引く。[parent] があれば、2回に1回、親の特性が1つ入る。遅咲きと早咲きは、打ち消し合うので一緒には付かない。
 List<Trait> drawTraits(Random r, [List<Trait> parent = const []]) {
@@ -344,6 +359,44 @@ class Life {
   final xp = <String, int>{};
   List<Trait> stirred = [];
   static const wakeAt = 2;
+
+  /// 練習で、合った打ち方を決めた数。[repsFor] たまるごとに、大会1回分として [xp] に入る。1つだけの人（一途）は、早い。
+  final reps = <String, int>{};
+  bool get sole => gifts.length == 1;
+  int get repsFor => sole ? 6 : 10;
+
+  /// 伸びやすい打ち方の、伸びの増え方。1つだけの人は、大きい。
+  double fitRate(Trait t) => (sole ? .7 : .4) + (awake(t) ? .25 : 0);
+
+  /// 組の番号。[alias] は名乗っている組、[mixes] はもうひらめいた組の技、[mixed] は前の伸びでひらめいた分、[woke] は前の練習で目覚めた特性。
+  List<int> get combos => mixOf(gifts);
+  int? alias;
+  int? get combo => combos.contains(alias) ? alias : combos.firstOrNull;
+  final mixes = <int>[];
+  List<int> mixed = [];
+  List<Trait> woke = [];
+
+  /// 組の技で、能力1つに付く分。組が多い人は、広く浅く。
+  int get mixUp => const [4, 4, 3, 2][combos.length];
+
+  /// 両方が目覚めた組の技がひらめく。系統の能力が伸び、その分は「伸ばせる量」を使わない。
+  void _mix() {
+    mixed = [for (final c in mixOf([...gifts.where(awake)])) if (!mixes.contains(c)) c];
+    for (final c in mixed) {
+      mixes.add(c);
+      final (a, b) = kinPairs[c];
+      final add = List.filled(36, 0);
+      for (final k in [a, b]) {
+        for (final p in [kinParts[k].$1, kinParts[k].$2]) {
+          add[p.index] = min(top - at(p), add[p.index] + mixUp);
+        }
+      }
+      wide += weightOf(add);
+      for (final p in Part.values) {
+        skills[p.index] += add[p.index];
+      }
+    }
+  }
   bool awake(Trait t) => (xp[t.id] ?? 0) >= wakeAt;
 
   /// 特性 [id] の段。0 無い・1 ある・2 目覚めた。
@@ -515,6 +568,17 @@ class Life {
         by[Part.values.byName(key as String).index] += (value as num).toDouble();
       }
     }
+    woke = [];
+    for (final MapEntry(:key, :value) in (r['fits'] as Map? ?? const {}).entries) {
+      final t = gifts.firstWhere((t) => t.id == key);
+      if (awake(t)) continue;
+      reps[t.id] = (reps[t.id] ?? 0) + (value as int);
+      while (!awake(t) && reps[t.id]! >= repsFor) {
+        reps[t.id] = reps[t.id]! - repsFor;
+        xp[t.id] = (xp[t.id] ?? 0) + 1;
+      }
+      if (awake(t)) woke.add(t);
+    }
     hits.addAll(Map<String, int>.from(r['hits'] as Map));
     fresh = null;
     for (final id in List<String>.from(r['arts'] as List)) {
@@ -524,7 +588,9 @@ class Life {
     }
     _shape(by);
     _feed(by);
-    balls > 3 ? tired = min(tiredMax, tired + (_gift('tank') > 0 ? (balls - 4) ~/ 3 : balls > 6 ? 2 : balls > 4 ? 1 : 0)) : _rest();
+    _mix();
+    final felt = (balls - (r['free'] as num? ?? 0)).floor(); // 続けても疲れない球は、数えない
+    balls > 3 ? tired = min(tiredMax, tired + (felt > 6 ? 2 : felt > 4 ? 1 : 0)) : _rest();
     _pass(Act.train);
   }
 
@@ -551,6 +617,8 @@ class Life {
 
   /// この月は任せる。分野 [a] だけを決める。
   void entrust(Area a) {
+    woke = [];
+    mixed = [];
     final got = _deal(a.parts, dose, _need);
     pts += dose - priceOf(got);
     _shape(got);
@@ -765,7 +833,7 @@ class Life {
   static const edgeBase = .6;
 
   /// 予選のあとに寄っていく、首位との差と、1日に寄る割合。
-  static const closeAt = 3.2, closeBy = .4, proEase = 1;
+  static const closeAt = 3.2, closeBy = .4, proEase = .4;
 
   /// 相手が寄っていく、ほかの選手の首位との差。1 のころは、最後の3ホールの前に平均3打うしろで、相手はほとんど優勝しなかった（3％）。
   /// 高校は 1 のままで14％ほど勝つ。プロは近づけた分だけ、自分も [proEase] 寄せて、優勝の割合を保つ。
@@ -1539,7 +1607,9 @@ class Life {
       ...drill('near'),
       'sky': sky,
       'range': {
-        'month': months[slot], 'sky': skyTexts[sky]!.$1, 'unit': dose / 15, 'tired': tired, 'ease': _gift('tank') > 0 ? .98 : .94, 'room': room, 'first': hits.isEmpty && range == null, 'at': range, //
+        'month': months[slot], 'sky': skyTexts[sky]!.$1, 'unit': dose / 15 * (gifts.isEmpty ? 1 : .55), // 伸びやすい打ち方で増える分を、もとの点から引いておく
+        'tired': tired, 'room': room, 'first': hits.isEmpty && range == null, 'at': range, //
+        'traits': [for (final t in gifts) {'id': t.id, 'up': awake(t), 'rate': fitRate(t), 'name': traitName(this, t), 'grow': traitDrills[t.id]!.$1, 'rule': traitDrills[t.id]!.$2}],
         'hits': hits, 'waza': waza, 'need': artNeed, 'arts': {for (final w in wazas) w: [wazaTexts[w]!.$1, wazaTexts[w]!.$2, wazaTexts[w]!.$3]},
         'names': {for (final p in Part.values) p.name: partTexts[p.index]},
         'cost': {for (final p in Part.values) p.name: at(p) < top ? costOf(p) : 1e6},
@@ -1633,6 +1703,7 @@ class Life {
     card = [];
     mid = null;
     _learn(place, mine);
+    _mix();
     field = [];
     cash += netOf(prizeOf(results.last));
     if (mine) {
@@ -1812,7 +1883,7 @@ class Life {
         'talks': talks.map(_dealOut).toList(), 'deal': deal == null ? null : _dealOut(deal!), 'dealt': dealt, 'paid': paid,
         'card': card, 'field': field, 'marks': marks, 'mid': mid, 'results': results, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'gauge': gauge, 'day': day,
-        'traits': {for (final t in gifts) t.id: xp[t.id] ?? 0}, 'stirred': [for (final t in stirred) t.id], 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
+        'traits': {for (final t in gifts) t.id: xp[t.id] ?? 0}, 'stirred': [for (final t in stirred) t.id], 'reps': reps, 'alias': alias, 'mixes': mixes, 'mixed': mixed, 'days': days, 'asks': asks, 'asked': asked, 'told': told, 'seen': seen,
         'start': start, 'rounds': rounds, 'pack': pack, 'cut': cut, 'tactic': tactic?.name, 'sums': sums, 'seat': seat, 'seasons': [for (final s in seasons) [s.age, s.cups, s.wins, s.best, s.rank, s.seat ? 1 : 0, s.tier, s.world]],
         'tier': tier, 'plans': plans, 'wp': wp, 'called': called, 'invite': invite, 'digest': digest,
         'ending': ending, 'three': _three, 'fate': fate,
@@ -1874,7 +1945,10 @@ class Life {
       ..results.addAll([for (final r in j['results'] as List) List<int>.from(r as List)]);
     // 0.30 までは、力が8回まで伸びる物差しだった。画面の数字はそのまま。特性は、名前から決まる
     // 0.62 までは、特性が1つだけ
+    List<int> ints(Object? v) => List<int>.from(v as List? ?? const []);
     final gifts = j['traits'] as Map<String, dynamic>?, old = gifts == null && !j.containsKey('trait');
+    l.reps.addAll((j['reps'] as Map? ?? const {}).cast<String, int>());
+    l.mixes.addAll(ints(j['mixes']));
     l.xp.addAll(gifts?.cast<String, int>() ?? {if (j['trait'] case final String id) id: j['xp'] as int? ?? 0});
     l.gifts = old ? [traits[(l.family + l.given).runes.fold(0, (a, c) => a + c) % 9]] : [for (final id in l.xp.keys.toList()) ...traits.where((t) => t.id == id)];
     for (final (to, k) in [(l.days, 'days'), (l.asks, 'asks'), (l.seen, 'seen')]) {
@@ -1883,6 +1957,8 @@ class Life {
     l
       ..asked = j['asked'] as int? ?? 0
       ..told = j['told'] as int?
+      ..alias = j['alias'] as int?
+      ..mixed = ints(j['mixed'])
       ..stirred = [for (final id in j['stirred'] as List? ?? const []) ...traits.where((t) => t.id == id)]
       ..task = j['task'] as String?
       ..met = j['met'] as String?
@@ -1891,7 +1967,6 @@ class Life {
       ..miss = (j['miss'] as num?)?.toDouble()
       ..missAt = j['missAt'] as int? ?? 0
       ..kept.addAll({for (final MapEntry(:key, :value) in (j['kept'] as Map? ?? const {}).entries) int.parse(key as String): value as int});
-    List<int> ints(Object? v) => List<int>.from(v as List? ?? const []);
     // 0.52 までの人生は、案内が済んだことにし、攻略帳は、自分で打った大会のコースから数だけ起こす
     l
       ..guided.addAll([for (final g in Guide.values) if (!j.containsKey('guided') || (j['guided'] as List).contains(g.name)) g])

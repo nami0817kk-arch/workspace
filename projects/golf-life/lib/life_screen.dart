@@ -486,6 +486,7 @@ class _LifeScreenState extends State<LifeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
               Text(practiceDone, style: title(24)),
+              ...wokeCards(life, life.woke),
               if (life.fresh case final id?) Text(wazaLearned(wazaTexts[id]!.$1, life.waza[id] == 2), style: bold(16, gold)),
               if (grewFrom(life, had) case final t when t.isNotEmpty) Items(t, bold(16, turf)) else const Text(practiceSlow),
               Text('$capHeading　${capLeft(life.room)}', style: small),

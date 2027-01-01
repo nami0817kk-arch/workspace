@@ -21,12 +21,12 @@ async function after(times, seed, part, given) {
   Math.random = rnd; post.draw = () => { }; gl.setPixelRatio(.2); if (part.endsWith('!')) gl.render = () => { };
   let says = [], limit = ''; const tellSay = say; say = (a, ...r) => { says.push(a); if (a.includes('ここまで') && shots < PAR + 5) limit = `${shots}打で「ここまで」`; tellSay(a, ...r); };
   const rivals = ['三枝', '日下', '柏木', '真鍋'].map((name, i) => ({ name, s: -.4 + i * .2, start: -6 + i })), big = { rivals, start: [-5, -5], sky: 'noon', skyText: ['晴れ', ''], caddie: { name: '健太', trust: .6 }, talk: { good: 'いいね', bad: 'おっと', own: 'よし', oops: 'まずい', last: '最後だ' }, wind: 6, lean: 1, crowd: 1 };
-  const month = tired => { const keys = (rAims + '').match(/'[a-z]+'/g).map(k => k.slice(1, -1)); return { month: 5, sky: '晴れ', unit: 3, tired, ease: .94, room: 300, first: !tired, at: null, hits: {}, waza: {}, need: [2, 4], fresh: [0], arts: Object.fromEntries(Object.keys(R_ART).map(k => [k, ['技', '', '']])), names: Object.fromEntries(keys.map(k => [k, k])), cost: Object.fromEntries(keys.map(k => [k, 2])) }; };
+  const month = (tired, t = 0) => { const keys = (rAims + '').match(/'[a-z]+'/g).map(k => k.slice(1, -1)); return { month: 5, sky: '晴れ', unit: 3, tired, traits: Object.keys(R_TRAIT).filter((k, i) => i % 3 === t).map((id, i) => ({ id, up: i % 2 > 0, rate: .4, name: id, grow: '', rule: '' })), room: 300, first: !tired, at: null, hits: {}, waza: {}, need: [2, 4], fresh: [0], arts: Object.fromEntries(Object.keys(R_ART).map(k => [k, ['技', '', '']])), names: Object.fromEntries(keys.map(k => [k, k])), cost: Object.fromEntries(keys.map(k => [k, 2])) }; };
   const CASES = { // それぞれ、用意してから始める
     親子: {}, 大会: big, 難所: { ...big, holes: [60, 61, 62] }, 途中: { ...big, card: [[4, 5]], field: rivals.map(() => [0, 1, 0]) }, 最後: { ...big, card: [[4, 4], [5, 4]], field: rivals.map(() => [1, 1, 1]) },
     延長: { ...big, card: [[3, 3], [4, 4], [4, 4]], start: [-9, -9], field: rivals.map(() => [1, 1, 1]) }, 延長2: { ...big, card: [[3, 3], [4, 4], [4, 4], [4, 4]], start: [-9, -9], field: rivals.map(() => [1, 1, 1]) },
     終わり: { ...big, card: [[3, 3], [4, 4], [4, 5]], start: [-9, -9], field: rivals.map(() => [1, 1, 1]) }, 予選: { ...big, cut: -4 },
-    ...Object.fromEntries([...['near', 'out'].map(k => [k, { drill: k }]), ...[0, 1, 3].map(t => ['月の練習' + t, { drill: 'near', range: month(t) }])]),
+    ...Object.fromEntries([...['near', 'out'].map(k => [k, { drill: k }]), ...[0, 1, 3].map((t, i) => ['月の練習' + t, { drill: 'near', range: month(t, i) }])]),
   };
   const list = given ? Object.entries(given).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]) : Object.entries(CASES).map(([k, v]) => [k, { ...copy(cfg), card: [], field: [], marks: {}, ...v }]);
   for (let i = 0; i < 2000 && !msgs.some(m => m.kind === 'ready'); i++) { goOn(16); await realBeat(); }
