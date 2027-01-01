@@ -381,7 +381,7 @@ class TennisMatch {
         Why.scheme => const Say('組み立ての読み', 'Game plan'),
         Why.fit => const Say('合う組み立て', 'Plan fit'),
         Why.prep => const Say('対策練習', 'Match prep'),
-        Why.focus => const Say('弱い所への練習', 'Focused training'),
+        Why.focus => const Say('弱い所への練習', 'Weak spot'),
         Why.habit => const Say('癖', 'Habits'),
         Why.serve => const Say('サーブの打ち方', 'Serve choice'),
         Why.ret => const Say('リターンの位置', 'Return position'),
