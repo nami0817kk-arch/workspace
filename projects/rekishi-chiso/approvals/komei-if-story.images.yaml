@@ -1,0 +1,742 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+KM_GOSHO.jpg:
+  when: 1858年・1866年秋・1867年冬と6月・京都御所（秋と6月の行にも映る）
+  lines: 0,57,76,112,115,127
+  seen: 白砂の庭、大屋根の建物、降る雪、屋根の雪、左手前寄りに細い金属風の柱
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: d27828284c8571375e9288dd474f0abf8dae11c2c915ae294209fba188d0adb4
+KM_NETSU.jpg:
+  when: 1866～1867年冬・御所の縁側
+  lines: 0,56,73,102
+  seen: 下ろした御簾と房、行灯、石の手水鉢、白い布、ぬれた板の間
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78af34636e38a6b7484365b55092d738a3bdc28c28ad5a3dc51c4cefac4ad063
+KM_KANBYO.jpg:
+  when: 1867年冬・御所の御簾の前／昭和の論争の行
+  lines: 1,59,62,86
+  seen: 袿の女性が正座、御簾と房、奥の灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 92ac40f811566184948e6aee8b6e888d6e04d20343938230bfd5c521cbe23e6b
+KM_YOAKE.jpg:
+  when: 1867年1月・1868年1月3日冬・もしもの2月・御所の夜明け前
+  lines: 2,4,63,65,74,95,103
+  seen: 雪の屋根と庭、松、青い光
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 027b4da615fe8c60b4951aa9747cbfbcc64079ecaa6b13cb6f5d76fe89afb59b
+KM_TENNO.jpg:
+  when: 孝明天皇（1860年代・御所）
+  lines: 2,5,26,34,50,53,85,105,123,142
+  seen: 冠とあご紐、白い衣の男が正面を向く、襖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a29834213c4ecce1a13d697fd11a870183b094fb36d864f62561e99894bfb2c2
+KM_KAKUSU.jpg:
+  when: 1863年・1867年冬・御所の廊下
+  lines: 2,61,65,66,120
+  seen: 黒い衣と冠の公家二人、指を口に当てる、格子戸、縁の欄干
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0253f6e5c362a9c92d2a2047f1059fb6847adb3353a0b2c5bb94783ed46d2d55
+KM_FUDE.jpg:
+  when: 1858～1867年・御所（手紙や日記を書く手）
+  lines: 3,9,17,27,47,66,77,85,97,145
+  seen: 白い衣の手元、筆、白い巻紙、硯、行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: dbd28fb657b907f224ebf200e96244d47ef57f0d2e3261748b8083b036fccf50
+KM_MON.jpg:
+  when: 1868年1月3日冬・御所の門
+  lines: 4,34,36,128
+  seen: 陣笠に黒い洋式軍服の兵、銃、雪、瓦の門と塀
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 4d228a085c05ab1ac55021798e9921f33fcb1390bbce497eb00b1da75125a63b
+KM_SOHO.jpg:
+  when: 昭和はじめ・徳富蘇峰の書斎
+  lines: 6,125
+  seen: 丸めがねと白ひげ、着物、原稿用紙、電気スタンド、本の山、硝子窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5b3002d31dbb3a21bf3f3b011a28767019ab6e96033c888c6a9a4329dd73b33d
+KM_TEGAMI_TSUKUE.jpg:
+  when: 1858～1867年・夜の文机（手紙の行）
+  lines: 6,14,37,40,68,70,115
+  seen: 白紙の巻紙、硯、筆と筆置き、青い光の障子、掛け軸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 69214590f212dcffadcb49464231764fad3f3bf3e19ad8f1095830072f4d346f
+KM_SOKUI.jpg:
+  when: 1846年・もしもの行・御所
+  lines: '7'
+  seen: 黒い衣の天皇の後ろ姿、台の上の座、左右に公家、帳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8395bc54d29be80dbbaad27582924d68356fa6d28184d837466e5d97908e6b17
+KM_KUROFUNE.jpg:
+  when: 1853年・江戸湾（1860年代の行でも使用）
+  lines: 7,18,20
+  seen: 蒸気船の艦隊と黒煙、松、岬、小屋、右奥に現代の貨物船のような影
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 208436d9000d8f8524dd391723186a34d1801257113da85b0ff260601dbd97e3
+KM_ROJU.jpg:
+  when: 1858年・京都の屋敷の広間
+  lines: 8,16,20
+  seen: 裃の老中が両手をつく、黒い衣と立烏帽子の公家、畳、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: abc216c66a150f5659fe2ece0a442643845bf3b14f534cf4904fd41df053e921
+KM_KUGE_GIRON.jpg:
+  when: 1858～1867年・御所の一室
+  lines: 9,37,43,49,58,107
+  seen: 烏帽子の公家が車座、障子と掛け軸、庭の瓦屋根
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8a756a4d4313b3466f4320c6768d5ea62388937801ef86787ae5a207d0b564d3
+KM_IKARI.jpg:
+  when: 1858～1866年・御所の天皇
+  lines: 10,13,28,39,49,53,83,112
+  seen: 白い衣と冠の若い男の横顔、机に巻紙と硯、襖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 49fa20b7afe5a7940746ebad7323fe587a74cd561bffb5425d5c3faea2f31aae
+KM_INORU.jpg:
+  when: 1858～1867年・御所の拝殿
+  lines: 11,16,29,39,89,90,94
+  seen: 白い装束の後ろ姿、灯籠とろうそく、御簾と房
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b9aed38e7ef09ba5edf1def8133df50ee00aa66a8dd0ff6b3fb4b182de652a59
+KM_JOYAKU.jpg:
+  when: 1858年・米艦の船室
+  lines: '12'
+  seen: 西洋の紺の軍服の男と裃の武士、机に紙、船の窓、外に水面
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 446778ea4658a68246ca3b425ca8d3077431a22545faa7ee62e5dc954282377d
+KM_YOWAI.jpg:
+  when: 1858～1867年・御所の広い部屋
+  lines: 15,40,54,75,78
+  seen: 白い衣と立烏帽子の後ろ姿が一人、夕方の光、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 472f1788d60e37a856e0a668213ec8578b383a19e6bf63ca5a228aa4a5966c46
+KM_KAZUNOMIYA.jpg:
+  when: 1860年・御所の和宮
+  lines: 18,19
+  seen: 垂らした長い黒髪、紅の袿の若い女性、障子、庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8bca62fd7f8770fb34b7ab1fca2da1da08a1d48839a386d2d53c3dff6fd62d3a
+KM_IMOTO.jpg:
+  when: 1860年・御所、天皇と和宮
+  lines: 21,23
+  seen: 白い衣の天皇と紅の袿の女性が向かい合う、庭の紅葉、掛け軸
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 9fb5e77b95853cca2df041fa4045861434a40092a18e85dcb711ebd6b19a8ce6
+KM_MUSUME.jpg:
+  when: 1860年・御所、寿万宮
+  lines: 21,22
+  seen: 花柄の着物の幼児、手まり、帯締めの女性の膝、畳、庭
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f9b4ef13808212db97cea3856ad450df19fd922ffcc8b82fc87ef249bae659dd
+KM_KOSHIIRE.jpg:
+  when: 1861年秋・江戸への山道
+  lines: '24'
+  seen: 紅葉の山、すすき、輿、馬、笠の供の長い行列
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: ed3a911be4e1c76d988c1e8e3967f033b83636b2f327211858438b17ae17f147
+KM_SHISHI.jpg:
+  when: 1863年前後・京都の宿の二階
+  lines: 25,26
+  seen: 行灯を囲む髷の若者たち、床に置いた刀、素足、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 042b934e54f672add26ee2a32a7b13906d03e16aaa430bc6daa25ca11e41f312
+KM_IWASHIMIZU.jpg:
+  when: 1863年5月・石清水八幡宮
+  lines: '26'
+  seen: 朱塗りの楼門、石段、灯籠、満開の桜
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 8798d33c42a6db99c6990f24140514cb7c21d9a45059a7f66826c4f7ec81fd75
+KM_KOSHI.jpg:
+  when: 1863年・御所の玄関
+  lines: 27,31,120
+  seen: 屋根のある輿、立烏帽子の公家たち、砂利、唐破風の玄関、松
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 58e42579496bc8e9824f6ea5c87894e6bb981d9e0a6309f23cbb9c8340120477
+KM_SANJO.jpg:
+  when: 1863年・三条実美
+  lines: '28'
+  seen: 立烏帽子、紫の直衣の若い公家、襖と障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 680012705c194956ac3d8e447701eb0505ae7f2a70563b67213ff9302dd76803
+KM_YAKINO.jpg:
+  when: もしもの戦の海べの町（攘夷の手紙の行）
+  lines: '29'
+  seen: 瓦屋根の町、炎と煙、沖の蒸気船、山
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 33c717333bbd7ad4d78d5df15cf361677a314f5b7f3aff31aa1dc6ac830d3262
+KM_TSUIHO.jpg:
+  when: 1863年秋・京都の雨の道
+  lines: '30'
+  seen: 雨、傘、菅笠、蓑、帯の女性、手提げの鞄を持つ男、町家
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5b2e18dd4c3d08ea9355ecd841797ddaf3def0282d55a18d833e90248458dd9c
+KM_DAIMYO.jpg:
+  when: 1863年・御所の広間／もしもの朝廷と諸大名
+  lines: 31,38,120
+  seen: 畳の大広間、裃と髷の武士が両側で平伏、奥に裃の男が一人、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b6317a6b16d564c273e83146d70c471ac41811281865bb535b36f5ec73da5d69
+KM_KATAMORI.jpg:
+  when: 1863～1868年・会津の松平容保
+  lines: 32,101,124
+  seen: 月代の髷、紺の羽織、折り目のある白い文、涙、襖
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 07288afe7216557e827f259b6eaf93623706e8504c6d908b38131b7fb8375e3a
+KM_KATAMORI_YOMU.jpg:
+  when: 1863～1866年・会津の陣屋敷
+  lines: 32,38
+  seen: 月代の髷の武士が横向きで白い文を額の前にささげる、障子、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 507dde38652bfcc035d44f02c52f846fb89bb2182787a27b1e1884da1346a615
+KM_HISAMITSU.jpg:
+  when: 1860年代・薩摩の島津久光
+  lines: 33,35
+  seen: 行灯、折り目のある文、月代の髷、黒い羽織、畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c116b54891a1ac64e455942bedea22a80ce5d363737e640288979836b1d76bb0
+KM_OSANAI.jpg:
+  when: 1867年2月・もしもの行・御所
+  lines: 36,79,108
+  seen: 高い座に黒い衣の若い天皇、左右に公家、御簾と几帳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1439c695c9441ab10ed707197f3027455ab59ac3e08634ba803d3e743c1f0593
+KM_ENGUMI.jpg:
+  when: 1858～1866年・御所の部屋
+  lines: 41,42
+  seen: 烏帽子に黒い衣の公家と裃の武士が正座、障子、庭の松と瓦屋根
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d1a732d23b06f0baef3d40caa9089f81f3888d95326065491d1c4b95ce3a2b68
+KM_HYOGO.jpg:
+  when: 1865年11月・兵庫の沖
+  lines: 43,110
+  seen: 九隻ほどの帆と煙突の軍艦、曇り空、波、対岸の山
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0671ccf5384a18d96520f47374ef63f37d2f9b4e61ef6e1ef296c5e5f60c4cc5
+KM_YODOSHI.jpg:
+  when: 1865年・御所の夜ふけ
+  lines: '44'
+  seen: 黒と紺の羽織の武士が正座、行灯、刀、天井にぼやけた部分
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f82404637beb0428b1f8db22aeee4fe93aa0aeed9d298e9c693c4f0193544788
+KM_YURUSU.jpg:
+  when: 1865年11月・御所の夜明け前
+  lines: 45,46,82,114,134
+  seen: 目を閉じる白い衣と立烏帽子の人、灯台、御簾、青い光の格子窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 898067945acf266f8ea1d37f733b3b1fa5e32b5f7432391dd384fe7c3bf04153
+KM_MINATO.jpg:
+  when: 1860年代・兵庫の浜
+  lines: 46,87,115
+  seen: 砂浜、小舟、網、松林、茅ぶきの家、朝の光
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: db7b648802dd0b0216eac3f6a579931b89187be3d465c37f6cb3cc0fbf1452f5
+KM_CHOSHU.jpg:
+  when: 1866年夏・長州戦争の山道、1868年1月の朝廷
+  lines: 48,93,131,139
+  seen: 松林の山道、鉢巻に紺の服の兵が銃を撃つ、白い煙、青い下草
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: dc2270c622d9a849ca9205fee423702c4b638e47c46fbdf243207384a1a6a9ea
+KM_OSAKAJO.jpg:
+  when: 1866年・大坂城
+  lines: 48,130,131
+  seen: 本物の古い水彩画。石垣、堀、櫓
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2ecd3bc65c560fbd8a3876bd3a550371fc58dc91eb1aaaa4442834eba8a49482
+KM_YOSHINOBU.jpg:
+  when: 1867年・二条城の大広間
+  lines: 51,55,64,87,89
+  seen: 松の金襖の前に黒紋付の慶喜、白い羽織紐、髷の大名の後ろ姿
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: de129db34a6eaef9d1564f10e22d98870ac9150d5961dba9ea9fdf8d085c0e0f
+KM_YAMERU.jpg:
+  when: 1866年・慶喜
+  lines: 51,134
+  seen: 月代の髷、黒い着物、格子窓の外の緑
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f18371ae711eb0d25542816646d64c37daa03661f3418abb567d66ca3735289b
+KM_NIJUNI.jpg:
+  when: 1866年秋・御所の庭
+  lines: 52,80
+  seen: 雨、立烏帽子の公家二十人あまりが座りこみ声をあげる、建物
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 39d31095712bb99669b0a0cce41e670900669d0e01c57d4ba37957488cdd64a6
+KM_NAKU.jpg:
+  when: 1865年・御所の天皇
+  lines: 53,145
+  seen: 白い衣の人が手で目をおおう、冠、御簾、ろうそく、掛け軸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fa3b3093f3cd05954bf221f9d7accf708b3b0231f99abe9d2da447160b850fc7
+KM_TOJIKOME.jpg:
+  when: 1866年秋・公家の屋敷の門
+  lines: 54,104,137
+  seen: 閉じた瓦の門と土塀、青い草、曇り空
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 4e33cfed7b204072e237c450fbea804d4eb164ab14e5f61e7c9fa453a9720493
+KM_HAGEMASU.jpg:
+  when: 1866年・御所、慶喜の出陣のあいさつ
+  lines: 55,134,149
+  seen: 御簾の内から白い衣と烏帽子の人が身を乗り出す、黒い羽織の武士、刀、奥に丸い物、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 883e3a473308b16545a575d4fbffa8fbf0550fc8ba13770a5a3e2ffa2d7f7648
+KM_KAGURA.jpg:
+  when: 1867年1月（旧暦十二月）冬・御所の庭
+  lines: '56'
+  seen: かがり火、白装束の楽人と舞人、笛と太鼓、雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: a91e2c93dd74ef83e33bf97e2e320b75bfbfb09403335b47d538677995d3ae18
+KM_ISHI.jpg:
+  when: 1867年冬・御所の医者
+  lines: 57,62,72,73
+  seen: 剃髪の老人三人、茶の着物、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f7c5c9beedffec4acb65ef10be79fe9d56d5de6eb1e734f1d500500ffdc6d748
+KM_YOSHIKO.jpg:
+  when: 1866～1867年冬・中山慶子
+  lines: 59,60,73,86
+  seen: 垂髪の女性、袿、細い筆で文を書く、行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c7f7f1832f2c0b69f4d1a5006db4da3ff1defad114398feb2bb1692bc2e5781e
+KM_SHINNO.jpg:
+  when: 1867年・睦仁親王
+  lines: 60,140
+  seen: 後ろで束ねた髪の少年、うす黄の衣、御簾と房、縁側
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2cf096065f38ac8cc4cb11a1a83672ac2a57ef262b1ad0b42336c4c1194c888d
+KM_NIKKI.jpg:
+  when: 1866～1867年・中山忠能の屋敷
+  lines: 61,66,88
+  seen: 白い眉の老公家、烏帽子、折り目のある文、行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 988908bcb02ae4116b2515acc35b4be415d7f7dad5b11ee3bfd77ee7271c1272
+KM_MAKURAMOTO.jpg:
+  when: 1867年1月冬・御所の廊下
+  lines: '63'
+  seen: 黄の衣の子と女性の後ろ姿、長い垂髪、欄干、白砂の庭
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 80a8b06b1db85237adec266a91299129ee5dfe4557028ea5f2b8d33bee576f9b
+KM_NAKAGAWA.jpg:
+  when: 1867年冬・1868年1月・中川宮の部屋
+  lines: '67'
+  seen: 立烏帽子に藤色の衣、筆、巻紙、火鉢と煙、庭
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c9f28ec8fbd48c73385578428f5600ac58b273e351f27952901fbf112aaa769a
+KM_UWASA.jpg:
+  when: 1867年冬・京都の茶屋の前
+  lines: 68,70
+  seen: 月代の町人五人が顔を寄せる、提灯、のれん、雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: bbb444f398bf6b0a78ffcbc3867b90a8154cb7e5cea7237098222c9c79dc1b35
+KM_GAIKOKAN.jpg:
+  when: 1920年代・イギリスの書斎
+  lines: '69'
+  seen: 白髪と白ひげの西洋人、背広、万年筆、電気スタンド、本棚、虫めがね
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f80b2a81f8f906fcd33bfcc195853e1827b190acba2583d19f89927a629f783d
+KM_RONSO.jpg:
+  when: 昭和～平成・大学の研究室
+  lines: 71,72,74,91,126
+  seen: 背広の学者二人、古い帳面、本と書類、洋風の窓、壁の紙
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ba7b90593c7b9449cc54aaad126a90c22f7cbc0df77569956105ad45c38f779a
+KM_IWAKURA.jpg:
+  when: 1867～1868年・京都郊外の岩倉
+  lines: 76,98,106,107
+  seen: 短い髪の男、茶の着物、土壁の家、戸口の外に瓦屋根
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a4cbd58155532540cd1bacea511976326dba7d26bc2c0284b53bfa91b6dce125
+KM_E.jpg:
+  when: 1867年冬・岩倉の手紙
+  lines: '77'
+  seen: 行灯、墨の跡のある巻きかけの白紙、筆、硯、木の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6cc52c478746d97582818d8c6f63a15006d817dbf148215176ba21ae16019e48
+KM_IWAKURA_MURA.jpg:
+  when: 1867年冬・京都北の村
+  lines: 78,81,106
+  seen: 茅ぶきの土壁の家、積もった雪、竹やぶ、枯れ木、薪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: f596d5c3989f72224590f9d4aac95e7625a20ad543aba57065ac6f999a0b00d9
+KM_SESSHO.jpg:
+  when: 1867年・摂政二条斉敬
+  lines: 79,82,128
+  seen: 口ひげの公家が手で制する、黒い束帯と冠、盆の書付を差し出す髷の男、盆栽
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3756e5bb3f886319caed125b306648e3128ca81cb92de43b09c9ff5e5385e596
+KM_KAERU.jpg:
+  when: 1867年春・京都の門
+  lines: 80,81,83,104,126
+  seen: 立烏帽子の公家たちと供、荷物、門、桜と新緑（眼鏡はない。拡大して確認）
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 1958d6cc154eceda3efbdbeaea5475c88db8f63cce1e8bef776b6bb7ed1dcdc5
+KM_GOSHO_F.jpg:
+  when: 1858年・1866年・1867年 京都御所
+  lines: 84,109,137
+  seen: 明治23年ごろの京都御所の写真（日下部金兵衛）。大屋根・松・橋・池
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9cf2a23515c0955303dc9823e3a8a7a99a3315b3e785dff90baee33bca5474c1
+KM_SUWARIKOMU.jpg:
+  when: 1867年6月・御所の広間の夜
+  lines: '84'
+  seen: 目を閉じて座る黒い羽織の慶喜、後ろに公家、行灯、胸の下に角のような金具と帯状の物
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 420fe799699c82885d4f9d58627f72d57efacd3b4682971fa211450f3d356764
+KM_MITCHOKU.jpg:
+  when: 1867年11月・秘密の命令
+  lines: 88,89,91,119,127,143
+  seen: 黒塗りの盆、折った白い文、差し出す手、行灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c97b213b67cf1cef16f9173347b545a0ab9bc02d0a1c191cc71cf77aa71d8dde
+KM_TAISEI.jpg:
+  when: 1867年10月・二条城の大広間
+  lines: 92,95,144
+  seen: 上段に黒紋付の慶喜、白い羽織紐、平伏する髷の武士、松の金襖、庭の緑
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 31ac7f474b8d5c6e24db46db1415c02dc9b25fa69e5b8bb55371f9d6ea26b845
+KM_KUGE3.jpg:
+  when: 1867年11月・密勅を見る公家
+  lines: '92'
+  seen: 立烏帽子の公家三人、行灯、白い紙、紋のある衣
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b84a1262199d29ce93575cc6c0a6182fe3237f654a245fdb8c1bf391d3e9e3ee
+KM_NAGAI_KAIGI.jpg:
+  when: 1868年1月冬・御所の夜通しの会議
+  lines: '93'
+  seen: 行灯を囲みうつむく立烏帽子の公家、白みはじめた障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cf6fbf969d04ac4a0ade2397c96b8b8dbf5b89898370e1be5a54927d69590a20
+KM_SAIGO.jpg:
+  when: 1868年1月3日冬・御所の門
+  lines: '95'
+  seen: 太い眉の大柄な男、洋式の黒い詰襟に羽織、刀、雪の門
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 15a0982a740d68b4977759cf2a83a4fc5ead28758d00bd649bfe07a25bf0947a
+KM_YODO.jpg:
+  when: 1868年1月・小御所の会議、山内容堂
+  lines: 96,98,121
+  seen: 赤ら顔の髷の武士が大声、黒い羽織、刀、行灯、書付
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 86eca3fd8533ac7c012ba339dd0f13208f21db55839f7960afc6aa96db8460a8
+KM_KOGOSHO.jpg:
+  when: 1868年1月・小御所の会議
+  lines: 99,123,138
+  seen: 灯とろうそく、公家と武士が左右に並ぶ、文机、奥の御簾の内に像のような物
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5a70f2bad58cfd192e2d8bd413f13d3d14363b9550feede19c804bc4b558c07c
+KM_TOBA.jpg:
+  when: 1868年1月冬の夕方・鳥羽伏見
+  lines: 100,145
+  seen: つば付き帽に紺の洋服の兵の列が銃を撃つ、煙、雪の街道、枯れ木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 25ea667c3cdf1c32e0779542fa7073caeef3bad9b612ef5f7e24afb4ff286c0a
+KM_NISHIKI.jpg:
+  when: 1868年1月冬・鳥羽伏見
+  lines: 100,124,127
+  seen: 赤い無地の旗、洋帽と洋服の兵の後ろ姿、銃、煙、枯れ草と残雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 50ab9f1d58ee689a3d6d33fd57c16a6eee57595f6932d532089f7b5760a57e40
+KM_MOSHI_TEGAMI.jpg:
+  when: もしもの1867年2月冬・御所の部屋
+  lines: 103,105,119,138
+  seen: 白い衣と立烏帽子の人が筆で巻紙に書く、硯、脇息、たたんだ布団、庭の屋根に薄雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 611e560641343d868809d134b262a13b0ccc98097d286e519e553d4fc0916029
+KM_M_TONARI.jpg:
+  when: もしもの1867～1868年・御所の広間
+  lines: 108,129
+  seen: 白い衣の天皇の左右に黒と紫の衣の公家、巻紙、御簾、屏風、灯台
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9b274ca237bdafd116acf6785a5a9acb00153421541ed257ce0a54a26e44a4e9
+KM_M_TAIMEN.jpg:
+  when: もしもの1867年6月・御所の広間
+  lines: 109,111,113,114,136
+  seen: 白い衣の天皇と黒い羽織の慶喜、障子、金の壁、胸の前に角のような飾りと横向きの柄
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 21228a4e760956ad65d1786a7842a5748ea743c4edc6aef780b76fcdfc021b21
+KM_KAIKO.jpg:
+  when: 1868年1月・兵庫の港
+  lines: '110'
+  seen: 帆船と外輪の蒸気船、桟橋、荷を担ぐ人、小舟、朝もや
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fc359909678655f4a96825b4632afe9a067fab1143ebdc476ac812488ef4fa0c
+KM_KOSHI_GAIKO.jpg:
+  when: 1867年・フランス公使と幕府の役人
+  lines: 110,111
+  seen: 肩章のある軍服の西洋人が机に身を乗り出す、裃でない黒い着物の武士、椅子、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8e9619d8c61a8fa146d08ae944f5b077167d84f8a3a078d7b16dab56e73f17ac
+KM_YUZURU.jpg:
+  when: 1858年・もしもの行・御所
+  lines: 112,113
+  seen: 白い衣の若い人が黒い烏帽子を台に置く、髷のない現代風の髪、驚く公家、右の公家は太刀と札
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 613ec659484140d0f0486325f77ea7f0fbdbcea418e0456feedb5e97da6d0425
+KM_KUSARI.jpg:
+  when: 1866年・薩長の密談
+  lines: 116,117,118,139
+  seen: 行灯を囲む髷の武士六人、二人が手を握る、刀、床の間
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 757ff6ba83d36745be89554542079d259cd56b677c529fbf2cc0844e173e7a1f
+KM_M_MON.jpg:
+  when: もしもの1868年1月3日冬・御所の門
+  lines: 122,143
+  seen: つば付き制帽に長い外套と白手袋の兵、銃とサーベル、雪、奥の建物に白い衣の人
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 9594065cae0d883430ca2c00eb649c11d3e56bb30ca86e08f009f7d06d9831ba
+KM_KURA.jpg:
+  when: 1866年・幕府の蔵
+  lines: 132,133,144
+  seen: 反物や布の包み、甕、木箱、刀掛けの刀、帳面を読む役人、格子窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 94e729ac64bc334d2b0032a1cb560625b282925e1cc06f31c7a79541a885c42f
+KM_UCHIKOWASHI.jpg:
+  when: 1866年・武蔵の町の打ちこわし
+  lines: 132,133
+  seen: 昼の町並み、遠くの炎と黒煙、立って見ている町人たち
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: dad99550ab72b20ae67a3fa1135c2ff47c51b895211eaf0f925ec042b0c45a9c
+KM_ROCHES.jpg:
+  when: フランス公使ロッシュの古写真
+  lines: '135'
+  seen: 本物の写真。刺繍の礼服、剣、帽子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c95a202f54c84dc829a6c7046f771647a979118b35da592e3f0f89bbfb5e81fc
+KM_BAKUHEI.jpg:
+  when: 1860年代・江戸や京都
+  lines: 135,136
+  seen: 版画。洋服と洋靴の兵、太鼓、背のう、銃剣、陣笠、看板の字、町家
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d00c271eddb2762e3ac96815ec4832f57958569f095925461eafda292fa91d97
+KM_MEIJI.jpg:
+  when: 明治天皇の古写真
+  lines: '140'
+  seen: 本物の写真。洋式の大礼服、剣、帽子、椅子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7c49c2f0b49799aa1eb1cf5cf303601fbaac7c0f63f39ab08a2fdcc847930b81
+KM_M_KYOTO.jpg:
+  when: もしもの京都（1868年1月冬／まとめ）
+  lines: 141,149
+  seen: 雪の瓦屋根の町並み、山と霧、遠くに角に櫓の立つ長い城壁と御殿
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 9014f85c6bae675369770e5c0b9019d06018659156b6896077e12f3bdc43713b
+KM_KATAMORI_OI.jpg:
+  when: 1889年・明治の松平容保
+  lines: '146'
+  seen: 白髪まじりの短い髪、着物と羽織、綴じた帳面、縁側、庭の色づいた木
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 67da872f865f02d1404ee685e6ce96064a067f779a4c27d0d046f8c92247f459
+KM_HAKO.jpg:
+  when: 1889年・会津松平家の手紙
+  lines: '146'
+  seen: 桐の箱、折って紙ひもをかけた白い文が二通
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8529300241fce15284613bdf3b2a47ed292a8bf564a1272e34a7d4229d48b1ae
+KM_HEIANKYO.jpg:
+  when: 平安京の古図（孝明天皇と桓武天皇の行）
+  lines: '147'
+  seen: 本物の古図。字と朱印
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 31c2b2582264a14acdedc3cb7d7acd5a0a849c7c5f8ba46db0bb05cffe4e92e0
+KM_KOMEI_E.jpg:
+  when: 孝明天皇の肖像（まとめ）
+  lines: '147'
+  seen: 本物の肖像画。黄色の袍、笏、冠
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9e338a717c9474f0ce487b8ce58c8a42de35419c9ed82a8fa03849054de5e019
+KM_TOKYO.jpg:
+  when: 1868年秋・東京への道（富士山）
+  lines: 148,150
+  seen: 輿と長い行列、のぼり、馬、冠雪の富士、刈田、眼鏡のような物の男と白い車のような形
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 52866d8de1d2973dfcec255b0556eefb36ea237af7f2cee8b73612c43ab2ce4f
+KM_SENNYUJI.jpg:
+  when: 現代・泉涌寺（秋）
+  lines: '151'
+  seen: 二層屋根の仏殿、砂利の庭、紅葉、立て札と赤い看板
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: e3fa432117bcd5bb368e26b5551cc59c89fdcd84bde86421bd881d707c45d484
