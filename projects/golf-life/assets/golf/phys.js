@@ -370,8 +370,7 @@ const stretch = (h, k) => {
 for (const [i, k] of Object.entries(LONG)) HOLES[i] = stretch(HOLES[i], k);
 // パー3とパー4は、さらに1割ほど長く（パー3は約180ヤード、パー4は約420ヤード。短いと、グリーンを狙う1打が150ヤードで済み、半分がバーディになった）。父との最初の3ホールだけは、そのまま
 HOLES.forEach((h, i) => { if (h.par < 5 && i > 2 && !h.name) HOLES[i] = stretch(h, h.par > 3 ? 1.13 : 1.1); });
-// 女子の大会は、前のティーから。同じホールを、手前だけ縮める（k は長さの割合）
-let tees = 1; const FULL = [...HOLES], setTees = (k = 1) => { if (k === tees) return; tees = k; HUMPS.length = 0; FULL.forEach((h, i) => HOLES[i] = k === 1 ? h : stretch(h, k)); };
+
 let HOLE, WAVE, HILLS, APRON, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
 
 const wob = (o, a) => 1 + .08 * sin(3 * a + o.x) + .05 * sin(5 * a + o.f);

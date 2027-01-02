@@ -189,7 +189,7 @@ class _LifeScreenState extends State<LifeScreen> {
                       Positioned.fill(
                         child: Align(
                           alignment: Alignment.topCenter,
-                          child: ConstrainedBox(constraints: BoxConstraints(maxHeight: box.maxWidth * 1.4), child: ArtHeader(artOf(art, life.female))),
+                          child: ConstrainedBox(constraints: BoxConstraints(maxHeight: box.maxWidth * 1.4), child: ArtHeader(art)),
                         ),
                       ),
                       if (over != null) Positioned(right: 14, bottom: 0, child: over),
@@ -229,7 +229,7 @@ class _LifeScreenState extends State<LifeScreen> {
           child: who == null
               ? Align(alignment: Alignment.topLeft, child: Text(line, style: const TextStyle(fontSize: 17, color: ink, height: 1.6)))
               : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(artPath(artOf(faceOf(who, life), life.female)), width: 112, height: 112, excludeFromSemantics: true)),
+                  ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(artPath(faces[who]!), width: 112, height: 112, excludeFromSemantics: true)),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -375,7 +375,7 @@ class _LifeScreenState extends State<LifeScreen> {
         Panel(
           padding: const EdgeInsets.fromLTRB(10, 7, 12, 8),
           child: Row(spacing: 10, children: [
-            Portrait(artOf(guestArt(life, g), life.female), size: _short ? 46 : 58),
+            Portrait(guestArt(g), size: _short ? 46 : 58),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(guestHere(life), style: bold(15, navy)),
@@ -467,9 +467,9 @@ class _LifeScreenState extends State<LifeScreen> {
       );
   bool get _packed => life.have.length > kitSlots || life.ult != null || life.waza.isNotEmpty || life.flair.isNotEmpty;
 
-  /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
+  /// 相手の顔。引退の年の氷室は、年を重ねた絵。
   String get _foeArt => _faceOf(life.foe);
-  String _faceOf(int foe) => foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : foe == rivalFoe && life.age > 42 && !life.female ? 'rival_old' : artOf(foeArts[foe], life.female);
+  String _faceOf(int foe) => foe == rivalFoe && life.age > 42 ? 'rival_old' : foeArts[foe];
 
   /// 背の低い iPhone（SE など）。絵を低くして、文を見せる。
   bool get _short => MediaQuery.sizeOf(context).height < 740;
@@ -512,7 +512,7 @@ class _LifeScreenState extends State<LifeScreen> {
         const SizedBox(height: 9),
         Text(planTitle, style: bold(16)),
         // 遊び方の説明は、はじめの2回だけ
-        if (life.gen == 1 && life.results.length < 3) const Text(planText, style: small),
+        if (life.results.length < 3) const Text(planText, style: small),
         const SizedBox(height: 5),
         Row(spacing: 7, children: [
           for (final p in Power.values)
@@ -711,17 +711,15 @@ class _LifeScreenState extends State<LifeScreen> {
       const Rule(),
       Text(titleOf(life), style: title(24, gold)),
       const SizedBox(height: 8),
-      Text(say(endText(wins, won, lost), life)),
+      Text(endText(wins, won, lost)),
       const SizedBox(height: 12),
       for (final t in [endWins(wins, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots), if (life.seasons.isNotEmpty) endTour(life.results.where((r) => r.length > 6 && r[6] > 19 && Life.wonOf(r)).length, [life.worldRank, for (final s in life.seasons) if (s.world > 0) s.world].reduce(min)), if (life.majorWins.values.any((n) => n > 0)) endMajors(life.majorWins.values.fold(0, (a, n) => a + n), life.majorWins.values.where((n) => n > 0).length)]) Text(t, style: bold(16)),
       const SizedBox(height: 14),
       Text(careerHeading, style: title(20)),
       const Rule(),
       ...careerRows(life),
-      if (life.gen > 1) ...[const SizedBox(height: 14), FamilyLines(life)],
     ], [
-      FilledButton(onPressed: () => _next(NameScreen(parent: life)), child: const Text(endHeir)),
-      TextButton(onPressed: () => _next(const NameScreen()), child: Text(endAgain, style: bold(15, turf))),
+      FilledButton(onPressed: () => _next(const NameScreen()), child: const Text(startOver)),
     ]);
   }
 

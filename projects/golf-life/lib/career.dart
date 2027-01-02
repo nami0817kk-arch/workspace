@@ -123,7 +123,6 @@ class CareerView extends StatelessWidget {
         const Rule(),
         ...careerRows(life).reversed,
       ],
-      if (life.gen > 1) ...[const SizedBox(height: 14), FamilyLines(life)],
     ]);
   }
 }

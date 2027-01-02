@@ -13,10 +13,10 @@ typedef Peer = ({int foe, Shape shape, double form, int? rank, int wins});
 
 /// 3人の1年は、名前と歳だけで決まる。保存しないので、古い人生でもそのまま続く。
 extension Peers on Life {
-  Random _dice(int foe, int age) => Random((family + given).runes.fold<int>(gen, (a, c) => a * 31 + c & 0xffffff) * 97 + age * 7 + foe);
+  Random _dice(int foe, int age) => Random((family + given).runes.fold<int>(1, (a, c) => a * 31 + c & 0xffffff) * 97 + age * 7 + foe);
 
-  /// 引退したか。1代目の黒瀬は22歳まで（物語のとおり）。
-  bool _gone(int foe, int age) => switch (foe) { 3 => age > (gen < 2 ? 22 : 35), 4 => age > 40, _ => false };
+  /// 引退したか。黒瀬は22歳まで（物語のとおり）。
+  bool _gone(int foe, int age) => switch (foe) { 3 => age > 22, 4 => age > 40, _ => false };
 
   /// けがで1年休む人。1年に多くてひとりで、物語の大会で当たる年には休まない。
   int? _down(int age) {
@@ -50,7 +50,7 @@ extension Peers on Life {
       }
       final drift = now ? (_dice(foe + 10, age * legs + leg).nextDouble() * 2 - 1) * 7 * (1 - leg / legs) : 0;
       final raw = (const {rivalFoe: 9, 3: 26, 4: 16}[foe]! - form * 14 + drift + max(0, 24 - age) * 5 + max(0, age - 38) * 2).round().clamp(1, 140);
-      var rank = gen < 2 && age < 22 ? Life.seatRank + (raw + 1) ~/ 2 : raw;
+      var rank = age < 22 ? Life.seatRank + (raw + 1) ~/ 2 : raw;
       while (!taken.add(rank)) {
         rank++;
       }

@@ -8,7 +8,7 @@ import 'package:golf_life/text.dart';
 
 import 'walk.dart';
 
-Life born() => Life(family: 'a', given: 'b', female: false, random: Random(1));
+Life born() => Life(family: 'a', given: 'b', random: Random(1));
 
 void main() {
   test('店の物は、値段があり、得意と苦手か、練習で伸びる能力を持つ。名前は重ならない', () {
@@ -136,16 +136,5 @@ void main() {
     expect([l.at(Part.driver), l.at(Part.tough), l.at(Part.tap)], [0, 23, 12]);
     expect(l.cash, greaterThan(Life.pocket));
     expect(l.step, isNot(Step.result));
-  });
-
-  test('子には、使いこんだクラブを1本、熟練度ごと渡せる', () {
-    final l = born()..cash = 1000;
-    l
-      ..buy('p2')
-      ..buy('d4')
-      ..used['p2'] = 60;
-    expect(l.heirlooms.first, 'p2');
-    final kid = Life.heirOf(l, given: 'c', female: true, club: 'p2');
-    expect((kid.use[4], kid.levelOf('p2'), kid.have.contains('d4')), ('p2', l.levelOf('p2'), false));
   });
 }

@@ -15,10 +15,10 @@ import 'game/tour.dart';
 
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
-const prototypeNote = '16歳から引退まで。そして、子へ';
+const prototypeNote = '16歳から引退まで';
 const soundOn = '音あり', soundOff = '音なし', creditLabel = '声と権利の表記';
 /// 声の規約で、書くことが決まっている。声を替えたら tool/golf/voice.py とそろえる
-const voiceCredit = '声\nVOICEVOX:黒沢冴白\nVOICEVOX:春日部つむぎ\nVOICEVOX:玄野武宏\nVOICEVOX:白上虎太郎\nVOICEVOX:剣崎雌雄\nVOICEVOX:冥鳴ひまり\nVOICEVOX:九州そら\nVOICEVOX:雨晴はう';
+const voiceCredit = '声\nVOICEVOX:黒沢冴白\nVOICEVOX:春日部つむぎ\nVOICEVOX:玄野武宏\nVOICEVOX:白上虎太郎\nVOICEVOX:剣崎雌雄\nVOICEVOX:九州そら';
 const startLife = 'はじめる';
 const resumeLife = '続きから';
 const startOver = '新しい人生を始める';
@@ -30,7 +30,6 @@ const separator = '・';
 // 名前を決める
 const nameTitle = 'どんな選手？';
 const nameText = '16歳の春。明日から、高校2年になる。';
-const genders = ['男子', '女子'];
 const familyLabel = '名字', givenLabel = '名前';
 const nameOther = 'ほかの名前';
 const traitLabel = '生まれつきの特性', traitOther = 'ちがう特性';
@@ -94,11 +93,7 @@ const nameDone = 'この選手で始める';
 const nameEmpty = '名字と名前を入れてください';
 const familyNames = ['高橋', '藤原', '桐生', '小野寺', '神崎', '白石', '浅野', '森川', '結城', '橘', '風間', '速水', '桜井', '北条', '椎名', '片桐', '水野', '大友', '篠原', '星野'];
 
-/// 男子、女子。
-const givenNames = [
-  ['大翔', '悠真', '颯太', '樹', '拓海', '隼人', '涼介', '健', '直樹', '翼', '蒼', '圭', '修平', '将', '一輝', '亮'],
-  ['美咲', '結衣', '彩花', '凛', '千夏', '楓', '真央', '杏', '沙織', '琴音', '紗季', '舞', '七海', '優', '理子', '花'],
-];
+const givenNames = ['大翔', '悠真', '颯太', '樹', '拓海', '隼人', '涼介', '健', '直樹', '翼', '蒼', '圭', '修平', '将', '一輝', '亮'];
 
 // 力とクラブ
 /// 6つの分野。[Area] と同じ並び。
@@ -322,7 +317,6 @@ String gearFeat(Gear g, List<num?> f) => [
       if (f[1]! > 0) '優勝${f[1]}回',
       if (f[2] case final v?) switch (g.slot) { < 2 => '最長$vヤード', < 4 => v == 0 ? '直接入れた' : '最短$vヤード', _ => '最長$vヤード' },
     ].join('・');
-String gearOwners(List<String> names) => '前の持ち主　${names.join('、')}';
 const careTitle = '体のケア', careNote = '疲れが1つ抜ける。1年に1度だけ', careDone = '今年は、もう受けた', careFresh = '疲れていない';
 // 伸ばせる量
 const capHeading = '伸ばせる量', capHow = '体が育つ・年を重ねる・勝つ・特性が目覚めると、広がる。高い能力ほど、多く使う', capFull = 'いっぱい';
@@ -461,7 +455,7 @@ int cupAgeOf(int i, List<int> r) => r.length > 6 ? r[6] : years[Life.yearOf(i, r
 
 /// 高校とプロテストの年の、大会の並び（月、名前、今の大会か、終わった大会の成績）。
 List<(int, String, bool, String?)> calendarFor(Life l) => [
-      for (final (m, n, y) in calendarOf(l.year, l.female)) (m, n, y == l.year, y == l.year ? null : l.results.where((r) => r.elementAtOrNull(4) == y).map(_placed).lastOrNull),
+      for (final (m, n, y) in calendarOf(l.year)) (m, n, y == l.year, y == l.year ? null : l.results.where((r) => r.elementAtOrNull(4) == y).map(_placed).lastOrNull),
     ];
 
 /// プロの年の [leg] 番目の、終わった大会の成績。出なかったら「休み」。
@@ -497,7 +491,7 @@ String cupHints(Life l, Cup c) => ['優勝${yen((c.kind.purse * .2).round())}', 
 
 /// 今年の [i] 番目の大会の前にいるとした人生。自分で出ない大会なら null。
 Life? cupOn(Life l, int i) {
-  final year = l.tour ? (i == l.storyLeg ? l.storyAt(l.age)! : l.year) : calendarOf(l.year, l.female)[i].$3;
+  final year = l.tour ? (i == l.storyLeg ? l.storyAt(l.age)! : l.year) : calendarOf(l.year)[i].$3;
   return year == null ? null : l.on(year, i);
 }
 
@@ -505,14 +499,14 @@ Life? cupOn(Life l, int i) {
 String sideCup(String name) => name.endsWith('次') ? '$nameテスト' : name;
 const sideNote = '話の中で進む。自分では打たない';
 
-/// 12の大会の月と、大会の前にホームで過ごす月（何番目か → 月）。男子と女子。
-const _cupMonths = [[4, 4, 5, 5, 6, 7, 8, 9, 10, 10, 11, 12], [3, 4, 5, 6, 7, 8, 8, 9, 10, 10, 11, 11]];
-const _homeMonths = [{0: [3], 3: [5], 6: [8], 10: [11]}, {0: [2], 3: [6], 4: [7], 7: [9]}];
-int legMonth(Life l, int leg) => _cupMonths[l.female ? 1 : 0][leg];
+/// 12の大会の月と、大会の前にホームで過ごす月（何番目か → 月）。
+const _cupMonths = [4, 4, 5, 5, 6, 7, 8, 9, 10, 10, 11, 12];
+const _homeMonths = {0: [3], 3: [5], 6: [8], 10: [11]};
+int legMonth(Life l, int leg) => _cupMonths[leg];
 
 /// 次の大会までの、ホームで過ごす月。プロの年は、4つ。
 List<int> monthsOf(Life l) {
-  if (l.tour) return _homeMonths[l.female ? 1 : 0][l.leg] ?? const [];
+  if (l.tour) return _homeMonths[l.leg] ?? const [];
   if (l.year == 0) return const [];
   final to = calendarFor(l).firstWhere((c) => c.$3).$1;
   return l.year == 6 ? const [5] : [for (var k = 3; k > 0; k--) (to - k + 11) % 12 + 1];
@@ -600,18 +594,13 @@ String ageLabel(int age) => '$age歳';
 String monthLabel(int month) => '$month月';
 
 /// その年の、大会の並び。月、名前、自分で打つ大会なら years の番号。高校・プロテスト・ツアーの、実際の時期に合わせてある。
-/// プロテストとツアーは、男子と女子で時期が違う。
-List<(int, String, int?)> calendarOf(int year, bool female) => year < 9
+List<(int, String, int?)> calendarOf(int year) => year < 9
     ? const [(4, '親子勝負', 0), (6, '県予選', 6), (11, '地区大会', null), (3, '春の全国', 7), (8, '夏の全国', 8)]
     : year == 9
-        ? female
-            ? const [(8, '1次', null), (10, '2次', null), (11, '最終', 9), (12, '予選会', null)]
-            : const [(6, '1次', null), (7, '2次', null), (9, '最終', 9), (12, '予選会', null)]
+        ? const [(6, '1次', null), (7, '2次', null), (9, '最終', 9), (12, '予選会', null)]
         : year > 13
             // 若いプロの1年。まだ小さな大会が中心
-            ? [(female ? 3 : 4, '開幕戦', null), if (year == 15 || year == 17) (8, year == 15 ? '招待' : '南の島', year) else (9, year == 14 ? '新人大会' : year == 16 ? '竹林' : '紅葉の山', year), (10, '日本一', null), (female ? 11 : 12, '最終戦', null)]
-        : female
-            ? const [(3, '開幕戦', 10), (8, '世界', 12), (10, '日本一', 11), (11, '最終戦', 13)]
+            ? [(4, '開幕戦', null), if (year == 15 || year == 17) (8, year == 15 ? '招待' : '南の島', year) else (9, year == 14 ? '新人大会' : year == 16 ? '竹林' : '紅葉の山', year), (10, '日本一', null), (12, '最終戦', null)]
             : const [(4, '開幕戦', 10), (7, '世界', 12), (10, '日本一', 11), (12, '最終戦', 13)];
 String schoolLabel(int age) => age < 13 ? '小学生' : age < 16 ? '中学生' : age < 19 ? '高校生' : age < 20 ? 'プロ志望' : 'プロ';
 const foeHeading = '相手';
@@ -677,8 +666,7 @@ List<String> notesOf(int hole, int times) {
 String weakText(Life l) => '苦手：${partTexts[l.foeWeak.index]}';
 
 // 大会の作戦と、最後の3ホールの前の順位表
-const _caddies = ['沢田', '大西', '倉田'];
-String caddieName(Life l) => l.year < 9 ? 'キャディ' : _caddies[(l.gen - 1) % 3];
+String caddieName(Life l) => l.year < 9 ? 'キャディ' : '沢田';
 String cupLength(int days) => '$days日間・${days * 18}ホール　${crowd + 2}人';
 const planTitle = 'どう回る？';
 const planText = '自分で打つのは、最後の3ホール。そこまでの打数は、回り方と能力で決まる。';
@@ -751,7 +739,7 @@ const directIn = '直接、入った';
 const notYet = 'まだ無い';
 String overLabel(int over) => over > 0 ? '+$over' : over < 0 ? '−${-over}' : 'パーと同じ';
 String cupsBy(String name, int times) => times > 1 ? '$name　$times回' : name;
-/// ホームに来る人（life.dart の Guest と同じ並び）のひと言。はじめてと、2回目から。だれの代でも、男子でも女子でも、そのまま読める言い方で書く。
+/// ホームに来る人（life.dart の Guest と同じ並び）のひと言。はじめてと、2回目から。
 const guestTexts = [
   ('ひとりより、ふたりのほうが上手くなる', '今日も、寄せを見せてもらうよ'),
   ('いい音がしたから、来てみた', 'まだ、届いてないよね'),
@@ -762,21 +750,19 @@ const guestTexts = [
   ('見てるだけ。好きに打って', 'もう1球'),
 ];
 const guestNames = ['氷室', '黒瀬', '天野', '先生', '先輩', '練習場の子', '父'];
-String guestName(Life l, Guest g) => switch (g) { Guest.kid when l.stage == 0 => kidOf(l.gen), Guest.father when l.mother => motherName, _ => guestNames[g.index] };
+String guestName(Life l, Guest g) => switch (g) { Guest.kid when l.stage == 0 => kidName, _ => guestNames[g.index] };
 String guestSays(Life l, Guest g) => l.visits.containsKey(l.visitOf(g)) ? guestTexts[g.index].$2 : guestTexts[g.index].$1;
 String guestHere(Life l) => '${guestName(l, l.guest!)}が来ている';
 String guestHelp(Life l) => '今だけ、「${areaTexts[l.help!.index]}」の6つが、少ない点で上がる';
 
 /// 会話の場面の書き方：段落の頭に「名前：」。1段落ずつ、押して進む。名前と顔の絵。無い段落は、語り。
-const faces = {'自分': 'hero', '父': 'father', '氷室': 'rival', '氷室の父': 'rival_old', '母': 'elder_f', '天野': 'amano', '先生': 'coach', '黒瀬': 'kurose'};
+const faces = {'自分': 'hero', '父': 'father', '氷室': 'rival', '氷室の父': 'rival_old', '天野': 'amano', '先生': 'coach', '黒瀬': 'kurose'};
 List<(String?, String)> beatsOf(String text) => [
       for (final p in text.split('\n\n'))
         if (faces.keys.where((n) => p.startsWith('$n：')).firstOrNull case final who?) (who, p.substring(who.length + 1)) else (null, p),
     ];
-/// 話す人の顔。2代目からの父は、年を取った前の主人公。子が43歳からは、70代の顔。
-String faceOf(String who, Life l) => who == '父' && l.gen > 1 ? (l.year == 13 ? 'daichi_old' : 'elder') : faces[who]!;
 /// 来た人の絵。
-String guestArt(Life l, Guest g) => g == Guest.father ? faceOf('父', l) : const ['rival', 'kurose', 'amano', 'coach', 'riku', 'campus'][g.index];
+String guestArt(Guest g) => const ['rival', 'kurose', 'amano', 'coach', 'riku', 'campus', 'father'][g.index];
 const skipLabel = 'とばす';
 
 /// 節目の会話。歳（years の番号）と、大会の前か（false）あとか（true）で引く。見出し、絵、文。3〜6回押せば終わる長さにする。
@@ -791,23 +777,8 @@ const _tales = <(int, bool), (String, String, String)>{
   (13, true): ('30センチ', 'snow', '最後のグリーンに、10歳の子が走ってきた。\n「ねえ、30センチって、何？」\n\n自分：長い話だよ。\n……でも、全部話す。\n\n子どもが、30センチの所に球を置いて、打った。\n外れた。\n「もう1回！」\n\n父：……そっくりだ。'),
 };
 
-/// 2代目から。父は、前の主人公。相手は、氷室・天野・黒瀬の子。
-const _heirTales = <(int, bool), (String, String, String)>{
-  (0, false): ('ゆずられた打席', 'spring', '練習場の壁に、昔の父の名前が、小さく残っている。\n「プロの子なのに」と言われるのには、もう慣れた。\n\n自分：ねえ。どう打てば、勝てる？\n\n父：どう、打ちたい？\n\n父は、いつもそれしか言わない。\n\n父：よし。3ホールだけ、勝負してみるか。'),
-  (6, false): ('もう1人の氷室', 'woods', '6月、雨の県予選。\n同じ組の胸の札に、「氷室」と書いてある。\n父から、何度も聞いた名字だ。\n\n{}\n\n自分：親の話は、いいよ。\n\n氷室：うん。今日は、自分の分で勝つ。'),
-  (9, true): ('留守番電話', 'pass', '結果の紙に、自分の名前があった。\n\n家からの留守番電話は、5秒だけ。\n息の音と、ひと言。\n\n父：……いつもどおりで。\n\n氷室：うちも、それしか入ってなかった。'),
-  (11, true): ('古い手帳', 'bench', '実家の物置で、父の古い手帳を見つけた。\n「もう、だめかもしれない」。1行だけ、書いてある。\n\n自分：……これ、父さんの？\n\n父：捨てたと、思ってた。\n\n自分：1度も、言わなかったよね。\n\n父：言ったら、おまえが怖くなるだろう。'),
-  (13, false): ('最後の年', 'campus', '2日目で落ちる週のほうが、多くなった。\n今年で、終わりにする。\n\n自分：どうして、1度も教えてくれなかったの？\n\n父：自分の打ち方を、見つけてほしかったからだよ。\n\n30年近くたって、やっと聞けた。\n\n氷室：最後は、同じ組で頼んだから。'),
-  (13, true): ('2つのいす', 'snow', '最後の日の夕方。グリーンの横に、いすが2つ残っていた。\n父と、氷室の親だった。\n\n父：……長い間、よく打ったね。\n\n自分：うん。楽しかった。\n\nその前を、10歳の子が走ってきた。'),
-};
-
 /// いまの節目の会話（見出し、絵、文）。無い大会なら null。
-(String, String, String)? taleOf(Life l) {
-  final t = (l.gen > 1 ? _heirTales : _tales)[(l.year, l.past)];
-  if (t == null) return null;
-  final p = l.elders.lastOrNull, words = p == null || p.won == p.lost ? '氷室：うちの親とは、引き分けだったって。' : p.won > p.lost ? '氷室：うちの親、そっちに勝ち越せないまま引退した。' : '氷室：うちの親が、勝ち越した相手の子だよね。';
-  return (t.$1, t.$2, say(t.$3.replaceAll('{}', words), l));
-}
+(String, String, String)? taleOf(Life l) => _tales[(l.year, l.past)];
 
 /// 節目の無い月に、ホームに出る1行。
 String newsOf(Life l) {
@@ -819,7 +790,7 @@ String newsOf(Life l) {
     if (l.foe == 4) ...['天野から、短い手紙が来た。「次、同じ組だね！」', '天野が、テレビで笑いながら池に入れていた'],
     if (l.foe == 3 && l.age < 23) ...['黒瀬は、駐車場で毎晩パットをしている', '黒瀬が、50センチを外して、頭をかいていた'],
   ];
-  return say(lines[(l.age * 5 + l.leg * 3) % lines.length], l);
+  return lines[(l.age * 5 + l.leg * 3) % lines.length];
 }
 const _news = [
   ['父が、庭の網を新しくしてくれた', '練習場の人が、帰りに球を1かご、おまけしてくれた', 'テストの点数は、見なかったことにした', '日が長くなって、もう1かご打てる'],
@@ -861,7 +832,6 @@ String championLabel(String name) => '優勝は、$name';
 
 /// 試合の中の相手のひと言。年ごとに、1大会で1度ずつ。
 /// good 自分が寄せた、bad 自分が池に入れた、own 相手が寄せた、oops 相手が失敗した、last 最後のホールのはじめ。
-/// 女子の人生でも同じ文を使うので、男女どちらでもおかしくない言い方にする。
 const foeTalks = {
   0: {'good': 'おお、寄せたな', 'bad': '池には、誰でも1度は入る', 'own': '父さんも、まだやれるだろう', 'oops': '今のは、見なかったことにしてくれ', 'last': '最後のホールだ。手は抜かないぞ'},
   6: {'good': '……うまい', 'bad': '……まだ、終わってない', 'own': 'ふつう', 'oops': '……くっ', 'last': '最後。ここで決める'},
@@ -881,17 +851,7 @@ const foeTalks = {
 
 /// 節目の大会で、最後のホールの前に思い出すこと。
 const _memories = {0: '終わったら、1つだけ教える。父は、そう言った。', 6: '「球で、見せて」。氷室の声が、まだ耳に残っている。', 13: '16歳の春から、ここまで来た。あと、1ホール。'};
-String? memoryOf(Life l) => !l.isStory || l.gen > 1 && l.year == 0 ? null : _memories[l.year];
-
-/// 女子のときの言い換え。左は上の文と一字一句同じにする（test/text_test.dart が見張る）。
-const girlWords = {
-  '「勝ち越したまま、行くのか」と氷室': '「勝ち越したまま、行くの？」と氷室',
-  '「引き分けだな」と氷室': '「引き分けだね」と氷室',
-  '「結局、追いつかれなかったな」と氷室': '「結局、追いつかれなかったね」と氷室',
-};
-String say(String text, Life life) => [if (life.female) girlWords, if (life.mother) motherWords, {kidName: kidOf(life.gen)}]
-    .expand((words) => words.entries)
-    .fold(text, (t, e) => t.replaceAll(e.key, e.value));
+String? memoryOf(Life l) => !l.isStory ? null : _memories[l.year];
 
 // 引退
 const endTitle = '引退';
@@ -904,25 +864,10 @@ String endWins(int wins, int all) => '$all回の大会で、$wins回優勝';
 String endPerfect(int perfect, int shots) => '$shots打のうち、会心は$perfect打';
 String endRival(int won, int lost) => '氷室との勝負は、$won勝$lost敗';
 const careerHeading = '歩いた道';
-const endHeir = '子に継ぐ';
-const endAgain = 'ちがう家で、もう一度';
-
-// 子に継ぐ
-String heirTitle(int gen) => '$gen代目は、どんな子？';
-const heirText = '6年たった。16歳の春、明日から高校2年になる。';
-const heirClub = 'ゆずるクラブ', heirArt = 'ゆずる技';
-String heirPower(String name) => '$nameは、親ゆずり。はじめから少し伸びている';
-String genLabel(int gen) => '$gen代目';
-const familyHeading = '家の歩み';
-String familyLine(int wins, int cups, int won, int lost) => '優勝$wins回（$cups大会）　氷室に$won勝$lost敗';
-const motherName = '母';
-const motherTalk = {'good': 'すごい、寄せたね', 'bad': '池には、誰でも1度は入るの', 'own': '母さんも、まだやれるでしょう', 'oops': '今のは、見なかったことにして', 'last': '最後のホール。手は抜かないよ'};
 
 int stageOf(int year) => year < 9 ? 0 : year < 11 || year > 13 ? 1 : 2;
-/// 教えた小学生は、代ごとに別の子。
+/// 教えた小学生。
 const kidDaily = 6, kidName = '小沢';
-const kidNames = [kidName, '杉本', '及川'];
-String kidOf(int gen) => kidNames[(gen - 1) % kidNames.length];
 
 // 課題と、大会のふり返り
 const taskTexts = {
@@ -969,7 +914,7 @@ String titlesCount(int n) => '$n / ${titleHeads.length * styleTexts.length}';
 String titleOf(Life l) {
   final won = [for (final (i, r) in l.results.indexed) if (Life.wonOf(r)) Life.yearOf(i, r)];
   final pros = won.where((y) => y > 8).length;
-  final per9 = won.length * 9 ~/ l.results.length; // 9大会あたりの優勝。出る大会は、1代目が14、2代目からは9
+  final per9 = won.length * 9 ~/ l.results.length; // 9大会あたりの優勝。出る物語の大会は14
   final head = per9 > 5
       ? 0
       : won.contains(route.last)
@@ -990,14 +935,7 @@ String titleOf(Life l) {
 }
 
 /// 大会のあとのひとこと。[champion] は 0 自分、1 相手、2から ほかの選手。
-String afterOf(Life l, int champion) => say(l.cut != null ? cutAfter(l.sums[0] == missedCut) : _cupAfter(l, champion), l);
-
-/// 親が母のときの言い換え。左は上の文と一字一句同じにする（test/text_test.dart が見張る）。
-const motherWords = {
-  '父：よし。3ホールだけ、勝負してみるか。': '母：よし。3ホールだけ、勝負してみる？',
-  'おまえが怖くなるだろう': 'あなたが怖くなるでしょう',
-  '父': '母',
-};
+String afterOf(Life l, int champion) => l.cut != null ? cutAfter(l.sums[0] == missedCut) : _cupAfter(l, champion);
 
 /// 漢字のあとに付く助詞。折り返しの切れ目を選ぶときに使う（wrap.dart）。
 const particles = 'をにへはがのとでも';

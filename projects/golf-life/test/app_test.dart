@@ -16,7 +16,6 @@ import 'package:golf_life/match_screen.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/sound.dart';
 import 'package:golf_life/text.dart';
-import 'package:golf_life/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -37,27 +36,8 @@ void main() {
     }
     const who = ['chichi', 'shota', 'himuro', 'kurose', 'amano'];
     for (final MapEntry(key: y, value: t) in foeTalks.entries) {
-      for (final f in [who[years[y].foe], if (y > 0) '${who[years[y].foe]}_f']) {
-        final js = File('assets/golf/voice_$f.js').readAsStringSync();
-        for (final line in t.values) {
-          expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
-        }
-      }
-    }
-  });
-
-  testWidgets('0.25 で子に継いだ人生は、前の代の戦績が無くても、2代目と出る', (tester) async {
-    final heir = Life(family: 'a', given: 'b', female: false)..gen = 2;
-    final old = Life.fromJson(heir.toJson()..remove('elders'));
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: FamilyLines(old))));
-    expect(find.text(genLabel(2)), findsOneWidget);
-    expect(find.text(genLabel(1)), findsNothing);
-  });
-
-  test('2代目からの最初の相手になる、親の声がある', () {
-    for (final (who, lines) in [('boy', foeTalks[0]!), ('girl', motherTalk)]) {
-      final js = File('assets/golf/voice_$who.js').readAsStringSync();
-      for (final line in lines.values) {
+      final js = File('assets/golf/voice_${who[years[y].foe]}.js').readAsStringSync();
+      for (final line in t.values) {
         expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
       }
     }
@@ -69,7 +49,7 @@ void main() {
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.text(soundOn));
     expect(find.text(soundOff), findsOneWidget);
-    await tester.pumpWidget(MaterialApp(home: MatchScreen(Life(family: '高橋', given: '光', female: false))));
+    await tester.pumpWidget(MaterialApp(home: MatchScreen(Life(family: '高橋', given: '光'))));
     await tester.pump(const Duration(seconds: 1));
     expect(web.plays.single['quiet'], true);
     Save.setQuiet(false);
@@ -83,7 +63,7 @@ void main() {
   testWidgets('大会の途中でやめても、終えたホールの次から始まる', (tester) async {
     final web = FakeWeb([[3, 4]])..finish = false;
     WebViewPlatform.instance = web;
-    Save.update(Life(family: '高橋', given: '樹', female: false)..leaveTale());
+    Save.update(Life(family: '高橋', given: '樹')..leaveTale());
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
     await tap(tester, find.text(goCup));
@@ -103,7 +83,7 @@ void main() {
       ..finish = false
       ..mid = {'i': 0, 'turn': 0, 'P': [{'shots': 2}, {'shots': 1}]};
     WebViewPlatform.instance = web;
-    Save.update(Life(family: '高橋', given: '樹', female: false)..leaveTale());
+    Save.update(Life(family: '高橋', given: '樹')..leaveTale());
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
     await tap(tester, find.text(goCup));
@@ -124,7 +104,7 @@ void main() {
       ..finish = false
       ..builds = false;
     WebViewPlatform.instance = web;
-    await tester.pumpWidget(MaterialApp(home: MatchScreen(Life(family: '高橋', given: '光', female: false))));
+    await tester.pumpWidget(MaterialApp(home: MatchScreen(Life(family: '高橋', given: '光'))));
     await tester.pump(const Duration(seconds: 1));
     expect((web.pages, find.text(courseFailed).evaluate().length), (1, 0));
     await tester.pump(const Duration(seconds: 20));
@@ -144,7 +124,7 @@ void main() {
         ..finish = false
         ..asleep = asleep;
       WebViewPlatform.instance = web;
-      final life = Life(family: '高橋', given: '樹', female: false)..leaveTale();
+      final life = Life(family: '高橋', given: '樹')..leaveTale();
       await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: LifeScreen(life)));
       await tester.pump(const Duration(seconds: 1));
       expect((web.pages, web.preps.length, web.plays.length), (1, asleep ? 0 : 1, 0));
@@ -160,7 +140,7 @@ void main() {
 
   testWidgets('続けて2回押しても、次の画面の選択肢は選ばれない', (tester) async {
     WebViewPlatform.instance = FakeWeb([]);
-    Save.update(Life(family: '高橋', given: '樹', female: false)
+    Save.update(Life(family: '高橋', given: '樹')
       ..year = 7
       ..step = Step.month);
     await tester.pumpWidget(const GolfLifeApp());
@@ -175,7 +155,7 @@ void main() {
   });
 
   testWidgets('ほかの選手が優勝すると、順位とその名前が出る', (tester) async {
-    final life = Life(family: '高橋', given: '樹', female: false)..year = 6;
+    final life = Life(family: '高橋', given: '樹')..year = 6;
     WebViewPlatform.instance = FakeWeb([[5, 4], [4, 4], [4, 5]])..champion = 3;
     Save.update(life..leaveTale());
     await tester.pumpWidget(const GolfLifeApp());
@@ -206,21 +186,15 @@ void main() {
   });
 
   test('人生で通る年は、続けて同じコースにならない', () {
-    // 1代目は14大会で12のコース。同じ所へ戻るのは、物語で要る2つ（南の島と、父と同じ18番）だけ。2代目からは、全部ちがう
-    List<int> of(Life l) => [for (final y in l.path) (l..year = y).course]; // 物語の大会のコース
-    final first = of(Life(family: 'a', given: 'b', female: false));
+    // 14大会で12のコース。同じ所へ戻るのは、物語で要る2つ（南の島と、父と同じ18番）だけ
+    List<int> of(Life l) => [for (final y in route) (l..year = y).course]; // 物語の大会のコース
+    final first = of(Life(family: 'a', given: 'b'));
     expect(first.toSet(), hasLength(first.length - 2));
     expect([years[17].holes, years[18].holes], [years[7].holes, years[9].holes]);
     for (var i = 1; i < route.length; i++) {
       expect(years[route[i]].holes, isNot(years[route[i - 1]].holes));
     }
-    final heir = Life(family: 'a', given: 'b', female: false)..gen = 2;
-    final later = of(heir);
-    expect(later.toSet(), hasLength(later.length));
-    final third = of(Life(family: 'a', given: 'b', female: false)..gen = 3);
-    expect(third.toSet(), hasLength(third.length));
-    expect({...first, ...later, ...third}, hasLength(20)); // 番号20からのコースは、日程の大会だけ
-    expect((heir..year = 6).holes, [45, 46, 47]);
+    expect(first.toSet(), hasLength(12)); // 番号20からのコースは、日程の大会だけ
     final ages = [for (final y in route) years[y].age];
     expect(ages, [...ages]..sort());
     expect(ages.first, 16);
@@ -231,7 +205,7 @@ void main() {
   });
 
   test('保存して読み直しても同じ。勝てばクラブを選べ、練習した分野が伸び、節目で必殺技を覚える', () {
-    final l = Life(family: '高橋', given: '凛', female: true);
+    final l = Life(family: '高橋', given: '凛');
     expect(l.areaOf(Area.far), inInclusiveRange(36, 46));
     l.leaveTale();
     for (final y in route) {
@@ -268,7 +242,7 @@ void main() {
   test('36の能力は、どれも試合に渡す数字を変える。伸ばすほど、説明の数字も良くなる', () {
     final full = [for (var i = 0; i < 6; i++) [0, 0, 9, 2, 11, 0, 28, i + 1, 2, 0, 1, 1]]; // もう6つ出た年
     for (final p in Part.values) {
-      final l = Life(family: 'a', given: 'b', female: false)
+      final l = Life(family: 'a', given: 'b')
         ..year = 7
         ..step = Step.home;
       l.skills.fillRange(0, 36, 10);
@@ -293,7 +267,7 @@ void main() {
 
   test('点は、見せたとおりに振れる。能力の上限も、伸ばせる量もこえない。おまかせは、次のコースで要るものに多く振る', () {
     for (var n = 0; n < 40; n++) {
-      final l = Life(family: 'a$n', given: 'b', female: false, random: Random(n))
+      final l = Life(family: 'a$n', given: 'b', random: Random(n))
         ..year = 6
         ..pts = 150;
       final got = l.suggest(l.pts, Area.values[n % 6]), was = [...l.skills], left = l.pts - l.priceOf(got), room = l.room - l.weightOf(got);
@@ -308,7 +282,7 @@ void main() {
       expect(l.weightOf(l.suggest(l.pts)), lessThanOrEqualTo(l.room));
       expect(l.spend([for (final n in l.skills) Life.top - n]), isFalse);
     }
-    final l = Life(family: 'a', given: 'b', female: false)..year = 6; // 雨の県予選
+    final l = Life(family: 'a', given: 'b')..year = 6; // 雨の県予選
     l.talents.fillRange(0, 36, 1);
     l.skills.fillRange(0, 36, 5);
     final got = l.suggest(150, Area.field);
@@ -319,7 +293,7 @@ void main() {
   });
 
   test('前の版で保存した人生も、続きから始まる', () {
-    final j = Life(family: 'a', given: 'b', female: false).toJson()
+    final j = Life(family: 'a', given: 'b').toJson()
       ..addAll({'step': 'grow', 'grown': [5, 0, 0]})
       ..addAll({'results': [[12, 13], [14, 13]]})
       ..removeWhere((k, _) => const ['skills', 'talents', 'was', 'field', 'ult', 'grew', 'gauge', 'day', 'traits'].contains(k));
@@ -332,7 +306,7 @@ void main() {
   });
 
   test('10歳から始まっていたころの途中の人生は、16歳の県予選から続けられる', () {
-    final j = Life(family: 'a', given: 'b', female: false).toJson()
+    final j = Life(family: 'a', given: 'b').toJson()
       ..addAll({'step': 'grow', 'year': 3, 'grew': 'pow', 'grown': [5, 1, 1], 'results': [[12, 13, 1, 0], [14, 13, 2, 1], [11, 12, 1, 0], [12, 12, 3, 4]]})
       ..removeWhere((k, _) => const ['skills', 'talents', 'was', 'traits'].contains(k));
     final l = Life.fromJson(j);
@@ -345,17 +319,17 @@ void main() {
   });
 
   test('高校卒業で終わっていた人生は、プロへ続く', () {
-    final j = Life(family: 'a', given: 'b', female: false).toJson()
+    final j = Life(family: 'a', given: 'b').toJson()
       ..addAll({'step': 'end', 'year': 8, 'grown': [30, 20, 10], 'results': [[12, 13, 1, 0, 0], [12, 13, 2, 3, 8]]})
-      ..removeWhere((k, _) => const ['skills', 'talents', 'was', 'gen'].contains(k));
+      ..removeWhere((k, _) => const ['skills', 'talents', 'was'].contains(k));
     final l = Life.fromJson(j);
-    expect((l.step, l.gen), (Step.result, 1));
+    expect(l.step, Step.result);
     l.leaveResult();
     expect((l.age, l.step), (19, Step.month));
   });
 
   test('日々の過ごし方と特性で、伸びやすさが決まる。過ごし方を変えると、型も変わる', () {
-    final l = Life(family: 'a', given: 'b', female: false);
+    final l = Life(family: 'a', given: 'b');
     List<int> eases() => [for (final p in Power.values) l.easeOf(p)];
     expect(eases(), [1, 1, 1]);
     expect(l.style, isNull);
@@ -364,26 +338,48 @@ void main() {
     expect(l.style, Power.spin);
     l.days.addAll([1, 1, 1, 1, 1, 1]);
     expect(l.style, Power.tight);
-    final born = Life(family: 'a', given: 'b', female: false, gifts: [traits.first]);
+    final born = Life(family: 'a', given: 'b', gifts: [traits.first]);
     expect(born.easeOf(Power.pow), 0);
     expect(born.talents.take(6).toList()..sort(), [1, 1, 1, 2, 2, 2]);
     expect(born.areaOf(Area.far), greaterThanOrEqualTo(Life.scoreAt(Life.born)));
     expect([Life.fromJson(born.toJson()).skills, Life.fromJson(born.toJson()).talents], [born.skills, born.talents]);
   });
 
-  test('飛距離は、力・クラブ・特性が全部重なっても頭打ち。伸びれば必ず遠くなり、女子は少し短い', () {
-    final l = Life(family: 'a', given: 'b', female: false, gifts: [traits.first])
+  test('0.67 までの2代目と女子の人生は、歳も能力もそのまま、最後まで続く', () {
+    final seen = <Step>{};
+    for (var n = 0; n < 4; n++) {
+      final l = Life(family: 'a', given: 'b', random: Random(n));
+      while (l.step != Step.end) {
+        // 2代目の年は、20〜25歳でも次の節目が23歳の大会だった。どの画面からでも、そこから引退まで行ける
+        for (final old in [{'gen': 2, 'mother': true, 'elders': [['c', 1, 9, 2, 3, null]], if (l.tour && l.age < 24) 'year': 10}, {'female': true}]) {
+          final k = Life.fromJson(jsonDecode(jsonEncode({...l.toJson(), ...old})) as Map<String, dynamic>);
+          expect(k.age, inInclusiveRange(l.age, l.age + 1));
+          if (l.step != Step.result) expect([k.skills, k.cash], [l.skills, l.cash]); // 大会のあとだけは、2代目なら次の月まで進む
+          expect([k.have, k.name, k.results.take(l.results.length)], [l.have, l.name, l.results]);
+          expect(Life.fromJson(k.toJson()).toJson(), k.toJson());
+          expect(k.step == Step.tale && taleOf(k) == null, isFalse);
+          if (!old.containsKey('female')) expect(k.guide, isNull);
+          if (seen.add(l.step) || l.leg == 5 && l.age % 7 == 0) {
+            while (k.step != Step.end) {
+              expect(k.match()['me'], isNotNull);
+              k.step == Step.home && k.isStory ? cup(k, [[4, 4], [4, 4], [5, 4]], 2).leaveResult() : pass(k);
+            }
+            expect(k.age, 45);
+          }
+        }
+        l.step == Step.home && l.isStory ? cup(l, [[4, 4], [4, 4], [5, 4]], 2) : l.step == Step.result ? l.leaveResult() : pass(l);
+      }
+    }
+  });
+
+  test('飛距離は、力・クラブ・特性が全部重なっても頭打ち。伸びれば必ず遠くなる', () {
+    final l = Life(family: 'a', given: 'b', gifts: [traits.first])
       ..year = 11
       ..xp['spring'] = Life.wakeAt
       ..use[0] = 'd1';
     final far = [for (var n = 0; n <= Life.top; n++) (l..skills.fillRange(0, 6, n)).drive];
     expect(far.last, inInclusiveRange(305, 320)); // 転がる分も入れて
     expect(far[Life.skillAt] - far[Life.skillAt - 1], inInclusiveRange(10, 12)); // 技の「さらに10ヤード」
-    final her = Life(family: 'a', given: 'b', female: true)..year = 11;
-    final him = Life(family: 'a', given: 'b', female: false)..year = 11;
-    expect(her.drive / him.drive, closeTo(.9, .01));
-    expect([her.match()['tees'], him.match()['tees']], [Life.herTees, null]);
-    expect([(her.match()['foe'] as Map)['far'], (him.match()['foe'] as Map)['far']], [Life.herFar, null]);
     for (var n = Life.unit; n <= Life.top; n += Life.unit) {
       expect(far[n], greaterThan(far[n - Life.unit]));
     }
@@ -391,7 +387,7 @@ void main() {
 
   test('特性は試合に効き、優勝が続くと相手が強くなる', () {
     Map<String, Object?> play(String id, {List<int> places = const []}) {
-      final l = Life(family: 'a', given: 'b', female: false, gifts: [traits.firstWhere((t) => t.id == id)])..year = 7;
+      final l = Life(family: 'a', given: 'b', gifts: [traits.firstWhere((t) => t.id == id)])..year = 7;
       l.results.addAll([for (final p in places) [12, 13, p, p == 1 ? 0 : 1, 0, 0]]);
       l.setOut(); // 月が終わって、大会へ
       return l.match();
@@ -412,7 +408,7 @@ void main() {
   });
 
   test('技は、点で覚えて、極めて、3つまで持っていける。能力と一緒に振っても、足りなければ何も変わらない', () {
-    final l = Life(family: 'a', given: 'b', female: false)
+    final l = Life(family: 'a', given: 'b')
       ..year = 6
       ..pts = 60 + 180 + 60 * 2;
     final none = List.filled(36, 0);
@@ -438,7 +434,7 @@ void main() {
   });
 
   test('疲れとけがは、ホームで過ごす月に抜ける。きたえてきた人は、衰えが遅い', () {
-    final l = Life(family: 'a', given: 'b', female: false)
+    final l = Life(family: 'a', given: 'b')
       ..year = 9
       ..hurt = true
       ..tired = 3;
@@ -450,7 +446,7 @@ void main() {
       ..depart();
     expect([l.step, l.hurt, l.tired], [Step.month, false, 3 - 2 * l.months.length]);
     expect(l.drive, greaterThan(hurt));
-    final l2 = Life(family: 'a', given: 'b', female: false)..year = 11;
+    final l2 = Life(family: 'a', given: 'b')..year = 11;
     expect(l2.faded, 0);
     l2.year = 13;
     final slow = (l2..trained = 30).drive, fast = (l2..trained = 0).drive;
@@ -459,13 +455,13 @@ void main() {
   });
 
   test('0.45 までの人生は、通った大会の数だけ、技を覚えている', () {
-    final l = Life(family: 'a', given: 'b', female: false)..results.addAll([for (var i = 0; i < 7; i++) [12, 13, 1, 0, route[i], 0]]);
+    final l = Life(family: 'a', given: 'b')..results.addAll([for (var i = 0; i < 7; i++) [12, 13, 1, 0, route[i], 0]]);
     final old = Life.fromJson(l.toJson()..removeWhere((k, _) => const ['waza', 'carry', 'hits', 'fresh', 'care', 'tired', 'trained', 'hurt'].contains(k)));
     expect([old.waza, old.carry, old.tired], [{'slope': 1, 'read': 1}, ['slope', 'read'], 0]);
   });
 
   test('負けた理由から次の課題が決まり、果たすと、順位に関係なく余分に伸びる', () {
-    final l = cup(Life(family: 'a', given: 'b', female: false), [[3, 3], [6, 4], [4, 4]], 2, more: {'water': 1, 'putt': 6, 'miss': .4});
+    final l = cup(Life(family: 'a', given: 'b'), [[3, 3], [6, 4], [4, 4]], 2, more: {'water': 1, 'putt': 6, 'miss': .4});
     expect((l.turning, l.task, l.met, l.miss), ((1, 2), 'water', null, .4));
     expect(slipText(l.slips), contains('池'));
     expect(slipText([1, 0, 0, 0, 2]), 'OBが2回、池に1回。1回ごとに、1打足された');
@@ -480,7 +476,7 @@ void main() {
   });
 
   test('伸びやすい特性は、その分野が少ない点で上がる。遅咲きは、高校を出てから練習の点が増える', () {
-    Life born(String? id) => Life(family: 'a', given: 'b', female: false, gifts: [...traits.where((t) => t.id == id)])..talents.fillRange(0, 36, 1);
+    Life born(String? id) => Life(family: 'a', given: 'b', gifts: [...traits.where((t) => t.id == id)])..talents.fillRange(0, 36, 1);
     int cost(Life l, Area a) => a.parts.fold(0, (n, p) => n + l.costOf(p, 30));
     for (final t in traits.where((t) => t.area != null)) {
       for (final a in Area.values) {
@@ -495,7 +491,7 @@ void main() {
     // 分野で決まらない特性は、決まった3つの能力が少ない点で上がる。1つだけの人（一途）は、もっと
     for (final t in traits) {
       expect(t.fit.length, t.area == null ? 3 : 0, reason: t.id);
-      final one = born(t.id), two = Life(family: 'a', given: 'b', female: false, gifts: [t, traits.firstWhere((o) => o != t && !o.fit.any(t.fit.contains) && (o.area == null || !t.fit.any(o.area!.parts.contains)))])..talents.fillRange(0, 36, 1);
+      final one = born(t.id), two = Life(family: 'a', given: 'b', gifts: [t, traits.firstWhere((o) => o != t && !o.fit.any(t.fit.contains) && (o.area == null || !t.fit.any(o.area!.parts.contains)))])..talents.fillRange(0, 36, 1);
       for (final p in t.fit) {
         expect(one.costOf(p, 30), lessThan(two.costOf(p, 30)), reason: t.id);
         expect(two.costOf(p, 30), lessThan(born(null).costOf(p, 30)), reason: t.id);
@@ -505,16 +501,14 @@ void main() {
     expect((roomy('late')..year = 12..old = 26).dose, greaterThan((roomy(null)..year = 12..old = 26).dose));
   });
 
-  test('特性は、合った働きを2回すると目覚め、子にも少し伝わる', () {
-    final l = Life(family: 'a', given: 'b', female: false, gifts: [traits.firstWhere((t) => t.id == 'mud')]);
+  test('特性は、合った働きを2回すると目覚める', () {
+    final l = Life(family: 'a', given: 'b', gifts: [traits.firstWhere((t) => t.id == 'mud')]);
     cup(l, [[4, 4], [4, 4], [5, 4]], 2, more: {'save': 1});
     expect((l.stirred.length, l.awake(l.gifts.first)), (1, false));
     toNext(l);
     cup(l, [[4, 4], [4, 4], [5, 4]], 2, more: {'save': 1});
     expect((l.stirred.length, l.awake(l.gifts.first), traitName(l, l.gifts.first)), (1, true, traitTexts['mud']!.$4));
     expect((l.match()['me'] as Map)['touch'], greaterThan(.4));
-    expect(Life.heirOf(l, given: 'c', female: false, gifts: [traits.first, ...l.gifts]).xp, {'mud': 1});
-    expect(Life.heirOf(l, given: 'c', female: false, gifts: [traits.first]).xp, isEmpty);
   });
 
   test('特性35種に、系統がある。組は両方が目覚めると技がひらめき、伸ばせる量は減らない', () {
@@ -522,7 +516,7 @@ void main() {
     expect((comboTexts.length, {for (final c in comboTexts) c.$1}.length), (kinPairs.length, 21));
     Trait of(String id) => traits.firstWhere((t) => t.id == id);
     expect([for (final ts in [['hill', 'mud'], ['spring', 'wind'], ['calm', 'stage']]) comboTexts[mixOf([for (final id in ts) of(id)]).single].$1], ['荒れ地の王', '嵐を裂く人', '針の穴を通す人']);
-    final l = Life(family: 'a', given: 'b', female: false, gifts: [of('mud'), of('hill'), of('calm')]);
+    final l = Life(family: 'a', given: 'b', gifts: [of('mud'), of('hill'), of('calm')]);
     expect((l.sole, l.combos.length, l.combo), (false, 2, l.combos.first));
     l
       ..alias = l.combos.last
@@ -538,20 +532,20 @@ void main() {
     expect(l.room, greaterThanOrEqualTo(room)); // 目覚めた分だけ広がる
     final back = Life.fromJson(jsonDecode(jsonEncode(l.toJson())) as Map<String, dynamic>);
     expect([back.combo, back.mixes], [l.alias, l.mixes]);
-    final one = Life(family: 'a', given: 'b', female: false, gifts: [of('spring')]);
+    final one = Life(family: 'a', given: 'b', gifts: [of('spring')]);
     expect((one.sole, one.combos.length), (true, 0));
   });
 
   test('特性は1〜3個付き、全部が重なって効く。0.62 までの1つだけの保存も読める', () {
     final counts = <int>{}, mud = traits.firstWhere((t) => t.id == 'mud'), wind = traits.firstWhere((t) => t.id == 'wind'), swing = traits.firstWhere((t) => t.id == 'swing');
     for (var n = 0; n < 400; n++) {
-      final all = drawTraits(Random(n), [mud]), ids = {for (final t in all) t.id};
+      final all = drawTraits(Random(n)), ids = {for (final t in all) t.id};
       counts.add(all.length);
       expect(ids.length, all.length);
       expect(ids.containsAll(['late', 'early']), isFalse);
     }
     expect(counts, {1, 2, 3});
-    final l = Life(family: 'a', given: 'b', female: false, gifts: [mud, wind, swing])..xp['wind'] = Life.wakeAt;
+    final l = Life(family: 'a', given: 'b', gifts: [mud, wind, swing])..xp['wind'] = Life.wakeAt;
     final me = l.match()['me'] as Map, driver = (me['gear'] as List)[0] as Map;
     expect(me['touch'], greaterThan(.3));
     expect(driver['wind'], lessThan(.3)); // 目覚めた分
@@ -566,13 +560,13 @@ void main() {
     final came = <Guest, int>{};
     var none = 0;
     for (var n = 0; n < 30; n++) {
-      final l = Life(family: 'a', given: 'b', female: false, random: Random(n))..gen = 1 + n % 2;
+      final l = Life(family: 'a', given: 'b', random: Random(n));
       while (l.step != Step.end) {
         if (l.step == Step.month) {
           final g = l.guest;
           g == null ? none++ : came[g] = (came[g] ?? 0) + 1;
           expect(l.help == null, g == null);
-          if (l.gen == 1 && l.age > 20 && l.age < 23) expect(g, isNot(anyOf(Guest.himuro, Guest.father)));
+          if (l.age > 20 && l.age < 23) expect(g, isNot(anyOf(Guest.himuro, Guest.father)));
           if (g == Guest.senior) expect(l.tour, isTrue);
           if (g?.foe case final foe? when l.tour) expect(l.peersAt(l.age), contains(foe));
         }
@@ -581,7 +575,7 @@ void main() {
     }
     expect(came.keys.toSet(), Guest.values.toSet());
     expect(none / (none + came.values.fold(0, (a, c) => a + c)), closeTo(.4, .12));
-    final l = Life(family: 'a', given: 'b', female: false)
+    final l = Life(family: 'a', given: 'b')
       ..year = 6
       ..step = Step.month;
     int cost(Area a) => a.parts.fold(0, (n, p) => n + l.costOf(p, 30));
@@ -604,7 +598,7 @@ void main() {
   });
 
   test('練習の点は、次の大会までの月数分が、まとめて入る。高校は体の育ちも。能力1つの上限は、歳で上がる', () {
-    final l = Life(family: 'a', given: 'b', female: false);
+    final l = Life(family: 'a', given: 'b');
     cup(l, [[4, 4], [4, 4], [5, 4]], 2);
     final had = l.pts, cash = l.cash;
     toMonth(l);
@@ -628,18 +622,18 @@ void main() {
   });
 
   test('振れない点は、たまらない。点を残していても、入るのは、伸ばせる量に足りる分まで', () {
-    final l = Life(family: 'a', given: 'b', female: false)..pts = 99999;
+    final l = Life(family: 'a', given: 'b')..pts = 99999;
     cup(l, [[4, 4], [4, 4], [5, 4]], 2);
     toMonth(l);
     expect([l.drilled, l.bodied], [0, 0]);
-    final one = Life(family: 'a', given: 'b', female: false);
+    final one = Life(family: 'a', given: 'b');
     cup(one, [[4, 4], [4, 4], [5, 4]], 2);
     toMonth(one);
     expect(one.pts, lessThanOrEqualTo(one.room * 6 + Life.artCost.first));
   });
 
   test('0.66 までの人生は、練習の半端と、打ちかけの球と、残りの月の分が、点になって続く', () {
-    final j = (Life(family: 'a', given: 'b', female: false)
+    final j = (Life(family: 'a', given: 'b')
           ..year = 7
           ..step = Step.month
           ..pts = 5)
@@ -655,7 +649,7 @@ void main() {
   });
 
   test('氷室は、こちらの型に備えた力を伸ばしてくる', () {
-    final l = Life(family: 'a', given: 'b', female: false)..year = 6;
+    final l = Life(family: 'a', given: 'b')..year = 6;
     expect(l.counter, isNull);
     l.days.addAll([0, 0, 0]);
     expect(l.counter, Power.tight);
@@ -664,9 +658,9 @@ void main() {
     expect(l.counter, isNull);
   });
 
-  test('引退すると、戦績と育て方で呼び名が付き、家と記録に残る', () {
+  test('引退すると、戦績と育て方で呼び名が付き、記録に残る', () {
     Life end(List<int> places, List<int> grown) {
-      final l = Life(family: 'a', given: 'b', female: false)
+      final l = Life(family: 'a', given: 'b')
         ..year = 13
         ..step = Step.result;
       for (final (i, parts) in powerParts.indexed) {
@@ -683,15 +677,13 @@ void main() {
     expect(titleOf(l), titleHeads[0] + styleTexts[3]);
     final r = Records()..cup(l, 0)..cup(l, 0);
     expect(Records.fromJson(r.toJson()).titles, [titleOf(l)]);
-    final kid = Life.heirOf(l, given: 'c', female: false);
-    expect(Life.fromJson(kid.toJson()).elders.single.title, titleOf(l));
   });
 
   test('大会は、最後の3ホールの前まで進む。プロは2日目に、予選通過の線がある', () {
     var cuts = 0, passed = 0;
     for (final y in route.skip(1)) {
       for (var n = 0; n < 60; n++) {
-        final l = Life(family: 'a', given: 'b', female: false, random: Random(n))
+        final l = Life(family: 'a', given: 'b', random: Random(n))
           ..year = y
           ..go(Power.values[n % 3]);
         expect(l.start, hasLength(l.rivals.length + 2));
@@ -733,7 +725,7 @@ void main() {
   });
 
   test('困ったものほど、おまかせが多く振る。0.49 までの人生の力は、36に分かれる。賞金の順位は、勝つと上がる', () {
-    final l = Life(family: 'a', given: 'b', female: false, random: Random(1))..leaveTale();
+    final l = Life(family: 'a', given: 'b', random: Random(1))..leaveTale();
     while (l.next != null) {
       cup(l, [[4, 4], [4, 4], [3, 4]], 1);
       if (l.year > 9) {
@@ -743,7 +735,7 @@ void main() {
       toNext(l);
     }
     // 砂にばかり入った大会のあとは、おまかせが、砂から出す力に多く振る
-    final s = Life(family: 'a', given: 'b', female: false)..talents.fillRange(0, 36, 1);
+    final s = Life(family: 'a', given: 'b')..talents.fillRange(0, 36, 1);
     s
       ..wide = 999
       ..skills.fillRange(0, 36, 5);
@@ -760,7 +752,7 @@ void main() {
   });
 
   test('間の年の成績は、1年もとばない。賞金の順位が下なら、次の年は予選会から', () {
-    final l = Life(family: 'a', given: 'b', female: false, random: Random(1))..leaveTale();
+    final l = Life(family: 'a', given: 'b', random: Random(1))..leaveTale();
     while (true) {
       cup(l, [[4, 4], [4, 4], [5, 4]], 2);
       if (l.next == null) break;
@@ -775,7 +767,7 @@ void main() {
     expect(l.seasons.firstWhere((s) => s.age == Life.hurtAge + 1).seat, isFalse);
   });
 
-  Life at28({int seed = 3}) => Life(family: 'a', given: 'b', female: false, random: Random(seed))
+  Life at28({int seed = 3}) => Life(family: 'a', given: 'b', random: Random(seed))
     ..year = 11
     ..old = 28
     ..seat = true
@@ -947,7 +939,7 @@ void main() {
   });
 
   test('0.32 の大会の途中と、プロの途中は、そのまま続けられる', () {
-    final l = Life(family: 'a', given: 'b', female: false)
+    final l = Life(family: 'a', given: 'b')
       ..year = 11
       ..step = Step.home
       ..card = [[4, 4]];
@@ -957,7 +949,7 @@ void main() {
   });
 
   test('同点のままでは終わらない', () {
-    final l = Life(family: 'a', given: 'b', female: false)..leaveTale();
+    final l = Life(family: 'a', given: 'b')..leaveTale();
     l.hole({'card': [[3, 3], [4, 4], [4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});
     l.finish(1, 0);
     expect(l.step, Step.home);

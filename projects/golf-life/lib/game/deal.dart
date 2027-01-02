@@ -12,7 +12,7 @@ int _worth(int rank) => rank <= 10 ? 1600 : rank <= 30 ? 800 : rank <= 50 ? 300 
 
 /// 年の初めに来る話。1つ目は、いま使っている物での、かたい話。2つ目は、店のちがう物での、大きな話。
 List<Deal> dealsFor(Life l) {
-  final from = Random(l.age * 31 + l.gen * 7 + l.shots), worth = _worth(l.seasons.lastOrNull?.rank ?? 99);
+  final from = Random(l.age * 31 + 7 + l.shots), worth = _worth(l.seasons.lastOrNull?.rank ?? 99);
   T one<T>(List<T> all) => all[from.nextInt(all.length)];
   final mine = [for (final id in l.use) if (gearOf(id).price > 0) gearOf(id)];
   final shop = [for (final g in gears) if (g.slot < kitSlots && g.price > 0 && l.costFor(g) <= l.cash && !l.have.contains(g.id)) g]..sort((a, b) => b.price - a.price);
