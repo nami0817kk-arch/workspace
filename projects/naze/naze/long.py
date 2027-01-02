@@ -98,7 +98,7 @@ def main(folder: Path, args) -> int:
     # つないだ全体で音量を測り直してそろえ、ピークを抑える(章ごとに作った時期で処理が違っても、仕上がりをそろえる)
     from .compose import _loudnorm
     subprocess.run([ff, "-y", "-loglevel", "error", "-i", str(tmp), "-c:v", "copy", "-af", _loudnorm(tmp) + ",alimiter=limit=0.84:level=false",
-                    "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(final)], check=True)
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(final)], check=True)
     tmp.unlink()
     (out / "chapters.txt").write_text("\n".join(toc) + "\n", encoding="utf-8")
     # 本編の点検: どの章も点検に通っていて、つないだ全体の音がそろっていること(upload の関門が qc.json を見る)

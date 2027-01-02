@@ -119,7 +119,7 @@ def write(frame: Callable[[int], Image.Image], n: int, audio: Path, out: Path, b
     else:
         cmd += ["-af", _loudnorm(audio) + ",alimiter=limit=0.84:level=false"]      # 効果音の重なりでピークが上限を超えないように
     # veryfast: medium の 1/3 ほどの CPU とメモリ。本編は long で medium に圧縮し直すので画質の差は残らない(2026-11-14)
-    cmd += [*(["-c:v", "copy"] if vid else VCODEC), "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+    cmd += [*(["-c:v", "copy"] if vid else VCODEC), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             "-shortest", "-movflags", "+faststart", str(out)]
     if vid:
         r = subprocess.run(cmd)
