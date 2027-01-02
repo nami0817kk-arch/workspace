@@ -43,11 +43,13 @@ shots:
   C2: {kind: film, film: ep-komei-if, cut: 38, text_y: 0.8}
   C3: {kind: film, film: ep-komei-if, cut: 33, text_y: 0.8}
   C4: {kind: film, film: ep-komei-if, cut: 34, text_y: 0.8}
-  C5: {kind: film, film: ep-komei-if, cut: 35, text_y: 0.8}
-  C6: {kind: film, film: ep-komei-if, cut: 36, text_y: 0.8}
-  C7: {kind: film, film: ep-komei-if, cut: 40, text_y: 0.8}
-  C8: {kind: film, film: ep-komei-if, cut: 43, text_y: 0.8}
-  C9: {kind: film, film: ep-komei-if, cut: 83, text_y: 0.8}
+  C5: {kind: film, film: ep-komei-if, cut: 25, text_y: 0.8}
+  C6: {kind: film, film: ep-komei-if, cut: 35, text_y: 0.8}
+  C7: {kind: film, film: ep-komei-if, cut: 41, text_y: 0.8}
+  C8: {kind: film, film: ep-komei-if, cut: 36, text_y: 0.8}
+  C9: {kind: film, film: ep-komei-if, cut: 40, text_y: 0.8}
+  C10: {kind: film, film: ep-komei-if, cut: 43, text_y: 0.8}
+  C11: {kind: film, film: ep-komei-if, cut: 83, text_y: 0.8}
 lines:
   # fact: kmA-05
 - 語り: "妹が、いやがるなら、わたしの《娘》では、どうか。｜天皇が、そう書いた。"
@@ -59,27 +61,37 @@ lines:
   shots: [C3, C4]
   tone: 重い
   pause: 0.12
+  # fact: kmA-03
+- 語り: "その二年前、幕府は、天皇の許しのないまま、外国と、条約を結んだ。天皇は、怒った。"
+  shot: C5
+  tone: 重い
+  pause: 0.12
   # fact: kmA-05
 - 語り: "天皇は、しぶった。和宮も、いやがった。"
-  shot: C5
+  shot: C6
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmA-05
+- 語り: "妹を、無理に行かせて、思わぬことになれば。亡くなった父に、《申し訳が立たない》。そんな言葉も、残っている。"
+  shot: C7
   tone: しみじみ
   pause: 0.12
   # fact: kmA-05
 - 語り: "すると、幕府が、約束をする。十年のうちに、必ず、外国を、《退けます》。"
-  shot: C6
+  shot: C8
   tone: 強調
   pause: 0.12
   # fact: kmA-05
 - 語り: "天皇は、この約束に、かけた。かわりに、と書いた娘は、まだ、《一歳半》ほどだった。"
-  shot: C7
+  shot: C9
   tone: 重い
   pause: 0.12
   # fact: kmA-05, kmD-07
 - 語り: "結局、和宮が、江戸へ向かう。"
-  shot: C8
+  shot: C10
   tone: しみじみ
   pause: 0.12
 - 語り: "妹を送り出してまで、手を組んだ幕府。天皇の願いに、《こたえられた》のか。"
-  shot: C9
+  shot: C11
   tone: 疑問
   pause: 0.12

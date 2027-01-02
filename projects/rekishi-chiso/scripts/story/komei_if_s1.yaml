@@ -43,11 +43,13 @@ shots:
   C2: {kind: film, film: ep-komei-if, cut: 64, text_y: 0.8}
   C3: {kind: film, film: ep-komei-if, cut: 66, text_y: 0.8}
   C4: {kind: film, film: ep-komei-if, cut: 67, text_y: 0.8}
-  C5: {kind: film, film: ep-komei-if, cut: 5, text_y: 0.8}
-  C6: {kind: film, film: ep-komei-if, cut: 69, text_y: 0.8}
-  C7: {kind: film, film: ep-komei-if, cut: 198, text_y: 0.8}
-  C8: {kind: film, film: ep-komei-if, cut: 71, text_y: 0.8}
-  C9: {kind: film, film: ep-komei-if, cut: 255, text_y: 0.8}
+  C5: {kind: film, film: ep-komei-if, cut: 74, text_y: 0.8}
+  C6: {kind: film, film: ep-komei-if, cut: 81, text_y: 0.8}
+  C7: {kind: film, film: ep-komei-if, cut: 5, text_y: 0.8}
+  C8: {kind: film, film: ep-komei-if, cut: 69, text_y: 0.8}
+  C9: {kind: film, film: ep-komei-if, cut: 198, text_y: 0.8}
+  C10: {kind: film, film: ep-komei-if, cut: 71, text_y: 0.8}
+  C11: {kind: film, film: ep-komei-if, cut: 255, text_y: 0.8}
 lines:
   # fact: kmA-10
 - 語り: "王政復古は、《好まない》。そう書いたのは、天皇、ご本人だった。"
@@ -64,22 +66,32 @@ lines:
   shots: [C3, C4]
   tone: 強調
   pause: 0.12
+  # fact: kmA-11
+- 語り: "ただし、何でも任せる、というわけではない。幕府は、天皇を、大切にすること。手紙には、そうもある。"
+  shot: C5
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmA-11
+- 語り: "朝廷と、幕府が、手を引き合って、国を治めたい。それが、《天皇の望み》だった。"
+  shot: C6
+  tone: 重い
+  pause: 0.12
   # fact: kmA-23
 - 語り: "1867年、一月。その天皇が、急に、亡くなる。"
-  shot: C5
+  shot: C7
   tone: 重い
   pause: 0.12
   # fact: kmB-16, kmB-17
 - 語り: "それから、一年もたたないうちに、兵が、御所の門を固めた。｜王政復古の命令が出て、将軍は、《なくなった》。"
-  shots: [C6, C7]
+  shots: [C8, C9]
   tone: 重い
   pause: 0.12
   # fact: kmB-02, kmA-30
 - 語り: "位を継いでいたのは、まだ若い、息子の、明治天皇だった。"
-  shot: C8
+  shot: C10
   tone: しみじみ
   pause: 0.12
 - 語り: "《もしも》、手紙を書いた天皇が、生きていたら。あの日の王政復古は、できたのか。"
-  shot: C9
+  shot: C11
   tone: 疑問
   pause: 0.12

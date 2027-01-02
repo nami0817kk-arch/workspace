@@ -42,12 +42,14 @@ shots:
   C1: {kind: film, film: ep-komei-if, cut: 2, text_y: 0.8}
   C2: {kind: film, film: ep-komei-if, cut: 3, text_y: 0.8}
   C3: {kind: film, film: ep-komei-if, cut: 116, text_y: 0.8}
-  C4: {kind: film, film: ep-komei-if, cut: 118, text_y: 0.8}
-  C5: {kind: film, film: ep-komei-if, cut: 127, text_y: 0.8}
-  C6: {kind: film, film: ep-komei-if, cut: 128, text_y: 0.8}
-  C7: {kind: film, film: ep-komei-if, cut: 132, text_y: 0.8}
-  C8: {kind: film, film: ep-komei-if, cut: 136, text_y: 0.8}
-  C9: {kind: film, film: ep-komei-if, cut: 141, text_y: 0.8}
+  C4: {kind: film, film: ep-komei-if, cut: 113, text_y: 0.8}
+  C5: {kind: film, film: ep-komei-if, cut: 120, text_y: 0.8}
+  C6: {kind: film, film: ep-komei-if, cut: 118, text_y: 0.8}
+  C7: {kind: film, film: ep-komei-if, cut: 127, text_y: 0.8}
+  C8: {kind: film, film: ep-komei-if, cut: 128, text_y: 0.8}
+  C9: {kind: film, film: ep-komei-if, cut: 132, text_y: 0.8}
+  C10: {kind: film, film: ep-komei-if, cut: 136, text_y: 0.8}
+  C11: {kind: film, film: ep-komei-if, cut: 141, text_y: 0.8}
 lines:
   # fact: kmA-20, kmA-21
 - 語り: "今日も、《ご順調》です。御所の知らせとは、話が違った。"
@@ -59,27 +61,37 @@ lines:
   shots: [C2, C3]
   tone: 重い
   pause: 0.12
+  # fact: kmA-20, kmD-15
+- 語り: "病は、疱瘡。いまでいう、天然痘だ。"
+  shot: C4
+  tone: 重い
+  pause: 0.12
+  # fact: kmA-21
+- 語り: "別の公家も、日記に書いた。ご順調というのは、表向き。内々に聞けば、《思いのほか》、重い。"
+  shot: C5
+  tone: 重い
+  pause: 0.12
   # fact: kmA-21, kmA-30
 - 語り: "慶子は、のちの明治天皇の、母だった。"
-  shot: C4
+  shot: C6
   tone: しみじみ
   pause: 0.12
   # fact: kmA-23, kmA-24
 - 語り: "けれど、三十日の夜、天皇が亡くなっても、発表は、ない。｜四日後、《今日の朝》亡くなった、ということに、された。"
-  shots: [C5, C6]
+  shots: [C7, C8]
   tone: 強調
   pause: 0.12
   # fact: kmA-25
 - 語り: "頼りにされた、中川宮でさえ、日記に書いた。わたしには、どこからも、《知らせが来ない》。"
-  shot: C7
+  shot: C9
   tone: 重い
   pause: 0.12
   # fact: kmA-27
 - 語り: "九日後には、毒だ、といううわさの手紙が、もう、届いている。"
-  shot: C8
+  shot: C10
   tone: 重い
   pause: 0.12
 - 語り: "うわさは、本当なのか。いまの研究は、この死を、《どう見て》いるのか。"
-  shot: C9
+  shot: C11
   tone: 疑問
   pause: 0.12
