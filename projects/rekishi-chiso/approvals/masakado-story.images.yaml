@@ -1,0 +1,822 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+MK_YAKEATO.jpg:
+  when: 1923年、震災後の東京（1924年以降の話にも使用）
+  lines: 0,122,128
+  seen: 焼け野原のがれき、煙、枯れ木の立つ盛り土、電柱、焼けた建物
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b3fe13a14296fe5075b8591bd0bfbeeff8ff34fa9251ed703958ca707c3764e0
+MK_MASAKADO.jpg:
+  when: 10世紀の関東の草原（繰り返し使用、まとめにも）
+  lines: 1,18,23,27,30,39,112,160
+  seen: 烏帽子、ひげの将門、大鎧、弓、草原、曇り空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 025b64ee48e2ec6bed766b0bd1f0dffff1290e065f9482a6d0b7598475d4cc92
+MK_TSUKA_BIRU.jpg:
+  when: 現代の東京、大手町の将門塚（各章とまとめ）
+  lines: 1,4,79,132
+  seen: ガラスの高層ビル、生け垣と木、無地の石碑、石畳
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 0343386b8eb116275b103697680e07c5eebb48f5181ee25f5ff8e81a9512b863
+MK_TSUBUSU.jpg:
+  when: 1924年（大正13年）の大蔵省跡
+  lines: 2,121,122,125,133,154
+  seen: くわとシャベルの作業員、手ぬぐいと鳥打帽、盛り土、焼け跡、遠くのビル
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 80ed376b91992d1fe578700586c4f11c1cf440800d771221a568b349c1fa6297
+MK_KARIYA.jpg:
+  when: 1924年から1928年の東京、大蔵省の仮庁舎
+  lines: 2,125,127,129,133
+  seen: 木造平屋、ガラス窓、電柱と電線、瓦屋根、曇り空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d00375d6fd6567e0f55b178a149a034655fdb8af1d722baeddce6ff1068ed6d6
+MK_HAYAMI.jpg:
+  when: 1926年（大正15年）、大蔵大臣の執務室
+  lines: 3,124
+  seen: 丸めがね、口ひげ、黒い背広、紙の束、インク瓶、ガラス窓、カーテン
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cb9490246a37c57251490801401307e9adb62df4dbd21989dca32a947a1c8a1c
+MK_SHINBUN.jpg:
+  when: 昭和はじめ（1924〜1928年ごろ）の東京の駅前（まとめでは後年の話にも使用）
+  lines: 3,122,127,128,132,144,156
+  seen: 帽子と外套の男、新聞（字は読めない）、駅舎、無地の看板、電柱
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f1f6a0754db2ff3f8b02c05d005331df4a12fcf25d838f6a89c46e333257ddc9
+MK_MACHI.jpg:
+  when: 現代の東京、大手町駅の出口
+  lines: 4,156,157
+  seen: 地下の階段、会社員、無地の看板、蛍光灯、高いビル、青空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c5b4a8fdeb8d4e6468a8bf849d33c30e73ec9980d0137009eb560d9ee4a63810
+MK_TEAWASE.jpg:
+  when: 現代の東京
+  lines: 5,90,151,153,157
+  seen: 黒いスーツの女性の後ろ姿、古い石碑、白い花、コンクリート塀、ビル
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 235aad019c7ab27ec35a9758bd2426bc7d0168ed9b90bb7dff132e004c9266b7
+MK_KAMINARI.jpg:
+  when: 1940年6月20日夜の東京
+  lines: 6,136,138,139,153
+  seen: 稲妻、雨、石造とれんがと木造の建物、電柱と電線
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: e431176f6edc4f638deb587c592cf9f60cd58b20c79d7e7d8831d3d947ea9091
+MK_SHAHON.jpg:
+  when: 将門記の写本（現代から見た史料）
+  lines: 6,16,28,69,70,71,95,134
+  seen: 虫食いの巻物、ぼけた字、木の机、紙を張った格子窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 37d87821e1e13530df9a37a7c4eda2a482ddb0cf2ce6d9ab0f6e194250320692
+MK_BANDO.jpg:
+  when: 10世紀の関東の平野（後段で塚の説明にも使用）
+  lines: 7,89
+  seen: 川と沼、葦、朝もや、二つの峰の山、小屋
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: af11f175987ba9f6352e38974a3fd314fee12ca26dae9c01fea7447a5f0c0219
+MK_NAFUDA.jpg:
+  when: 10世紀前半、京都の忠平の屋敷の庭先
+  lines: 8,62
+  seen: 髷の少年が無地の木札を差し出す、烏帽子の大人、縁側、庭
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 7070d7c83dee6a3f2e02e997f6c40b5cee56c5fe180f42ffc921f07dae45b4a6
+MK_NIKKI.jpg:
+  when: 939年から940年の京都（後の記録の話にも使用）
+  lines: 9,17,61,65,67,78
+  seen: 筆を持つ手、読めない字の巻紙、灯台、硯、板の机
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 569ca5df32654e1eee6896d0399fe4fab199b0fc3dfea94eff761a129eab12e4
+MK_TADAHIRA.jpg:
+  when: 10世紀前半、京都の屋敷
+  lines: 9,61,62
+  seen: 黒い冠と束帯、白髪まじりのひげの忠平、御簾、板の間
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e42bf28141e6f2a82cdd0c12b676b1a0e0701a28004eb5adf94320a319e9419d
+MK_KAERU.jpg:
+  when: 937年ごろ、東国へ帰る道
+  lines: '10'
+  seen: 騎馬の若武者の後ろ姿、供、弓、白い旗、夕日、草原
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 970c84413046db9010cd4f5701c8522f674d197456f5ca66fbc25abfebea8fb9
+MK_ARASOI.jpg:
+  when: 935年ごろ、常陸周辺の野
+  lines: '10'
+  seen: 弓を構える騎馬と徒歩の二軍、白い旗、砂ぼこり、乾いた草
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: ef8a883a5b92280c70aebc2ea9bf5f7d1f4f76cb11cb661bd84164865df140fd
+MK_MOERU.jpg:
+  when: 935年、常陸の村の夜
+  lines: '11'
+  seen: 燃える家と煙、騎馬の影、草の丘、遠くの尾根に点々と並ぶ灯（遠くの灯りの列は art 側で消した）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f0ff1172d3220e5837cb984a045567dbd3f35baf3ebbe08f70d8037b6d9fa8f3
+MK_SADAMORI.jpg:
+  when: 935年から940年、焼け跡
+  lines: 12,13,54
+  seen: 烏帽子、薄い口ひげ、深緑の鎧、弓、太刀、くすぶる焼け跡
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e3be56c04b8fedd5a1c0e53eb079a373c61d3debab3eb503c2d4700ccefc8d7c
+MK_OJI.jpg:
+  when: 935年ごろ、東国の館
+  lines: '12'
+  seen: 白ひげの武士と緑の衣の貞盛、烏帽子、灯明、板の間、障子、御簾
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 9287f741b92c248e5a849bba1e760f0ea62de437badf85f559bce9a805efa516
+MK_TORISHIRABE.jpg:
+  when: 936年から937年、京都の役所の庭
+  lines: '14'
+  seen: 白砂に正座する烏帽子の将門、縁の上の役人、檜皮の屋根
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 60bd727f199e30250d1e83e162df12f722a6e5fac20aaee89391aa6be6d59791
+MK_YURUSU.jpg:
+  when: 937年春の京都の大路
+  lines: 14,15
+  seen: 土塀、柳、桜、烏帽子に紺の狩衣の騎馬の将門、市女笠の女、道の人々
+  season: 春
+  feet: 屋外
+  verdict: ok
+  sha256: 1908fbc0417edbaf71ce0273a422f4a5d47446d8bcdfcdf95af2c033779cf337
+MK_GUNKI.jpg:
+  when: 後の時代（14世紀ごろ）の語りの場
+  lines: 16,67,78
+  seen: 剃髪の盲目の法師、琵琶、聞き手、灯明、板壁、障子、敷物
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 960f521227d9e2ee182ab9d2fdfbcb0c5d7d01065890905df512df615fc6ce4f
+MK_UTTAE.jpg:
+  when: 939年春、京都の屋敷の門
+  lines: 17,48,58
+  seen: 文の箱を持って走る髷の男、木の門と塀、夕空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3d619a2ec4d59d0d6da427f0f9b4da36d601661ecb5781cb52dec7df708afb8e
+MK_HITACHI.jpg:
+  when: 939年、常陸の国府
+  lines: 18,19,20,24
+  seen: 瓦屋根の正殿と門、土塀、広い庭、曇り空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f22b69c89a14a121e54ec26c221359f7d36bfef8fd9122a9830519356cc7e9bc
+MK_KOKUFU_IKUSA.jpg:
+  when: 939年冬（十一月）、常陸の国府の門前
+  lines: 19,25,28
+  seen: 騎馬と徒歩の射手、兜と鎧、木の柵と門、土けむり
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9346732667c9082bed542f41da0950c623a16f79b2353a38b14989c67cc4bba5
+MK_HARUAKI.jpg:
+  when: 939年、常陸から下総への道
+  lines: 20,21
+  seen: 茶の着物の男と妻と子、乱れた髷、腰の刀、草の道、朝もや
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: e628f157b1d3486245c9526a16a6502fbf26eb18c0314c2df36f93c24caa0b0b
+MK_KURA.jpg:
+  when: 939年、常陸の倉（夜）
+  lines: 21,23
+  seen: 高床の倉、米俵、鉢巻の男たち、たいまつ、草鞋
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ca58e8d9cc844282e1ee54691d5a650bc50019f15ca3bd90fbc9377d787b0efb
+MK_KAKUMAU.jpg:
+  when: 939年、下総の将門の館の門
+  lines: '22'
+  seen: 腕を組む紺の衣の将門、黒い烏帽子の使いたち、木の門、かやの屋根
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ca5335f5107f85456fc631ef0d2a200967977a525b4041715ba8075f1b527a9f
+MK_SENNIN.jpg:
+  when: 939年冬（十一月から十二月）、常陸から下野への行軍
+  lines: 24,27,31
+  seen: 長い騎馬と徒歩の列、無地の白旗、枯れ野と裸木
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: f3290d0966792ab60dbe67820fa57da8d4bbd210404d1eaa4ba5b742110f4f3e
+MK_KOSAN.jpg:
+  when: 939年冬、常陸の役所の庭
+  lines: 25,26
+  seen: ひざまずく黒い衣の長官、鎧と太刀の将門の後ろ姿、板塀
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 608e392a38f6857ae597c68fc4a1bf732cf95d96fa4d15bb3e9c5cdc18dac417
+MK_INKAGI.jpg:
+  when: 939年、常陸の国府の印と鍵
+  lines: 26,40
+  seen: 四角い銅の印、先の曲がった鉄の鍵、木の台、暗い背景に敷物らしいもの
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e83d4849a5d9ac30bcccdc3456228547768c42a550fb8ac54b53a9712ff0d685
+MK_OKIYO.jpg:
+  when: 939年、下総
+  lines: '29'
+  seen: 黒い烏帽子、くすんだ紫の狩衣の痩せた男、板壁と柱
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6b7659107a17328b2404edaf4309a620af104f13fabb051aeef7155e854206ce
+MK_SASAYAKU.jpg:
+  when: 939年冬、下総の室内の夜
+  lines: '29'
+  seen: 紫の衣の興世王が将門の耳もとに寄る、灯台、板壁
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8496feb9bc3a14d1c9974959f659338be390c0cfd8d3d18814d9af25e46b5845
+MK_KANTO.jpg:
+  when: 939年冬から940年の関東平野
+  lines: 29,32,42,84
+  seen: 蛇行する川、枯れ野、林、かやの家二軒、雪の山、左に白っぽい道か土手、遠くの煙
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 6e0d25689e8fc1bd1ec36943d044c81b6831ccc5b104e19a1c310d00787f1ddf
+MK_MIYAKO_ODOROKU.jpg:
+  when: 939年冬から940年、京都の御所
+  lines: 32,45
+  seen: 黒い烏帽子の貴族、巻紙、廊下、御簾、右端に烏帽子の女
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 93b4dee94f009a7c56709cec01377589c2f94603733d93bbd9420cd8e29d954c
+MK_SHIMOTSUKE.jpg:
+  when: 939年冬（十二月）、下野の役所の門
+  lines: '33'
+  seen: 箱を捧げて礼をする老長官、騎馬の将門、鎧の兵、白旗、瓦屋根の門
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 61251293507bac8deb39bfa5b98bb24c61f4dd6fa7aacd58d4064e50d4742622
+MK_MIKO.jpg:
+  when: 939年冬（十二月）、上野の役所の庭
+  lines: '34'
+  seen: 白い衣の長い髪の女、指さす手、鎧の武士たち、舞う葉
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: e039acc97dcd3919ecf3f942e4f49a20b5f89a75ce6f1bb7931512fb2d36a37d
+MK_MICHIZANE.jpg:
+  when: 939年冬の京都の空
+  lines: 35,36
+  seen: 雷雲と稲光、瓦屋根と檜皮の屋根の町、山
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6dc83d2b08dc907104f7db11ba1107e6295b8c3c403ffffe54acdd1d6019b19f
+MK_JIREI.jpg:
+  when: 939年冬（十二月）、上野の役所
+  lines: 36,41
+  seen: 巻紙を掲げる鎧の将門、ひれ伏す武士、白い旗、山
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: c0e298a3706de10d85f56b0e6be1ca36e8385b4e7d0a427a4113ac43a77e31e4
+MK_OTOTO.jpg:
+  when: 939年冬、上野の室内
+  lines: '37'
+  seen: 灰色の衣と烏帽子の若い男、両手を板の間につく、格子窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7264dcd8cdb45dae562c968cff4351569b3a8d830c88a9ca60738e33ed5ee944
+MK_KIKANAI.jpg:
+  when: 939年冬、上野あたりの室内
+  lines: 38,39
+  seen: 紺の衣と烏帽子の将門、板壁、開いた板戸、曇り空
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f0f380c658f782c302e724ab19e4d62620a725de27f3bf5d019abd1505a4d38f
+MK_KITTAN.jpg:
+  when: 926年ごろの大陸の草原
+  lines: '39'
+  seen: 毛皮の帽子の騎馬の大軍、長い槍、旗、土けむり
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: ffe4db8d314090ecf0f7edb20cbe26789f1705aadea89ae5a844e5b1f2686452
+MK_MIYAKOZUKURI.jpg:
+  when: 939年冬、下総の野
+  lines: '40'
+  seen: 地面に町の図を棒で描く将門と男たち、草鞋、夕日
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: daf21d009c74ce31f45d26b31cd59720c2bf550b65c83a3896e8bd65d8a0ba3e
+MK_TEGAMI.jpg:
+  when: 939年冬の館の夜
+  lines: '42'
+  seen: 折った白い紙、筆、硯、灯、板の机と板の間、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 46d06ad78d0a1a1c64dcf009962fca06e07f9847aa6bc6a40a08df2a2336567f
+MK_TEGAMI_MASA.jpg:
+  when: 939年冬の館の夜
+  lines: 43,44
+  seen: 髷の将門、筆、紙、硯、灯、板の間、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e6a74347bb85c88024d1060b3034f24cef240341510c8cd88cd1c820e095d171
+MK_SUMITOMO.jpg:
+  when: 939年から940年の瀬戸内海
+  lines: '45'
+  seen: 帆と櫂の木の舟、鎧の武士、島、朝もや
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cbf5eaa8c7d1b53f12be0ef0d9a7663d6ecd5055af7e69280e964f60eac235b7
+MK_MON.jpg:
+  when: 940年冬（正月）、京都の宮門の夜
+  lines: 46,57
+  seen: 木の矢倉、弓の兵、かがり火、柵、瓦屋根、粉雪
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: e012b32436d72da50fe32422f4dd8e5f7b0b8e6ff8052a6c54d280bd439f522b
+MK_SAGASU.jpg:
+  when: 940年冬（正月から二月）、下総の林
+  lines: '47'
+  seen: 騎馬の将門と兵、兜、白い旗、雪の残る枯れ林
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 6163726a152ba2eda46259ddafd196d4d9befd17fd32bd957e3981f03c5d07bf
+MK_KAESU.jpg:
+  when: 940年冬（正月）、下総の館
+  lines: '47'
+  seen: 木の柵と門、荷を背負って去る兵、鎧の将門の後ろ姿、雪
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: f72825385554ff24a2292eb8cd5838c8ad8bfa39948c272b1f3a59d311bcf621
+MK_HIDESATO.jpg:
+  when: 940年、下野
+  lines: '48'
+  seen: 烏帽子、灰色のひげ、赤茶の大鎧、弓、太刀、雪の残る枯れ林
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 782ce3c12e22f69edb681140237ddcb86dc2e77829234c2c2518356a36ac678c
+MK_YONSEN.jpg:
+  when: 940年春（旧暦二月十四日）の丘
+  lines: 49,53
+  seen: びっしり並ぶ兵の影、白旗、残雪、朝焼け
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 3c1986a449f98b7da6ac543ef2c17a7e5e34d16f229eaf3c587cdc490539315d
+MK_YONHYAKU.jpg:
+  when: 940年春（旧暦二月十四日）、下総の野
+  lines: '49'
+  seen: 騎馬の将門と鎧の兵、白旗、枯れ草と裸の山
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: e78f409f3cbba0e6a5ca0ffaaaab6349d4297691ab745c2257739f99940917a6
+MK_KAZE.jpg:
+  when: 940年二月の戦場
+  lines: 50,51
+  seen: 烏帽子と鎧の射手の列、長弓、飛ぶ矢、白い旗、倒れる枯れ草
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 2811949cfa5a47ac301dd99e48b9b55253d453811b43acdbf45e8ffe71d22483
+MK_NIGERU.jpg:
+  when: 940年二月の戦場
+  lines: '50'
+  seen: 逃げる鎧の兵の後ろ姿、砂ぼこり、枯れ野
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: ac4f231b37da57983c21cc6ea8c0afea1d188c02cde3e4de392537b8f9b2a4cd
+MK_KAZEGAWARI.jpg:
+  when: 940年二月の戦場
+  lines: '52'
+  seen: 烏帽子、ひげの将門の顔、なびく髪、鎧の肩、枯れ野
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 5e803045c9292ec8e49e8e908ce17b8373bf985bbf42fccb9ef397d7025e7ae8
+MK_KAKERU.jpg:
+  when: 940年二月の戦場
+  lines: '53'
+  seen: 烏帽子と大鎧の騎馬武者、弓、太刀、枯れ野、砂ぼこり
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 70f59d480448d4a475e39a344aa24cb45fb4e867bdf10f64ef0a89cd03f409a8
+MK_NOHARA.jpg:
+  when: 940年の戦の後の野（各章で使用）
+  lines: 55,59,72,84,137
+  seen: 枯れ野、落ちた弓、夕日
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 8cb96727ba5f3b47acc3271a438cd3a53c3f92a1bbadaab65d177ff44dad76e0
+MK_TOBATSU.jpg:
+  when: 940年、京都から東へ向かう街道
+  lines: '56'
+  seen: 冠と鎧の将軍、騎馬と徒歩の列、旗、雪の野と山
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: c69bfb66597624650a3c81b3e99898ab150e90210bdd6c6716ed0d61d71ab78f
+MK_HAYAUMA.jpg:
+  when: 940年、都への街道の夜
+  lines: 57,59
+  seen: 烏帽子の使い、馬、杉の道、たいまつ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7a9de072f6e178beb6778be30c8eec125228a05ffba0b3cf39e1597cea419887
+MK_HOBI.jpg:
+  when: 940年春、京都の御所の庭
+  lines: '58'
+  seen: 黒い束帯の三人、巻物の台、鎧の衛士、白砂、回廊
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d786ee8ce193303b12bcea69275618317d6da14fa878dddb39ade9aac9e7fd39
+MK_HIGASHIICHI.jpg:
+  when: 940年夏（旧暦四月）、京都の東の市
+  lines: 60,63
+  seen: 板屋根の店、土器、干し魚、布、烏帽子の男、髪を結った女、大きな木、奥に瓦屋根
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: e344fd6f75e4bb852f493669efe15df334b80b1b11ec708332ad00a3b78e6b58
+MK_KI.jpg:
+  when: 940年夏（旧暦四月）、京都の東の市の夕暮れ
+  lines: 60,63,64,66
+  seen: 大きな木の影、見上げる人々の後ろ姿、店、灯
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f3dc2aa14fadd1872a5f395f6cc8de73508eb02643050f06108831dea590731c
+MK_WARAU.jpg:
+  when: 940年夏（旧暦四月から後）の都の夜（物語）
+  lines: '68'
+  seen: 烏帽子と袴の旅の男、大きな木、柱の行灯、町家、点々と灯
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: f4cbdd4d422ce65c73eb36775b17ddae33e6a6394e86ff41fdfd31b6126833a5
+MK_INE.jpg:
+  when: 死後まもなくの記述のたとえ
+  lines: '72'
+  seen: 穂の出た稲、ぬかるんだ田、曇り空
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 7d5133e209a925a3d57a95adba13bf2cee5c59405c95b23650d60e1ab4c148e9
+MK_ANOYO.jpg:
+  when: 将門の死後、手紙の場面（物語の中のあの世）。まとめでも使用
+  lines: 73,74,75,77
+  seen: 霧の山道と松、白い衣、黒い烏帽子、短いひげの男
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e762f847f261638212e842ac5f22ae858a06402de0f26c690728d2fc5f53024a
+MK_SAISHI.jpg:
+  when: 死後、妻子に手紙が届く場面（物語）
+  lines: 73,76,160
+  seen: 妻と二人の子、無地の白い紙、灯明、土壁、板の間
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6e54e8efd31dea36055a09ab9defa92211a9f437894dbce5525903262b05d3b0
+MK_OSO.jpg:
+  when: 死後の供養の場面（物語）
+  lines: 75,76,77
+  seen: 剃髪の僧、仏像、線香の煙、手を合わせる女と子、板の間
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f07820579faefaf6f8c13a7115063acb44e4b4885aab286b6ea282311bf2db5d
+MK_TOBU.jpg:
+  when: 言い伝えの首が飛ぶ話（絵は江戸時代の夜）
+  lines: 80,82,83
+  seen: 尾を引く赤い火の玉、星、かやと瓦の屋根
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6b80bbc21470c40bc3764614ee13311202c0c9acec422050b714bfdd1b6874fe
+MK_GAKUSHA.jpg:
+  when: 1645年ごろから1820年代の江戸の書斎
+  lines: 81,86,95,99
+  seen: 黒い頭巾と衣の老学者、筆、硯、積んだ和本と巻物、文机、畳、明かり障子、右端は格子窓
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 08ec99627c74583a22640f85092071cb0b9cce0fb90f349be9b59747605bc1c4
+MK_MYOJIN.jpg:
+  when: 1616年以後の神田明神（行84・98は言い伝え）
+  lines: 84,85,98,99,103
+  seen: 朱塗りの社殿、支柱のある若木、木の柵、青空、人はいない
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 84dc914a06dbef2a5632004b51a078ed940d29f3db4eceec5769df861e7c0e2a
+MK_KODOMO.jpg:
+  when: 1772年ごろの江戸の道ばた
+  lines: 86,87
+  seen: 老人と子ども、着物、草履、かやと瓦の家、緑の木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: cbea6e60574b9b3590ed2f8a23332cc84a48daeef73311e208ccf6de3707e3ff
+MK_KISHO.jpg:
+  when: 1940年（昭和15年）の中央気象台（学者の語りにも使用）
+  lines: 88,136,138
+  seen: 白衣の技師、鉛筆、天気図（字は読めない）、観測器具、黒電話、ガラス窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6ed1350c06805477995d980f25d36baefc9b19ec55bdec41b866e6356930677b
+MK_TSUKA1907.jpg:
+  when: 1907年（明治40年）ごろの大蔵省の庭の塚
+  lines: 88,111,114,118
+  seen: 木の茂る高い盛り土、奥にれんがの建物
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 909c4b7bf5e06babbb43894cb4ce75097adec5785a7f8c37547a8813b0eed2aa
+MK_ARETA.jpg:
+  when: 1303〜1306年ごろの芝崎村の荒れた塚（行88は後世の学者の語り）
+  lines: 90,91,92,101
+  seen: 草におおわれた盛り土、枯れ木、雨、暗い雲、林
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9db8f04ed4054aadbe389d6d096883d463bd2b87761cb3a1738bfbe05095e678
+MK_MURA.jpg:
+  when: 1303年から1306年ごろの芝崎村
+  lines: 91,93,102
+  seen: かやぶきの小屋、海と岬、草、曇り空
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 3bfc40300f4c09997db174df468923cda95e7d2450d6c2c76f537aaacc19c022
+MK_YAMAI.jpg:
+  when: 1303〜1306年ごろの芝崎村の家
+  lines: 92,96
+  seen: 寝ている病人、家族二人、かやの屋根、板の床、敷き布団と掛け布、桶
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 54aa5c5d36f4ca7b434e71496a14e040e2a7df59c050ddc7f717e3faaa12a3e4
+MK_SHINKYO.jpg:
+  when: 1307年ごろの芝崎村
+  lines: 93,97,100,152
+  seen: 剃髪の老僧、墨色の衣、わらじ、村人、石の板と盛り土、花、朝もや、すすき
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 547b37f519df8257b3cc5b04c06565853fa6891ab33a1e31b95f8110feaa4097
+MK_ITABI.jpg:
+  when: 1307年（鎌倉時代）の塚の石
+  lines: 94,97,141
+  seen: 先のとがった緑がかった石、野の花、草
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8c880ec2c1fb4cb83aa7ecaa0b62e2d4d4b354827192b9765aed153853d43d3f
+MK_EDOJO.jpg:
+  when: 17世紀はじめ（1600〜1616年ごろ）の江戸
+  lines: 102,103
+  seen: 石垣、堀を掘る人足、木の起重機と足場、かご、瓦とかやの家、遠くの田と白い屋根
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 103a90e150aa815fe8fed39c8ac4758c0d232285752deca4d4c123c8ad914b54
+MK_YASHIKI.jpg:
+  when: 江戸時代の大名屋敷の庭
+  lines: 104,105,106,108
+  seen: 池、石橋、松、木の茂る築山、屋敷
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 60ed677a9be4580f3e757da1fea204dae44142905e1328a1fdb840926b3a0899
+MK_HEI.jpg:
+  when: 江戸時代の大名屋敷の前
+  lines: 105,108,110
+  seen: 白い塀と瓦、門、塀の上の大木、夕空、着物の通行人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0d2fc4b27f0be4bf50fb9c44981169aaf2a19b0a71f371b413bf03a2ee74eb50
+MK_INARI.jpg:
+  when: 江戸時代（1792年ごろ）の屋敷の庭
+  lines: 106,107
+  seen: 大木、小さな木の祠、白い狐二体、朝の光
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 3d5e39ea22aaddbb9a20e57c3f254156d0039c4166f1bd8b0dbae3f37aa7dece
+MK_JOCHU.jpg:
+  when: 江戸時代（18世紀末ごろ）の酒井家の屋敷の庭
+  lines: 107,109
+  seen: 日本髪の女中たち、着物と帯、祠、油揚げと花、石灯籠、紅葉
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 25cdb45c72cf778c9a4891ba1117964d8677f6c3a6aefcc70ba5e3f0e8f0b22b
+MK_MEIJI.jpg:
+  when: 明治の東京、大蔵省の庁舎
+  lines: '111'
+  seen: れんがと木の庁舎、鉄の門、人力車、和装と洋装の人、松
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2c91f45f1982582d91fc1b78c66ff0c68f5e577a44143f7c1009911909868609
+MK_KAWARU.jpg:
+  when: 1874年（明治7年）、神田明神
+  lines: 112,113
+  seen: 本殿、摂社、白と黒の装束に烏帽子の神職、白布をかけた台、石灯籠、杉
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fbfd0891f84f42d9673077798e2d21cf96565050840169406f3f3746f12b65c2
+MK_IDO.jpg:
+  when: 明治の終わり（1907年ごろ）、塚のそばの古井戸
+  lines: 114,115
+  seen: 石組みの井戸、滑車、木桶、草むら
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 778b13ab867eef3971ff0f91ec91376f034398a2b9c8d564d341c476331c1d3f
+MK_SAKATANI.jpg:
+  when: 1906年（明治39年）、大蔵大臣の机
+  lines: 116,117,119,120,152
+  seen: 口ひげ、黒いフロックコート、筆、硯箱、白い紙、ガラス窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 13e67fad241509e477422a602c89aa9b3adc9da2daedbafd8e5101a457d7fce9
+MK_HI.jpg:
+  when: 1907年（明治40年）、大蔵省の庭の塚
+  lines: 117,118,119
+  seen: 無地の石碑、手ぬぐいと紺の作業着の石工、道具箱、かご、茂った木
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: fcc57b619dc54778ee9da75ff3036d97893e99e3ee193e8366e5b706d2dde2a7
+MK_KUTSU.jpg:
+  when: 昭和はじめ（1924〜1928年）の大蔵省の仮庁舎
+  lines: 123,127,129
+  seen: 黒い革靴と背広の脚、板の床（洋間の土足）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ebdcbc765110817c492518a8feaa5b375f2ca783cce4f6d1bb4808dc153e8c24
+MK_HIHAN.jpg:
+  when: 昭和はじめ（1926〜1928年）の東京の新聞社
+  lines: 126,128,131,133
+  seen: たばこを持つ記者、ベストとシャツ、原稿（字は読めない）、卓上灯、書類棚、ガラス窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 056cb6a54bf86d86575e808a6258f8d3c908b3e4da0bf39586ccf9f1965955b9
+MK_OMATSURI.jpg:
+  when: 1928年（昭和3年）3月27日、大蔵省の食堂 春
+  lines: 126,130,132,135,142
+  seen: 白布の祭壇、榊と紙垂、神職、黒や灰の背広の役人の列、ガラス窓、丸い灯
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 62d02cc32fdca1433997c5ae777f254cce59a4cdb3aafc748bf385ae2880b7c0
+MK_ISHIITA.jpg:
+  when: 1940年（昭和15年）ごろから現代の首塚
+  lines: 134,141,147
+  seen: 無地の石の板、供花、線香と煙、木立、落ち葉
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a127fb6e543557852834c65851ffa5cea8e532e53413d4678dd6d850bc23ee05
+MK_MOERU1940.jpg:
+  when: 1940年6月20日夜、東京の大手町周辺
+  lines: 135,139
+  seen: 燃える木造の家並み、火の粉、煙、電柱と電線
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: deb9698ee5eb8ae252fc6152ec5f62edb18f67aa457d6666e93818dc07ec0792
+MK_SHOBO.jpg:
+  when: 1940年6月20日夜の火事
+  lines: '140'
+  seen: 黒いかぶとの消防士2人、濃い色の上着、ホース、燃える木造家屋（反射帯を消し、街灯の入る左側を外して切り直した）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b1a67527a9d65fb3e0ec0adcab19a4556d165a49452df44a85d680132426b610
+MK_BEIGUN.jpg:
+  when: 1945年、東京の焼け跡
+  lines: '143'
+  seen: 濃緑の排土機、がれき、焼けたビル、木の電柱、遠くの兵士
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 3c78caf98cc1fc62da72444fc02e8506ae5f1ad6688a1140dfe9eb1082511473
+MK_TANOMU.jpg:
+  when: 1945年の東京の焼け跡の塚
+  lines: 145,146,147
+  seen: 国民服と和服の町の人、米軍将校と兵、ジープ、盛り土と木の柱、焼けた建物、電柱
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d0e4acab3bda6c870f20d0d5dea01d0cecc4e0ce173974b382bbe75127e85826
+MK_KENSETSU.jpg:
+  when: 1960年代の東京
+  lines: 148,150
+  seen: クレーン、建設中のビル、ヘルメットの作業員、木の茂る小さな塚と柵
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 58d702dcc1d133a7ed61c26c5a46675503df7cbd47259ab276c156e201ae00bb
+MK_KAIGI.jpg:
+  when: 1960年の東京の会議室
+  lines: 148,149,152
+  seen: 背広の会社員、和装ふうの町の人、長机、灰皿、湯のみ、換気扇、テレビ、アルミの窓
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: eb6308f6adae5ca9e8c1105d94c91b1ec91a8e87cfa8ee209da34b158ab83ad7
+MK_TEIRE.jpg:
+  when: 現代（2021年の手入れ）の首塚
+  lines: 154,155
+  seen: ヘルメットの石工、敷石、社、石灯籠、ビル
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: d2057dbe8ebbc41f2896a4fe4bab9ca8d23837c0f9ace2da8bea855434eeb5a7
+MK_YORU.jpg:
+  when: 現代の東京の夜
+  lines: 158,159
+  seen: 明かりのついた高層ビル、暗い木立、石灯籠
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a43f3cac02c1c37dc96d8937b5b4a32a3e76254d029ef78e4bf7e32e05d4d875
+MK_HANA.jpg:
+  when: 現代の東京、首塚の前
+  lines: 158,160
+  seen: 白い菊、線香、古い石の台座、ガラスのビル
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9dcf63eacf8d505998383499a666fe3b359339a5a72f5d05773ef60ffec8fa2c

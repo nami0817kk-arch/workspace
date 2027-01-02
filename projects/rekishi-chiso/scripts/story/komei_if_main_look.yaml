@@ -1,0 +1,449 @@
+# 動画は dev/output の film-kit-next/ep-komei-if で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/komei-if-story.yaml
+prebuilt: true
+out: komei_if_story_main
+art_dir: out/story/komei_if/main
+main_art_dir: out/story/komei_if/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。ただし、京都御所（明治のころ）・ロッシュ・明治天皇の写真、大坂城の水彩画、幕府の兵の版画、孝明天皇の肖像画、平安京の古図は、当時または後の時代に作られた本物の資料です。
+chapters:
+  0:
+    label: 序章 今日も、ご順調
+    now: null
+    dates: {}
+  1:
+    label: 第1章 わたしの代で、そうなったら
+    now: null
+    dates: {}
+  2:
+    label: 第2章 妹の、かわりに
+    now: null
+    dates: {}
+  3:
+    label: 第3章 仮病だ、と言われて
+    now: null
+    dates: {}
+  4:
+    label: 第4章 王政復古は、好まない
+    now: null
+    dates: {}
+  5:
+    label: 第5章 夜どおし、迫られて
+    now: null
+    dates: {}
+  6:
+    label: 第6章 二十日ごろが、大事です
+    now: null
+    dates: {}
+  7:
+    label: 第7章 わたしには、知らせが来ない
+    now: null
+    dates: {}
+  8:
+    label: 第8章 わが事、終われり
+    now: null
+    dates: {}
+  9:
+    label: 第9章 先の帝を、いつわった
+    now: null
+    dates: {}
+  10:
+    label: 第10章 もしも、熱が下がったら
+    now: null
+    dates: {}
+  11:
+    label: 第11章 だれの名前で、討つのか
+    now: null
+    dates: {}
+  12:
+    label: 第12章 もう、手だてがない
+    now: null
+    dates: {}
+  13:
+    label: まとめ 最後の、天皇
+    now: null
+    dates: {}
+references: [『孝明天皇紀』, 『纂輯御系図 下』, 『京都守護職始末』, 『中山忠能日記 第2』, 『中山忠能日記 第3』, 『近世日本国民史 第61』, 『A Diplomat in Japan』, 『孝明天皇』, 『孝明天皇の死因について』, 『孝明天皇は毒殺されたのか②』, 『近世日本国民史 第六十一』, 『維新史料綱要 巻七』, 『維新史 第四巻』, 『嵯峨実愛日記 第二』, 『中山忠能日記 第三』, 『徳川慶喜公伝 三』, 『岩倉公実記 下巻一』, 『松平春嶽と明治維新』, 『徳川慶喜公伝 四』, 『維新史 第五巻』, 『丁卯日記』, 『大久保利通日記 上』, 『維新史料綱要 巻八』, 『孝明天皇の松平容保宛て宸翰――久邇宮宛て秋月胤永書翰の問題点』, 『維新史料綱要 巻六』, 『時勢と人物』, 『大久保甲東先生』, 『慶応三年前半の中央政局と薩摩藩』, 『観光庁 多言語解説文データベース 平安神宮』, 『平安神宮の紹介記事』, 『御寺 泉涌寺 公式サイト』, 『日本大百科全書「孝明天皇」』, 『デジタル大辞泉「孝明天皇」』, 『日本大百科全書「明治天皇」』, 『デジタル大辞泉「明治天皇」』, 『コトバンク人名項目「中山慶子」』, 『デジタル大辞泉「和宮」』, 『日本大百科全書「天然痘」』, 『孝明天皇 後月輪東山陵』, 『精選版日本国語大辞典「平安神宮」』]
+parts: []
+credits: {}
+stills: []
+ai:
+  KM_BAKUHEI:
+    scene: 版画。洋服と洋靴の兵、太鼓、背のう、銃剣、陣笠、看板の字、町家
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  KM_CHOSHU:
+    scene: 1866年、山の道で、洋式の銃を持った兵たちが、木のかげから撃つ。煙。人は小さい。
+    pan: h
+    crops: *id001
+  KM_DAIMYO:
+    scene: 御所の広間に、大勢の大名が、そろって頭を下げている。広い眺め。
+    pan: h
+    crops: *id001
+  KM_E:
+    scene: 暗い机の上の、半分まで書いて丸められた白い紙と、たおれた筆。灯の光。
+    pan: h
+    crops: *id001
+  KM_ENGUMI:
+    scene: 明るい御所の部屋で、烏帽子の公家と、裃の武士が、向かい合って座り、おだやかに話す。
+    pan: h
+    crops: *id001
+  KM_FUDE:
+    scene: 白い装束の人の手元。細い筆で、白い紙の端に、小さく一文字目を書き始めるところ。紙はほとんど白いまま。墨のにじみや絵はない。顔は写さない。
+    pan: h
+    crops: *id001
+  KM_GAIKOKAN:
+    scene: 年をとった西洋人の元外交官（白い髪と長いひげ、大正のころの背広）が、本だなのある書斎で、机に向かう。
+    pan: h
+    crops: *id001
+  KM_GOSHO:
+    scene: 冬の夕方の京都御所。広い白い砂の庭と、檜皮ぶきの大きな建物。雪がちらつく。人はいない。
+    pan: h
+    crops: *id001
+  KM_GOSHO_F:
+    scene: 明治23年ごろの京都御所の写真（日下部金兵衛）。大屋根・松・橋・池
+    pan: h
+    crops: *id001
+  KM_HAGEMASU:
+    scene: 御所の広間で、天皇が、御簾の内から身を乗り出し、正座する慶喜に声をかけている。
+    pan: h
+    crops: *id001
+  KM_HAKO:
+    scene: 桐の箱に、ていねいに納められた、二通の白い文の大写し。やわらかい光。
+    pan: h
+    crops: *id001
+  KM_HEIANKYO:
+    scene: 本物の古図。字と朱印
+    pan: h
+    crops: *id001
+  KM_HISAMITSU:
+    scene: 40代の大名（島津久光、がっしりした四角い顔、月代のある髷、黒い羽織）が、灯の下で、届いた白い文を、じっと読んでいる。
+    pan: h
+    crops: *id001
+  KM_HYOGO:
+    scene: 兵庫の沖に並ぶ、九隻ほどの西洋の軍艦。くもり空の海。遠い眺め。
+    pan: h
+    crops: *id001
+  KM_IKARI:
+    scene: 天皇が、机の上の白い文を前に、怒りをこらえて、くちびるを結ぶ横顔。冠のうしろの飾りは、まっすぐ上に立つ細い一枚。
+    pan: h
+    crops: *id001
+  KM_IMOTO:
+    scene: 御所の部屋で、天皇と和宮が、向かい合って座り、どちらも目を伏せている。
+    pan: h
+    crops: *id001
+  KM_INORU:
+    scene: 天皇が、白い装束で、暗い拝殿に向かって祈る後ろ姿。灯の光。
+    pan: h
+    crops: *id001
+  KM_ISHI:
+    scene: 御所の部屋で、頭を丸めた老いた医者たち三人が、小声で話し合っている。心配そうな顔。
+    pan: h
+    crops: *id001
+  KM_IWAKURA:
+    scene: 岩倉の顔から胸まで。うす暗い田舎家の中で、くやしそうに、うつむく。
+    pan: h
+    crops: *id001
+  KM_IWAKURA_MURA:
+    scene: 京都の北の、冬の小さな村の、質素な土塀の家。うすい雪。人はいない。
+    pan: h
+    crops: *id001
+  KM_IWASHIMIZU:
+    scene: 木立の丘の上の、朱塗りの大きな神社。長い石段。春。人はいない。
+    pan: h
+    crops: *id001
+  KM_JOYAKU:
+    scene: 1858年、船の中の机で、西洋の軍服の男と、裃の役人が、紙を前に向かい合う。紙の字は読めない。
+    pan: h
+    crops: *id001
+  KM_KAERU:
+    scene: 春の京都の門を、許された公家たちが、供を連れて、ほっとした顔で入ってくる。
+    pan: h
+    crops: *id001
+  KM_KAGURA:
+    scene: 冬の夜の御所の庭で、かがり火のそば、神さまにささげる音楽と舞。白い装束の楽人たち。
+    pan: h
+    crops: *id001
+  KM_KAIKO:
+    scene: 1868年の兵庫の港。西洋の帆船と蒸気船、新しい桟橋、荷を運ぶ人々。朝の光。
+    pan: h
+    crops: *id001
+  KM_KAKUSU:
+    scene: 御所の戸の前で、二人の公家が、口に指をあてて、目くばせしている。
+    pan: h
+    crops: *id001
+  KM_KANBYO:
+    scene: 夜、うす暗い御所の部屋の御簾の外に、慶子が座り、心配そうに奥を見ている。奥は見えない。
+    pan: h
+    crops: *id001
+  KM_KATAMORI:
+    scene: 容保の顔から胸まで。両手に白い文を持ち、目に涙をためている。
+    pan: h
+    crops: *id001
+  KM_KATAMORI_OI:
+    scene: 明治。50代の容保（白髪まじりの髪、やせた顔、地味な着物）が、縁側で、ひざの上の古い文を見つめる。
+    pan: h
+    crops: *id001
+  KM_KATAMORI_YOMU:
+    scene: 会津の陣の部屋で、容保が、文を、両手で頭の上にささげる横からの姿。
+    pan: h
+    crops: *id001
+  KM_KAZUNOMIYA:
+    scene: 15歳の姫（和宮、ふっくらした上品な顔、おすべらかしの髪、うすい紅の袿）の顔から胸まで。さびしそうな目。
+    pan: h
+    crops: *id001
+  KM_KOGOSHO:
+    scene: 夜の御所の会議。灯の下、公家と大名が左右に並んで座り、奥に御簾。広い眺め。
+    pan: h
+    crops: *id001
+  KM_KOMEI_E:
+    scene: 本物の肖像画。黄色の袍、笏、冠
+    pan: h
+    crops: *id001
+  KM_KOSHI:
+    scene: 御所の玄関に置かれた、空の大きな輿。まわりで公家たちが待つ。朝の光。
+    pan: h
+    crops: *id001
+  KM_KOSHIIRE:
+    scene: 秋の山道を進む、とても長い花嫁行列。輿と、馬と、大勢の供。遠い眺め。
+    pan: h
+    crops: *id001
+  KM_KOSHI_GAIKO:
+    scene: 西洋の軍服の外交官（40代、金色のほおひげ、きびしい顔）が、机をたたいて、武士の役人に、迫っている。
+    pan: h
+    crops: *id001
+  KM_KUGE3:
+    scene: 暗い部屋で、三人の公家が、灯の前で、一枚の白い紙を、順番に見つめている。
+    pan: h
+    crops: *id001
+  KM_KUGE_GIRON:
+    scene: 御所の一室で、烏帽子の公家たちが、むずかしい顔で、輪になって話し合う。
+    pan: h
+    crops: *id001
+  KM_KURA:
+    scene: 幕府の蔵の中。空になった千両箱がいくつも開いて並ぶ。役人が一人、ためいきをつく。
+    pan: h
+    crops: *id001
+  KM_KUROFUNE:
+    scene: 江戸湾にうかぶ、黒い蒸気船の艦隊。けむり。1853年。遠い眺め。
+    pan: h
+    crops: *id001
+  KM_KUSARI:
+    scene: 暗い夜の部屋で、薩摩と長州の武士たち数人が、灯をかこんで、手を取り合っている。
+    pan: h
+    crops: *id001
+  KM_MAKURAMOTO:
+    scene: 御所の長い廊下を、14歳の親王が、女の人に手を引かれて急ぐ後ろ姿。
+    pan: h
+    crops: *id001
+  KM_MEIJI:
+    scene: 本物の写真。洋式の大礼服、剣、帽子、椅子
+    pan: h
+    crops: *id001
+  KM_MINATO:
+    scene: 1860年代の兵庫の、静かな砂浜の漁村と松林。小舟。朝。
+    pan: h
+    crops: *id001
+  KM_MITCHOKU:
+    scene: 夜、黒い漆の盆の上の、たたんだ白い文の大写し。手がそれをそっと差し出す。灯の光。
+    pan: h
+    crops: *id001
+  KM_MON:
+    scene: 冬の朝、御所の大きな門を、洋式の黒い軍服に陣笠の兵たちが、銃を持って固める。雪まじり。
+    pan: h
+    crops: *id001
+  KM_MOSHI_TEGAMI:
+    scene: 明るい冬の朝の光。床から起き上がった天皇が、脇息にもたれ、筆を持って、手紙を書いている。元気を取りもどした顔。
+    pan: h
+    crops: *id001
+  KM_MUSUME:
+    scene: 1歳半ほどの小さな女の子が、明るい畳の上で、手まりにさわっている。そばに女の人のひざ。
+    pan: h
+    crops: *id001
+  KM_M_KYOTO:
+    scene: 明治のはじめごろの京都の町並み。瓦屋根の家と、行きかう着物の人、遠くに五重の塔。おだやかな朝。
+    pan: h
+    crops: *id001
+  KM_M_MON:
+    scene: 冬の朝、御所の門の兵たちの向こう、遠い建物の奥の、高い座に、大人の天皇が座っている。広い眺め。
+    pan: h
+    crops: *id001
+  KM_M_TAIMEN:
+    scene: 昼の御所の広間で、天皇が首を横に振り、向かいの慶喜が、困った顔で頭を下げる。
+    pan: h
+    crops: *id001
+  KM_M_TONARI:
+    scene: 御所の広間で、天皇の左右に、二条斉敬と中川宮が座り、三人で文を見ている。
+    pan: h
+    crops: *id001
+  KM_NAGAI_KAIGI:
+    scene: 夜どおしの会議で、疲れた公家たちが、灯の下に並んで座る。障子が白みはじめる。
+    pan: h
+    crops: *id001
+  KM_NAKAGAWA:
+    scene: 40代の皇族（中川宮、丸い顔、黒い立烏帽子、藤色の直衣）が、火鉢のそばで、筆を止めて、戸口を見ている。だれも来ない。
+    pan: h
+    crops: *id001
+  KM_NAKU:
+    scene: 天皇が、暗い部屋で、片手で目をおおい、肩をふるわせて、泣いている。
+    pan: h
+    crops: *id001
+  KM_NETSU:
+    scene: 夜、閉じられた御簾と、その前に置かれた手水の鉢と白い布。灯が一つ。人はいない。
+    pan: h
+    crops: *id001
+  KM_NIJUNI:
+    scene: 雨の御所の庭に、二十人あまりの公家が、そろって座りこみ、声をあげている。
+    pan: h
+    crops: *id001
+  KM_NIKKI:
+    scene: 公家の屋敷で、60代の老いた公家（中山忠能、白い眉、深いしわ、烏帽子）が、灯の下で、届いた文を読んで、顔をくもらせている。
+    pan: h
+    crops: *id001
+  KM_NISHIKI:
+    scene: 煙の上がる丘に立つ、赤い錦の大きな旗（無地、金の糸の光）。見上げる兵たちの後ろ姿。
+    pan: h
+    crops: *id001
+  KM_OSAKAJO:
+    scene: 夏の夕立の中の、大きな石垣とやぐらの城（大坂城）。暗い雲。
+    pan: h
+    crops: *id001
+  KM_OSANAI:
+    scene: 御所の高い座に、正装の14歳の天皇が、ぽつんと座る。遠い眺め。まわりに大人の公家たち。
+    pan: h
+    crops: *id001
+  KM_ROCHES:
+    scene: 本物の写真。刺繍の礼服、剣、帽子
+    pan: h
+    crops: *id001
+  KM_ROJU:
+    scene: 京都の屋敷の広間で、裃の幕府の老中（50代、やせた顔）が、両手をついて、公家たちに頼んでいる。
+    pan: h
+    crops: *id001
+  KM_RONSO:
+    scene: 昭和の大学の部屋で、二人の学者が、古い和紙の記録を間に置いて、言い合っている。字は読めない。
+    pan: h
+    crops: *id001
+  KM_SAIGO:
+    scene: 40歳の、大柄で、太い眉と大きな目の武士（西郷隆盛、黒い軍服に羽織）が、御所の門の前に立つ。
+    pan: h
+    crops: *id001
+  KM_SANJO:
+    scene: 20代後半の公家（三条実美、細面、するどい目、黒い立烏帽子、濃い紫の直衣）の顔から胸まで。
+    pan: h
+    crops: *id001
+  KM_SENNYUJI:
+    scene: 現代。木立にかこまれた京都の大きな寺（泉涌寺）の、静かな仏殿と砂利の庭。秋。人はいない。
+    pan: h
+    crops: *id001
+  KM_SESSHO:
+    scene: 50代の公家（二条斉敬、細い目、うすい口ひげ、黒い冠と束帯）が、広間で、差し出された書付けを、手で押し返している。
+    pan: h
+    crops: *id001
+  KM_SHINNO:
+    scene: 14歳の親王（ふっくらした頬、まっすぐな目、稚児の髪、うすい黄色の直衣）の顔から胸まで。不安そうな目。
+    pan: h
+    crops: *id001
+  KM_SHISHI:
+    scene: 夜の京都の宿の二階で、若い志士たちが、灯を囲んで、激しく話している。
+    pan: h
+    crops: *id001
+  KM_SOHO:
+    scene: 昭和のはじめの書斎で、60代の著述家（白い髪、丸めがね、白いひげ、着物）が、原稿用紙に向かう。字は読めない。
+    pan: h
+    crops: *id001
+  KM_SOKUI:
+    scene: 御所の大きな建物の中に、正装した十代の若い天皇が、高い座に座る後ろ姿。公家たちが並ぶ。
+    pan: h
+    crops: *id001
+  KM_SUWARIKOMU:
+    scene: 夜の御所の広間に、慶喜が、一人、目を閉じて座りこんでいる。まわりに困った公家たち。
+    pan: h
+    crops: *id001
+  KM_TAISEI:
+    scene: 二条城の大広間で、慶喜が上の段に座り、多くの藩の武士が、ずらりとひれ伏している。金のふすま。
+    pan: h
+    crops: *id001
+  KM_TEGAMI_TSUKUE:
+    scene: 夜、机の上に広げられた長い巻紙と、硯と筆。障子ごしの青い光。人はいない。
+    pan: h
+    crops: *id001
+  KM_TENNO:
+    scene: 天皇の顔から胸まで。うす暗い部屋で、静かにこちらを見ている。
+    pan: h
+    crops: *id001
+  KM_TOBA:
+    scene: 冬の夕方の京都の南の街道で、洋式の銃を撃つ兵の列。煙と火花。遠い眺め。
+    pan: h
+    crops: *id001
+  KM_TOJIKOME:
+    scene: かたく閉じた公家の屋敷の門と、草の生えた前の道。くもり空。人はいない。
+    pan: h
+    crops: *id001
+  KM_TOKYO:
+    scene: 1868年、広い街道を、東へ進む、天皇の大きな輿と、長い行列。富士山が遠くに見える。
+    pan: h
+    crops: *id001
+  KM_TSUIHO:
+    scene: 雨の京都の道を、市女笠と蓑をつけた数人の公家が、供に囲まれて、都を去っていく後ろ姿だけ。こちらを向く人はいない。
+    pan: h
+    crops: *id001
+  KM_UCHIKOWASHI:
+    scene: 夜、たいまつを持った農民の群れが、大きな米屋の門に押しよせる。遠い眺め。
+    pan: h
+    crops: *id001
+  KM_UWASA:
+    scene: 冬の京都の茶屋の店先で、町人たちが、顔をよせて、ひそひそ話をしている。
+    pan: h
+    crops: *id001
+  KM_YAKINO:
+    scene: 海べの、砲撃を受けたあとの、煙の上がる町の遠い眺め。沖に洋式の軍艦の影。
+    pan: h
+    crops: *id001
+  KM_YAMERU:
+    scene: 慶喜の顔から胸まで。窓のそばで、外を見ながら、考えを変えた顔。
+    pan: h
+    crops: *id001
+  KM_YOAKE:
+    scene: 雪の積もった御所の屋根と庭。夜明け前の青い光。人はいない。
+    pan: h
+    crops: *id001
+  KM_YODO:
+    scene: 40代の大名（山内容堂、赤ら顔、広い額、黒い羽織）が、会議の席で、身を乗り出して、大声で話す。
+    pan: h
+    crops: *id001
+  KM_YODOSHI:
+    scene: 夜ふけの御所の廊下に、慶喜と容保と数人の武士が、ひざをそろえて座り続けている。灯の光。
+    pan: h
+    crops: *id001
+  KM_YOSHIKO:
+    scene: 慶子の顔から胸まで。灯のそばで、細い筆を持ち、急いで文を書いている。
+    pan: h
+    crops: *id001
+  KM_YOSHINOBU:
+    scene: 二条城の大広間で、慶喜が、黒い正装で、大名たちの前に一人で座る。金色のふすま（絵は松）。
+    pan: h
+    crops: *id001
+  KM_YOWAI:
+    scene: だれもいない広い部屋に、天皇が一人、小さく座っている後ろ姿。夕方の光。
+    pan: h
+    crops: *id001
+  KM_YURUSU:
+    scene: 夜明け前、天皇が、疲れた顔で、目を閉じ、うなずいている。うす青い光。
+    pan: h
+    crops: *id001
+  KM_YUZURU:
+    scene: 天皇が、冠を、両手でそっと外して、台の上に置こうとしている。まわりの公家があわてる。
+    pan: h
+    crops: *id001
+shots: ['0 ai:KM_GOSHO wide', '0.1 ai:KM_GOSHO left', '0.2 ai:KM_NETSU wide', '1 ai:KM_KANBYO wide', '2 ai:KM_YOAKE wide', '2.1 ai:KM_TENNO wide', '2.2 ai:KM_KAKUSU wide', '3 ai:KM_FUDE wide', '3.2 ai:KM_FUDE left', '4 ai:KM_YOAKE left', '4.1 ai:KM_MON wide', '5 ai:KM_TENNO left', '6 ai:KM_SOHO wide', '6.1 ai:KM_TEGAMI_TSUKUE wide', '7 ai:KM_SOKUI wide', '7.1 ai:KM_KUROFUNE wide', '8 ai:KM_ROJU wide', '8.2 ai:KM_ROJU left', '9 ai:KM_FUDE right', '9.2 ai:KM_KUGE_GIRON wide', '10 ai:KM_IKARI wide', '10.1 ai:KM_IKARI left', '11 ai:KM_INORU left', '11.2 ai:KM_INORU right', '12 ai:KM_JOYAKU wide', '13 ai:KM_IKARI wide', '14 ai:KM_TEGAMI_TSUKUE right', '14.1 ai:KM_TEGAMI_TSUKUE wide', '15 ai:KM_YOWAI left', '16 ai:KM_ROJU wide', '16.2 ai:KM_INORU right', '17 ai:KM_FUDE wide', '18 ai:KM_KUROFUNE right', '18.1 ai:KM_KAZUNOMIYA wide', '19 ai:KM_KAZUNOMIYA left', '20 ai:KM_ROJU left', '20.1 ai:KM_KUROFUNE wide', '21 ai:KM_IMOTO wide', '21.3 ai:KM_MUSUME wide', '22 ai:KM_MUSUME left', '23 ai:KM_IMOTO
+    left', '23.1 ai:KM_IMOTO right', '24 ai:KM_KOSHIIRE wide', '24.1 ai:KM_KOSHIIRE left', '25 ai:KM_SHISHI wide', '26 ai:KM_SHISHI left', '26.1 ai:KM_IWASHIMIZU wide', '26.2 ai:KM_TENNO face', '27 ai:KM_KOSHI wide', '27.2 ai:KM_FUDE right', '28 ai:KM_SANJO wide', '28.1 ai:KM_IKARI left', '29 ai:KM_INORU wide', '29.1 ai:KM_YAKINO wide', '30 ai:KM_TSUIHO wide', '30.1 ai:KM_TSUIHO left', '31 ai:KM_DAIMYO wide', '31.1 ai:KM_KOSHI left', '31.2 ai:KM_DAIMYO left', '32 ai:KM_KATAMORI wide', '32.2 ai:KM_KATAMORI_YOMU wide', '33 ai:KM_HISAMITSU wide', '33.1 ai:KM_HISAMITSU right', '34 ai:KM_MON left', '34.2 ai:KM_TENNO wide', '35 ai:KM_HISAMITSU right', '36 ai:KM_MON left', '36.2 ai:KM_OSANAI wide', '37 ai:KM_KUGE_GIRON right', '37.1 ai:KM_TEGAMI_TSUKUE left', '38 ai:KM_KATAMORI_YOMU left', '38.2 ai:KM_DAIMYO right', '39 ai:KM_IKARI left', '39.3 ai:KM_INORU left', '40 ai:KM_TEGAMI_TSUKUE right', '40.1 ai:KM_YOWAI wide', '41 ai:KM_ENGUMI wide', '41.1 ai:KM_ENGUMI left', '42 ai:KM_ENGUMI right', '43
+    ai:KM_HYOGO wide', '43.1 ai:KM_HYOGO left', '43.3 ai:KM_KUGE_GIRON wide', '44 ai:KM_YODOSHI wide', '44.1 ai:KM_YODOSHI right', '45 ai:KM_YURUSU wide', '46 ai:KM_YURUSU left', '46.1 ai:KM_MINATO wide', '47 ai:KM_FUDE left', '48 ai:KM_CHOSHU wide', '48.1 ai:KM_OSAKAJO wide', '49 ai:KM_KUGE_GIRON left', '49.2 ai:KM_IKARI left', '50 ai:KM_TENNO right', '51 ai:KM_YOSHINOBU left', '51.2 ai:KM_YAMERU wide', '52 ai:KM_NIJUNI wide', '52.3 ai:KM_NIJUNI right', '53 ai:KM_NAKU wide', '53.2 ai:KM_TENNO right', '53.3 ai:KM_IKARI face', '54 ai:KM_TOJIKOME wide', '54.1 ai:KM_YOWAI left', '55 ai:KM_YOSHINOBU wide', '55.1 ai:KM_HAGEMASU right', '56 ai:KM_KAGURA wide', '56.2 ai:KM_NETSU left', '57 ai:KM_ISHI left', '57.3 ai:KM_GOSHO left', '58 ai:KM_KUGE_GIRON face', '59 ai:KM_YOSHIKO left', '59.2 ai:KM_KANBYO right', '60 ai:KM_YOSHIKO wide', '60.1 ai:KM_SHINNO wide', '61 ai:KM_KAKUSU left', '61.2 ai:KM_NIKKI right', '62 ai:KM_ISHI wide', '62.1 ai:KM_KANBYO right', '63 ai:KM_MAKURAMOTO wide', '63.3 ai:KM_YOAKE
+    wide', '64 ai:KM_YOSHINOBU left', '65 ai:KM_KAKUSU right', '65.2 ai:KM_YOAKE right', '66 ai:KM_NIKKI right', '66.3 ai:KM_FUDE wide', '66.4 ai:KM_KAKUSU wide', '67 ai:KM_NAKAGAWA wide', '67.1 ai:KM_NAKAGAWA left', '67.2 ai:KM_NAKAGAWA right', '68 ai:KM_TEGAMI_TSUKUE left', '68.2 ai:KM_UWASA left', '69 ai:KM_GAIKOKAN wide', '69.2 ai:KM_GAIKOKAN right', '70 ai:KM_TEGAMI_TSUKUE wide', '70.2 ai:KM_UWASA right', '71 ai:KM_RONSO wide', '71.2 ai:KM_RONSO left', '72 ai:KM_ISHI left', '72.3 ai:KM_RONSO wide', '73 ai:KM_ISHI right', '73.2 ai:KM_YOSHIKO wide', '73.3 ai:KM_NETSU wide', '74 ai:KM_RONSO right', '74.1 ai:KM_YOAKE left', '75 ai:KM_YOWAI wide', '76 ai:KM_GOSHO right', '76.1 ai:KM_IWAKURA wide', '77 ai:KM_E wide', '77.2 ai:KM_FUDE right', '78 ai:KM_IWAKURA_MURA wide', '78.2 ai:KM_YOWAI right', '79 ai:KM_OSANAI left', '79.2 ai:KM_SESSHO wide', '80 ai:KM_KAERU wide', '80.1 ai:KM_NIJUNI wide', '81 ai:KM_KAERU right', '81.1 ai:KM_IWAKURA_MURA right', '82 ai:KM_SESSHO left', '82.2 ai:KM_SESSHO
+    left', '82.3 ai:KM_YURUSU wide', '83 ai:KM_IKARI face', '83.1 ai:KM_KAERU wide', '84 ai:KM_GOSHO_F right', '84.3 ai:KM_SUWARIKOMU right', '85 ai:KM_FUDE wide', '85.1 ai:KM_TENNO left', '86 ai:KM_YOSHIKO left', '86.1 ai:KM_YOSHIKO right', '86.3 ai:KM_KANBYO wide', '87 ai:KM_MINATO left', '87.1 ai:KM_YOSHINOBU wide', '88 ai:KM_MITCHOKU wide', '88.3 ai:KM_NIKKI right', '89 ai:KM_MITCHOKU right', '89.1 ai:KM_YOSHINOBU right', '89.2 ai:KM_INORU wide', '90 ai:KM_INORU face', '91 ai:KM_MITCHOKU wide', '91.1 ai:KM_RONSO face', '92 ai:KM_TAISEI wide', '92.2 ai:KM_KUGE3 right', '93 ai:KM_NAGAI_KAIGI wide', '93.1 ai:KM_NAGAI_KAIGI left', '93.2 ai:KM_CHOSHU wide', '94 ai:KM_INORU face', '95 ai:KM_YOAKE right', '95.1 ai:KM_SAIGO wide', '95.3 ai:KM_TAISEI right', '96 ai:KM_YODO wide', '96.1 ai:KM_YODO left', '97 ai:KM_FUDE left', '98 ai:KM_IWAKURA wide', '98.1 ai:KM_YODO right', '99 ai:KM_KOGOSHO right', '99.1 ai:KM_KOGOSHO wide', '100 ai:KM_TOBA wide', '100.1 ai:KM_NISHIKI wide', '101 ai:KM_KATAMORI
+    left', '102 ai:KM_NETSU left', '103 ai:KM_YOAKE left', '103.2 ai:KM_MOSHI_TEGAMI right', '104 ai:KM_KAERU left', '104.2 ai:KM_TOJIKOME wide', '105 ai:KM_TENNO face', '105.1 ai:KM_MOSHI_TEGAMI wide', '106 ai:KM_IWAKURA face', '106.1 ai:KM_IWAKURA_MURA wide', '107 ai:KM_KUGE_GIRON right', '107.1 ai:KM_IWAKURA right', '108 ai:KM_OSANAI right', '108.1 ai:KM_M_TONARI right', '109 ai:KM_GOSHO_F left', '109.3 ai:KM_M_TAIMEN left', '110 ai:KM_HYOGO wide', '110.1 ai:KM_KAIKO wide', '110.2 ai:KM_HYOGO left', '110.3 ai:KM_KOSHI_GAIKO wide', '111 ai:KM_KOSHI_GAIKO left', '111.1 ai:KM_M_TAIMEN right', '112 ai:KM_GOSHO wide', '112.1 ai:KM_YUZURU wide', '112.2 ai:KM_IKARI wide', '113 ai:KM_YUZURU left', '113.1 ai:KM_M_TAIMEN wide', '114 ai:KM_YURUSU right', '114.2 ai:KM_M_TAIMEN left', '115 ai:KM_GOSHO right', '115.2 ai:KM_MINATO right', '115.3 ai:KM_TEGAMI_TSUKUE left', '116 ai:KM_KUSARI wide', '117 ai:KM_KUSARI left', '118 ai:KM_KUSARI right', '118.1 ai:KM_KUSARI wide', '119 ai:KM_MITCHOKU left',
+  '119.1 ai:KM_MITCHOKU right', '119.2 ai:KM_MOSHI_TEGAMI right', '120 ai:KM_KOSHI right', '120.1 ai:KM_DAIMYO wide', '120.2 ai:KM_KAKUSU face', '121 ai:KM_YODO wide', '122 ai:KM_M_MON wide', '122.1 ai:KM_M_MON left', '122.2 ai:KM_M_MON right', '123 ai:KM_TENNO wide', '123.1 ai:KM_KOGOSHO left', '124 ai:KM_NISHIKI right', '124.1 ai:KM_KATAMORI right', '125 ai:KM_SOHO wide', '125.1 ai:KM_SOHO left', '126 ai:KM_RONSO left', '126.1 ai:KM_KAERU right', '127 ai:KM_GOSHO wide', '127.1 ai:KM_MITCHOKU left', '127.2 ai:KM_NISHIKI wide', '128 ai:KM_SESSHO wide', '128.1 ai:KM_MON face', '129 ai:KM_M_TONARI wide', '129.1 ai:KM_M_TONARI left', '130 ai:KM_OSAKAJO wide', '131 ai:KM_OSAKAJO left', '131.2 ai:KM_CHOSHU left', '132 ai:KM_KURA right', '132.1 ai:KM_UCHIKOWASHI wide', '133 ai:KM_UCHIKOWASHI right', '133.1 ai:KM_KURA right', '134 ai:KM_HAGEMASU right', '134.1 ai:KM_YAMERU left', '134.2 ai:KM_YURUSU right', '135 ai:KM_ROCHES wide', '135.1 ai:KM_BAKUHEI wide', '136 ai:KM_BAKUHEI right', '136.1 ai:KM_M_TAIMEN
+    wide', '137 ai:KM_TOJIKOME left', '137.1 ai:KM_GOSHO_F wide', '138 ai:KM_MOSHI_TEGAMI wide', '138.2 ai:KM_KOGOSHO wide', '139 ai:KM_KUSARI left', '139.1 ai:KM_CHOSHU right', '140 ai:KM_SHINNO wide', '140.1 ai:KM_MEIJI wide', '141 ai:KM_M_KYOTO wide', '141.1 ai:KM_M_KYOTO left', '142 ai:KM_TENNO left', '143 ai:KM_M_MON left', '143.2 ai:KM_MITCHOKU wide', '144 ai:KM_TAISEI right', '144.1 ai:KM_KURA wide', '145 ai:KM_TOBA left', '145.1 ai:KM_NAKU left', '145.3 ai:KM_FUDE right', '146 ai:KM_KATAMORI_OI wide', '146.1 ai:KM_HAKO wide', '147 ai:KM_HEIANKYO wide', '147.2 ai:KM_KOMEI_E wide', '148 ai:KM_TOKYO wide', '149 ai:KM_M_KYOTO right', '149.1 ai:KM_HAGEMASU wide', '150 ai:KM_TOKYO left', '151 ai:KM_SENNYUJI wide', '151.1 ai:KM_SENNYUJI right']

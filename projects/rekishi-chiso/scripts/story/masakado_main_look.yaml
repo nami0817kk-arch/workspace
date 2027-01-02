@@ -1,0 +1,490 @@
+# 動画は dev/output の film-kit-next/ep-masakado で組む。この look は kai.py が書き出す（手で直さない）。
+script: scripts/masakado-story.yaml
+prebuilt: true
+out: masakado_story_main
+art_dir: out/story/masakado/main
+main_art_dir: out/story/masakado/main
+ai_disclosure: 画面の人物と風景の絵は、画像生成AI（Google の Gemini・FLUX）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵も、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 焼け跡に、塚が一つ
+    now: null
+    dates: {}
+  1:
+    label: 第1章 名札を、差し出した日
+    now: null
+    dates: {}
+  2:
+    label: 第2章 もう、逃げてしまいました
+    now: null
+    dates: {}
+  3:
+    label: 第3章 新しい天皇
+    now: null
+    dates: {}
+  4:
+    label: 第4章 風が、変わった
+    now: null
+    dates: {}
+  5:
+    label: 第5章 外の樹に、懸けよ
+    now: null
+    dates: {}
+  6:
+    label: 第6章 あの世からの、手紙
+    now: null
+    dates: {}
+  7:
+    label: 第7章 子どもも、信じない
+    now: null
+    dates: {}
+  8:
+    label: 第8章 荒れた塚と、村の病
+    now: null
+    dates: {}
+  9:
+    label: 第9章 庭の、お稲荷さん
+    now: null
+    dates: {}
+  10:
+    label: 第10章 ここを、残せ
+    now: null
+    dates: {}
+  11:
+    label: 第11章 縁の下に、たたき込んだ
+    now: null
+    dates: {}
+  12:
+    label: 第12章 雷が落ちたのは
+    now: null
+    dates: {}
+  13:
+    label: まとめ だれかが、残した
+    now: null
+    dates: {}
+references: [『群書類従 第拾參輯』, 『武家時代之研究 第1巻』, 『改訂新版 世界大百科事典「平将門」』, 『坂東武者の思想と信仰―『将門記』『源平闘諍録』における兵の世界観―』, 『大日本史料 第1編之6』, 『大日本史料 第1編之7』, 『改訂新版 世界大百科事典「平将門の乱」』, 『改訂新版 世界大百科事典「新皇」』, 『坂東武者の思想と信仰』, 『平安中期の中央政権と地方武士の「叛逆」』, 『将門記』対句集中部＝〈描写慨嘆評価層〉の後次性』, 『新校 群書類従 第十六巻』, 『古事類苑 法律部二』, 『国史大辞典 本編』, 『日本社会事彙 下巻』, 『日本大百科全書「将門記」』, 『改訂新版 世界大百科事典「将門記」』, 『太平記 巻第十六』, 『平治物語講義 下巻』, 『東京市史稿 宗教篇第一』, 『東京市史稿 宗教篇第二』, 『東京市史 第四』, 『平将門故蹟考』, 『再校江戸砂子』, 『東京市史稿 市街篇第一』, 『墓碑史蹟研究』, 『神田明神 公式』, 『史蹟将門塚保存会 公式サイト「将門塚について」』, 『熱灰を踏みつゝ』, 『国税庁 税務大学校 租税史料クイズ』, 『神田の伝説』, 『「将門塚」の成立：1905年の阪谷芳郎による講演とその周辺』, 『東京史蹟写真帖』, 『上代の東京と其周囲』, 『日本民俗学 随筆篇』, 『将門公正伝』, 『歴代蔵相伝』, 『国民年鑑 昭和3年』, 『昆田文次郎君の生涯』, 『天声人語』, 『米峰曰はく』, 『神道の厳正批判』, 『自由日本を漁る』, 『昭和15年6月20日關東地方の大雷雨 雷雨報告』, 『同』, 『現代ビジネス 2019.03.28』, 『史蹟将門塚保存会 お知らせ』, 『都市再生 東京圏の会議資料2』, 『文春オンライン』, 『改訂新版世界大百科事典「平将門」』, 『精選版日本国語大辞典「平将門」』, 『精選版日本国語大辞典「平高望」』, 『神田明神とは』, 『年中行事』, 『精選版日本国語大辞典「神田明神」』, 『将門塚保存会 歴史』, 『改訂新版世界大百科事典「真教」』, 『精選版日本国語大辞典「真教」』, 『デジタル大辞泉「関東大震災」』, 『大手町の首塚』, 『将門塚』, 『日本人名大辞典等「早速整爾」』, 『平将門首塚 - 祟りの噂が絶えぬ関東の守護神』]
+parts: []
+credits: {}
+stills: []
+ai:
+  MK_ANOYO:
+    scene: 深い霧の中に、白い衣の将門が、ひとりで立ち、うつむいている。うす青い光。
+    pan: h
+    crops: &id001
+      wide: [1.04, 0.5, 0.5]
+      left: [1.22, 0.42, 0.48]
+      right: [1.22, 0.6, 0.48]
+      face: [1.4, 0.5, 0.42]
+  MK_ARASOI:
+    scene: 10世紀の野で、二つの武士の一団が、弓を構えて向かい合う。遠い眺め。砂ぼこり。
+    pan: h
+    crops: *id001
+  MK_ARETA:
+    scene: 村のはずれの、草におおわれて荒れた、小さな盛り土の塚。枯れ木が一本。夕方の雨。
+    pan: h
+    crops: *id001
+  MK_BANDO:
+    scene: 10世紀の関東の広い平野。川と沼、葦の原、遠くに筑波山のような二つの峰の山。朝もや。
+    pan: h
+    crops: *id001
+  MK_BEIGUN:
+    scene: 1945年の東京の焼け跡で、古い形の黄色くないブルドーザー（濃い緑）が、土を押している。遠い眺め。兵士の姿は小さい。
+    pan: h
+    crops: *id001
+  MK_EDOJO:
+    scene: 17世紀のはじめの江戸。石垣を積み、堀をほる大勢の人足。広い眺め。
+    pan: h
+    crops: *id001
+  MK_GAKUSHA:
+    scene: 江戸時代、17世紀の書斎で、学者（60代、黒い頭巾、十徳）が、本の山の中で筆をとる。本の字は読めない。
+    pan: h
+    crops: *id001
+  MK_GUNKI:
+    scene: 暗い部屋で、琵琶を弾きながら語る、盲目の法師。聞き入る人々の影。灯の光。
+    pan: h
+    crops: *id001
+  MK_HANA:
+    scene: 舞台は現代の東京。 石の前に供えられた、白い菊と線香の大写し。ぼけた奥にガラスのビル。
+    pan: h
+    crops: *id001
+  MK_HARUAKI:
+    scene: 夜明けの道を、追われる40代の武士（玄明、荒い顔、乱れた髷、茶色の直垂）が、妻と小さな子の手を引いて急ぐ。
+    pan: h
+    crops: *id001
+  MK_HAYAMI:
+    scene: 50代の大正の大臣（早速整爾、やせた顔、丸めがね、口ひげ、黒い背広）が、書類の前で、疲れた顔をしている。
+    pan: h
+    crops: *id001
+  MK_HAYAUMA:
+    scene: 夜の街道を、早馬の使いが全速力で駆ける。
+    pan: h
+    crops: *id001
+  MK_HEI:
+    scene: 江戸の大名屋敷の、長く続く白い塀と瓦。塀の上から、塚の木の枝がのぞく。夕方。
+    pan: h
+    crops: *id001
+  MK_HI:
+    scene: 塚のそばに立つ、背の高い、新しい石の碑。面は無地。そばで石工が道具をしまう。明治。
+    pan: h
+    crops: *id001
+  MK_HIDESATO:
+    scene: 50代のたくましい武士（藤原秀郷、太い首、濃い灰色のひげ、赤茶の鎧）の顔から胸まで。
+    pan: h
+    crops: *id001
+  MK_HIGASHIICHI:
+    scene: 舞台はすべて10世紀の日本。 京都のにぎやかな市場。布や土器や干し魚を売る、板屋根の簡素な小屋。男たちは全員が烏帽子をかぶり、女は長い髪を背に垂らして一つに結ぶ。短い髪の人はいない。そばに、葉のしげる大きな木が一本。
+    pan: h
+    crops: *id001
+  MK_HIHAN:
+    scene: 昭和はじめの新聞社の部屋で、記者が、たばこの煙の中で、皮肉な顔で原稿を書く。字は見えない。
+    pan: h
+    crops: *id001
+  MK_HITACHI:
+    scene: 土の塀と瓦屋根の、10世紀の地方の役所（国府）の門と正殿。広い庭。遠い眺め。
+    pan: h
+    crops: *id001
+  MK_HOBI:
+    scene: 御所の庭で、正装した秀郷と貞盛が並んでひざまずき、ほうびを受ける。
+    pan: h
+    crops: *id001
+  MK_IDO:
+    scene: 草の中の、石で囲った、古い井戸。うす暗い。
+    pan: h
+    crops: *id001
+  MK_INARI:
+    scene: 大きな椎の木の下の、小さな木の祠（お稲荷さん）。白い狐の置物が二つ。朝の光。
+    pan: h
+    crops: *id001
+  MK_INE:
+    scene: 花の咲きはじめた稲が、早くにしおれている田の大写し。くもり空。
+    pan: h
+    crops: *id001
+  MK_INKAGI:
+    scene: 舞台はすべて10世紀の日本。 板の上に置かれた、四角い銅の印と、日本の古代の海老錠を開ける、飾りのない、まっすぐで細長い鉄の棒の鍵（先だけが短く折れ曲がる。輪の飾りや西洋の鍵の形ではない）。まわりは暗い。印の面は見えない。
+    pan: h
+    crops: *id001
+  MK_ISHIITA:
+    scene: 木立の中に立つ、新しい石の板。面は無地。供えた花と線香の煙。
+    pan: h
+    crops: *id001
+  MK_ITABI:
+    scene: 塚のそばに立つ、先のとがった、古い緑がかった石の板。面は無地。供えた野の花。
+    pan: h
+    crops: *id001
+  MK_JIREI:
+    scene: 将門が、白い巻紙を頭の上にささげ、まわりの大勢の武士が、いっせいにひれ伏している。広い眺め。
+    pan: h
+    crops: *id001
+  MK_JOCHU:
+    scene: 江戸時代の屋敷の庭で、着物の奥女中たちが、小さな祠に、花と油揚げを供えて手を合わせる。
+    pan: h
+    crops: *id001
+  MK_KAERU:
+    scene: 草の道を、馬に乗った若い将門と数人の供が、東国の平野へ帰っていく後ろ姿。夕方。
+    pan: h
+    crops: *id001
+  MK_KAESU:
+    scene: 館の門から、多くの兵が、荷を背負って、四方の道へ帰っていく。見送る将門の後ろ姿。
+    pan: h
+    crops: *id001
+  MK_KAIGI:
+    scene: 1960年の東京の会議室で、背広の会社員と、はっぴの町の人が、いっしょに机を囲む。
+    pan: h
+    crops: *id001
+  MK_KAKERU:
+    scene: 向かい風の中、将門が、一人、馬を走らせて突き進む横からの姿。弓を持つ。砂ぼこり。
+    pan: h
+    crops: *id001
+  MK_KAKUMAU:
+    scene: 質素な館の門の前で、将門が、腕を組んで、役所の使いの男たちに首を横に振っている。
+    pan: h
+    crops: *id001
+  MK_KAMINARI:
+    scene: 1940年の東京の夜。役所の街の上に落ちる、大きな稲妻。雨。
+    pan: h
+    crops: *id001
+  MK_KANTO:
+    scene: 舞台はすべて10世紀の日本。 冬の関東平野を、高い空から見下ろす。人の手がほとんど入っていない、曲がりくねった川と、広い枯れ野と沼と林。茅葺きの小さな家が二、三軒だけ。遠い雪の山なみ。朝の長い影。町・鉄塔・整った田の区画・道路は無い。
+    pan: h
+    crops: *id001
+  MK_KARIYA:
+    scene: 1924年の東京の役所の敷地に建つ、木造平屋の質素な仮庁舎の長い建物。くもり空、人はいない。
+    pan: h
+    crops: *id001
+  MK_KAWARU:
+    scene: 神社の本殿の前で、神職たちが、白い布をかけた箱を、うやうやしく、そばの小さな社へ運ぶ。明治。
+    pan: h
+    crops: *id001
+  MK_KAZE:
+    scene: 激しい風に枯れ草が倒れる野で、将門の兵が、風を背に、いっせいに矢を放つ。
+    pan: h
+    crops: *id001
+  MK_KAZEGAWARI:
+    scene: 将門の顔の大写し。風が正面から吹きつけ、髪とひもが後ろへ流れ、目を細める。
+    pan: h
+    crops: *id001
+  MK_KENSETSU:
+    scene: 1960年代の東京。クレーンと、建ちはじめた四角いビル。その足もとに、木の茂る小さな塚。
+    pan: h
+    crops: *id001
+  MK_KI:
+    scene: 夕暮れの市場の、大きな木の黒い影。人々が遠まきに見上げる後ろ姿。木には何も掛かっていない。
+    pan: h
+    crops: *id001
+  MK_KIKANAI:
+    scene: 将門が、立ち上がって背を向け、開いた戸の外の空を見ている。室内は暗い。
+    pan: h
+    crops: *id001
+  MK_KISHO:
+    scene: 昭和の気象台の部屋で、白衣の技師が、地図に鉛筆で、小さな印を付けている。地図の字は読めない。
+    pan: h
+    crops: *id001
+  MK_KITTAN:
+    scene: 10世紀の大陸の草原を駆ける、契丹の騎馬の大軍。毛皮の帽子、長い槍、土けむり。遠い眺め。
+    pan: h
+    crops: *id001
+  MK_KODOMO:
+    scene: 江戸の道ばたで、年寄りの話を、子どもたちが、疑うような顔で笑って聞いている。
+    pan: h
+    crops: *id001
+  MK_KOKUFU_IKUSA:
+    scene: 役所の門の前の激しい戦い。弓を引く騎馬の武士たち、土けむり。人の顔は小さい。
+    pan: h
+    crops: *id001
+  MK_KOSAN:
+    scene: 役所の庭で、冠の国の長官が、ひざまずいて頭を下げている。前に立つ将門の後ろ姿。
+    pan: h
+    crops: *id001
+  MK_KURA:
+    scene: 高床の木の倉から、男たちが米俵を運び出している。夜、たいまつ。
+    pan: h
+    crops: *id001
+  MK_KUTSU:
+    scene: 木の床を歩く、昭和はじめの役人たちの、黒い革靴の足もとの大写し。
+    pan: h
+    crops: *id001
+  MK_MACHI:
+    scene: 舞台は現代の東京。 大きな駅の地下の出口の階段を、会社員たちが上がっていく。上に青い空とビル。看板は無地。
+    pan: h
+    crops: *id001
+  MK_MASAKADO:
+    scene: 将門の顔から胸まで。風の強い草原で、こちらを見ている。
+    pan: h
+    crops: *id001
+  MK_MEIJI:
+    scene: 明治の東京。門のある、れんがと木の大蔵省の庁舎と、人力車。文字は無い。
+    pan: h
+    crops: *id001
+  MK_MICHIZANE:
+    scene: 雷雲の広がる京都の空と、御所の屋根。稲光。
+    pan: h
+    crops: *id001
+  MK_MIKO:
+    scene: 役所の庭で、白い衣の女の人が、目を見開いて天を指し、髪が風に広がる。まわりの武士が驚く。
+    pan: h
+    crops: *id001
+  MK_MIYAKOZUKURI:
+    scene: 野の中で、将門と数人の男が、木の棒で地面に大きな町の図を描いている。夕日。
+    pan: h
+    crops: *id001
+  MK_MIYAKO_ODOROKU:
+    scene: 京都の御所の廊下で、冠の貴族たちが、知らせの文を囲んで、うろたえている。
+    pan: h
+    crops: *id001
+  MK_MOERU:
+    scene: 夜、遠くの丘から見た、燃える村の明かりと煙。手前に馬に乗った武士の黒い影。
+    pan: h
+    crops: *id001
+  MK_MOERU1940:
+    scene: 1940年の夜、木造の役所の建物が並ぶ通りが、大きな炎に包まれる遠い眺め。火の粉が、広い道の上を飛ぶ。
+    pan: h
+    crops: *id001
+  MK_MON:
+    scene: 京都の御所の大きな門の上に、急ごしらえの木の矢倉。弓を持つ兵が見張る。冬の夜、かがり火。
+    pan: h
+    crops: *id001
+  MK_MURA:
+    scene: 14世紀のはじめの、海に近い、草の生えた小さな村（芝崎村）。わらぶきの家が数軒。くもり空。
+    pan: h
+    crops: *id001
+  MK_MYOJIN:
+    scene: 丘の上の、新しい朱塗りの神社の社殿と、若い木々。青空。人はいない。
+    pan: h
+    crops: *id001
+  MK_NAFUDA:
+    scene: 京都の貴族の屋敷の庭先で、15歳ほどの東国の少年（若い将門、髷、質素な茶色の水干）が、両手で細い木の札を差し出して頭を下げている。札は無地。
+    pan: h
+    crops: *id001
+  MK_NIGERU:
+    scene: 風の中を、武士たちが、背を向けて、ちりぢりに逃げていく。遠い眺め、砂ぼこり。
+    pan: h
+    crops: *id001
+  MK_NIKKI:
+    scene: 灯台の火の下で、貴族の手が筆を持ち、巻紙に日記を書いている大写し。紙の字は読めないほどぼけている。
+    pan: h
+    crops: *id001
+  MK_NOHARA:
+    scene: 戦いの終わった、だれもいない枯れ野。一本の折れた弓が落ちている。夕日、風になびく草。
+    pan: h
+    crops: *id001
+  MK_OJI:
+    scene: うす暗い板の間で、白いひげの年配の武士が身を乗り出し、若い貞盛に強く語りかけている。灯の光。
+    pan: h
+    crops: *id001
+  MK_OKIYO:
+    scene: 50代の、細い目で頬のこけた貴族くずれの男（興世王、黒い烏帽子、くすんだ紫の狩衣）の顔から胸まで。うすく笑っている。
+    pan: h
+    crops: *id001
+  MK_OMATSURI:
+    scene: 1928年の役所の広い食堂。白い布の祭壇の前に、黒い背広の役人たちが、大勢並んで、頭を下げている。神職が一人。
+    pan: h
+    crops: *id001
+  MK_OSO:
+    scene: 山寺のお堂で、年老いたお坊さんが手を合わせ、後ろで妻と子が祈っている。線香の煙。
+    pan: h
+    crops: *id001
+  MK_OTOTO:
+    scene: 20代の若い武士（将門の弟、まじめな顔）が、板の間で、両手をついて必死にうったえている。
+    pan: h
+    crops: *id001
+  MK_SADAMORI:
+    scene: 貞盛の顔から胸まで。焼け跡の前で、くちびるを結んでいる。
+    pan: h
+    crops: *id001
+  MK_SAGASU:
+    scene: 冬の林の中を、馬に乗った将門たちが、だれかを探して進む。
+    pan: h
+    crops: *id001
+  MK_SAISHI:
+    scene: 質素な家で、将門の妻と二人の子が、届いた白い手紙を、いっしょに見つめている。灯の光。
+    pan: h
+    crops: *id001
+  MK_SAKATANI:
+    scene: 40代の明治の大臣（阪谷芳郎、丸い顔、口ひげ、黒いフロックコート）が、机で、筆をとって考えている。
+    pan: h
+    crops: *id001
+  MK_SASAYAKU:
+    scene: 灯一つの暗い部屋で、興世王が、将門の耳もとに、ささやいている。
+    pan: h
+    crops: *id001
+  MK_SENNIN:
+    scene: 冬の枯れ野を進む、千人ほどの騎馬と徒歩の武士の長い列。無地の白い旗。広い眺め。
+    pan: h
+    crops: *id001
+  MK_SHAHON:
+    scene: 古い、虫食いのある巻物の写本が、木の机に開かれている。字はぼけて読めない。やわらかい窓の光。
+    pan: h
+    crops: *id001
+  MK_SHIMOTSUKE:
+    scene: 役所の門の前で、老いた長官が、両手で鍵の箱をささげ、二度深くおじぎをしている。向かいに騎馬の将門。
+    pan: h
+    crops: *id001
+  MK_SHINBUN:
+    scene: 昭和はじめの東京の駅前で、帽子の男たちが、新聞を広げて、話しこんでいる。紙面の字は読めない。
+    pan: h
+    crops: *id001
+  MK_SHINKYO:
+    scene: 旅の僧（他阿真教、70代、日焼けした温かい顔、墨色の粗末な衣、わらじ）が、塚の前で手を合わせる。後ろに村人たち。朝の光。
+    pan: h
+    crops: *id001
+  MK_SHOBO:
+    scene: 昭和の消防士たちが、夜、ホースで、燃える木造の建物に放水している後ろ姿。
+    pan: h
+    crops: *id001
+  MK_SUMITOMO:
+    scene: 瀬戸内海の島々のあいだを進む、武士を乗せた10世紀の木の船の群れ。朝もや。
+    pan: h
+    crops: *id001
+  MK_TADAHIRA:
+    scene: 忠平の顔から胸まで。御簾のある部屋で、静かに考えている。
+    pan: h
+    crops: *id001
+  MK_TANOMU:
+    scene: 1945年の焼け跡の塚の前で、和服と国民服の町の人たちが、アメリカ軍の将校に、身ぶりをまじえて、ていねいに頼んでいる。
+    pan: h
+    crops: *id001
+  MK_TEAWASE:
+    scene: 舞台は現代の東京。 ビルの谷間の、古い石の碑の前で、スーツの女の人が一人、静かに手を合わせる後ろ姿。
+    pan: h
+    crops: *id001
+  MK_TEGAMI:
+    scene: 暗い板の間の机の上に、たたんだ白い文と筆と硯。灯台の光。人はいない。
+    pan: h
+    crops: *id001
+  MK_TEGAMI_MASA:
+    scene: 夜、将門が一人で、灯の下で、筆を持ったまま手を止め、遠くを見る目をしている。
+    pan: h
+    crops: *id001
+  MK_TEIRE:
+    scene: 現代、作業服の石工たちが、ビルの谷間の小さな聖地で、新しい石だたみを、ていねいに並べている。
+    pan: h
+    crops: *id001
+  MK_TOBATSU:
+    scene: 冬の街道を西から東へ進む、冠と鎧の将軍と、きれいに並んだ官軍の列。遠い眺め。
+    pan: h
+    crops: *id001
+  MK_TOBU:
+    scene: 江戸時代の夜空に、尾を引いて飛ぶ一つの赤い火の玉。下に、眠る村の屋根の黒い影。
+    pan: h
+    crops: *id001
+  MK_TORISHIRABE:
+    scene: 京都の役所の白い砂の庭に、烏帽子の将門が正座し、縁の上の役人たちを見上げている。
+    pan: h
+    crops: *id001
+  MK_TSUBUSU:
+    scene: 1924年、作業員たちが、くわとシャベルで、小さな盛り土を平らにしている。遠くに焼け跡。
+    pan: h
+    crops: *id001
+  MK_TSUKA1907:
+    scene: 明治の役所の庭の、高さ6メートルほどの、木がうっそうと茂った暗い塚。
+    pan: h
+    crops: *id001
+  MK_TSUKA_BIRU:
+    scene: 現代の東京。高いガラスのビルにかこまれた、木と生け垣のある、小さな静かな区画。その奥に、古い石の碑（無地）。朝の光。
+    pan: h
+    crops: *id001
+  MK_UTTAE:
+    scene: 京都の屋敷の門に、汗をかいた使いの男が走りこむ。手に文の箱。夕方。
+    pan: h
+    crops: *id001
+  MK_WARAU:
+    scene: 夜の都の道で、旅の男が一人、大きな木を見上げて、ほほえんでいる。
+    pan: h
+    crops: *id001
+  MK_YAKEATO:
+    scene: 1923年の東京。大きな地震と火事のあとの、焼け野原。がれきの中に、木の枯れた小さな盛り土の塚が一つだけ残る。灰色の空。人はいない。
+    pan: h
+    crops: *id001
+  MK_YAMAI:
+    scene: わらぶきの家の中で、寝こんでいる人のまくらもとに、心配そうな家族が座る。うす暗い。
+    pan: h
+    crops: *id001
+  MK_YASHIKI:
+    scene: 江戸時代の大名屋敷の、広い手入れされた庭。池のそばに、木の茂った小さな塚がある。
+    pan: h
+    crops: *id001
+  MK_YONHYAKU:
+    scene: 枯れ野に立つ、四百人ほどの少ない兵と、先頭で馬に乗る将門。後ろの道にはだれもいない。
+    pan: h
+    crops: *id001
+  MK_YONSEN:
+    scene: 夜明けの丘の上に、びっしりと並ぶ、数千の武士の影。遠い眺め。
+    pan: h
+    crops: *id001
+  MK_YORU:
+    scene: 舞台は現代の東京。 夜、明かりのついた高いビルにかこまれた、小さな暗い木立と、一つの灯ろうの光。見下ろす眺め。
+    pan: h
+    crops: *id001
+  MK_YURUSU:
+    scene: 舞台はすべて10世紀の日本。 春の都の広い土の大路。両側は長い土塀と柳と桜だけで、店や家は無い。許された将門が、烏帽子に狩衣の姿で、ほっとした顔で馬に乗って進む。道ばたの男たちは全員が烏帽子、女は長い垂れ髪に、市女笠。手提げ袋は無い。
+    pan: h
+    crops: *id001
+shots: ['0 ai:MK_YAKEATO wide', '0.1 ai:MK_YAKEATO left', '1 ai:MK_MASAKADO wide', '1.1 ai:MK_TSUKA_BIRU wide', '2 ai:MK_TSUBUSU wide', '2.2 ai:MK_KARIYA wide', '3 ai:MK_HAYAMI wide', '3.1 ai:MK_SHINBUN wide', '4 ai:MK_MACHI wide', '4.1 ai:MK_TSUKA_BIRU right', '5 ai:MK_TEAWASE wide', '6 ai:MK_KAMINARI wide', '6.2 ai:MK_SHAHON wide', '7 ai:MK_BANDO wide', '7.1 ai:MK_BANDO left', '8 ai:MK_NAFUDA wide', '8.1 ai:MK_NAFUDA left', '9 ai:MK_NIKKI wide', '9.1 ai:MK_TADAHIRA left', '10 ai:MK_KAERU wide', '10.1 ai:MK_ARASOI wide', '11 ai:MK_MOERU wide', '11.1 ai:MK_MOERU left', '11.2 ai:MK_MOERU right', '12 ai:MK_SADAMORI wide', '12.1 ai:MK_SADAMORI left', '12.2 ai:MK_OJI wide', '12.3 ai:MK_OJI left', '13 ai:MK_SADAMORI right', '14 ai:MK_TORISHIRABE wide', '14.1 ai:MK_TORISHIRABE left', '14.2 ai:MK_YURUSU wide', '15 ai:MK_YURUSU left', '16 ai:MK_GUNKI wide', '16.1 ai:MK_SHAHON left', '17 ai:MK_UTTAE left', '17.2 ai:MK_NIKKI left', '18 ai:MK_HITACHI wide', '18.1 ai:MK_MASAKADO right', '19 ai:MK_HITACHI
+    left', '19.1 ai:MK_KOKUFU_IKUSA wide', '20 ai:MK_HARUAKI wide', '20.2 ai:MK_HITACHI right', '21 ai:MK_HARUAKI right', '21.1 ai:MK_KURA wide', '22 ai:MK_KAKUMAU left', '23 ai:MK_MASAKADO wide', '23.1 ai:MK_KURA left', '24 ai:MK_SENNIN left', '24.3 ai:MK_HITACHI wide', '25 ai:MK_KOKUFU_IKUSA right', '25.3 ai:MK_KOSAN wide', '26 ai:MK_INKAGI wide', '26.2 ai:MK_KOSAN left', '27 ai:MK_MASAKADO face', '27.1 ai:MK_SENNIN right', '28 ai:MK_KOKUFU_IKUSA left', '28.2 ai:MK_SHAHON right', '29 ai:MK_OKIYO wide', '29.1 ai:MK_OKIYO left', '29.2 ai:MK_SASAYAKU wide', '29.3 ai:MK_KANTO wide', '30 ai:MK_MASAKADO right', '31 ai:MK_SENNIN wide', '31.2 ai:MK_SENNIN left', '32 ai:MK_MIYAKO_ODOROKU wide', '32.1 ai:MK_KANTO left', '33 ai:MK_SHIMOTSUKE wide', '33.1 ai:MK_SHIMOTSUKE right', '34 ai:MK_MIKO wide', '34.2 ai:MK_MIKO right', '35 ai:MK_MICHIZANE wide', '36 ai:MK_MICHIZANE left', '36.1 ai:MK_MICHIZANE right', '36.2 ai:MK_JIREI left', '37 ai:MK_OTOTO left', '38 ai:MK_KIKANAI left', '38.2 ai:MK_KIKANAI
+    right', '39 ai:MK_KITTAN wide', '39.1 ai:MK_KIKANAI wide', '39.2 ai:MK_MASAKADO left', '40 ai:MK_INKAGI right', '40.3 ai:MK_MIYAKOZUKURI right', '41 ai:MK_JIREI right', '42 ai:MK_KANTO right', '42.1 ai:MK_TEGAMI wide', '43 ai:MK_TEGAMI_MASA wide', '44 ai:MK_TEGAMI_MASA right', '45 ai:MK_MIYAKO_ODOROKU left', '45.1 ai:MK_SUMITOMO wide', '45.3 ai:MK_SUMITOMO left', '46 ai:MK_MON left', '47 ai:MK_SAGASU wide', '47.1 ai:MK_KAESU wide', '48 ai:MK_UTTAE right', '48.2 ai:MK_HIDESATO wide', '49 ai:MK_YONSEN left', '49.2 ai:MK_YONHYAKU wide', '49.3 ai:MK_YONHYAKU right', '50 ai:MK_KAZE wide', '50.3 ai:MK_NIGERU wide', '51 ai:MK_KAZE left', '52 ai:MK_KAZEGAWARI wide', '53 ai:MK_YONSEN right', '53.1 ai:MK_KAKERU wide', '54 ai:MK_SADAMORI right', '55 ai:MK_NOHARA wide', '56 ai:MK_TOBATSU wide', '56.2 ai:MK_TOBATSU right', '57 ai:MK_HAYAUMA wide', '57.1 ai:MK_MON right', '58 ai:MK_HOBI wide', '58.2 ai:MK_UTTAE wide', '58.3 ai:MK_HOBI left', '59 ai:MK_NOHARA right', '59.1 ai:MK_HAYAUMA right', '60
+    ai:MK_HIGASHIICHI wide', '60.2 ai:MK_KI wide', '61 ai:MK_TADAHIRA wide', '61.1 ai:MK_NIKKI wide', '62 ai:MK_NAFUDA wide', '62.1 ai:MK_TADAHIRA face', '63 ai:MK_HIGASHIICHI right', '63.1 ai:MK_HIGASHIICHI wide', '63.2 ai:MK_KI left', '64 ai:MK_KI right', '64.1 ai:MK_KI wide', '65 ai:MK_NIKKI left', '66 ai:MK_KI left', '67 ai:MK_GUNKI right', '67.2 ai:MK_NIKKI left', '68 ai:MK_WARAU wide', '68.1 ai:MK_WARAU left', '69 ai:MK_SHAHON wide', '70 ai:MK_SHAHON right', '70.2 ai:MK_SHAHON left', '71 ai:MK_SHAHON wide', '72 ai:MK_NOHARA left', '72.1 ai:MK_INE wide', '73 ai:MK_ANOYO wide', '73.1 ai:MK_SAISHI wide', '74 ai:MK_ANOYO left', '74.2 ai:MK_ANOYO right', '75 ai:MK_ANOYO wide', '75.1 ai:MK_OSO wide', '76 ai:MK_SAISHI right', '76.2 ai:MK_OSO left', '77 ai:MK_ANOYO left', '77.1 ai:MK_OSO right', '78 ai:MK_NIKKI left', '78.1 ai:MK_GUNKI wide', '79 ai:MK_TSUKA_BIRU wide', '80 ai:MK_TOBU wide', '80.2 ai:MK_TOBU left', '81 ai:MK_GAKUSHA wide', '81.1 ai:MK_GAKUSHA left', '81.2 ai:MK_GAKUSHA right',
+  '82 ai:MK_TOBU right', '83 ai:MK_TOBU wide', '83.1 ai:MK_TOBU left', '84 ai:MK_KANTO wide', '84.1 ai:MK_NOHARA wide', '84.3 ai:MK_MYOJIN wide', '85 ai:MK_MYOJIN left', '86 ai:MK_GAKUSHA wide', '86.2 ai:MK_KODOMO left', '87 ai:MK_KODOMO right', '88 ai:MK_KISHO wide', '88.2 ai:MK_TSUKA1907 wide', '89 ai:MK_BANDO right', '90 ai:MK_TEAWASE left', '90.1 ai:MK_ARETA left', '91 ai:MK_MURA right', '91.1 ai:MK_MURA wide', '91.2 ai:MK_MURA left', '91.3 ai:MK_ARETA right', '92 ai:MK_YAMAI wide', '92.1 ai:MK_ARETA wide', '92.2 ai:MK_YAMAI left', '93 ai:MK_SHINKYO wide', '93.1 ai:MK_SHINKYO left', '93.3 ai:MK_MURA wide', '94 ai:MK_ITABI wide', '94.1 ai:MK_ITABI left', '95 ai:MK_SHAHON right', '95.2 ai:MK_GAKUSHA right', '96 ai:MK_YAMAI right', '97 ai:MK_ITABI right', '97.1 ai:MK_SHINKYO wide', '98 ai:MK_MYOJIN right', '99 ai:MK_GAKUSHA face', '99.1 ai:MK_MYOJIN left', '100 ai:MK_SHINKYO left', '101 ai:MK_ARETA left', '102 ai:MK_MURA right', '102.1 ai:MK_EDOJO wide', '102.2 ai:MK_EDOJO left', '103 ai:MK_MYOJIN
+    wide', '103.1 ai:MK_MYOJIN right', '103.2 ai:MK_EDOJO right', '104 ai:MK_YASHIKI wide', '105 ai:MK_HEI left', '105.2 ai:MK_YASHIKI left', '106 ai:MK_YASHIKI right', '106.3 ai:MK_INARI left', '107 ai:MK_INARI right', '107.1 ai:MK_JOCHU wide', '108 ai:MK_HEI right', '108.1 ai:MK_HEI wide', '108.2 ai:MK_YASHIKI left', '109 ai:MK_JOCHU right', '110 ai:MK_HEI left', '111 ai:MK_MEIJI wide', '111.1 ai:MK_MEIJI left', '111.2 ai:MK_TSUKA1907 wide', '112 ai:MK_KAWARU wide', '112.1 ai:MK_KAWARU left', '112.2 ai:MK_KAWARU right', '112.3 ai:MK_MASAKADO left', '113 ai:MK_KAWARU wide', '114 ai:MK_TSUKA1907 right', '114.2 ai:MK_TSUKA1907 left', '114.3 ai:MK_IDO wide', '115 ai:MK_IDO left', '116 ai:MK_SAKATANI wide', '117 ai:MK_SAKATANI right', '117.2 ai:MK_HI wide', '118 ai:MK_TSUKA1907 right', '118.2 ai:MK_HI left', '119 ai:MK_SAKATANI right', '119.2 ai:MK_HI wide', '120 ai:MK_SAKATANI wide', '121 ai:MK_TSUBUSU wide', '122 ai:MK_YAKEATO wide', '122.1 ai:MK_TSUBUSU left', '122.2 ai:MK_SHINBUN wide',
+  '123 ai:MK_KUTSU wide', '124 ai:MK_HAYAMI wide', '124.1 ai:MK_HAYAMI right', '125 ai:MK_TSUBUSU right', '125.1 ai:MK_KARIYA right', '126 ai:MK_HIHAN wide', '126.3 ai:MK_OMATSURI wide', '127 ai:MK_SHINBUN left', '127.2 ai:MK_KARIYA left', '127.3 ai:MK_KUTSU left', '128 ai:MK_SHINBUN left', '128.2 ai:MK_HIHAN left', '128.3 ai:MK_YAKEATO left', '129 ai:MK_KUTSU wide', '129.2 ai:MK_KARIYA right', '130 ai:MK_OMATSURI right', '130.2 ai:MK_OMATSURI wide', '131 ai:MK_HIHAN right', '131.1 ai:MK_HIHAN wide', '132 ai:MK_SHINBUN right', '132.1 ai:MK_OMATSURI left', '132.2 ai:MK_TSUKA_BIRU right', '133 ai:MK_TSUBUSU left', '133.1 ai:MK_KARIYA wide', '133.2 ai:MK_HIHAN left', '134 ai:MK_ISHIITA wide', '134.1 ai:MK_SHAHON wide', '135 ai:MK_OMATSURI right', '135.1 ai:MK_MOERU1940 wide', '136 ai:MK_KAMINARI wide', '136.1 ai:MK_KAMINARI left', '136.2 ai:MK_KISHO wide', '137 ai:MK_NOHARA left', '138 ai:MK_KAMINARI right', '138.2 ai:MK_KISHO right', '139 ai:MK_KAMINARI left', '139.1 ai:MK_MOERU1940 wide',
+  '140 ai:MK_SHOBO wide', '140.3 ai:MK_SHOBO right', '141 ai:MK_ISHIITA left', '141.1 ai:MK_ITABI wide', '142 ai:MK_OMATSURI left', '143 ai:MK_BEIGUN wide', '143.1 ai:MK_BEIGUN left', '143.2 ai:MK_BEIGUN right', '144 ai:MK_SHINBUN right', '145 ai:MK_TANOMU wide', '145.1 ai:MK_TANOMU right', '146 ai:MK_TANOMU wide', '147 ai:MK_TANOMU left', '147.1 ai:MK_ISHIITA right', '148 ai:MK_KENSETSU wide', '148.1 ai:MK_KENSETSU left', '148.2 ai:MK_KENSETSU right', '148.3 ai:MK_KAIGI wide', '149 ai:MK_KAIGI left', '149.1 ai:MK_KAIGI right', '149.2 ai:MK_KAIGI wide', '150 ai:MK_KENSETSU wide', '151 ai:MK_TEAWASE wide', '152 ai:MK_SHINKYO left', '152.1 ai:MK_SAKATANI face', '152.2 ai:MK_KAIGI left', '153 ai:MK_KAMINARI right', '153.2 ai:MK_TEAWASE right', '154 ai:MK_TSUBUSU right', '154.2 ai:MK_TEIRE wide', '155 ai:MK_TEIRE left', '155.1 ai:MK_TEIRE right', '156 ai:MK_MACHI left', '156.2 ai:MK_SHINBUN wide', '157 ai:MK_MACHI wide', '157.2 ai:MK_TEAWASE left', '158 ai:MK_YORU right', '158.2 ai:MK_HANA left',
+  '159 ai:MK_YORU wide', '160 ai:MK_SAISHI wide', '160.2 ai:MK_MASAKADO wide', '160.3 ai:MK_HANA right']

@@ -1,0 +1,99 @@
+# ショート 妹の、かわりに（2027-01-02）。本編 scripts/komei-if-story.yaml の第二章（十年の、約束）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編の第五章（条約を、許した日）。
+title: 妹の、かわりに
+yt_title: 妹がいやがるなら、わたしの娘では　孝明天皇が幕府の「十年の約束」にかけたもの
+description: |-
+  1860年、幕府は孝明天皇の妹・和宮を、将軍徳川家茂の妻に迎えたいと願い出ました。
+
+  しぶる天皇に、幕府は「七、八年から十年のうちに、必ず外国を退ける」と約束します。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、この先の「もしも」を、天皇の手紙からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#孝明天皇', '#幕末', '#王政復古', '#もしも', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/komei_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: komei_if_story_s3
+header:
+  tag: 孝明天皇と、和宮
+  title: 妹の、《かわりに》
+now:
+- {at: 1860年, text: 1860年, point: 0}
+- {at: すると, text: 十年の約束, point: 1}
+- {at: 結局, text: 江戸へ, point: 2}
+timeline:
+- {label: "幕府の願い"}
+- {label: "十年の約束"}
+- {label: "江戸へ"}
+shots:
+  C1: {kind: film, film: ep-komei-if, cut: 39, text_y: 0.8}
+  C2: {kind: film, film: ep-komei-if, cut: 19, text_y: 0.8}
+  C3: {kind: film, film: ep-komei-if, cut: 33, text_y: 0.8}
+  C4: {kind: film, film: ep-komei-if, cut: 34, text_y: 0.8}
+  C5: {kind: film, film: ep-komei-if, cut: 25, text_y: 0.8}
+  C6: {kind: film, film: ep-komei-if, cut: 26, text_y: 0.8}
+  C7: {kind: film, film: ep-komei-if, cut: 67, text_y: 0.8}
+  C8: {kind: film, film: ep-komei-if, cut: 35, text_y: 0.8}
+  C9: {kind: film, film: ep-komei-if, cut: 41, text_y: 0.8}
+  C10: {kind: film, film: ep-komei-if, cut: 36, text_y: 0.8}
+  C11: {kind: film, film: ep-komei-if, cut: 40, text_y: 0.8}
+  C12: {kind: film, film: ep-komei-if, cut: 43, text_y: 0.8}
+  C13: {kind: film, film: ep-komei-if, cut: 83, text_y: 0.8}
+lines:
+  # fact: kmA-05
+- 語り: "妹が、いやがるなら、わたしの《娘》では、どうか。｜天皇が、そう書いた。"
+  shots: [C1, C2]
+  tone: 強調
+  pause: 0.12
+  # fact: kmA-05
+- 語り: "1860年。幕府が、孝明天皇に、願い出る。｜妹の和宮を、将軍の妻に、迎えたい。"
+  shots: [C3, C4]
+  tone: 重い
+  pause: 0.12
+  # fact: kmA-03
+- 語り: "その二年前、幕府は、天皇の許しのないまま、外国と、条約を結んだ。｜天皇は、怒った。"
+  shots: [C5, C6]
+  tone: 重い
+  pause: 0.12
+  # fact: kmA-05
+- 語り: "天皇は、しぶった。｜和宮も、いやがった。"
+  shots: [C7, C8]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmA-05
+- 語り: "妹を、無理に行かせて、思わぬことになれば。亡くなった父に、《申し訳が立たない》。そんな言葉も、残っている。"
+  shot: C9
+  tone: しみじみ
+  pause: 0.12
+  # fact: kmA-05
+- 語り: "すると、幕府が、約束をする。十年のうちに、必ず、外国を、《退けます》。"
+  shot: C10
+  tone: 強調
+  pause: 0.12
+  # fact: kmA-05
+- 語り: "天皇は、この約束に、かけた。かわりに、と書いた娘は、まだ、《一歳半》ほどだった。"
+  shot: C11
+  tone: 重い
+  pause: 0.12
+  # fact: kmA-05, kmD-07
+- 語り: "結局、和宮が、江戸へ向かう。"
+  shot: C12
+  tone: しみじみ
+  pause: 0.12
+- 語り: "妹を送り出してまで、手を組んだ幕府。天皇の願いに、《こたえられた》のか。"
+  shot: C13
+  tone: 疑問
+  pause: 0.12
