@@ -42,6 +42,12 @@ def ink(d, xy, s_, size, col, a=1.0):
     d.text(xy, s_, font=_v.sg.F("YuGothB.ttc", size), fill=A(col, a), anchor="mm")
 
 
+def near(img, cx, cy, k):
+    """寄りの絵: 描き終わった図の (cx, cy) のまわりを k 倍に広げる。出典の字より前に呼ぶ。"""
+    w, h = W / k, H / k
+    img.paste(img.crop((int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))).resize((W, H), Image.LANCZOS), (0, 0))
+
+
 def night(img, top=(22, 30, 52), bot=(10, 13, 24)):
     return show(img, _bg(top, bot))
 
@@ -158,6 +164,8 @@ def draw_clock(img, t, c):
         d.line([(690, 756), (690 + 540 * g_, 756 - 132 * g_)], fill=A(RED), width=12)
     if s["lock"] > .02:
         tag(d, (960, 700), "足す ✕　引く ✕".replace("✕", "×"), 64, WHITE, cl(s["lock"]))
+    if s["near"]:
+        near(img, 1350, 470, 1.9)
     tfig.end(img, c, "時刻：NTT東日本・西日本の発表（2016年12月16日）をもとに作成" if not neg else C_NOTE)
 
 
@@ -165,7 +173,7 @@ def draw_clock(img, t, c):
 @rgb
 def draw_world(img, t, c):
     s = S(c)
-    d = night(img, (26, 34, 62), (12, 14, 28))
+    d = night(img, (44, 54, 100), (20, 24, 50))
     sk = cl(s["skew"])
     if s["sun"] > .02:                                             # 同じ時計でも、太陽の高さはちがう
         now = s["t"]
@@ -334,11 +342,11 @@ def draw_globe(img, t, c):
             px, py, z = proj(139.7, 35.7, lon, lat, cx, cy, R)
             d.ellipse([px - 13, py - 13, px + 13, py + 13], fill=A(RED), outline=A(WHITE), width=3)
             tx(d, (px + 20, py - 40), "東京", 46, WHITE, anchor="lm")
-            if s["arc"] > .02 and s["d4000"] < .5:
-                tag(d, (1500, 300), "44度", 76, YEL, cl(s["arc"]))
+            if s["arc"] > .02 and s["d4000"] < .2:
+                tag(d, (1500, 300), "44度", 76, YEL, cl(s["arc"]) * (1 - cl(s["d4000"] * 5)))
             if s["d4000"] > .02:
                 arrow(d, (px - 20, py), (x + 54, y), YEL, 10, cl(s["d4000"]), 32)
-                tag(d, (1500, 300), "約4,000km", 70, YEL, cl(s["d4000"]))
+                tag(d, (1500, 300), "約4,000km", 70, YEL, cl(s["d4000"] * 2 - .5))
         else:
             P0 = lambda u, o=0.0: proj(lon - 62 + 124 * u - o, 4 + 42 * u, lon, lat, cx, cy, R)
             two = cl(s["two"])
@@ -363,7 +371,7 @@ def draw_globe(img, t, c):
             an = math.radians(j * 40 + now * 14)
             d.arc([cx - r * .74, cy - r * .74, cx + r * .74, cy + r * .74], math.degrees(an), math.degrees(an) + 24, fill=A((255, 214, 120)), width=18)
         d.ellipse([cx - r * .36, cy - r * .36, cx + r * .36, cy + r * .36], fill=A((255, 236, 180)))
-        tag(d, (1500, 500), "とけた鉄の海", 46, ORG, co)
+        tag(d, (1500, 500), "とけた鉄の海", 46, ORG, 0 if s["near"] else co)
         fa = cl(s["fast"])
         if fa > .02:
             tag(d, (430, 300), "外側は 速く", 48, BLU, fa)
@@ -390,6 +398,8 @@ def draw_globe(img, t, c):
             d.line([(x + r0 * math.sin(an), y - r0 * math.cos(an)), (x + (r - 14) * math.sin(an), y - (r - 14) * math.cos(an))], fill=A((60, 64, 76), k), width=5 if j % 5 == 0 else 2)
         for an, ln, wd, col in ((math.radians(-90 + .5), 74, 12, (40, 44, 54)), (math.radians(-4), 108, 9, (40, 44, 54)), (math.floor(now) * math.pi / 30, 116, 5, (220, 40, 40))):
             d.line([(x, y), (x + ln * math.sin(an), y - ln * math.cos(an))], fill=A(col, k), width=wd)
+    if s["near"]:
+        near(img, *{1: (960, 455, 1.7), 2: (1230, 520, 1.8), 3: (1150, 440, 1.6)}[int(s["near"])])
     tfig.end(img, c, C_DT if s["rot"] > .5 else C_EARTH, .4)
 
 
@@ -407,7 +417,7 @@ assert len(LEAPS) == 27 and sum(m == 12 for _, m in LEAPS) == 16
 @rgb
 def draw_leaps(img, t, c):
     s = S(c)
-    d = night(img)
+    d = night(img, (88, 120, 180), (46, 64, 108))
     z = cl(s["zoom"])
     y0, y1 = 1972, 2027 - 44 * z
     X = lambda y: 170 + (y - y0) / (y1 - y0) * 1580
@@ -462,7 +472,7 @@ def draw_leaps(img, t, c):
 @rgb
 def draw_lod(img, t, c):
     s = S(c)
-    d = night(img)
+    d = night(img, (44, 98, 108), (22, 50, 60))
     X = lambda y: 260 + (y - 1962) / 66 * 1500
     Y = lambda v: 610 - v * 122
     d.line([(250, Y(0)), (1790, Y(0))], fill=A(YEL, .35 + .65 * cl(s["zero"])), width=4 + int(4 * cl(s["zero"])))
@@ -499,7 +509,7 @@ def draw_lod(img, t, c):
 @rgb
 def draw_season(img, t, c):
     s = S(c)
-    d = night(img)
+    d = night(img, (134, 108, 158), (72, 58, 98))
     a = cl(s["a"])
     X = lambda i: 260 + i * 128
     Y = lambda v: 470 - v * 230
@@ -527,7 +537,7 @@ DTS = [(0, 64), (500, 200), (1000, 1570), (1500, 5710), (2000, 10580)]
 @rgb
 def draw_delta(img, t, c):
     s = S(c)
-    d = night(img)
+    d = night(img, (104, 72, 92), (52, 36, 52))
     X = lambda b: 1640 - b / 2000 * 1260
     Y = lambda v: 700 - v / 10800 * 470
     d.line([(330, 700), (1740, 700)], fill=A((170, 180, 200)), width=5)
@@ -563,7 +573,7 @@ def draw_delta(img, t, c):
 def draw_ruler(img, t, c):
     s = S(c)
     now = c.seg["start"] + c.t
-    d = night(img, (30, 34, 56), (14, 16, 28))
+    d = night(img, (66, 52, 98), (32, 26, 52))
     x0, x1 = 240, 1560
 
     def bar(y, x_, col, nm, h_=90, a=1.0):
@@ -634,7 +644,7 @@ def draw_ruler(img, t, c):
         tag(d, (x1 - 60, 630), "1.65ミリ秒 短い", 54, YEL, sh)
     if s["q"] > .02:
         x = x1 + 60 + 20 * math.sin(now * 3)
-        tx(d, (x, 485), "？", 130, YEL, cl(s["q"]))
+        tx(d, (x, 485), "？", 130, YEL, cl(s["q"]) * (1 - cl(s["ms"] * 5)))
     tfig.end(img, c, "差は見やすく大きくしています／研究：Stephenson ほか 2016" if not sh else C_LOD)
 
 
@@ -643,7 +653,7 @@ def draw_ruler(img, t, c):
 def draw_atom(img, t, c):
     s = S(c)
     now = c.seg["start"] + c.t
-    d = night(img, (20, 26, 60), (8, 10, 26))
+    d = night(img, (58, 66, 150), (26, 30, 80))
     a = cl(s["a"])
     cx, cy = 380, 440
     for k in range(3):
@@ -723,6 +733,8 @@ def draw_cup(img, t, c):
     d.line([(cx + 200, 400), (cx + 290, 400)], fill=A(YEL), width=5)
     if s["pour"] > .02:
         tag(d, (430, 330), "時計を 1秒 待たせる", 52, RED, cl(s["pour"]))
+    if s["near"]:
+        near(img, 1010, 560, 1.8)
     tfig.end(img, c, "自分で計算：2.8ミリ秒 × 365日 ＝ 約1秒")
 
 
@@ -793,7 +805,7 @@ def draw_srv(img, t, c):
 def draw_smear(img, t, c):
     s = S(c)
     now = c.seg["start"] + c.t
-    d = night(img, (24, 40, 60), (10, 16, 28))
+    d = night(img, (48, 92, 128), (24, 46, 70))
     a, sp, go, b = cl(s["a"]), cl(s["spread"]), cl(s["go"]), cl(s["b"])
     x0, x1 = 240, 1680
 
@@ -844,7 +856,7 @@ def draw_smear(img, t, c):
 def draw_gate(img, t, c):
     s = S(c)
     now = c.seg["start"] + c.t
-    d = night(img, (26, 42, 62), (12, 18, 30))
+    d = night(img, (44, 104, 92), (22, 52, 50))
     g, x = cl(s["g"]), cl(s["x"])
     cx, cy = 960, 520
     w = 40 + 680 * g
@@ -878,7 +890,7 @@ def draw_gate(img, t, c):
 def draw_need(img, t, c):
     s = S(c)
     now = c.seg["start"] + c.t
-    d = night(img, (28, 40, 66), (12, 16, 30))
+    d = night(img, (70, 86, 140), (34, 42, 76))
     a = s["a"]
     for k, nm in enumerate(("電気", "交通", "通信", "宇宙")):
         q = cl(a * 4 - k)
