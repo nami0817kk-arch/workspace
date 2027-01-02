@@ -1,0 +1,87 @@
+# ショート 塚を、壊した役所（2027-01-02）。本編 scripts/masakado-story.yaml の第十章（たたりの話が、生まれる）から。形は docs/story-shorts.md の 0.（1つの事実は言い切り、続きの問いを1つ残して本編へ）。
+# 事実は本編の事実カードと、承認済みの本編の台本だけ。想像の台詞なし。絵は本編の動く絵（点検済み）。
+# 最後の問いの答えは本編のまとめ（塚を残してきた人たち）。
+title: 塚を、壊した役所
+yt_title: 将門の首塚を壊したのは、大蔵省だった　「たたり」の記事と、食堂に作られた祭壇
+description: |-
+  1924年、関東大震災で焼けた大蔵省は、敷地にあった将門の首塚をくずし、仮の建物を建てました。
+
+  やがて「たたり」の話が新聞に載り、1928年には大蔵省の食堂で鎮魂祭が行われます。
+
+  くわしい出典は本編の概要欄にあります。
+
+  本編では、首塚が残ったわけを、記録からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#平将門', '#首塚', '#平安時代', '#大手町', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/masakado
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: masakado_story_s1
+header:
+  tag: 平将門の、首塚
+  title: 壊したのは、《大蔵省》
+now:
+- {at: 1924年, text: 1924年, point: 0}
+- {at: その二年, text: 1926年, point: 1}
+- {at: それでも, text: 1928年, point: 2}
+- {at: 壊された塚, text: 大手町, point: 2}
+timeline:
+- {label: "塚を壊す"}
+- {label: "たたりの記事"}
+- {label: "食堂の祭壇"}
+shots:
+  C1: {kind: film, film: ep-masakado, cut: 247, text_y: 0.8}
+  C2: {kind: film, film: ep-masakado, cut: 248, text_y: 0.8}
+  C3: {kind: film, film: ep-masakado, cut: 250, text_y: 0.8}
+  C4: {kind: film, film: ep-masakado, cut: 254, text_y: 0.8}
+  C5: {kind: film, film: ep-masakado, cut: 260, text_y: 0.8}
+  C6: {kind: film, film: ep-masakado, cut: 257, text_y: 0.8}
+  C7: {kind: film, film: ep-masakado, cut: 268, text_y: 0.8}
+  C8: {kind: film, film: ep-masakado, cut: 269, text_y: 0.8}
+  C9: {kind: film, film: ep-masakado, cut: 10, text_y: 0.8}
+  C10: {kind: film, film: ep-masakado, cut: 315, text_y: 0.8}
+lines:
+  # fact: msB-16, msB-17
+- 語り: "平将門の首塚を、壊したのは、《大蔵省》だった。"
+  shot: C1
+  tone: 強調
+  pause: 0.12
+  # fact: msB-16, msB-17
+- 語り: "1924年。関東大震災の、次の年。｜焼けた役所が、塚をくずして、仮の建物を、建てた。"
+  shots: [C2, C3]
+  tone: 重い
+  pause: 0.12
+  # fact: msB-18, msB-19, msB-20
+- 語り: "その二年ほどあと、大臣が、病気で亡くなる。｜やがて新聞に、こんな言葉が載る。首塚の、《たたり》。"
+  shots: [C4, C5]
+  tone: 重い
+  pause: 0.12
+  # fact: msB-18
+- 語り: "ところが、その人が、大臣になったのは、塚が壊された、二年ほど、《あと》だ。"
+  shot: C6
+  tone: 強調
+  pause: 0.12
+  # fact: msB-21
+- 語り: "それでも、1928年。大蔵省の食堂に、祭壇が作られる。｜大蔵大臣から、課長まで、将門に、頭を下げた。"
+  shots: [C7, C8]
+  tone: 重い
+  pause: 0.12
+  # fact: msB-29
+- 語り: "壊された塚は、いま、大手町の、ビルの谷間に、ある。"
+  shot: C9
+  tone: しみじみ
+  pause: 0.12
+- 語り: "こわかったからか。それとも、別のわけか。塚を残したのは、《何だった》のか。"
+  shot: C10
+  tone: 疑問
+  pause: 0.12
